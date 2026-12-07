@@ -138,8 +138,8 @@ function toggleSelected({ selectedIds = [], onSelectionChange }: MessageListView
 /** The scroll area, the feed and the jump button of `MessageList` */
 export function MessageListView(props: MessageListViewProps) {
   const { messages, currentUserId, onFollowChange, labels, getStyles, unstyled } = props;
-  // Set while the reader is away from the newest message, with the newest one when they left
-  const [away, setAway] = useState<{ lastId?: string } | null>(null);
+  // Set while the reader is away from the newest message, with the messages there when they left
+  const [away, setAway] = useState<Set<string> | null>(null);
   const last = messages.at(-1);
   const isOwn = (message: ChatMessage) => isOwnMessage(message, currentUserId);
   const below = props.typingPosition === 'below';
@@ -149,7 +149,7 @@ export function MessageListView(props: MessageListViewProps) {
     lastId: last?.id,
     ownSince: (id) => isOwnSince(messages, currentUserId, id),
     onFollowChange: (following) => {
-      setAway(following ? null : { lastId: last?.id });
+      setAway(following ? null : new Set(messages.map((message) => message.id)));
       onFollowChange?.(following);
     },
   });
@@ -170,8 +170,8 @@ export function MessageListView(props: MessageListViewProps) {
     announce,
     reading: () => !away && viewportRef.current!.contains(document.activeElement),
   });
-  const arrived =
-    messages.length - 1 - messages.findIndex((message) => message.id === away?.lastId);
+  // The messages after the newest one the reader saw; one deleted since is not new
+  const arrived = messages.length - 1 - messages.findLastIndex((message) => away?.has(message.id));
 
   return (
     <>

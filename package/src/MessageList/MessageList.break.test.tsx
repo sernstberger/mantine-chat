@@ -1,0 +1,51 @@
+import { MantineProvider } from '@mantine/core';
+import { fireEvent, render, screen } from '@testing-library/react';
+import React from 'react';
+import type { ChatMessage } from '../types';
+import { MessageList } from './MessageList';
+
+const item = (id: string): ChatMessage => ({
+  id,
+  role: 'assistant',
+  author: { id: 'maya', name: 'Maya' },
+  createdAt: new Date(2026, 10, 15, 9),
+  parts: [],
+});
+
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'scrollHeight', { configurable: true, value: 1000 });
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 200 });
+  HTMLElement.prototype.scrollTo = function scrollTo(this: HTMLElement) {
+    Object.defineProperty(this, 'scrollTop', { configurable: true, writable: true, value: 800 });
+  } as HTMLElement['scrollTo'];
+});
+
+afterAll(() => {
+  delete (HTMLElement.prototype as any).scrollHeight;
+  delete (HTMLElement.prototype as any).clientHeight;
+});
+
+function setup(messages: ChatMessage[]) {
+  const renderMessage = (entry: ChatMessage) => <span>{entry.id}</span>;
+  const view = render(<MessageList messages={messages} renderMessage={renderMessage} />, {
+    wrapper: MantineProvider,
+  });
+  const viewport = view.container.querySelector<HTMLDivElement>('.mantine-ScrollArea-viewport')!;
+  Object.defineProperty(viewport, 'scrollTop', { configurable: true, writable: true, value: 300 });
+  fireEvent.scroll(viewport);
+  return (next: ChatMessage[]) =>
+    view.rerender(<MessageList messages={next} renderMessage={renderMessage} />);
+}
+
+describe('MessageList break-it', () => {
+  it('counts no new messages when the newest one is deleted while the reader is away', () => {
+    const rerender = setup([item('a'), item('b'), item('c')]);
+    expect(screen.getByRole('button')).toHaveTextContent('Jump to latest');
+
+    rerender([item('a'), item('b')]);
+    expect(screen.getByRole('button')).toHaveTextContent('Jump to latest');
+
+    rerender([item('a'), item('b'), item('d')]);
+    expect(screen.getByRole('button')).toHaveTextContent('1 new message');
+  });
+});
