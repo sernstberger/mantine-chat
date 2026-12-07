@@ -152,7 +152,6 @@ export namespace Message {
   export type ToolVariant = Types.MessageToolVariant;
   export type DeleteScope = Types.MessageDeleteScope;
   export type ActionsDisplay = Types.MessageActionsDisplay;
-  export type ActionsHandle = Types.MessageActionsHandle;
   export type TimePosition = Types.MessageTimePosition;
   export type TimeDisplay = Types.MessageTimeDisplay;
   export type EditedPosition = Types.MessageEditedPosition;

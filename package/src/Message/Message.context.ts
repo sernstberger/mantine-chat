@@ -8,10 +8,10 @@ import type { MessageActionsDisplay } from './MessageAction';
 /** The props of `Message` after defaults, for its compound parts */
 export interface MessageContextValue extends Omit<
   MessageProps,
-  'labels' | 'deleteScopes' | 'actionsDisplay'
+  'labels' | 'deleteScopes' | 'actionsDisplay' | 'actionsOpened'
 > {
   /** How the actions show here: `actionsDisplay` with `'auto'` decided */
-  actionsDisplay: MessageActionsDisplay;
+  actionsDisplay: Exclude<MessageActionsDisplay, 'auto'>;
 
   /** The menu of the actions is open, or the bar is kept in view */
   actionsOpened: boolean;

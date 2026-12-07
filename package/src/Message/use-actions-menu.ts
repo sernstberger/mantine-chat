@@ -1,18 +1,15 @@
-import { useClickOutside, useLongPress, useMediaQuery } from '@mantine/hooks';
-import React, { useImperativeHandle, useState } from 'react';
-import type { MessageActionsDisplay } from './MessageAction';
+import { useClickOutside, useLongPress, useMediaQuery, useUncontrolled } from '@mantine/hooks';
+import type React from 'react';
 import type { MessageProps } from './Message.types';
-
-/** Opens and closes the actions of a message from code: the menu, or the bar that otherwise shows on hover */
-export interface MessageActionsHandle {
-  open: () => void;
-  close: () => void;
-  toggle: () => void;
-}
 
 interface Options extends Pick<
   MessageProps,
-  'message' | 'actionsDisplay' | 'actionsRef' | 'onLongPress'
+  | 'message'
+  | 'actionsDisplay'
+  | 'actionsOpened'
+  | 'defaultActionsOpened'
+  | 'onActionsOpenedChange'
+  | 'onLongPress'
 > {
   editing: boolean;
 }
@@ -24,12 +21,17 @@ interface Options extends Pick<
  * `onLongPress` takes the long press for the app instead
  */
 export function useActionsMenu(options: Options) {
-  const { message, actionsDisplay, actionsRef, editing, onLongPress } = options;
-  const [actionsOpened, setActionsOpened] = useState(false);
+  const { message, actionsDisplay, editing, onLongPress } = options;
+  const [actionsOpened, setActionsOpened] = useUncontrolled({
+    value: options.actionsOpened,
+    defaultValue: options.defaultActionsOpened,
+    finalValue: false,
+    onChange: options.onActionsOpenedChange,
+  });
   const touch = useMediaQuery('(hover: none)');
   const answer = message.role === 'assistant';
-  const auto: MessageActionsDisplay = touch && !answer ? 'menu' : 'bar';
-  const display = actionsDisplay === 'auto' ? auto : actionsDisplay!;
+  const auto = touch && !answer ? 'menu' : 'bar';
+  const display = actionsDisplay === 'bar' || actionsDisplay === 'menu' ? actionsDisplay : auto;
   const touchBar = Boolean(touch) && display === 'bar' && !answer;
   const opens = display === 'menu' || touchBar;
   const longPress = !editing && !message.deleted && Boolean(onLongPress || opens);
@@ -39,16 +41,11 @@ export function useActionsMenu(options: Options) {
     // No mouse events after the touch: the press they would make outside the menu closes it
     onFinish: (event) => event.preventDefault(),
   });
-  const outsideRef = useClickOutside<HTMLDivElement>(() => touchBar && setActionsOpened(false));
-
-  useImperativeHandle(
-    actionsRef,
-    () => ({
-      open: () => setActionsOpened(true),
-      close: () => setActionsOpened(false),
-      toggle: () => setActionsOpened((opened) => !opened),
-    }),
-    []
+  const outsideRef = useClickOutside<HTMLDivElement>(
+    () => setActionsOpened(false),
+    null,
+    undefined,
+    touchBar && actionsOpened
   );
 
   // A long touch brings the context menu of the browser as well: there it is kept away, and `onLongPress` alone answers
@@ -62,7 +59,7 @@ export function useActionsMenu(options: Options) {
   const pressProps = { ...press, ...((opens || touch) && { onContextMenu }) };
 
   return {
-    actionsDisplay: display,
+    actionsDisplay: display as 'bar' | 'menu',
     actionsOpened,
     setActionsOpened,
     longPress,

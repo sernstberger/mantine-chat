@@ -17,7 +17,6 @@ import type {
   MessageActionProps,
   MessageActionsDisplay,
 } from './MessageAction';
-import type { MessageActionsHandle } from './use-actions-menu';
 import type { MessageActions, MessageActionsFactory, MessageActionsProps } from './MessageActions';
 import type * as BuiltIn from './MessageBuiltInActions';
 import type {
@@ -171,7 +170,6 @@ export type {
   MessageReactionPickerProps,
   MessageReactionPickerFactory,
   MessageActionsDisplay,
-  MessageActionsHandle,
   MessageThreadProps,
   MessageThreadFactory,
 };
@@ -284,13 +282,19 @@ export interface MessageProps
   renderMenu?: (message: ChatMessage) => React.ReactNode;
 
   /** How the actions show: `'bar'` is the action bar, which where nothing hovers shows on a long press and while the message has focus; `'menu'` folds them into one "More actions" menu that a long press and the context menu of the message open as well; `'auto'` is the menu on touch screens, except under an assistant answer, and the bar elsewhere @default 'auto' */
-  actionsDisplay?: 'auto' | MessageActionsDisplay;
+  actionsDisplay?: MessageActionsDisplay;
 
   /** Called with the message on a long press, instead of opening the actions: for example to pick the message in a multi-select mode */
   onLongPress?: (message: ChatMessage) => void;
 
-  /** Assigns `open`, `close` and `toggle` of the actions, to show them from code: the menu, or the bar */
-  actionsRef?: React.Ref<MessageActionsHandle>;
+  /** Controlled state of the actions: the menu is open, or the bar is kept in view */
+  actionsOpened?: boolean;
+
+  /** Uncontrolled state of the actions at first @default false */
+  defaultActionsOpened?: boolean;
+
+  /** Called when the actions open and close: on a long press, the context menu, a press outside, and when the menu closes */
+  onActionsOpenedChange?: (opened: boolean) => void;
 
   /** Shows Copy in the action bar of a message with text @default true */
   withCopyButton?: boolean;

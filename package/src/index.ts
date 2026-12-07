@@ -68,7 +68,6 @@ export type {
   MessageDeleteScope,
   MessageToolVariant,
   MessageActionsDisplay,
-  MessageActionsHandle,
   MessageThreadProps,
   MessageThreadFactory,
 } from './Message/Message';
