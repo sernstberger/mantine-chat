@@ -130,7 +130,7 @@ const PARTS: Record<string, React.ComponentType<{ part: any }>> = {
 
 /** Default rendering of one part of a message */
 export function MessagePart({ part }: { part: ChatMessagePart }) {
-  // Data from a server can hold part types this version does not know
+  // A data part is for `renderPart`, and data from a server can hold types this version does not know
   const Part = PARTS[part.type];
   return Part ? <Part part={part} /> : null;
 }

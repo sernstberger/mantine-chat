@@ -104,8 +104,23 @@ export interface ChatReply {
   text: string;
 }
 
+/**
+ * A part of your own, for example quick replies, a rating or a card: `type` starts with `data-`
+ * and `renderPart` of `Message` renders it; it shows nothing without. Name yours with
+ * `ChatDataPart<'quick-replies', { options: string[] }>`
+ */
+export interface ChatDataPart<Name extends string = string, Data = unknown> {
+  type: `data-${Name}`;
+  data: Data;
+}
+
 /** One piece of a message; parts render in order */
-export type ChatMessagePart = ChatTextPart | ChatFilePart | ChatReasoningPart | ChatToolPart;
+export type ChatMessagePart =
+  | ChatTextPart
+  | ChatFilePart
+  | ChatReasoningPart
+  | ChatToolPart
+  | ChatDataPart;
 
 /** `'streaming'` while an answer is written, `'cancelled'` when the user stopped it, `'error'` when it was not delivered */
 export type ChatMessageStatus =
