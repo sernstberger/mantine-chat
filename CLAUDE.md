@@ -8,12 +8,16 @@ extension already does something, do it the same way (see the `mantine-lib-harne
 
 ## Scope
 
-Exactly four components and their types. Anything else needs Steve's go first.
+The four components and their types, plus the ten features Steve approved on 2026-12-07 (links,
+unread line, drafts, failed send, typing indicator, reactions, replies, message actions, markdown with
+code blocks, AI answer actions). Anything else needs Steve's go first.
 
 - `ConversationList`, `MessageList`, `Message` (`Message.Avatar`, `.Author`, `.Body`, `.Meta`), `Composer`
 - Types: `ChatMessage` (parts: text, file, reasoning, tool), `ChatConversation`, `ChatUser`
-- The app keeps its own state: no store, adapter, transport, provider or markdown engine
-- Left out on purpose: reactions, action menus, threads, an inbox shell, windowing, typing indicators
+- The app keeps its own state: no store, adapter, transport or provider
+- Use Mantine's own packages for these: `@mantine/emoji` (picker), `@mantine/code-highlight` (code
+  blocks), `Typography` (markdown output), `Mentions`, `Dropzone`
+- Still left out: threads and a thread panel, an inbox shell, windowing, mention and slash pickers
 - Docs: one page per component, and two demos (`docs/demos/Messenger`, `docs/demos/Assistant`)
   that Storybook shows as `Apps/*` and the e2e specs drive
 - Keep it small: a component's source stays under about 400 lines
