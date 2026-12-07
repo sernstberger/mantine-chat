@@ -534,6 +534,8 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(toast(page, 'Shared to #general')).toBeVisible();
     await expect(share).toHaveCount(0);
     await expectNoAxeViolations(page, 'the toast');
+    // It fades out after a few seconds: its text is not judged halfway
+    await expect(toast(page, 'Shared to #general')).toHaveCount(0);
 
     await row.hover();
     await row.getByRole('button', { name: 'Reply in thread' }).click();
