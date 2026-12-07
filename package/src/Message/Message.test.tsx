@@ -169,6 +169,20 @@ describe('Message', () => {
     expect(container.querySelector('.mantine-Message-body')).toHaveTextContent(/^Hi$/);
   });
 
+  it('isolates text and reasoning, so their direction comes from what was written and not from the page', () => {
+    render(
+      <Message
+        {...defaultProps}
+        message={withParts(
+          { type: 'reasoning', text: 'فكر', state: 'streaming' },
+          { type: 'text', text: 'مرحبا' }
+        )}
+      />
+    );
+    expect(screen.getByText('مرحبا').tagName).toBe('BDI');
+    expect(screen.getByText('فكر').tagName).toBe('BDI');
+  });
+
   it('renders a part with renderPart, and keeps the default when it returns undefined', () => {
     render(
       <Message

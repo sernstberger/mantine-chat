@@ -36,7 +36,7 @@ export function MessagePart({ part }: { part: ChatMessagePart }) {
   if (part.type === 'text') {
     return (
       <Text component="div" inherit unstyled={unstyled} {...getStyles('text')}>
-        {part.text}
+        <bdi>{part.text}</bdi>
       </Text>
     );
   }
@@ -61,7 +61,9 @@ export function MessagePart({ part }: { part: ChatMessagePart }) {
         <summary {...getStyles('reasoningLabel', { focusable: true })}>
           {streaming ? labels.reasoningStreaming : labels.reasoning}
         </summary>
-        <div {...getStyles('reasoningText')}>{part.text}</div>
+        <div {...getStyles('reasoningText')}>
+          <bdi>{part.text}</bdi>
+        </div>
       </details>
     );
   }
