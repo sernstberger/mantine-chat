@@ -62,11 +62,11 @@ describe('Message thread summary', () => {
     expect(summary(container)).toHaveTextContent(/^2 replies$/);
   });
 
-  it('is a button that calls onOpenThread with the message', async () => {
-    const onOpenThread = jest.fn();
-    render(<Message {...props} onOpenThread={onOpenThread} />);
+  it('is a button that calls onThreadOpen with the message', async () => {
+    const onThreadOpen = jest.fn();
+    render(<Message {...props} onThreadOpen={onThreadOpen} />);
     await userEvent.click(screen.getByRole('button', { name: '12 replies Last reply Nov 4' }));
-    expect(onOpenThread).toHaveBeenCalledWith(message);
+    expect(onThreadOpen).toHaveBeenCalledWith(message);
   });
 
   it('takes its words from labels and the day from the locale', () => {

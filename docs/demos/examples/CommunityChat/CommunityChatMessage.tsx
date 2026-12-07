@@ -57,7 +57,7 @@ export function CommunityChatMessage(props: CommunityChatMessageProps) {
       onReply={inThread ? undefined : actions.reply}
       onEdit={actions.edit}
       onDelete={actions.remove}
-      onOpenThread={inThread ? undefined : actions.openThread}
+      onThreadOpen={inThread ? undefined : actions.openThread}
       onQuoteClick={onQuoteClick}
       renderPart={renderEmbed}
       renderMenu={() => (

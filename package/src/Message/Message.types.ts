@@ -258,7 +258,7 @@ export interface MessageProps
   onQuoteClick?: (messageId: string) => void;
 
   /** Called with the message when its thread summary is pressed; open the thread there */
-  onOpenThread?: (message: ChatMessage) => void;
+  onThreadOpen?: (message: ChatMessage) => void;
 
   /** Called with the message when the user presses Reply in the action bar; set `replyTo` of `Composer` here */
   onReply?: (message: ChatMessage) => void;

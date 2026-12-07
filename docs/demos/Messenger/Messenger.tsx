@@ -212,7 +212,7 @@ export function Messenger({ headerSection }: MessengerProps) {
         onReact={({ id, reactions }, emoji) =>
           updateMessage(conversationId!, id, { reactions: toggleReaction(reactions, emoji, me) })
         }
-        onOpenThread={({ id }) => setThreadId(id)}
+        onThreadOpen={({ id }) => setThreadId(id)}
         onReply={(item) => setDraft({ replyTo: replyTo(item) })}
         onEdit={(item, text) => updateMessage(conversationId!, item.id, editText(item, text))}
         // A deleted message stays in the thread as a note

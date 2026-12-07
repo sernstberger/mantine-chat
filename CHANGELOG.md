@@ -21,6 +21,8 @@
 - `Message.Link` and `Message.ReactionPicker` are factories that pass other props to their element
 - The action bar is a toolbar named by the new `labels.actions`: the arrow keys, Home and End move between its buttons
 - `DEFAULT_MESSAGE_LABELS` is exported
+- `onOpenThread` is `onThreadOpen`
+- ©, ™, ® and other characters shown as text by default are no longer large emoji unless U+FE0F follows them
 - `quickReactions` with the same emoji twice shows it once; a `timeZone` the runtime does not know falls back to its own instead of throwing
 
 `Composer`, `MessageList` and `ConversationList` changes, with what to write instead:

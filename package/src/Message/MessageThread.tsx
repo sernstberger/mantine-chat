@@ -32,7 +32,7 @@ export type MessageThreadFactory = Factory<{
   compound: true;
 }>;
 
-/** Summary of the thread under the message: who replied last, how many replies and when the last one came. A button when `onOpenThread` is set */
+/** Summary of the thread under the message: who replied last, how many replies and when the last one came. A button when `onThreadOpen` is set */
 export const MessageThread = factory<MessageThreadFactory>((_props) => {
   const { classNames, className, style, styles, vars, ...others } = useProps(
     'MessageThread',
@@ -40,7 +40,7 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
     _props
   );
   const ctx = useMessageContext();
-  const { message, getStyles, unstyled, labels, onOpenThread } = ctx;
+  const { message, getStyles, unstyled, labels, onThreadOpen } = ctx;
   const { thread } = message;
 
   if (!thread || thread.count === 0) {
@@ -52,10 +52,10 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
   const root = {
     id: ctx.ids.thread,
     'data-unread': Boolean(thread.unread) || undefined,
-    ...(onOpenThread && {
+    ...(onThreadOpen && {
       component: UnstyledButton,
       unstyled,
-      onClick: () => onOpenThread(message),
+      onClick: () => onThreadOpen(message),
     }),
   };
 

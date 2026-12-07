@@ -30,7 +30,7 @@ function Demo() {
 
   return (
     <Stack>
-      <Message message={message} own={false} onOpenThread={() => setOpened(true)} />
+      <Message message={message} own={false} onThreadOpen={() => setOpened(true)} />
       <Text size="sm">{opened ? 'Your app opens the thread here.' : 'Press the summary.'}</Text>
     </Stack>
   );
@@ -48,7 +48,7 @@ function ThreadDemo() {
         message={{ ...poll, thread: threadSummary(threadReplies[poll.id]) }}
         own={false}
         timeZone={DEMO_TIME_ZONE}
-        onOpenThread={() => setOpened(true)}
+        onThreadOpen={() => setOpened(true)}
       />
       <Text size="sm">{opened ? 'Your app opens the thread here.' : 'Press the summary.'}</Text>
     </Stack>
