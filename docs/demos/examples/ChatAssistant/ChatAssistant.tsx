@@ -11,6 +11,7 @@ import {
   Modal,
   Stack,
   Text,
+  ThemeIcon,
   Title,
   Tooltip,
   VisuallyHidden,
@@ -28,6 +29,7 @@ import {
   createReactMarkdownAdapter,
   MarkdownAdapterProvider,
   MessageList,
+  type MessageListItemContext,
 } from 'mantine-chat';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
@@ -147,17 +149,16 @@ function App({ headerSection }: ChatAssistantProps) {
   }, []);
 
   const sourcesId = sources?.id;
-  const lastId = messages.at(-1)?.id;
   // Stable while nothing but the messages changes, so only the message that streams renders again
   const renderMessage = useCallback(
-    (message: AssistantView) => {
+    (message: AssistantView, { next }: MessageListItemContext<AssistantView>) => {
       const Part = message.role === 'user' ? Prompt : Answer;
       return (
         <Part
           message={message}
           chats={chats}
           model={model.id}
-          last={message.id === lastId}
+          last={!next}
           reader={reader}
           sourcesId={sourcesId}
           onOpenSources={toggleSources}
@@ -167,7 +168,7 @@ function App({ headerSection }: ChatAssistantProps) {
     },
     // The actions of `chats` and `reader` are stable; only what a message shows is listed
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [chats.streaming, model.id, lastId, reader.supported, reader.readingId, sourcesId]
+    [chats.streaming, model.id, reader.supported, reader.readingId, sourcesId]
   );
 
   const composer = (
@@ -206,7 +207,7 @@ function App({ headerSection }: ChatAssistantProps) {
       padding={0}
     >
       <AppShell.Header className={classes.header} withBorder={false}>
-        <Group h="100%" px="sm" gap="xs" wrap="nowrap">
+        <Group h="100%" px="sm" gap={4} wrap="nowrap">
           {!sidebarOpened && (
             <>
               <Tooltip label={TEXT.openSidebar}>
@@ -286,15 +287,30 @@ function App({ headerSection }: ChatAssistantProps) {
             </Menu.Dropdown>
           </Menu>
           {temporary && (
-            <Badge
-              variant="default"
-              size="lg"
-              tt="none"
-              fw={500}
-              leftSection={<IconMessageCircleOff size={14} />}
-            >
-              {TEXT.temporary}
-            </Badge>
+            <>
+              <Badge
+                variant="default"
+                size="lg"
+                tt="none"
+                fw={500}
+                visibleFrom="sm"
+                leftSection={<IconMessageCircleOff size={14} />}
+              >
+                {TEXT.temporary}
+              </Badge>
+              {/* No room for the words beside the model on a phone */}
+              <Tooltip label={TEXT.temporary}>
+                <ThemeIcon
+                  variant="default"
+                  radius="xl"
+                  hiddenFrom="sm"
+                  role="img"
+                  aria-label={TEXT.temporary}
+                >
+                  <IconMessageCircleOff size={14} />
+                </ThemeIcon>
+              </Tooltip>
+            </>
           )}
           <Box flex={1} />
           {headerSection}

@@ -55,6 +55,7 @@
 }
 
 .model {
+  min-width: rem(80px);
   padding-inline: var(--mantine-spacing-xs);
   font-size: var(--mantine-font-size-lg);
   font-weight: 500;

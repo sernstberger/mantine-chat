@@ -90,7 +90,9 @@ test('an answer searches the web, streams with a dot at its end and cites its so
   await citation.first().focus();
   await page.keyboard.press('Enter');
   const panel = page.getByRole('complementary', { name: 'Sources' });
-  await expect(panel.getByRole('link', { name: 'Low-light plants, tested for a year' })).toBeVisible();
+  await expect(
+    panel.getByRole('link', { name: 'Low-light plants, tested for a year' })
+  ).toBeVisible();
   const close = panel.getByRole('button', { name: 'Close sources' });
   await expect(close).toBeFocused();
   const sources = feed(page).getByRole('button', { name: 'Sources', exact: true });
@@ -124,7 +126,10 @@ test('the actions of an answer: thumbs, read aloud, try again with another model
   await page.addInitScript(() => {
     const spoken: string[] = [];
     Object.defineProperty(window, 'speechSynthesis', {
-      value: { speak: (utterance: SpeechSynthesisUtterance) => spoken.push(utterance.text), cancel: () => {} },
+      value: {
+        speak: (utterance: SpeechSynthesisUtterance) => spoken.push(utterance.text),
+        cancel: () => {},
+      },
     });
     Object.assign(window, { spoken });
   });
@@ -296,7 +301,9 @@ test('files from the "+" menu are attached as chips and sent with the prompt', a
   await page.getByRole('button', { name: 'Add files and tools' }).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('menuitem', { name: 'Add photos and files' }).click();
-  await (await chooser).setFiles({
+  await (
+    await chooser
+  ).setFiles({
     name: 'notes.txt',
     mimeType: 'text/plain',
     buffer: Buffer.from('notes'),
@@ -455,7 +462,9 @@ for (const theme of THEMES) {
       await expectNoViolations(page, 'the share dialog');
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toHaveCount(0);
-      await sidebar(page).getByRole('button', { name: /Riley Moreno/ }).click();
+      await sidebar(page)
+        .getByRole('button', { name: /Riley Moreno/ })
+        .click();
       await menuShown();
       await expectNoViolations(page, 'the account menu');
       await menuClosed();
