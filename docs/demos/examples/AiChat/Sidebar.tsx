@@ -31,6 +31,7 @@ interface SidebarProps {
   /** Opens a chat, or a new one with `null` */
   onOpen: (id: string | null) => void;
   onClose: () => void;
+  closeRef: React.Ref<HTMLButtonElement>;
 }
 
 interface Dialog {
@@ -39,7 +40,7 @@ interface Dialog {
 }
 
 /** "New chat" and the history by day, with Rename and Delete in the menu of each row */
-export function Sidebar({ chats, onOpen, onClose }: SidebarProps) {
+export function Sidebar({ chats, onOpen, onClose, closeRef }: SidebarProps) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const close = () => setDialog(null);
 
@@ -60,6 +61,7 @@ export function Sidebar({ chats, onOpen, onClose }: SidebarProps) {
           <Text className={classes.brand}>{TEXT.assistant}</Text>
           <Tooltip label={TEXT.closeSidebar}>
             <ActionIcon
+              ref={closeRef}
               variant="subtle"
               color="gray"
               size="lg"

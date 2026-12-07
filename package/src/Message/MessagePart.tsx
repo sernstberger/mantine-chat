@@ -6,6 +6,7 @@ import { IconTooltip } from '../utils/IconTooltip';
 import { splitLinks } from '../utils/links';
 import { useMarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
 import { mediaKind } from '../utils/media';
+import { isUnfinished } from '../utils/message';
 import { useMessageContext } from './Message.context';
 import type { MessageLabels } from './Message.labels';
 import { MessageLink } from './MessageLink';
@@ -46,7 +47,7 @@ function TextPart({ part }: PartProps<'text'>) {
       <MessageMarkdown
         text={part.text}
         adapter={adapter}
-        streaming={message.status === 'streaming' && part === message.parts.at(-1)}
+        streaming={isUnfinished(message) && part === message.parts.at(-1)}
       />
     );
   }

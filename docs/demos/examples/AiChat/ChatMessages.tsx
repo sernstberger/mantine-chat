@@ -79,7 +79,7 @@ export function Prompt(props: ChatMessageProps) {
       onEdit={(_, text) => chats.edit(message, text)}
     >
       <Message.Body />
-      <Message.Actions>
+      <Message.Actions mod={{ pinned: message.versions > 1 }}>
         <Versions {...props} />
         <Message.EditAction disabled={chats.streaming} />
         <Message.CopyAction />

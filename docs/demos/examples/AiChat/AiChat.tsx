@@ -43,7 +43,10 @@ function App({ headerSection }: AiChatProps) {
   const [model, setModel] = useState(MODELS[1]);
   const input = useRef<HTMLTextAreaElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const closeArtifact = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const openSidebar = useRef<HTMLButtonElement>(null);
+  const closeSidebar = useRef<HTMLButtonElement>(null);
+  const sidebarMoved = useRef(false);
   /** Counts the times the prompt box is asked to take focus: it is another element once the first prompt is sent */
   const [focusRequest, setFocusRequest] = useState(0);
   const empty = messages.length === 0;
@@ -55,20 +58,30 @@ function App({ headerSection }: AiChatProps) {
   }, [focusRequest]);
 
   useEffect(() => {
-    closeArtifact.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    panel.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
   }, [artifact]);
 
-  const toggleSidebar = () =>
+  // The button that opens the sidebar and the one that closes it take each other's place: focus follows
+  useEffect(() => {
+    if (sidebarMoved.current) {
+      sidebarMoved.current = false;
+      (sidebarOpened ? closeSidebar : openSidebar).current?.focus();
+    }
+  }, [sidebarOpened]);
+
+  const toggleSidebar = () => {
+    sidebarMoved.current = true;
     setSidebar((current) =>
       mobile ? { ...current, mobile: !current.mobile } : { ...current, desktop: !current.desktop }
     );
+  };
 
   const open = (id: string | null) => {
     chats.open(id);
     setArtifact(null);
     setSidebar((current) => ({ ...current, mobile: false }));
 
-    if (id === null) {
+    if (id === null || mobile) {
       setFocusRequest((count) => count + 1);
     }
   };
@@ -132,7 +145,7 @@ function App({ headerSection }: AiChatProps) {
         collapsed: { desktop: !sidebar.desktop, mobile: !sidebar.mobile },
       }}
       aside={{
-        width: { md: 440, lg: 560 },
+        width: { md: 400, lg: 480, xl: 600 },
         breakpoint: 'md',
         collapsed: { desktop: !artifact, mobile: !artifact },
       }}
@@ -144,6 +157,7 @@ function App({ headerSection }: AiChatProps) {
             <>
               <Tooltip label={TEXT.openSidebar}>
                 <ActionIcon
+                  ref={openSidebar}
                   variant="subtle"
                   color="gray"
                   size="lg"
@@ -180,7 +194,7 @@ function App({ headerSection }: AiChatProps) {
         aria-label={TEXT.chats}
         inert={!sidebarOpened}
       >
-        <Sidebar chats={chats} onOpen={open} onClose={toggleSidebar} />
+        <Sidebar chats={chats} onOpen={open} onClose={toggleSidebar} closeRef={closeSidebar} />
       </AppShell.Navbar>
 
       <AppShell.Main className={classes.main}>
@@ -222,7 +236,7 @@ function App({ headerSection }: AiChatProps) {
       </AppShell.Main>
 
       <AppShell.Aside
-        ref={closeArtifact}
+        ref={panel}
         className={classes.aside}
         aria-label={artifact?.title}
         inert={!artifact}

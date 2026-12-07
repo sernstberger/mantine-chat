@@ -96,7 +96,7 @@ describe('Message with a markdown adapter', () => {
     expect(parsed).toEqual(['One **done\n\n', 'Some **bold**']);
 
     parsed.length = 0;
-    rerender(markdown({ message: answer('One **done\n\nSome **bold', { status: 'cancelled' }) }));
+    rerender(markdown({ message: answer('One **done\n\nSome **bold', { status: 'sent' }) }));
     expect(parsed).toEqual(['One **done\n\n', 'Some **bold']);
 
     parsed.length = 0;
@@ -112,6 +112,19 @@ describe('Message with a markdown adapter', () => {
       })
     );
     expect(parsed).toEqual(['Before **the tool']);
+  });
+
+  it.each(['cancelled', 'error'] as const)(
+    'keeps open markdown completed in an answer that broke off with the status %s',
+    (status) => {
+      render(markdown({ message: answer('Some **bold', { status }) }));
+      expect(parsed).toEqual(['Some **bold**']);
+    }
+  );
+
+  it('leaves the text of a message a person sent as it is when it was not delivered', () => {
+    render(markdown({ message: answer('2 ** 3', { role: 'user', status: 'error' }) }));
+    expect(parsed).toEqual(['2 ** 3']);
   });
 
   it('opens links in a new tab without the opener, underlined, as plain text links are', () => {

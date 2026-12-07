@@ -73,7 +73,7 @@ interface MessageMarkdownProps {
   text: string;
   adapter: MarkdownAdapter;
 
-  /** The text is still being written: markdown that is open at its end is completed */
+  /** The text is still being written, or broke off: markdown that is open at its end is completed */
   streaming: boolean;
 }
 

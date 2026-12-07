@@ -17,6 +17,12 @@ export function isFailedAnswer({ role, status }: ChatMessage): boolean {
   return role === 'assistant' && status === 'error';
 }
 
+/** A message whose text can end in the middle of markdown: an answer that is being written, or one that was stopped or failed on the way */
+export function isUnfinished({ role, status }: ChatMessage): boolean {
+  const brokeOff = role === 'assistant' && (status === 'cancelled' || status === 'error');
+  return status === 'streaming' || brokeOff;
+}
+
 /** An assistant answer that is done, stopped included: Regenerate asks for a new one */
 export function canRegenerate({ role, status }: ChatMessage): boolean {
   return role === 'assistant' && status !== 'streaming' && status !== 'error';
