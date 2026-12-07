@@ -1,0 +1,102 @@
+import type { FileRejection } from '@mantine/dropzone';
+import { useUncontrolled } from '@mantine/hooks';
+import { useRef, useState } from 'react';
+import { validateFiles } from '../utils/files';
+import { formatBytes } from '../utils/format';
+import type { ComposerProps } from './Composer';
+import type { ComposerLabels } from './Composer.labels';
+
+type Options = Pick<
+  ComposerProps,
+  | 'value'
+  | 'defaultValue'
+  | 'onChange'
+  | 'files'
+  | 'defaultFiles'
+  | 'onFilesChange'
+  | 'onSend'
+  | 'onStop'
+  | 'onReject'
+  | 'accept'
+  | 'maxSize'
+  | 'maxFiles'
+  | 'locale'
+  | 'disabled'
+  | 'streaming'
+> & { labels: ComposerLabels };
+
+/** One line per kind of rejection: why files were not attached */
+function rejectionErrors(rejections: FileRejection[], options: Options) {
+  const { labels, maxSize, maxFiles, locale } = options;
+  const messages: Record<string, (name: string) => string> = {
+    'file-invalid-type': labels.rejectType,
+    'file-too-large': (name) => labels.rejectSize(name, formatBytes(maxSize!, locale)),
+    'too-many-files': () => labels.rejectCount(maxFiles!),
+  };
+
+  return [...new Set(rejections.map(({ file, errors: [{ code }] }) => messages[code](file.name)))];
+}
+
+/** Text, attached files and their errors of a `Composer`, and what its buttons do */
+export function useComposer(options: Options) {
+  const { value, defaultValue, onChange, onSend, onStop, onReject, disabled, streaming } = options;
+  const [text, setText] = useUncontrolled({ value, defaultValue, finalValue: '', onChange });
+  const [files, setFiles] = useUncontrolled<File[]>({
+    value: options.files,
+    defaultValue: options.defaultFiles,
+    finalValue: [],
+    onChange: options.onFilesChange,
+  });
+  const [rejections, setRejections] = useState<FileRejection[]>([]);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const canSend = !disabled && !streaming && (text.trim().length > 0 || files.length > 0);
+
+  // Each action would leave focus on a button that goes away or is disabled; keep it in the box
+  const focusInput = () => inputRef.current!.focus();
+
+  const addFiles = (added: File[]) => {
+    const result = validateFiles(added, options, files.length);
+    setFiles([...files, ...result.accepted]);
+    setRejections(result.rejections);
+
+    if (result.rejections.length > 0) {
+      onReject?.(result.rejections);
+    }
+
+    focusInput();
+  };
+
+  const removeFile = (index: number) => {
+    setFiles(files.filter((_, item) => item !== index));
+    setRejections([]);
+    focusInput();
+  };
+
+  const send = () => {
+    if (canSend) {
+      onSend?.({ text: text.trim(), files });
+      setText('');
+      setFiles([]);
+      setRejections([]);
+      focusInput();
+    }
+  };
+
+  const stop = () => {
+    onStop?.();
+    focusInput();
+  };
+
+  return {
+    text,
+    setText,
+    files,
+    errors: rejectionErrors(rejections, options),
+    inputRef,
+    canSend,
+    addFiles,
+    removeFile,
+    send,
+    stop,
+  };
+}

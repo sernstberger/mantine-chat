@@ -30,6 +30,7 @@ export type ConversationListStylesNames =
   | 'title'
   | 'time'
   | 'preview'
+  | 'draft'
   | 'muted'
   | 'unread'
   | 'empty';
@@ -43,6 +44,9 @@ export interface ConversationListLabels {
 
   /** Read by screen readers for a muted conversation */
   muted: string;
+
+  /** Before the unsent text of a conversation with a `draft` */
+  draft: string;
 
   /** Shown when `conversations` is empty */
   empty: string;
@@ -109,6 +113,7 @@ const defaultLabels: ConversationListLabels = {
   list: 'Conversations',
   unread: (count) => `${count} unread`,
   muted: 'Muted',
+  draft: 'Draft:',
   empty: 'No conversations',
   presence: {},
 };

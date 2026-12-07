@@ -385,3 +385,27 @@ test('a line marks the first unread message of a conversation', async ({ page })
   await page.getByRole('button', { name: /Maya Chen/ }).click();
   await expect(line).toBeHidden();
 });
+
+test('keeps the unsent text of each conversation and shows it in its row', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const composer = page.getByRole('textbox', { name: 'Message' });
+  const maya = page.getByRole('button', { name: /Maya Chen/ });
+  await composer.fill('Running five minutes late');
+  await expect(maya).not.toContainText('Draft:');
+
+  await page.getByRole('button', { name: /Sam Rivera/ }).click();
+  await expect(composer).toHaveValue('');
+  await expect(maya).toContainText('Draft: Running five minutes late');
+  await composer.fill('Thanks again');
+
+  await maya.click();
+  await expect(composer).toHaveValue('Running five minutes late');
+  await expect(maya).not.toContainText('Draft:');
+  await expect(page.getByRole('button', { name: /Sam Rivera/ })).toContainText(
+    'Draft: Thanks again'
+  );
+  await composer.press('Enter');
+  await expect(composer).toHaveValue('');
+  await page.getByRole('button', { name: /Sam Rivera/ }).click();
+  await expect(maya).toContainText('You: Running five minutes late');
+});

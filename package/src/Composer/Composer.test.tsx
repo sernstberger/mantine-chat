@@ -284,6 +284,31 @@ describe('Composer', () => {
       expect(onSend).toHaveBeenCalledWith({ text: 'Here', files: [png, pdf] });
     });
 
+    it('controls the attached files with files and onFilesChange, and starts with defaultFiles', async () => {
+      function Controlled() {
+        const [files, setFiles] = useState([png]);
+        return (
+          <>
+            <Composer withAttachments files={files} onFilesChange={setFiles} />
+            <output>{files.map((item) => item.name).join(',')}</output>
+          </>
+        );
+      }
+
+      const { unmount } = render(<Controlled />);
+      expect(chips()).toHaveLength(1);
+      paste(pdf);
+      expect(screen.getByRole('status')).toHaveTextContent('photo.png,plan.pdf');
+      await userEvent.click(screen.getByRole('button', { name: 'Remove photo.png' }));
+      expect(screen.getByRole('status')).toHaveTextContent('plan.pdf');
+      await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      unmount();
+
+      render(<Composer withAttachments defaultFiles={[pdf]} />);
+      expect(chips().map((chip) => chip.textContent)).toEqual(['plan.pdf4 bytes']);
+    });
+
     it('attaches pasted files and leaves pasted text alone', () => {
       const onPaste = jest.fn();
       render(<Composer withAttachments textareaProps={{ onPaste }} />);

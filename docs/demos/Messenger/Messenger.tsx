@@ -68,6 +68,8 @@ export function Messenger({ headerSection }: MessengerProps) {
   const [read, setRead] = useState([active]);
   // `id` of the first message that was unread when the conversation was opened
   const [unreadFrom, setUnreadFrom] = useState<string>();
+  // Unsent text and files of each conversation, kept while another one is open
+  const [drafts, setDrafts] = useState<Record<string, { text: string; files: File[] }>>({});
   const input = useRef<HTMLTextAreaElement>(null);
   // The row of each conversation follows its last message
   const list = conversations.map((item) => {
@@ -81,8 +83,10 @@ export function Messenger({ headerSection }: MessengerProps) {
         : item.participants
           ? `${last.author?.name.split(' ')[0]}: `
           : '';
+    const unsent = item.id === active && !to ? undefined : drafts[item.id];
     return {
       ...item,
+      draft: unsent?.text || unsent?.files[0]?.name,
       preview: `${sender}${body}`,
       lastMessageAt: last.createdAt,
       unreadCount: read.includes(item.id) ? 0 : item.unreadCount,
@@ -100,6 +104,13 @@ export function Messenger({ headerSection }: MessengerProps) {
         );
   const conversation = to ? existing : list.find((item) => item.id === active)!;
   const messages = conversation ? threads[conversation.id] : [];
+  const draftId = conversation?.id ?? DRAFT;
+  const draft = drafts[draftId] ?? { text: '', files: [] };
+  const setDraft = (change: Partial<typeof draft>) =>
+    setDrafts((current) => ({
+      ...current,
+      [draftId]: { ...(current[draftId] ?? { text: '', files: [] }), ...change },
+    }));
   const people = conversation?.participants?.map((person) => person.name).join(', ');
   const firstNames = recipients.map((person) => person.name.split(' ')[0]).join(', ');
   const shown = list.filter((item) =>
@@ -310,6 +321,10 @@ export function Messenger({ headerSection }: MessengerProps) {
 
         <div className={classes.composer}>
           <Composer
+            value={draft.text}
+            onChange={(text) => setDraft({ text })}
+            files={draft.files}
+            onFilesChange={(files) => setDraft({ files })}
             onSend={send}
             inputRef={input}
             disabled={to?.length === 0}

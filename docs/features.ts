@@ -121,7 +121,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Draft marker',
         'A row shows "Draft" and the unsent text instead of the last message.',
-        'none',
+        'built',
         'no',
         'no',
         'small'
@@ -544,7 +544,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Drafts',
         'Unsent text is kept for each conversation and comes back when it is opened again.',
-        'none',
+        'built',
         'no',
         'no',
         'small'

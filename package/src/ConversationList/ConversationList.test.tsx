@@ -101,6 +101,31 @@ describe('ConversationList', () => {
     expect(row(/Launch crew/)).toHaveAccessibleName('Launch crew');
   });
 
+  it('shows the draft of a conversation instead of its preview, marked with a word', () => {
+    const { container, rerender } = render(
+      <ConversationList
+        conversations={[
+          { id: 'maya', title: 'Maya Chen', preview: 'See you at 10', draft: 'Running late' },
+          { id: 'omar', title: 'Omar Haddad', preview: 'Thanks!', draft: '' },
+        ]}
+      />
+    );
+    expect(row(/Maya Chen/)).toHaveTextContent('Draft: Running late');
+    expect(row(/Maya Chen/)).not.toHaveTextContent('See you at 10');
+    expect(row(/Maya Chen/)).toHaveAttribute('data-draft', 'true');
+    expect(container.querySelector('.mantine-ConversationList-draft')).toHaveTextContent('Draft:');
+    expect(row(/Omar Haddad/)).toHaveTextContent('Thanks!');
+    expect(row(/Omar Haddad/)).not.toHaveAttribute('data-draft');
+
+    rerender(
+      <ConversationList
+        conversations={[{ id: 'maya', title: 'Maya Chen', draft: 'Bin spät dran' }]}
+        labels={{ draft: 'Entwurf:' }}
+      />
+    );
+    expect(row(/Maya Chen/)).toHaveTextContent('Entwurf: Bin spät dran');
+  });
+
   it('shows the presence of a conversation on its avatar and reads it in words', () => {
     const { container } = render(
       <ConversationList

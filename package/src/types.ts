@@ -87,6 +87,9 @@ export interface ChatConversation {
 
   /** One line of the last message */
   preview?: string;
+
+  /** Text the current user wrote and has not sent; shown instead of `preview`, after the word "Draft:" */
+  draft?: string;
   lastMessageAt?: ChatDate;
   unreadCount?: number;
   muted?: boolean;

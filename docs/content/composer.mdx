@@ -12,6 +12,24 @@ While `streaming` is set the send button becomes a Stop button that calls `onSto
 
 <Demo data={demos.composer} />
 
+## Drafts
+
+To keep unsent text with each conversation, control the text with `value` and `onChange` and the
+attached files with `files` and `onFilesChange`, and store both under the `id` of the open
+conversation. Sending calls `onChange('')` and `onFilesChange([])`, so the draft empties itself.
+Set `draft` on the conversation to show it in its `ConversationList` row, as the
+[Messenger demo](/demos/messenger) does:
+
+```tsx
+const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+<Composer
+  value={drafts[conversationId] ?? ''}
+  onChange={(text) => setDrafts((current) => ({ ...current, [conversationId]: text }))}
+  onSend={send}
+/>
+```
+
 ## Attachments
 
 Set `withAttachments` to add an attach button that opens the file picker. Files pasted into the

@@ -12,11 +12,12 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     search: 'Wrapper of `searchSection`',
     list: 'Group that holds the rows',
     item: 'Button for one conversation',
-    avatar: 'Conversation avatar; the `Avatar.Group` of a group',
+    avatar: 'Conversation avatar: a `Persona`, or the `Avatar.Group` of a group',
     body: 'Grid holding the title, time, preview, muted icon and unread count',
     title: 'Conversation title',
     time: 'Time of the last message',
-    preview: 'One line of the last message',
+    preview: 'One line of the last message, or the draft',
+    draft: 'The word "Draft:" before the unsent text',
     muted: 'Icon of a muted conversation',
     unread: 'Unread count badge',
     empty: 'Shown when there are no conversations',
@@ -33,6 +34,7 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     { modifier: 'data-group', selector: 'item', condition: 'The row shows a group avatar' },
     { modifier: 'data-unread', selector: 'item', condition: '`unreadCount` is above 0' },
     { modifier: 'data-muted', selector: 'item', condition: 'The conversation is muted' },
+    { modifier: 'data-draft', selector: 'item', condition: 'The conversation has a `draft`' },
   ],
 };
 

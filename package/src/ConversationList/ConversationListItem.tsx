@@ -84,6 +84,7 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
 /** One row of `ConversationList` */
 export function ConversationListItem(props: ConversationListItemProps) {
   const { conversation, active, tabStop, onSelect, getStyles, unstyled, color, labels } = props;
+  const { draft } = conversation;
   const unread = conversation.unreadCount ?? 0;
   const time =
     conversation.lastMessageAt !== undefined && formatShort(conversation.lastMessageAt, props);
@@ -93,7 +94,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
     <UnstyledButton
       aria-current={active ? 'true' : undefined}
       tabIndex={tabStop ? 0 : -1}
-      mod={{ active, group, unread: unread > 0, muted: conversation.muted }}
+      mod={{ active, group, unread: unread > 0, muted: conversation.muted, draft: !!draft }}
       unstyled={unstyled}
       onClick={() => onSelect(conversation.id)}
       onKeyDown={createScopedKeydownHandler({
@@ -112,7 +113,8 @@ export function ConversationListItem(props: ConversationListItemProps) {
         </Text>
         {time && <span {...getStyles('time')}>{time}</span>}
         <Text component="span" truncate unstyled={unstyled} {...getStyles('preview')}>
-          {conversation.preview}
+          {draft && <span {...getStyles('draft')}>{labels.draft} </span>}
+          {draft || conversation.preview}
         </Text>
         {conversation.muted && (
           <span {...getStyles('muted')}>
