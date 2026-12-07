@@ -432,7 +432,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Reaction chips',
         'Emoji under a message, each with a count.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
@@ -440,15 +440,15 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Toggle a reaction',
         'Click a chip to add or remove your own reaction. Yours are marked.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
       ),
       feature(
         'React action',
-        'A button on a message that opens the emoji picker of your app.',
-        'none',
+        'A button on a message that opens the quick reactions and the emoji picker of @mantine/emoji.',
+        'built',
         'no',
         'yes',
         'small'
@@ -456,7 +456,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Quick reactions',
         'A short row of common emoji to pick from without a full picker.',
-        'none',
+        'built',
         'no',
         'no',
         'small'
@@ -464,7 +464,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Who reacted',
         'Hover or focus a chip to see the names of the people behind it.',
-        'none',
+        'built',
         'no',
         'no',
         'small'

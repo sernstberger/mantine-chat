@@ -473,3 +473,36 @@ test('shows who is typing before their reply arrives, and counts a reply to a cl
   await maya.click();
   await expect(page.getByRole('separator', { name: 'New messages' })).toBeVisible();
 });
+
+test('reacts to a message with a quick reaction, the emoji picker and the keyboard', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const reacted = page.locator('[data-message-id]', { hasText: 'Perfect, see you at 10' });
+  const thumb = reacted.getByRole('button', { name: /^👍/ });
+  await expect(thumb).toHaveAccessibleName('👍 1: You');
+  await expect(thumb).toHaveAttribute('aria-pressed', 'true');
+  await thumb.click();
+  await expect(thumb).toBeHidden();
+
+  const target = page.locator('[data-message-id]', { hasText: 'Morning! Here is the updated' });
+  await target.hover();
+  await target.getByRole('button', { name: 'Add reaction' }).click();
+  await page.getByRole('button', { name: '❤️' }).click();
+  const heart = target.getByRole('button', { name: '❤️ 1: You' });
+  await expect(heart).toHaveAttribute('aria-pressed', 'true');
+  await heart.hover();
+  await expect(page.getByRole('tooltip')).toHaveText('You');
+
+  // By keyboard: open the quick reactions, then the picker, search and pick
+  await target.getByRole('button', { name: 'Add reaction' }).focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'More emoji' }).click();
+  await page.getByPlaceholder('Search emojis').fill('rocket');
+  await page
+    .getByRole('gridcell', { name: /rocket/i })
+    .first()
+    .click();
+  await expect(target.getByRole('button', { name: '🚀 1: You' })).toBeVisible();
+  await expect(page.getByRole('grid')).toBeHidden();
+});

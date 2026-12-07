@@ -54,6 +54,14 @@ export interface ChatToolPart {
   output?: unknown;
 }
 
+/** An emoji that people reacted to a message with */
+export interface ChatReaction {
+  emoji: string;
+
+  /** Who reacted, in the order they did */
+  users: ChatUser[];
+}
+
 /** One piece of a message; parts render in order */
 export type ChatMessagePart = ChatTextPart | ChatFilePart | ChatReasoningPart | ChatToolPart;
 
@@ -79,6 +87,9 @@ export interface ChatMessage {
   createdAt: ChatDate;
   status?: ChatMessageStatus;
   parts: ChatMessagePart[];
+
+  /** Reactions under the message; your app adds and removes users in `onReact` of `Message` */
+  reactions?: ChatReaction[];
 }
 
 /** One row of a conversation list */

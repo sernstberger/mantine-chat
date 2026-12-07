@@ -12,6 +12,7 @@ import {
   useProps,
   useStyles,
 } from '@mantine/core';
+import type { EmojiPickerData } from '@mantine/emoji';
 import React from 'react';
 import type { ChatMessage, ChatMessagePart } from '../types';
 import classes from './Message.module.css';
@@ -21,6 +22,11 @@ import { MessageAuthor, type MessageAuthorFactory, type MessageAuthorProps } fro
 import { MessageAvatar, type MessageAvatarFactory, type MessageAvatarProps } from './MessageAvatar';
 import { MessageBody, type MessageBodyFactory, type MessageBodyProps } from './MessageBody';
 import { MessageMeta, type MessageMetaFactory, type MessageMetaProps } from './MessageMeta';
+import {
+  MessageReactions,
+  type MessageReactionsFactory,
+  type MessageReactionsProps,
+} from './MessageReactions';
 
 export type MessageStylesNames =
   | 'root'
@@ -29,6 +35,12 @@ export type MessageStylesNames =
   | 'body'
   | 'meta'
   | 'retry'
+  | 'reactions'
+  | 'reaction'
+  | 'reactionCount'
+  | 'react'
+  | 'quickReactions'
+  | 'quickReaction'
   | 'text'
   | 'link'
   | 'file'
@@ -53,6 +65,8 @@ export type {
   MessageBodyFactory,
   MessageMetaProps,
   MessageMetaFactory,
+  MessageReactionsProps,
+  MessageReactionsFactory,
 };
 
 export interface MessageProps
@@ -75,6 +89,18 @@ export interface MessageProps
   /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'` */
   onRetry?: (message: ChatMessage) => void;
 
+  /** `id` of the current user: their reactions are marked and read as "You" */
+  currentUserId?: string;
+
+  /** Called with the message and an emoji when the user presses a reaction or picks one; your app adds the user to the reaction or removes them. Adds the button that opens the quick reactions */
+  onReact?: (message: ChatMessage, emoji: string) => void;
+
+  /** Emoji shown when the react button is pressed @default ['👍', '❤️', '😂', '😮', '😢', '🙏'] */
+  quickReactions?: string[];
+
+  /** Data for the emoji picker of `@mantine/emoji`, opened from the quick reactions: `emojiMartAdapter(data)` or `emojibaseAdapter(data)`. Without it only the quick reactions show */
+  emojiData?: EmojiPickerData;
+
   /** Key of `theme.colors` or any valid CSS color of own bubbles @default theme.primaryColor */
   color?: MantineColor;
 
@@ -96,7 +122,7 @@ export interface MessageProps
   /** Text, for translation */
   labels?: Partial<MessageLabels>;
 
-  /** `Message.Avatar`, `Message.Author`, `Message.Body` and `Message.Meta` in your own order; all four by default (no avatar or author on own bubbles and `continued` messages) */
+  /** `Message.Avatar`, `Message.Author`, `Message.Body`, `Message.Reactions` and `Message.Meta` in your own order; all five by default (no avatar or author on own bubbles and `continued` messages) */
   children?: React.ReactNode;
 }
 
@@ -115,10 +141,12 @@ export type MessageFactory = Factory<{
     Author: typeof MessageAuthor;
     Body: typeof MessageBody;
     Meta: typeof MessageMeta;
+    Reactions: typeof MessageReactions;
   };
 }>;
 
 const defaultProps = {
+  quickReactions: ['👍', '❤️', '😂', '😮', '😢', '🙏'],
   variant: 'bubble',
   withTime: true,
   locale: 'en',
@@ -161,6 +189,10 @@ export const Message = factory<MessageFactory>((_props) => {
     continued,
     renderPart,
     onRetry,
+    currentUserId,
+    onReact,
+    quickReactions,
+    emojiData,
     color,
     autoContrast,
     radius,
@@ -189,19 +221,7 @@ export const Message = factory<MessageFactory>((_props) => {
   const withAuthor = !continued && !(own && variant === 'bubble');
 
   return (
-    <MessageProvider
-      value={{
-        getStyles,
-        unstyled,
-        message,
-        renderPart,
-        onRetry,
-        labels: { ...defaultLabels, ...labels },
-        withTime,
-        locale,
-        timeZone,
-      }}
-    >
+    <MessageProvider value={{ ...props, own, getStyles, labels: { ...defaultLabels, ...labels } }}>
       <Box
         ref={ref}
         variant={variant}
@@ -214,6 +234,7 @@ export const Message = factory<MessageFactory>((_props) => {
             {withAuthor && <MessageAvatar />}
             {withAuthor && <MessageAuthor />}
             <MessageBody />
+            <MessageReactions />
             <MessageMeta />
           </>
         )}
@@ -229,6 +250,7 @@ Message.Avatar = MessageAvatar;
 Message.Author = MessageAuthor;
 Message.Body = MessageBody;
 Message.Meta = MessageMeta;
+Message.Reactions = MessageReactions;
 
 export namespace Message {
   export type Props = MessageProps;
@@ -256,5 +278,10 @@ export namespace Message {
   export namespace Meta {
     export type Props = MessageMetaProps;
     export type Factory = MessageMetaFactory;
+  }
+
+  export namespace Reactions {
+    export type Props = MessageReactionsProps;
+    export type Factory = MessageReactionsFactory;
   }
 }

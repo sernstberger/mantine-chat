@@ -1087,6 +1087,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@emoji-mart/data@npm:^1.2.1":
+  version: 1.2.1
+  resolution: "@emoji-mart/data@npm:1.2.1"
+  checksum: 10c0/6784b97bf49a0d3ff110d8447bbd3b0449fcbc497294be3d1c3a6cb1609308776895c7520200be604cbecaa5e172c76927e47f34419c72ba8a76fd4e5a53674b
+  languageName: node
+  linkType: hard
+
 "@esbuild/aix-ppc64@npm:0.25.5":
   version: 0.25.5
   resolution: "@esbuild/aix-ppc64@npm:0.25.5"
@@ -2233,6 +2240,20 @@ __metadata:
     react: ^19.2.0
     react-dom: ^19.2.0
   checksum: 10c0/2b25d4928b533c87dc09da18344e13ced7655cc743a66e2702a032411a2be1ba50597eb979904dbe61bee379e71c6fd4da8616052e1e284b4d93a3ff968ad342
+  languageName: node
+  linkType: hard
+
+"@mantine/emoji@npm:9.9.0":
+  version: 9.9.0
+  resolution: "@mantine/emoji@npm:9.9.0"
+  dependencies:
+    "@tanstack/react-virtual": "npm:^3.14.26"
+  peerDependencies:
+    "@mantine/core": 9.9.0
+    "@mantine/hooks": 9.9.0
+    react: ^19.2.0
+    react-dom: ^19.2.0
+  checksum: 10c0/2ad83d1840d40a308a65951e09ac8c754378a7de20c5e734dbc2b50b35e2c7d9ed0513163c8c976393d1642c0c775b561941ac43601b1773f40a7c7efa25912c
   languageName: node
   linkType: hard
 
@@ -3508,6 +3529,25 @@ __metadata:
   version: 3.33.0
   resolution: "@tabler/icons@npm:3.33.0"
   checksum: 10c0/c31a1eb5a018b81b540715635a556bf7324fe71c2ec2c09dd4f2e9655e2339060865eb2672deb9c05ee1898b79a21116a76194b6c6156df7bf54682323b613ac
+  languageName: node
+  linkType: hard
+
+"@tanstack/react-virtual@npm:^3.14.26":
+  version: 3.14.32
+  resolution: "@tanstack/react-virtual@npm:3.14.32"
+  dependencies:
+    "@tanstack/virtual-core": "npm:3.19.17"
+  peerDependencies:
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/b3ca3e3b80682296fb2bfb93337d0b6e462921704473a3c0d2cced53ea9226cfd154ac871b90e454c314ac293e086164154a64d102c43c50f50a9e7235be1bdb
+  languageName: node
+  linkType: hard
+
+"@tanstack/virtual-core@npm:3.19.17":
+  version: 3.19.17
+  resolution: "@tanstack/virtual-core@npm:3.19.17"
+  checksum: 10c0/1f08378fe656712982d30b1c7c24f172178440fc4a48ea9fb1ddc6809ebfa14362b2e8bf07ad96c1b63f900fce4556fb149ae89d49dfd8ad78f8b9e1bad9b24c
   languageName: node
   linkType: hard
 
@@ -8788,9 +8828,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "mantine-chat-docs@workspace:docs"
   dependencies:
+    "@emoji-mart/data": "npm:^1.2.1"
     "@mantine/code-highlight": "npm:9.9.0"
     "@mantine/core": "npm:9.9.0"
     "@mantine/dropzone": "npm:9.9.0"
+    "@mantine/emoji": "npm:9.9.0"
     "@mantine/hooks": "npm:9.9.0"
     "@mantinex/demo": "npm:^2.0.0"
     "@mantinex/dev-icons": "npm:^2.0.0"
@@ -8824,6 +8866,7 @@ __metadata:
     "@mantine-tests/core": "npm:^2.0.0"
     "@mantine/core": "npm:9.9.0"
     "@mantine/dropzone": "npm:9.9.0"
+    "@mantine/emoji": "npm:9.9.0"
     "@mantine/hooks": "npm:9.9.0"
     "@playwright/test": "npm:^1.65.1"
     "@rollup/plugin-node-resolve": "npm:^16.0.1"
@@ -8887,6 +8930,7 @@ __metadata:
   peerDependencies:
     "@mantine/core": ^9.9.0
     "@mantine/dropzone": ^9.9.0
+    "@mantine/emoji": ^9.9.0
     "@mantine/hooks": ^9.9.0
     react: ^19.2.0
     react-dom: ^19.2.0

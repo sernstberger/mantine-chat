@@ -32,6 +32,7 @@
 
 .author,
 .body,
+.reactions,
 .meta {
   grid-column: 2;
   min-width: 0;
@@ -87,6 +88,66 @@
     font-weight: 600;
     color: var(--mantine-color-error);
   }
+}
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(4px);
+
+  :where([data-variant='bubble'][data-own]) & {
+    justify-content: flex-end;
+  }
+
+  /* Without reactions the row is only the react button: it shows with the pointer or the keyboard on the message */
+  &:where([data-empty]) {
+    opacity: 0;
+
+    @media (hover: none) {
+      opacity: 1;
+    }
+  }
+
+  :where(.root):hover > &,
+  &:focus-within,
+  &:has([aria-expanded='true']) {
+    opacity: 1;
+  }
+}
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4px);
+  padding: rem(1px) rem(8px);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  background-color: var(--mantine-color-body);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-sm);
+
+  /* Yours: a thicker edge and a bold count as well as the tint */
+  &[data-active] {
+    border-color: var(--mantine-primary-color-filled);
+    box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
+    background-color: var(--mantine-primary-color-light);
+    font-weight: 700;
+  }
+}
+
+.reactionCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.quickReactions {
+  display: flex;
+  gap: rem(2px);
+  padding: rem(4px);
+}
+
+.quickReaction {
+  font-size: var(--mantine-font-size-lg);
 }
 
 /* Kept for screen readers when the time is not shown */

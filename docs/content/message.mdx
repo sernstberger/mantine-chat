@@ -41,8 +41,8 @@ always underlined, so they never depend on color alone; style them with the `lin
 
 ## Compound parts
 
-Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Body` and
-`Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
+Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Body`,
+`Message.Reactions` and `Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
 order, leave one out or add your own content. Each part reads the message from context and
 takes children to replace what it shows.
 
@@ -61,6 +61,28 @@ next to it; it is called with the message, and your app sends it again and sets 
 status is words and a button, so a failure never depends on color alone:
 
 <Demo data={demos.messageRetry} />
+
+## Reactions
+
+`message.reactions` is a list of `{ emoji, users }`. Each one shows under the message as the
+emoji with its count; hover or focus shows who reacted. The reactions of `currentUserId` are
+marked with a thicker edge and a bold count as well as a tint, are pressed for screen readers
+and read as "You".
+
+With `onReact` each reaction is a toggle button, and a react button opens `quickReactions`. Your
+app owns the data: `onReact(message, emoji)` is where it adds the current user to that reaction
+or removes them. Pass `emojiData` and the quick reactions end with a "More emoji" button that
+opens [EmojiPickerPopover](https://mantine.dev/x/emoji/) from `@mantine/emoji`, a peer
+dependency, so import its styles once. The data comes through its adapters, as in Mantine's docs:
+`emojiMartAdapter(data)` with `@emoji-mart/data`, or `emojibaseAdapter`.
+
+```tsx
+import "@mantine/emoji/styles.css";
+```
+
+<Demo data={demos.messageReactions} />
+
+`Message.Reactions` is the compound part: place it yourself when you pass children to `Message`.
 
 ## Without the time
 

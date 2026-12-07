@@ -1,4 +1,10 @@
 export { conversationList } from './ConversationList.demo';
 export { messageList, messageListUnread, messageListTyping } from './MessageList.demo';
-export { messageVariants, messageParts, messageCompound, messageRetry } from './Message.demo';
+export {
+  messageVariants,
+  messageParts,
+  messageCompound,
+  messageRetry,
+  messageReactions,
+} from './Message.demo';
 export { composer, composerAttachments } from './Composer.demo';

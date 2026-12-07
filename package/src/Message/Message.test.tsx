@@ -402,11 +402,8 @@ describe('Message', () => {
     ['Author', <Message.Author key="part" />],
     ['Body', <Message.Body key="part" />],
     ['Meta', <Message.Meta key="part" />],
+    ['Reactions', <Message.Reactions key="part" />],
   ])('throws when Message.%s is used outside Message', (_, part) => {
-    expect(getRenderError(part)).toEqual(
-      new Error(
-        'Message.Avatar, Message.Author, Message.Body and Message.Meta must be used inside Message'
-      )
-    );
+    expect(getRenderError(part)).toEqual(new Error('Message component was not found in the tree'));
   });
 });

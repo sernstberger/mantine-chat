@@ -12,6 +12,7 @@
     "@mantine/code-highlight": "9.9.0",
     "@mantine/core": "9.9.0",
     "@mantine/dropzone": "9.9.0",
+    "@mantine/emoji": "9.9.0",
     "@mantine/hooks": "9.9.0",
     "@mantinex/demo": "^2.0.0",
     "@mantinex/dev-icons": "^2.0.0",
@@ -32,6 +33,7 @@
     "type-fest": "^4.41.0"
   },
   "devDependencies": {
+    "@emoji-mart/data": "^1.2.1",
     "@types/node": "^22.15.24",
     "@types/react": "^19",
     "@types/react-dom": "^19",

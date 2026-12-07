@@ -22,6 +22,18 @@ export interface MessageLabels {
 
   /** Button after the `error` status, with `onRetry` */
   retry: string;
+
+  /** Accessible label of the button that opens the quick reactions */
+  react: string;
+
+  /** Accessible label of the button that opens the emoji picker, next to the quick reactions */
+  moreEmoji: string;
+
+  /** The current user in the list of who reacted */
+  you: string;
+
+  /** Accessible label of one reaction; `people` is the list of who reacted, for example "Maya Chen and You" */
+  reaction: (emoji: string, count: number, people: string) => string;
 }
 
 export const defaultLabels: MessageLabels = {
@@ -37,4 +49,8 @@ export const defaultLabels: MessageLabels = {
   error: 'Not delivered',
   cancelled: 'Stopped',
   retry: 'Retry',
+  react: 'Add reaction',
+  moreEmoji: 'More emoji',
+  you: 'You',
+  reaction: (emoji, count, people) => `${emoji} ${count}: ${people}`,
 };

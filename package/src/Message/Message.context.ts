@@ -1,20 +1,15 @@
 import { createSafeContext, GetStylesApi } from '@mantine/core';
-import type { ChatMessage } from '../types';
 import type { MessageFactory, MessageProps } from './Message';
 import type { MessageLabels } from './Message.labels';
 
-export interface MessageContextValue {
+/** The props of `Message` after defaults, for its compound parts */
+export interface MessageContextValue extends Omit<MessageProps, 'labels'> {
   getStyles: GetStylesApi<MessageFactory>;
-  unstyled: boolean | undefined;
-  message: ChatMessage;
-  renderPart: MessageProps['renderPart'];
-  onRetry: MessageProps['onRetry'];
   labels: MessageLabels;
-  withTime: boolean | undefined;
-  locale: string | undefined;
-  timeZone: string | undefined;
+  own: boolean;
+  quickReactions: string[];
 }
 
 export const [MessageProvider, useMessageContext] = createSafeContext<MessageContextValue>(
-  'Message.Avatar, Message.Author, Message.Body and Message.Meta must be used inside Message'
+  'Message component was not found in the tree'
 );

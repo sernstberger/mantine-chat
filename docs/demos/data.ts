@@ -1,4 +1,4 @@
-import type { ChatConversation, ChatMessage, ChatUser } from 'mantine-chat';
+import type { ChatConversation, ChatMessage, ChatReaction, ChatUser } from 'mantine-chat';
 import { LONG_THREAD } from './long-thread';
 
 /** Fixed, so the server and the browser render the same times */
@@ -55,6 +55,25 @@ export const conversations: ChatConversation[] = [
   },
 ];
 
+/** Adds the user to the reaction with this emoji, or removes them: what `onReact` of `Message` does in an app */
+export function toggleReaction(
+  reactions: ChatReaction[] = [],
+  emoji: string,
+  user: ChatUser
+): ChatReaction[] {
+  const existing = reactions.find((reaction) => reaction.emoji === emoji);
+
+  if (!existing) {
+    return [...reactions, { emoji, users: [user] }];
+  }
+
+  const mine = existing.users.some((item) => item.id === user.id);
+  const users = mine
+    ? existing.users.filter((item) => item.id !== user.id)
+    : [...existing.users, user];
+  return reactions.map((reaction) => (reaction === existing ? { emoji, users } : reaction));
+}
+
 let count = 0;
 const text = (
   author: ChatUser,
@@ -88,7 +107,9 @@ export const threads: Record<string, ChatMessage[]> = {
     text(me, '2026-11-13T09:44:00Z', 'Looks great. Want to walk through it at 10?', {
       status: 'read',
     }),
-    text(maya, '2026-11-13T09:48:00Z', 'Perfect, see you at 10'),
+    text(maya, '2026-11-13T09:48:00Z', 'Perfect, see you at 10', {
+      reactions: [{ emoji: '👍', users: [me] }],
+    }),
   ],
   design: [
     text(lena, '2026-11-12T14:02:00Z', 'Quick poll: does the new header feel too dark to anyone?'),
@@ -104,7 +125,12 @@ export const threads: Record<string, ChatMessage[]> = {
       'Seven of eight people found the menu faster with the dark header, and nobody mentioned the logo. I would not lighten it without testing again.'
     ),
     text(jonas, '2026-11-12T14:18:00Z', 'Good to know. Then I take back my vote.'),
-    text(lena, '2026-11-12T14:19:00Z', 'OK, the header stays. I will only fix the logo contrast.'),
+    text(lena, '2026-11-12T14:19:00Z', 'OK, the header stays. I will only fix the logo contrast.', {
+      reactions: [
+        { emoji: '👍', users: [omar, jonas, me] },
+        { emoji: '🎉', users: [priya] },
+      ],
+    }),
     text(me, '2026-11-12T14:20:00Z', 'Works for me.', { status: 'read' }),
     text(priya, '2026-11-13T08:02:00Z', 'Are we still going with the darker header?'),
     text(omar, '2026-11-13T08:10:00Z', 'Yes, it tested better on phones.'),

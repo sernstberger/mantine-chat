@@ -13,6 +13,8 @@ import {
   Title,
   Tooltip,
 } from '@mantine/core';
+import data from '@emoji-mart/data';
+import { emojiMartAdapter } from '@mantine/emoji';
 import { IconChevronLeft, IconEdit, IconSearch } from '@tabler/icons-react';
 import {
   ChatConversation,
@@ -31,6 +33,7 @@ import {
   DEMO_TIME_ZONE,
   me,
   threads as initialThreads,
+  toggleReaction,
 } from '../data';
 import classes from './Messenger.module.css';
 import { useListScreen } from './use-list-screen';
@@ -43,6 +46,7 @@ interface MessengerProps {
 /** `id` of the row shown while a new message is written */
 const DRAFT = 'draft';
 
+const emojiData = emojiMartAdapter(data);
 const DELIVERY_MS = 900;
 const TYPING_AFTER_MS = 700;
 const REPLY_AFTER_MS = 2600;
@@ -117,11 +121,11 @@ export function Messenger({ headerSection }: MessengerProps) {
     item.title.toLowerCase().includes(query.trim().toLowerCase())
   );
 
-  const setStatus = (conversationId: string, id: string, status: ChatMessage['status']) =>
+  const updateMessage = (conversationId: string, id: string, change: Partial<ChatMessage>) =>
     setThreads((current) => ({
       ...current,
       [conversationId]: current[conversationId].map((item) =>
-        item.id === id ? { ...item, status } : item
+        item.id === id ? { ...item, ...change } : item
       ),
     }));
   const conversationId = conversation?.id;
@@ -166,9 +170,17 @@ export function Messenger({ headerSection }: MessengerProps) {
         timeZone={DEMO_TIME_ZONE}
         // A real app sends the message again; here the second try always arrives
         onRetry={({ id }) => {
-          setStatus(conversationId!, id, 'sending');
-          setTimeout(() => setStatus(conversationId!, id, 'delivered'), DELIVERY_MS);
+          updateMessage(conversationId!, id, { status: 'sending' });
+          setTimeout(
+            () => updateMessage(conversationId!, id, { status: 'delivered' }),
+            DELIVERY_MS
+          );
         }}
+        currentUserId={me.id}
+        emojiData={emojiData}
+        onReact={({ id, reactions }, emoji) =>
+          updateMessage(conversationId!, id, { reactions: toggleReaction(reactions, emoji, me) })
+        }
       />
     ),
     [conversationId]

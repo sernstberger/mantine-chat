@@ -34,6 +34,8 @@ export type {
   MessageBodyFactory,
   MessageMetaProps,
   MessageMetaFactory,
+  MessageReactionsProps,
+  MessageReactionsFactory,
 } from './Message/Message';
 
 export { Composer } from './Composer/Composer';

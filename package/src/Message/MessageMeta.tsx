@@ -25,13 +25,15 @@ export type MessageMetaFactory = Factory<{
   compound: true;
 }>;
 
-const STATUS_LABELS: Partial<Record<ChatMessageStatus, keyof MessageLabels>> = {
+const STATUS_LABELS = {
   sending: 'sending',
   delivered: 'delivered',
   read: 'read',
   error: 'error',
   cancelled: 'cancelled',
-};
+  sent: undefined,
+  streaming: undefined,
+} satisfies Record<ChatMessageStatus, keyof MessageLabels | undefined>;
 
 /** Time of the message and its status in words, or its children; without `withTime` only a status shows, with its time */
 export const MessageMeta = factory<MessageMetaFactory>((_props) => {
