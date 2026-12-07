@@ -13,10 +13,13 @@ import { IconTooltip } from '../utils/IconTooltip';
 import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 
-/** Where actions render: buttons of the action bar, or items of a menu */
-export type MessageActionsDisplay = 'bar' | 'menu';
+/** How the actions show: `'bar'` is the action bar, `'menu'` is one "More actions" menu, `'auto'` is the menu on touch screens and the bar elsewhere */
+export type MessageActionsDisplay = 'auto' | 'bar' | 'menu';
 
-const DisplayContext = createContext<MessageActionsDisplay>('bar');
+/** Where an action renders: a button of the action bar, or an item of a menu */
+type ActionDisplay = Exclude<MessageActionsDisplay, 'auto'>;
+
+const DisplayContext = createContext<ActionDisplay>('bar');
 
 export const MessageActionsDisplayProvider = DisplayContext.Provider;
 export const useActionsDisplay = () => useContext(DisplayContext);
@@ -33,10 +36,12 @@ export interface MessageActionProps
   children?: React.ReactNode;
 }
 
+export type MessageActionStylesNames = 'action' | 'actionItem';
+
 export type MessageActionFactory = Factory<{
   props: MessageActionProps;
   ref: HTMLButtonElement;
-  stylesNames: 'action';
+  stylesNames: MessageActionStylesNames;
   compound: true;
 }>;
 
@@ -51,7 +56,17 @@ export const MessageAction = factory<MessageActionFactory>((_props) => {
 
   if (useActionsDisplay() === 'menu') {
     return (
-      <Menu.Item leftSection={children} className={className} style={style} {...others}>
+      <Menu.Item
+        leftSection={children}
+        // What styles the button of the bar reaches the item as well
+        {...getStyles('actionItem', {
+          className: [classNames?.action, className].filter(Boolean).join(' '),
+          style: [styles?.action, style],
+          classNames,
+          styles,
+        })}
+        {...others}
+      >
         {label}
       </Menu.Item>
     );

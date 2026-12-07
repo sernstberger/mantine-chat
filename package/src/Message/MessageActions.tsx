@@ -10,17 +10,17 @@ import {
 import React from 'react';
 import { classes } from './Message.classes';
 import { type MessageContextValue, useMessageContext } from './Message.context';
+import { MessageActionsMenu } from './MessageActionsMenu';
 import {
   getMenuContent,
   hasCopy,
   hasRegenerate,
-  MessageActionsMenu,
   MessageCopyAction,
   MessageMoreAction,
-  MessageReactAction,
   MessageRegenerateAction,
   MessageReplyAction,
 } from './MessageBuiltInActions';
+import { MessageReactAction } from './MessageReactionPicker';
 
 export interface MessageActionsProps
   extends BoxProps, CompoundStylesApiProps<MessageActionsFactory>, ElementProps<'div'> {
@@ -85,8 +85,8 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
       {inMenu ? (
         <MessageActionsMenu
           opened={ctx.actionsOpened}
-          onChange={ctx.setActionsOpened}
-          focusRef={ctx.focusRef}
+          onOpenedChange={ctx.setActionsOpened}
+          ref={ctx.focusRef}
         >
           {actions}
         </MessageActionsMenu>

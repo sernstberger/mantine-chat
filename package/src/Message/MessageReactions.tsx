@@ -14,7 +14,7 @@ import type { ChatReaction } from '../types';
 import { classes } from './Message.classes';
 import { getReactionPeople } from './Message.words';
 import { useMessageContext } from './Message.context';
-import { MessageReactionPicker } from './MessageReactButton';
+import { ReactionPickerBase } from './MessageReactionPicker';
 
 export interface MessageReactionsProps
   extends BoxProps, CompoundStylesApiProps<MessageReactionsFactory>, ElementProps<'div'> {}
@@ -86,9 +86,7 @@ export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
       {reactions.map((reaction) => (
         <Reaction key={reaction.emoji} {...reaction} />
       ))}
-      {ctx.withAddReactionButton && ctx.onReact && (
-        <MessageReactionPicker stylesName="reactionAdd" />
-      )}
+      {ctx.withAddReactionButton && ctx.onReact && <ReactionPickerBase stylesName="reactionAdd" />}
     </Box>
   );
 });

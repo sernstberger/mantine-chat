@@ -124,3 +124,9 @@ button.react {
   box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
   color: var(--mantine-color-text);
 }
+
+/* An action that takes something away, as Delete: Mantine's red is below 4.5:1 on a menu and on the page, and red 4 on the hovered item of a dark menu */
+button.action[data-danger],
+.actionItem[data-danger] {
+  color: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-3));
+}

@@ -123,7 +123,8 @@ export interface MessageLabels {
   downloadFile: (name: string) => string;
 }
 
-export const defaultLabels: MessageLabels = {
+/** The English text of `Message`: spread it to change some of the labels, or to translate from */
+export const DEFAULT_MESSAGE_LABELS: MessageLabels = {
   reasoning: 'Reasoning',
   reasoningStreaming: 'Thinking',
   reasoningDuration: (seconds) => `Thought for ${seconds}s`,

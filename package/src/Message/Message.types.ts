@@ -21,11 +21,19 @@ import type { MessageActionsHandle } from './use-actions-menu';
 import type { MessageActions, MessageActionsFactory, MessageActionsProps } from './MessageActions';
 import type * as BuiltIn from './MessageBuiltInActions';
 import type {
+  MessageBuiltInActionFactory,
   MessageBuiltInActionProps,
   MessageMoreActionProps,
   MessageRegenerateActionProps,
 } from './MessageBuiltInActions';
-import type { MessageReactionPicker, MessageReactionPickerProps } from './MessageReactButton';
+import type {
+  MessageReactAction,
+  MessageReactActionFactory,
+  MessageReactActionProps,
+  MessageReactionPicker,
+  MessageReactionPickerFactory,
+  MessageReactionPickerProps,
+} from './MessageReactionPicker';
 import type { MessageAuthor, MessageAuthorFactory, MessageAuthorProps } from './MessageAuthor';
 import type { MessageAvatar, MessageAvatarFactory, MessageAvatarProps } from './MessageAvatar';
 import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './MessageBody';
@@ -64,6 +72,7 @@ export type MessageStylesNames =
   | 'bottomSection'
   | 'actions'
   | 'action'
+  | 'actionItem'
   | 'editor'
   | 'editorInput'
   | 'editorButtons'
@@ -154,9 +163,13 @@ export type {
   MessageActionProps,
   MessageActionFactory,
   MessageBuiltInActionProps,
+  MessageBuiltInActionFactory,
   MessageMoreActionProps,
   MessageRegenerateActionProps,
+  MessageReactActionProps,
+  MessageReactActionFactory,
   MessageReactionPickerProps,
+  MessageReactionPickerFactory,
   MessageActionsDisplay,
   MessageActionsHandle,
   MessageThreadProps,
@@ -364,7 +377,7 @@ export type MessageFactory = Factory<{
     Actions: typeof MessageActions;
     Action: typeof MessageAction;
     ReplyAction: typeof BuiltIn.MessageReplyAction;
-    ReactAction: typeof BuiltIn.MessageReactAction;
+    ReactAction: typeof MessageReactAction;
     CopyAction: typeof BuiltIn.MessageCopyAction;
     EditAction: typeof BuiltIn.MessageEditAction;
     DeleteAction: typeof BuiltIn.MessageDeleteAction;

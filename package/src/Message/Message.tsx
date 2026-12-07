@@ -22,7 +22,11 @@ import { MessageParts } from './MessageParts';
 import { MessageQuote } from './MessageQuote';
 import { MessageStatus } from './MessageStatus';
 import { MessageTime } from './MessageTime';
-import { DEFAULT_QUICK_REACTIONS, MessageReactionPicker } from './MessageReactButton';
+import {
+  DEFAULT_QUICK_REACTIONS,
+  MessageReactAction,
+  MessageReactionPicker,
+} from './MessageReactionPicker';
 import { MessageReactions } from './MessageReactions';
 import { MessageThread } from './MessageThread';
 import { getMessageMods, getRootProps, useMessageState, useResolvedProps } from './use-message';
@@ -130,7 +134,7 @@ Message.Link = MessageLink;
 Message.Actions = MessageActions;
 Message.Action = MessageAction;
 Message.ReplyAction = BuiltIn.MessageReplyAction;
-Message.ReactAction = BuiltIn.MessageReactAction;
+Message.ReactAction = MessageReactAction;
 Message.CopyAction = BuiltIn.MessageCopyAction;
 Message.EditAction = BuiltIn.MessageEditAction;
 Message.DeleteAction = BuiltIn.MessageDeleteAction;

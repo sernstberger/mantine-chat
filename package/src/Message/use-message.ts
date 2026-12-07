@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useMessageListItem } from '../MessageList/MessageList.context';
 import { isEmojiOnlyMessage } from '../utils/message';
 import type { MessageContextValue } from './Message.context';
-import { defaultLabels } from './Message.labels';
+import { DEFAULT_MESSAGE_LABELS } from './Message.labels';
 import type { MessageFactory, MessageProps } from './Message.types';
 import { useEditing } from './MessageEditor';
 import { useActionsMenu } from './use-actions-menu';
@@ -74,7 +74,7 @@ function useTimeDisplay({ timeDisplay, withTime }: ResolvedProps) {
 
 /** What the compound parts read from the context, and what the root needs for screen readers and a long press */
 export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<MessageFactory>) {
-  const labels = { ...defaultLabels, ...props.labels };
+  const labels = { ...DEFAULT_MESSAGE_LABELS, ...props.labels };
   const feedback = useMessageFeedback({ ...props, labels });
   useItemKeys(props.onKeyDown);
   const { article, who, region, ...spoken } = feedback;
