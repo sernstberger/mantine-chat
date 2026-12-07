@@ -15,6 +15,7 @@ import { useId } from '@mantine/hooks';
 import React from 'react';
 import type { ChatConversation } from '../types';
 import { readableFilled, readableInitials } from '../utils/colors';
+import { createIcon } from '../utils/create-icon';
 import { formatShort } from '../utils/format';
 import type {
   ConversationListFactory,
@@ -23,19 +24,10 @@ import type {
 } from './ConversationList';
 import { ConversationListMenu } from './ConversationListMenu';
 
-function MutedIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
-      <path
-        d="M9 17H4l2-3V10a6 6 0 0 1 .8-3M9.5 4.6A6 6 0 0 1 18 10v4l.7 1M14 20a2 2 0 0 1-4 0M3 3l18 18"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+const MutedIcon = createIcon(
+  'M9 17H4l2-3V10a6 6 0 0 1 .8-3M9.5 4.6A6 6 0 0 1 18 10v4l.7 1M14 20a2 2 0 0 1-4 0M3 3l18 18',
+  { size: 14 }
+);
 
 export interface ConversationListItemProps extends Pick<
   ConversationListProps,

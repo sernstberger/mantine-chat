@@ -8,33 +8,12 @@ import { useMarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
 import { mediaKind } from '../utils/media';
 import { isUnfinished } from '../utils/message';
 import { useMessageContext } from './Message.context';
+import { DownloadIcon, FileIcon } from './Message.icons';
 import type { MessageLabels } from './Message.labels';
 import { MessageLink } from './MessageLink';
 import { MessageMarkdown } from './MessageMarkdown';
 import { MEDIA_PARTS, useMediaOpen } from './MessageMedia';
 import { ToolPart } from './MessageTool';
-
-function icon(paths: string[]) {
-  return function Icon() {
-    return (
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-        {paths.map((d) => (
-          <path
-            key={d}
-            d={d}
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ))}
-      </svg>
-    );
-  };
-}
-
-const FileIcon = icon(['M14 3H6v18h12V7Z', 'M14 3v4h4']);
-const DownloadIcon = icon(['M12 4v11', 'm7 11 5 5 5-5', 'M5 20h14']);
 
 type PartProps<T extends ChatMessagePart['type']> = { part: Extract<ChatMessagePart, { type: T }> };
 

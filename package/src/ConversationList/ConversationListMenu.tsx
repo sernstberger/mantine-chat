@@ -8,18 +8,11 @@ import {
 } from '@mantine/core';
 import React, { useEffect, useRef } from 'react';
 import { IconTooltip } from '../utils/IconTooltip';
+import { createIcon } from '../utils/create-icon';
 
 import type { ConversationListFactory, ConversationListLabels } from './ConversationList';
 
-function DotsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-      <circle cx="5" cy="12" r="2" />
-      <circle cx="12" cy="12" r="2" />
-      <circle cx="19" cy="12" r="2" />
-    </svg>
-  );
-}
+const DotsIcon = createIcon('M5 12v.01M12 12v.01M19 12v.01', { strokeWidth: 4 });
 
 /** `id` of the row whose menu closed since the list last rendered: a row its menu moved is a new button */
 export function useMenuClosed() {
