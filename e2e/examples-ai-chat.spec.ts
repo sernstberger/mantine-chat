@@ -155,7 +155,7 @@ test('the history: a chat is renamed and deleted from its menu, and the sidebar 
   await openStory(page, STORY);
   const row = history(page).getByRole('button', { name: 'Weekend in the mountains' });
   await row.click();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowRight');
   await expect(history(page).getByRole('button', { name: 'Chat actions' }).nth(3)).toBeFocused();
   await page.keyboard.press('Enter');
   await page.getByRole('menuitem', { name: 'Rename' }).click();
