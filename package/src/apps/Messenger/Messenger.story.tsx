@@ -9,7 +9,7 @@ export default {
     docs: {
       description: {
         story:
-          'People chat in a Mantine AppShell: ConversationList in the navbar (a burger on phones), the thread and Composer in the main area.',
+          'People chat in a Mantine AppShell: ConversationList in the navbar, the thread and Composer in the main area; two screens on phones.',
       },
     },
   },

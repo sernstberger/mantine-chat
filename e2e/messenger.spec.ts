@@ -70,22 +70,48 @@ test('filters the conversations with the search box', async ({ page }) => {
   await expect(page.getByText('No conversations match')).toBeVisible();
 });
 
-test('on a phone the conversations sit behind the burger', async ({ page }) => {
+test('on a phone the list and the thread are two screens, with a back arrow and the Back button', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await openStory(page, 'apps-messenger--messenger');
   const row = page.getByRole('button', { name: /Omar Haddad/ });
-  await expect(row).not.toBeInViewport();
-  await page.getByRole('button', { name: 'Toggle conversations' }).click();
+  const heading = page.getByRole('heading', { name: 'Omar Haddad' });
   await expect(row).toBeInViewport();
+  expect((await row.boundingBox())!.width).toBeGreaterThan(350);
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeHidden();
+
   await row.click();
+  await expect(heading).toBeInViewport();
   await expect(row).not.toBeInViewport();
-  await expect(page.getByRole('heading', { name: 'Omar Haddad' })).toBeVisible();
+
+  // Design team has 3 unread; Omar's own count is not part of the total, and muted ones are left out
+  await page.getByRole('button', { name: 'Conversations, 3 unread' }).click();
+  await expect(row).toBeInViewport();
+  await expect(heading).toBeHidden();
+
+  await row.click();
+  await expect(heading).toBeInViewport();
+  await page.goBack();
+  await expect(row).toBeInViewport();
+  await page.goForward();
+  await expect(heading).toBeInViewport();
+});
+
+test('on a desktop both panes show and there is no back arrow', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Omar Haddad/ }).click();
+  await expect(page.getByRole('button', { name: /Omar Haddad/ })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Omar Haddad' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: /^Conversations/ })).toBeHidden();
 });
 
 test('shows "Jump to latest" only after the reader scrolls up, not when the window resizes', async ({
   page,
 }) => {
   await openStory(page, 'apps-messenger--messenger');
+  // On a narrow window the thread is its own screen: open it
+  await page.getByRole('button', { name: /Maya Chen/ }).click();
   const log = page.getByRole('log');
   const jump = page.getByRole('button', { name: 'Jump to latest' });
   // The button renders in the same commit as the state that the resize would change
@@ -216,7 +242,6 @@ test('Escape closes the list of people first, then drops the new message; so do 
 test('on a phone a new message fills the screen, with Cancel', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await openStory(page, 'apps-messenger--messenger');
-  await page.getByRole('button', { name: 'Toggle conversations' }).click();
   await page.getByRole('button', { name: 'New message' }).click();
   await expect(page.getByRole('button', { name: /Maya Chen/ })).not.toBeInViewport();
   await expect(page.getByRole('combobox', { name: 'To' })).toBeFocused();
@@ -315,6 +340,7 @@ test('says why files past the limit are not attached', async ({ page }) => {
 test('on a phone the attached files wrap inside the composer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Maya Chen/ }).click();
   await pick(page, [
     textFile('a-very-long-file-name-that-does-not-fit-on-one-line-of-a-phone-screen.txt'),
     textFile('second.txt'),
@@ -363,6 +389,7 @@ test('a web address in a message is a link that opens in a new tab and wraps on 
 }) => {
   await page.setViewportSize({ width: 360, height: 700 });
   await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Maya Chen/ }).click();
   const log = page.getByRole('log');
   const link = page.getByRole('link', { name: /^https:\/\/example\.com\/launch\/checklist/ });
   await expect(link).toHaveAttribute('target', '_blank');

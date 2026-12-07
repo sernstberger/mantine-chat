@@ -9,10 +9,6 @@ export const SUGGESTED_REMOVALS: ReviewItem[] = [
     reason: 'The app keeps its own state, and there is no provider.',
   },
   {
-    name: 'Thread panel, Thread summary, Also send to the conversation',
-    reason: 'Threads are out of scope.',
-  },
-  {
     name: 'Forward, pin and save; Answer versions; Model picker; Search in a conversation',
     reason: 'The app builds these with the action menu and the composer and list slots.',
   },
@@ -41,25 +37,8 @@ export const SUGGESTED_ADDITIONS: ReviewItem[] = [
     reason: 'Opening a conversation again lands where you left it. Small.',
   },
   {
-    name: 'Large emoji-only messages',
-    reason: 'A message of only a few emoji shows them big, as iMessage does. Small.',
-  },
-  {
-    name: 'Back button on phones',
-    reason:
-      'In a thread on a phone, a back arrow returns to the list, as in iOS. Small, demo code.',
-  },
-  {
     name: 'Sending state',
     reason: 'A message waiting for the server shows dimmed until it is confirmed. Small.',
-  },
-  {
-    name: 'Mark as unread',
-    reason: 'A row action that marks a conversation unread again. Small, with Row actions.',
-  },
-  {
-    name: 'Camera and photos on phones',
-    reason: 'The attach button offers the camera and the photo library. Small.',
   },
   {
     name: 'Copy link to a message',

@@ -1,7 +1,7 @@
 import {
   ActionIcon,
   AppShell,
-  Burger,
+  Badge,
   Button,
   Group,
   MultiSelect,
@@ -13,8 +13,7 @@ import {
   Title,
   Tooltip,
 } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
-import { IconEdit, IconSearch } from '@tabler/icons-react';
+import { IconChevronLeft, IconEdit, IconSearch } from '@tabler/icons-react';
 import {
   ChatConversation,
   ChatMessage,
@@ -34,6 +33,7 @@ import {
   threads as initialThreads,
 } from '../data';
 import classes from './Messenger.module.css';
+import { useListScreen } from './use-list-screen';
 
 interface MessengerProps {
   /** Controls at the end of the header, for example a color scheme switch */
@@ -46,7 +46,7 @@ const DRAFT = 'draft';
 const DELIVERY_MS = 900;
 
 export function Messenger({ headerSection }: MessengerProps) {
-  const [opened, { toggle, close }] = useDisclosure();
+  const { listOpen, showThread, showList } = useListScreen();
   const [active, setActive] = useState('maya');
   const [query, setQuery] = useState('');
   const [conversations, setConversations] = useState(initialConversations);
@@ -100,6 +100,9 @@ export function Messenger({ headerSection }: MessengerProps) {
       ...current,
       [draftId]: { ...(current[draftId] ?? { text: '', files: [] }), ...change },
     }));
+  const otherUnread = list
+    .filter((item) => item.id !== conversation?.id && !item.muted)
+    .reduce((total, item) => total + (item.unreadCount ?? 0), 0);
   const people = conversation?.participants?.map((person) => person.name).join(', ');
   const firstNames = recipients.map((person) => person.name.split(' ')[0]).join(', ');
   const shown = list.filter((item) =>
@@ -142,14 +145,14 @@ export function Messenger({ headerSection }: MessengerProps) {
       setRead((current) => [...current, id]);
     }
 
-    close();
+    showThread();
     input.current?.focus();
   };
 
   const startDraft = () => {
     setTo((current) => current ?? []);
     setToSearch('');
-    close();
+    showThread();
   };
 
   const send = ({ text, files }: ComposerSendPayload) => {
@@ -200,22 +203,13 @@ export function Messenger({ headerSection }: MessengerProps) {
   return (
     <AppShell
       header={{ height: 60 }}
-      navbar={{ width: 320, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      navbar={{ width: 320, breakpoint: 'sm', collapsed: { mobile: !listOpen } }}
     >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
-          <Group>
-            <Burger
-              opened={opened}
-              onClick={toggle}
-              hiddenFrom="sm"
-              size="sm"
-              aria-label="Toggle conversations"
-            />
-            <Title order={1} size="h4">
-              Messenger
-            </Title>
-          </Group>
+          <Title order={1} size="h4">
+            Messenger
+          </Title>
           {headerSection}
         </Group>
       </AppShell.Header>
@@ -260,6 +254,8 @@ export function Messenger({ headerSection }: MessengerProps) {
 
       <AppShell.Main
         className={classes.main}
+        // On a phone the list covers the thread: keep the thread away from the keyboard and screen readers
+        display={listOpen ? { base: 'none', sm: 'flex' } : 'flex'}
         // The first Escape closes the suggestions, the next one drops the new message
         onKeyDown={(event) => {
           if (to && event.key === 'Escape') {
@@ -273,7 +269,14 @@ export function Messenger({ headerSection }: MessengerProps) {
               <Text component="h2" size="sm" fw={600}>
                 New message
               </Text>
-              <Button variant="subtle" size="compact-sm" onClick={() => setTo(null)}>
+              <Button
+                variant="subtle"
+                size="compact-sm"
+                onClick={() => {
+                  setTo(null);
+                  showList();
+                }}
+              >
                 Cancel
               </Button>
             </Group>
@@ -301,7 +304,24 @@ export function Messenger({ headerSection }: MessengerProps) {
             />
           </div>
         ) : (
-          <Group px="md" h={56} className={classes.contact}>
+          <Group px="md" h={56} gap="xs" wrap="nowrap" className={classes.contact}>
+            <Button
+              hiddenFrom="sm"
+              variant="subtle"
+              size="compact-md"
+              px={4}
+              leftSection={<IconChevronLeft size={20} />}
+              aria-label={
+                otherUnread > 0 ? `Conversations, ${otherUnread} unread` : 'Conversations'
+              }
+              onClick={showList}
+            >
+              {otherUnread > 0 && (
+                <Badge size="sm" circle={otherUnread < 10}>
+                  {otherUnread}
+                </Badge>
+              )}
+            </Button>
             <Persona size="sm" name={conversation!.title}>
               <Persona.Avatar src={conversation!.avatar} />
               <Persona.Presence presence={conversation!.presence} />

@@ -72,6 +72,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'yes'
       ),
       feature(
+        'Back button on phones',
+        'In the Messenger demo on a phone the list and the thread are two screens. A back arrow with the unread total, or the Back button of the browser, returns to the list.',
+        'built',
+        'no',
+        'partly',
+        'small'
+      ),
+      feature(
         'Group conversations',
         'Several people in one conversation: a group avatar in the list and previews such as "Omar: On my way".',
         'built',
@@ -107,6 +115,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'A menu on each row, for example rename, mute, archive and delete.',
         'none',
         'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Mark as unread',
+        'A row action that marks a conversation unread again. The Messenger demo has it in the row menu.',
+        'none',
+        'no',
         'no',
         'small'
       ),
@@ -202,6 +218,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'Web addresses in text become links that open in a new tab. Not inside code, and long ones wrap.',
         'built',
         'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Large emoji-only messages',
+        'A message of one to three emoji and nothing else shows them big, without a bubble, as iMessage does.',
+        'none',
+        'no',
         'no',
         'small'
       ),
@@ -492,6 +516,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'yes',
         'partly',
         'medium'
+      ),
+      feature(
+        'Camera and photos on phones',
+        'On a touch screen the attach button offers Take photo, Photo library and Files.',
+        'none',
+        'no',
+        'no',
+        'small'
       ),
       feature(
         'File limits',
