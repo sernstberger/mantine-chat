@@ -192,7 +192,15 @@ export interface ChatConversation {
   /** Text the current user wrote and has not sent; shown instead of `preview`, after the word "Draft:" */
   draft?: string;
   lastMessageAt?: ChatDate;
+
+  /** Messages the current user has not read: the row is bold and shows the count */
   unreadCount?: number;
+
+  /** The conversation has unread messages and no count to show: the row is bold, without a badge */
+  unread?: boolean;
+
+  /** Unread messages that mention the current user: the badge shows this count in place of `unreadCount` */
+  mentionCount?: number;
   muted?: boolean;
 
   /** Presence badge on the avatar, for example `'available'`; any presence of Mantine's `Persona`. A group avatar shows none */

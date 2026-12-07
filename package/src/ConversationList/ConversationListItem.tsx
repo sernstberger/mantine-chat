@@ -100,8 +100,15 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
   );
 }
 
+/** What is unread in a conversation: mentions come before the count, and the count before unread without one */
+function unreadOf({ mentionCount = 0, unreadCount = 0, unread }: ChatConversation) {
+  const mentions = mentionCount > 0;
+  const count = mentions ? mentionCount : unreadCount;
+  return { mentions, count, any: count > 0 || !!unread };
+}
+
 function ItemStatus({ conversation, getStyles, unstyled, labels, color }: StatusProps) {
-  const unread = conversation.unreadCount ?? 0;
+  const { mentions, count, any } = unreadOf(conversation);
   const theme = useMantineTheme();
 
   return (
@@ -112,22 +119,23 @@ function ItemStatus({ conversation, getStyles, unstyled, labels, color }: Status
           <VisuallyHidden>{labels.muted}</VisuallyHidden>
         </span>
       )}
-      {unread > 0 && (
-        <>
-          <Badge
-            size="sm"
-            circle={unread < 10}
-            color={
-              conversation.muted ? 'gray.7' : readableFilled(color ?? theme.primaryColor, theme)
-            }
-            aria-hidden
-            unstyled={unstyled}
-            {...getStyles('unread')}
-          >
-            {unread > 99 ? '99+' : unread}
-          </Badge>
-          <VisuallyHidden>{labels.unread(unread)}</VisuallyHidden>
-        </>
+      {count > 0 && (
+        <Badge
+          size="sm"
+          circle={count < 10}
+          color={conversation.muted ? 'gray.7' : readableFilled(color ?? theme.primaryColor, theme)}
+          aria-hidden
+          mod={{ mentions }}
+          unstyled={unstyled}
+          {...getStyles('unread')}
+        >
+          {count > 99 ? '99+' : count}
+        </Badge>
+      )}
+      {any && (
+        <VisuallyHidden>
+          {mentions ? labels.mentions(count) : count > 0 ? labels.unread(count) : labels.hasUnread}
+        </VisuallyHidden>
       )}
     </>
   );
@@ -194,7 +202,6 @@ const hasGroupAvatar = ({
 export function ConversationListItem(props: ConversationListItemProps) {
   const { conversation, active, tabStop, onSelect, getStyles, unstyled, renderConversation } =
     props;
-  const unread = conversation.unreadCount ?? 0;
   const titleId = useId();
   const menu = props.renderMenu?.(conversation);
 
@@ -207,7 +214,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
       mod={{
         active,
         group: hasGroupAvatar(props),
-        unread: unread > 0,
+        unread: unreadOf(conversation).any,
         muted: conversation.muted,
         draft: !!conversation.draft,
         compact: !renderConversation && !props.withPreview,

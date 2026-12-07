@@ -48,6 +48,12 @@ export interface ConversationListLabels {
   /** Read by screen readers after the row, for example "3 unread" */
   unread: (count: number) => string;
 
+  /** Read by screen readers after a row that is `unread` without a count */
+  hasUnread: string;
+
+  /** Read by screen readers after a row with a `mentionCount`, for example "2 mentions" */
+  mentions: (count: number) => string;
+
   /** Read by screen readers for a muted conversation */
   muted: string;
 
@@ -101,13 +107,13 @@ export interface ConversationListProps
   /** Avatar in each row; a conversation with a `leftSection` shows that in either case @default true */
   withAvatar?: boolean;
 
-  /** Second line of each row: the preview or draft, and the time. Without it rows are one line with the title, the muted icon and the unread count @default true */
+  /** Second line of each row: the preview or draft, and the time. Without it rows are one line with the title, the muted icon and the unread or mention count @default true */
   withPreview?: boolean;
 
   /** Props passed down to the `Menu` of each row */
   menuProps?: Partial<MenuProps>;
 
-  /** Key of `theme.colors` or any valid CSS color of the open conversation and the unread count @default theme.primaryColor */
+  /** Key of `theme.colors` or any valid CSS color of the open conversation and the unread or mention count @default theme.primaryColor */
   color?: MantineColor;
 
   /** Key of `theme.radius` or any valid CSS value to set the `border-radius` of rows @default 'md' */
@@ -146,6 +152,8 @@ const defaultProps = {
 const defaultLabels: ConversationListLabels = {
   list: 'Conversations',
   unread: (count) => `${count} unread`,
+  hasUnread: 'Unread',
+  mentions: (count) => `${count} ${count === 1 ? 'mention' : 'mentions'}`,
   muted: 'Muted',
   draft: 'Draft:',
   menu: 'More actions',

@@ -107,6 +107,55 @@ describe('ConversationList', () => {
     expect(screen.getByRole('group', { name: 'Conversations' })).toBeInTheDocument();
   });
 
+  it('marks a conversation with unread and no count: no badge, and words for screen readers', () => {
+    const { container } = render(
+      <ConversationList conversations={[{ id: 'general', title: 'general', unread: true }]} />
+    );
+    expect(row(/general/)).toHaveAttribute('data-unread', 'true');
+    expect(row(/general/)).toHaveAccessibleName('general Unread');
+    expect(container.querySelector('.mantine-ConversationList-unread')).toBeNull();
+  });
+
+  it('shows mentionCount on the badge in place of the unread count, and says it in words', () => {
+    const { container } = render(
+      <ConversationList
+        conversations={[
+          { id: 'general', title: 'general', unread: true, mentionCount: 2 },
+          { id: 'launch', title: 'launch', unreadCount: 12, mentionCount: 1 },
+          { id: 'random', title: 'random', unreadCount: 4, mentionCount: 0 },
+        ]}
+        labels={{ hasUnread: 'Neu' }}
+      />
+    );
+    const badges = container.querySelectorAll('.mantine-ConversationList-unread');
+    expect(row(/general/)).toHaveAccessibleName('general 2 mentions');
+    expect(row(/general/)).toHaveAttribute('data-unread', 'true');
+    expect(badges[0]).toHaveTextContent(/^2$/);
+    expect(badges[0]).toHaveAttribute('data-mentions', 'true');
+    expect(row(/launch/)).toHaveAccessibleName('launch 1 mention');
+    expect(badges[1]).toHaveTextContent(/^1$/);
+    expect(row(/random/)).toHaveAccessibleName('random 4 unread');
+    expect(badges[2]).not.toHaveAttribute('data-mentions');
+  });
+
+  it('takes the words for unread without a count and for mentions from labels', () => {
+    render(
+      <ConversationList
+        conversations={[
+          { id: 'general', title: 'general', unread: true },
+          { id: 'launch', title: 'launch', mentionCount: 3 },
+          { id: 'random', title: 'random', unread: false },
+        ]}
+        labels={{ hasUnread: 'Neu', mentions: (count) => `${count} Erwähnungen` }}
+      />
+    );
+    expect(row(/general/)).toHaveAccessibleName('general Neu');
+    expect(row(/launch/)).toHaveAccessibleName('launch 3 Erwähnungen');
+    expect(row(/launch/)).toHaveAttribute('data-unread', 'true');
+    expect(row(/random/)).toHaveAccessibleName('random');
+    expect(row(/random/)).not.toHaveAttribute('data-unread');
+  });
+
   it('names a row by its title, not by the initials in its avatar', () => {
     render(<ConversationList {...defaultProps} />);
     expect(row(/Maya Chen/)).toHaveAccessibleName(expect.stringMatching(/^Maya Chen/));
