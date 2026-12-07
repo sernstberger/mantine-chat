@@ -46,7 +46,7 @@ describe('MessageList', () => {
     size: true,
     classes: true,
     refType: HTMLDivElement,
-    displayName: 'MessageList',
+    displayName: 'mantine-chat/MessageList',
     stylesApiSelectors: ['root', 'scrollArea', 'list', 'divider', 'item'],
   });
 

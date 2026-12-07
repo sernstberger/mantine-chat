@@ -232,7 +232,7 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
   );
 });
 
-MessageList.displayName = 'MessageList';
+MessageList.displayName = 'mantine-chat/MessageList';
 MessageList.classes = classes;
 
 export namespace MessageList {

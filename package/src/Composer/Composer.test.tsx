@@ -43,7 +43,7 @@ describe('Composer', () => {
     size: true,
     classes: true,
     refType: HTMLDivElement,
-    displayName: 'Composer',
+    displayName: 'mantine-chat/Composer',
     stylesApiSelectors: ['root', 'section', 'input', 'send', 'attach', 'dropzone'],
   });
 

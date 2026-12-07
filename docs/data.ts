@@ -28,7 +28,7 @@ export const PACKAGE_DATA: PackageData = {
   packageName: 'mantine-chat',
   packageDescription:
     'Chat components for Mantine: a conversation list, a message list, messages and a composer, for people chat and AI assistants',
-  mdxFileUrl: 'https://github.com/sernstberger/mantine-chat/blob/main/docs/content',
+  mdxFileUrl: 'https://github.com/sernstberger/mantine-chat/blob/main/docs/docs.mdx',
   repositoryUrl: 'https://github.com/sernstberger/mantine-chat',
   licenseUrl: 'https://github.com/sernstberger/mantine-chat/blob/main/LICENSE',
   author: {

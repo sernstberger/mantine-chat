@@ -41,5 +41,5 @@ export const MessageAuthor = factory<MessageAuthorFactory>((_props) => {
   );
 });
 
-MessageAuthor.displayName = 'MessageAuthor';
+MessageAuthor.displayName = 'mantine-chat/MessageAuthor';
 MessageAuthor.classes = classes;

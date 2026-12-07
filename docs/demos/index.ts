@@ -1,39 +1,47 @@
-export { conversationList, conversationListMenu } from './ConversationList.demo';
-export { conversationListSections } from './ConversationList.demo.sections';
+export { composer } from './Composer.demo.usage';
+export { composerAttachments } from './Composer.demo.attachments';
+export { composerBottomRow } from './Composer.demo.bottomRow';
+export { composerReply } from './Composer.demo.reply';
+export { composerVoice } from './Composer.demo.voice';
+export { conversationList } from './ConversationList.demo.usage';
 export { conversationListChannels } from './ConversationList.demo.channels';
 export { conversationListHistory } from './ConversationList.demo.history';
-export { messageList, messageListUnread, messageListTyping } from './MessageList.demo';
-export { messageListTopSection } from './MessageList.demo.topSection';
-export { messageListEmptySection } from './MessageList.demo.emptySection';
-export { messageListThread } from './MessageList.demo.thread';
-export {
-  messageVariants,
-  messageParts,
-  messageCompound,
-  messageRetry,
-  messageReactions,
-  messageQuote,
-  messageActions,
-  messageThread,
-  messageImages,
-  messageMedia,
-} from './Message.demo';
-export { messagePdf } from './Message.demo.pdf';
-export { composer, composerAttachments, composerReply } from './Composer.demo';
-export { composerBottomRow } from './Composer.demo.bottomRow';
-export { composerVoice } from './Composer.demo.voice';
-export * from './MessageAssistant.demo';
+export { conversationListMenu } from './ConversationList.demo.menu';
+export { conversationListSections } from './ConversationList.demo.sections';
+export { messageActions } from './Message.demo.actions';
 export { messageAddReaction } from './Message.demo.addReaction';
+export { messageAnswerActions } from './Message.demo.answerActions';
+export { messageCompound } from './Message.demo.compound';
 export { messageCustomActions } from './Message.demo.customActions';
 export { messageDataParts } from './Message.demo.dataParts';
 export { messageDeleteConfirm } from './Message.demo.deleteConfirm';
+export { messageImages } from './Message.demo.images';
 export { messageInsideBubble } from './Message.demo.insideBubble';
+export { messageList } from './MessageList.demo.usage';
+export { messageListEmptySection } from './MessageList.demo.emptySection';
+export { messageListThread } from './MessageList.demo.thread';
+export { messageListTopSection } from './MessageList.demo.topSection';
+export { messageListTyping } from './MessageList.demo.typing';
+export { messageListUnread } from './MessageList.demo.unread';
 export { messageLongPress } from './Message.demo.longPress';
+export { messageMarkdown } from './Message.demo.markdown';
+export { messageMedia } from './Message.demo.media';
 export { messageMentions } from './Message.demo.mentions';
+export { messageParts } from './Message.demo.parts';
+export { messagePdf } from './Message.demo.pdf';
+export { messageQuote } from './Message.demo.quote';
 export { messageQuoteImage } from './Message.demo.quoteImage';
+export { messageReactions } from './Message.demo.reactions';
 export { messageReasoning } from './Message.demo.reasoning';
+export { messageRetry } from './Message.demo.retry';
 export { messageSelected } from './Message.demo.selected';
 export { messageTails } from './Message.demo.tails';
+export { messageThread } from './Message.demo.thread';
 export { messageThreadUnread } from './Message.demo.threadUnread';
+export { messageVariants } from './Message.demo.variants';
 export { messageVersions } from './Message.demo.versions';
 export { messageWithAuthor } from './Message.demo.withAuthor';
+export { composerConfigurator } from './Composer.demo.configurator';
+export { conversationListConfigurator } from './ConversationList.demo.configurator';
+export { messageConfigurator } from './Message.demo.configurator';
+export { messageListConfigurator } from './MessageList.demo.configurator';

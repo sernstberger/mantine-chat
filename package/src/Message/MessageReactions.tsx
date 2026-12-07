@@ -91,5 +91,5 @@ export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
   );
 });
 
-MessageReactions.displayName = 'MessageReactions';
+MessageReactions.displayName = 'mantine-chat/MessageReactions';
 MessageReactions.classes = classes;
