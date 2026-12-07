@@ -20,6 +20,13 @@ A conversation with two or more `participants` and no `avatar` of its own shows 
 the first two participants. The `preview` is your text, so a group can name the sender:
 `preview: 'Omar: New mockups are in the folder'`.
 
+## Presence
+
+Set `presence` on a conversation to show a presence badge on its avatar: `'available'`, `'away'`,
+`'busy'` and the other values of Mantine's [Persona](https://mantine.dev/core/persona/), which
+renders the avatar. Screen readers hear the status after the row; change the words with
+`labels.presence`, for example `{ available: 'Online' }`. A group avatar shows no presence.
+
 ## Keyboard and screen readers
 
 The list is one tab stop. Arrow up and down, Home and End move between rows, and Enter or Space

@@ -1,3 +1,5 @@
+import type { PersonaPresenceValue } from '@mantine/core';
+
 /** A value that `new Date()` accepts */
 export type ChatDate = Date | string | number;
 
@@ -88,4 +90,7 @@ export interface ChatConversation {
   lastMessageAt?: ChatDate;
   unreadCount?: number;
   muted?: boolean;
+
+  /** Presence badge on the avatar, for example `'available'`; any presence of Mantine's `Persona`. A group avatar shows none */
+  presence?: PersonaPresenceValue;
 }

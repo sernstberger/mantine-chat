@@ -1,5 +1,5 @@
 import { render, screen, tests, userEvent } from '@mantine-tests/core';
-import { Avatar, AvatarGroup, Badge, Text, UnstyledButton } from '@mantine/core';
+import { Avatar, AvatarGroup, Badge, Persona, Text, UnstyledButton } from '@mantine/core';
 import React from 'react';
 import type { ChatConversation } from '../types';
 import {
@@ -99,6 +99,22 @@ describe('ConversationList', () => {
       <ConversationList conversations={[{ id: 'group', title: 'Launch crew', participants }]} />
     );
     expect(row(/Launch crew/)).toHaveAccessibleName('Launch crew');
+  });
+
+  it('shows the presence of a conversation on its avatar and reads it in words', () => {
+    const { container } = render(
+      <ConversationList
+        conversations={[
+          { id: 'maya', title: 'Maya Chen', presence: 'available' },
+          { id: 'omar', title: 'Omar Haddad', presence: 'away' },
+          { id: 'sam', title: 'Sam Rivera' },
+        ]}
+        labels={{ presence: { available: 'Online' } }}
+      />
+    );
+    expect(row(/Maya Chen/)).toHaveAccessibleName(expect.stringContaining('Online'));
+    expect(row(/Omar Haddad/)).toHaveAccessibleName(expect.stringContaining('Away'));
+    expect(container.querySelectorAll('.mantine-Persona-presence')).toHaveLength(2);
   });
 
   it('shows the first two participants of a group as its avatar, unless it has an image', () => {
@@ -231,7 +247,7 @@ describe('ConversationList', () => {
     expect(container.querySelector('.mantine-AvatarGroup-group')).not.toHaveClass(
       AvatarGroup.classes.group
     );
-    for (const Component of [UnstyledButton, Avatar, Text, Badge]) {
+    for (const Component of [UnstyledButton, Avatar, Persona, Text, Badge]) {
       const elements = container.querySelectorAll(
         `.mantine-${Component.displayName!.split('/').pop()}-root`
       );

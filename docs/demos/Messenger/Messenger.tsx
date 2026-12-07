@@ -1,11 +1,11 @@
 import {
   ActionIcon,
   AppShell,
-  Avatar,
   Burger,
   Button,
   Group,
   MultiSelect,
+  Persona,
   ScrollArea,
   Stack,
   Text,
@@ -270,18 +270,13 @@ export function Messenger({ headerSection }: MessengerProps) {
             />
           </div>
         ) : (
-          <Group px="md" h={56} gap="sm" className={classes.contact}>
-            <Avatar name={conversation!.title} size="sm" alt="" />
-            <div>
-              <Text component="h2" size="sm" fw={600}>
-                {conversation!.title}
-              </Text>
-              {people && (
-                <Text size="xs" c="dimmed">
-                  {people}
-                </Text>
-              )}
-            </div>
+          <Group px="md" h={56} className={classes.contact}>
+            <Persona size="sm" name={conversation!.title}>
+              <Persona.Avatar src={conversation!.avatar} />
+              <Persona.Presence presence={conversation!.presence} />
+              <Persona.Text component="h2">{conversation!.title}</Persona.Text>
+              {people && <Persona.Text level={2}>{people}</Persona.Text>}
+            </Persona>
           </Group>
         )}
 

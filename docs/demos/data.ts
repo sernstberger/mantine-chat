@@ -21,12 +21,14 @@ export const conversations: ChatConversation[] = [
     title: maya.name,
     preview: 'Perfect, see you at 10',
     lastMessageAt: '2026-11-13T09:48:00Z',
+    presence: 'available',
   },
   {
     id: 'sam',
     title: sam.name,
     preview: 'Anytime. See you in Golden!',
     lastMessageAt: '2026-11-13T09:21:00Z',
+    presence: 'away',
   },
   {
     id: 'design',

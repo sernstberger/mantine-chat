@@ -1,9 +1,6 @@
 import {
-  Avatar,
-  Badge,
   Box,
   BoxProps,
-  createScopedKeydownHandler,
   createVarsResolver,
   ElementProps,
   factory,
@@ -13,16 +10,15 @@ import {
   MantineRadius,
   StylesApiProps,
   Text,
-  UnstyledButton,
   useProps,
   useStyles,
-  VisuallyHidden,
+  type PersonaPresenceLabels,
 } from '@mantine/core';
 import { useUncontrolled } from '@mantine/hooks';
 import React from 'react';
 import type { ChatConversation } from '../types';
-import { formatShort } from '../utils/format';
 import classes from './ConversationList.module.css';
+import { ConversationListItem } from './ConversationListItem';
 
 export type ConversationListStylesNames =
   | 'root'
@@ -50,6 +46,9 @@ export interface ConversationListLabels {
 
   /** Shown when `conversations` is empty */
   empty: string;
+
+  /** Words read by screen readers for `presence` of a conversation, for example `{ available: 'Online' }`; Mantine's `Persona` labels by default */
+  presence: PersonaPresenceLabels;
 }
 
 export interface ConversationListProps
@@ -111,6 +110,7 @@ const defaultLabels: ConversationListLabels = {
   unread: (count) => `${count} unread`,
   muted: 'Muted',
   empty: 'No conversations',
+  presence: {},
 };
 
 const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radius, color }) => ({
@@ -124,20 +124,6 @@ const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radiu
       : undefined,
   },
 }));
-
-function MutedIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
-      <path
-        d="M9 17H4l2-3V10a6 6 0 0 1 .8-3M9.5 4.6A6 6 0 0 1 18 10v4l.7 1M14 20a2 2 0 0 1-4 0M3 3l18 18"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 /** The list of conversations to pick from */
 export const ConversationList = factory<ConversationListFactory>((_props) => {
@@ -190,83 +176,21 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
     ? selected
     : conversations[0]?.id;
 
-  const items = conversations.map((conversation) => {
-    const active = conversation.id === selected;
-    const unread = conversation.unreadCount ?? 0;
-    const time =
-      conversation.lastMessageAt !== undefined &&
-      formatShort(conversation.lastMessageAt, { locale, timeZone });
-    const people = conversation.participants ?? [];
-    const group = !conversation.avatar && people.length > 1;
-
-    return (
-      <UnstyledButton
-        key={conversation.id}
-        aria-current={active ? 'true' : undefined}
-        tabIndex={conversation.id === tabStop ? 0 : -1}
-        mod={{ active, group, unread: unread > 0, muted: conversation.muted }}
-        unstyled={unstyled}
-        onClick={() => setSelected(conversation.id)}
-        onKeyDown={createScopedKeydownHandler({
-          siblingSelector: 'button',
-          parentSelector: '[data-conversation-list]',
-          orientation: 'vertical',
-          loop: false,
-          activateOnFocus: false,
-        })}
-        {...getStyles('item')}
-      >
-        {group ? (
-          <Avatar.Group aria-hidden unstyled={unstyled} {...getStyles('avatar')}>
-            {people.slice(0, 2).map((person) => (
-              <Avatar key={person.id} src={person.avatar} alt="" size={24} unstyled={unstyled}>
-                {person.name.charAt(0)}
-              </Avatar>
-            ))}
-          </Avatar.Group>
-        ) : (
-          <Avatar
-            src={conversation.avatar}
-            name={conversation.title}
-            alt=""
-            aria-hidden
-            unstyled={unstyled}
-            {...getStyles('avatar')}
-          />
-        )}
-        <span {...getStyles('body')}>
-          <Text component="span" truncate unstyled={unstyled} {...getStyles('title')}>
-            {conversation.title}
-          </Text>
-          {time && <span {...getStyles('time')}>{time}</span>}
-          <Text component="span" truncate unstyled={unstyled} {...getStyles('preview')}>
-            {conversation.preview}
-          </Text>
-          {conversation.muted && (
-            <span {...getStyles('muted')}>
-              <MutedIcon />
-              <VisuallyHidden>{allLabels.muted}</VisuallyHidden>
-            </span>
-          )}
-          {unread > 0 && (
-            <>
-              <Badge
-                size="sm"
-                circle={unread < 10}
-                color={conversation.muted ? 'gray' : color}
-                aria-hidden
-                unstyled={unstyled}
-                {...getStyles('unread')}
-              >
-                {unread > 99 ? '99+' : unread}
-              </Badge>
-              <VisuallyHidden>{allLabels.unread(unread)}</VisuallyHidden>
-            </>
-          )}
-        </span>
-      </UnstyledButton>
-    );
-  });
+  const items = conversations.map((conversation) => (
+    <ConversationListItem
+      key={conversation.id}
+      conversation={conversation}
+      active={conversation.id === selected}
+      tabStop={conversation.id === tabStop}
+      onSelect={setSelected}
+      getStyles={getStyles}
+      unstyled={unstyled}
+      color={color}
+      labels={allLabels}
+      locale={locale}
+      timeZone={timeZone}
+    />
+  ));
 
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>
