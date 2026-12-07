@@ -145,7 +145,7 @@ describe('Composer.Attach', () => {
   it('leaves the attach button out with withAttachButton={false}; pasted files still attach', () => {
     render(<Composer {...props} withAttachButton={false} />);
     expect(screen.queryByRole('button', { name: 'Attach files' })).toBeNull();
-    fireEvent.paste(box(), { clipboardData: { files: [png] } });
+    fireEvent.paste(box(), { clipboardData: { files: [png], getData: () => '' } });
     expect(screen.getByRole('list', { name: 'Attached files' })).toHaveTextContent('photo.png');
   });
 
