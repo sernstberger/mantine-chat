@@ -202,12 +202,12 @@ button.menuControl {
 .muted {
   grid-column: 2;
   grid-row: 2;
+  display: flex;
+  color: var(--conversation-list-dimmed);
 
   :where([data-compact]) & {
     grid-row: 1;
   }
-  display: flex;
-  color: var(--conversation-list-dimmed);
 }
 
 .unread {
