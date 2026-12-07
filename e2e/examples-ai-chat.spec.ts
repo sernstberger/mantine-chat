@@ -1,5 +1,7 @@
 import type { Browser, Page } from '@playwright/test';
 import { expectNoAxeViolations } from './support/axe';
+import { PLAYWRIGHT_FIREFOX_NOTICE } from './support/firefox';
+import { tabKey } from './support/keys';
 import { expect, openStory, test, watchConsole, type ColorScheme } from './support/story';
 
 const STORY = 'apps-aichat--ai-chat';
@@ -189,7 +191,7 @@ test('the keyboard reaches everything in order, and the model menu picks a model
   await expect(feed(page).getByRole('article')).toHaveCount(2);
 
   await prompt(page).focus();
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(tabKey(page, true));
   const answer = feed(page).getByRole('article').last();
   await expect(answer).toBeFocused();
   await page.keyboard.press('ArrowUp');
@@ -200,11 +202,11 @@ test('the keyboard reaches everything in order, and the model menu picks a model
   await page.keyboard.press('Escape');
   await expect(answer).toBeFocused();
 
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(prompt(page)).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(page.getByRole('button', { name: 'Add files' })).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   const model = page.getByRole('button', { name: 'Model: Quill' });
   await expect(model).toBeFocused();
   await page.keyboard.press('Enter');
@@ -230,7 +232,7 @@ async function open(browser: Browser, device: (typeof DEVICES)[number], theme: C
   );
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
-  const unexpected = watchConsole(page);
+  const unexpected = watchConsole(page, [PLAYWRIGHT_FIREFOX_NOTICE]);
   await openStory(page, STORY, { theme, reducedMotion: true });
   return { context, page, unexpected };
 }
@@ -285,6 +287,8 @@ for (const theme of THEMES) {
       await expectNoViolations(page, 'a chat with versions, a table and an open tool step');
 
       await feed(page).getByRole('button', { name: 'Edit' }).last().click();
+      // The tooltip of the thumb closes a moment after the pointer and the focus have left it
+      await expect(page.getByRole('tooltip')).toHaveCount(0);
       await expectNoViolations(page, 'a prompt that is edited');
       await page.keyboard.press('Escape');
 
