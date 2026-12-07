@@ -26,4 +26,18 @@ describe('Message break-it', () => {
     expect(screen.queryByRole('textbox', { name: 'Edit message' })).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('closes the quick reactions with Escape and keeps a Modal around the message open', async () => {
+    const onClose = jest.fn();
+    render(
+      <Modal opened onClose={onClose} title="Pinned" transitionProps={{ duration: 0 }}>
+        <Message message={message} timeZone="UTC" onReact={jest.fn()} />
+      </Modal>
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Add reaction' }));
+    await screen.findByRole('button', { name: '👍' });
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('button', { name: '👍' })).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

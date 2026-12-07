@@ -66,6 +66,8 @@ function PickerButtons(props: ViewProps & { quickReactions: string[]; labels: Me
           radius="xl"
           unstyled={unstyled}
           onClick={() => onReact(emoji)}
+          // Escape closes the quick reactions only: Mantine's Popover does not mark its dropdown as Menu does
+          data-mantine-stop-propagation
           {...getStyles('quickReaction')}
         >
           {emoji}
@@ -85,6 +87,7 @@ function PickerButtons(props: ViewProps & { quickReactions: string[]; labels: Me
             radius="xl"
             unstyled={unstyled}
             aria-label={labels.moreEmoji}
+            data-mantine-stop-propagation
             {...getStyles('quickReaction')}
           >
             <PlusIcon />
