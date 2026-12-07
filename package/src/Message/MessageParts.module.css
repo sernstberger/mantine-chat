@@ -12,13 +12,15 @@
 
 .quote {
   display: flex;
+  align-items: center;
   gap: rem(4px);
+  min-height: rem(24px);
   max-width: min(85%, rem(640px));
   padding-inline-start: var(--mantine-spacing-xs);
   border-inline-start: rem(3px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-xs);
   font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
+  color: var(--message-dimmed);
   text-align: start;
 
   &:where(button) {
@@ -61,6 +63,13 @@
   background-color: var(--mantine-color-body);
   font-size: var(--mantine-font-size-xs);
   line-height: var(--mantine-line-height-sm);
+  min-height: rem(24px);
+
+  @media (pointer: coarse) {
+    justify-content: center;
+    min-width: rem(44px);
+    min-height: rem(44px);
+  }
 
   /* Yours: a thicker edge and a bold count as well as the tint */
   &[data-active] {
@@ -68,6 +77,13 @@
     box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
     background-color: var(--mantine-primary-color-light);
     font-weight: 700;
+  }
+
+  /* Forced colors drop the tint and the shadow: a thick edge in the highlight color marks yours */
+  @media (forced-colors: active) {
+    &[data-active] {
+      border: rem(2px) solid Highlight;
+    }
   }
 }
 
@@ -83,6 +99,13 @@
 
 .quickReaction {
   font-size: var(--mantine-font-size-lg);
+}
+
+button.quickReaction {
+  @media (pointer: coarse) {
+    width: rem(44px);
+    height: rem(44px);
+  }
 }
 
 .thread {
@@ -103,7 +126,7 @@
 
 .threadCount {
   font-weight: 600;
-  color: var(--mantine-primary-color-light-color);
+  color: var(--message-accent);
 
   :where(button) > & {
     text-decoration: underline;
@@ -111,7 +134,7 @@
 }
 
 .threadTime {
-  color: var(--mantine-color-dimmed);
+  color: var(--message-dimmed);
 }
 
 .text {
@@ -120,6 +143,8 @@
 }
 
 .link {
+  color: var(--message-accent);
+
   /* The link color is unreadable on the filled bubble; the underline marks the link */
   :where([data-variant='bubble'][data-own]) & {
     color: inherit;
@@ -147,7 +172,12 @@
 .fileSize {
   flex-shrink: 0;
   font-size: var(--mantine-font-size-xs);
-  opacity: 0.75;
+  color: var(--message-dimmed);
+
+  /* Dimmed text is unreadable on the filled bubble */
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
 }
 
 .imageLink {
@@ -205,12 +235,17 @@
   @mixin hover {
     background-color: var(--mantine-color-black);
   }
+
+  @media (pointer: coarse) {
+    width: rem(44px);
+    height: rem(44px);
+  }
 }
 
 .reasoning {
   padding-inline-start: var(--mantine-spacing-sm);
   border-inline-start: 2px solid var(--mantine-color-default-border);
-  color: var(--mantine-color-dimmed);
+  color: var(--message-dimmed);
 
   /* Dimmed text and the default border are unreadable on the filled bubble */
   :where([data-variant='bubble'][data-own]) & {
@@ -265,11 +300,10 @@
 .toolState {
   flex-shrink: 0;
   font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
+  color: var(--message-dimmed);
 
   :where([data-variant='bubble'][data-own]) & {
     color: inherit;
-    opacity: 0.75;
   }
 }
 
@@ -288,6 +322,7 @@
 
 /* Typography takes the underline off its links and colors them */
 .markdown .link {
+  color: var(--message-accent);
   text-decoration: underline;
 
   :where([data-variant='bubble'][data-own]) & {

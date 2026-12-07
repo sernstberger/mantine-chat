@@ -9,6 +9,8 @@ export const classes = {
   ...pick(layout, [
     'root',
     'actions',
+    'action',
+    'react',
     'avatar',
     'author',
     'meta',

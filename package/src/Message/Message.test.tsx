@@ -393,8 +393,14 @@ describe('Message', () => {
 
     rerender(<Message {...defaultProps} radius="sm" color="yellow" autoContrast />);
     expect(value('--message-radius')).toBe('var(--mantine-radius-sm)');
-    expect(value('--message-own-bg')).toBe('var(--mantine-color-yellow-filled)');
+    // Shade 8 of a theme color: white text on its filled shade is below 4.5:1 in the light scheme
+    expect(value('--message-own-bg')).toBe('var(--mantine-color-yellow-8)');
     expect(value('--message-own-color')).toBe('var(--mantine-color-black)');
+
+    rerender(<Message {...defaultProps} color="blue.4" />);
+    expect(value('--message-own-bg')).toBe('var(--mantine-color-blue-4)');
+    rerender(<Message {...defaultProps} color="#123456" />);
+    expect(value('--message-own-bg')).toBe('#123456');
 
     rerender(<Message {...defaultProps} autoContrast />);
     expect(value('--message-own-bg')).toBe('');

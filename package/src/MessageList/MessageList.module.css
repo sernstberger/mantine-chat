@@ -1,4 +1,11 @@
 .root {
+  /* Mantine's dimmed and primary text colors are below 4.5:1 on these surfaces */
+  --message-list-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  --message-list-accent: light-dark(
+    var(--mantine-primary-color-8),
+    var(--mantine-primary-color-light-color)
+  );
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -21,6 +28,10 @@
 .divider {
   padding-block: var(--mantine-spacing-xs);
   font-weight: 500;
+
+  & > [data-position] {
+    color: var(--message-list-dimmed);
+  }
 }
 
 .unread {
@@ -28,7 +39,7 @@
 
   /* The label of Divider is dimmed; here the line and its words share one color */
   & > [data-position] {
-    color: var(--mantine-primary-color-light-color);
+    color: var(--message-list-accent);
   }
 }
 
@@ -38,7 +49,7 @@
   gap: var(--mantine-spacing-xs);
   padding-inline: var(--mantine-spacing-md);
   font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
+  color: var(--message-list-dimmed);
 
   &:where([data-active]) {
     margin-top: calc(var(--mantine-spacing-xs) * -1);
@@ -80,6 +91,11 @@
       animation: none;
       background-color: var(--mantine-primary-color-light);
     }
+
+    /* Forced colors drop the tint */
+    @media (forced-colors: active) {
+      outline: rem(2px) solid Highlight;
+    }
   }
 }
 
@@ -91,4 +107,8 @@
   width: fit-content;
   margin-inline: auto;
   box-shadow: var(--mantine-shadow-sm);
+
+  @media (pointer: coarse) {
+    min-height: rem(44px);
+  }
 }

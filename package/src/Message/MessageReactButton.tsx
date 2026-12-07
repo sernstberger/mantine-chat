@@ -1,6 +1,8 @@
 import { ActionIcon, Popover } from '@mantine/core';
 import { EmojiPickerPopover } from '@mantine/emoji';
 import React, { useState } from 'react';
+import { IconTooltip } from '../utils/IconTooltip';
+
 import { useMessageContext } from './Message.context';
 import { PlusIcon, ReactIcon } from './Message.icons';
 
@@ -24,20 +26,22 @@ export function MessageReactButton() {
       trapFocus
       unstyled={unstyled}
     >
-      <Popover.Target>
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          size="sm"
-          radius="xl"
-          unstyled={unstyled}
-          aria-label={labels.react}
-          onClick={() => setOpened(!opened)}
-          {...getStyles('react')}
-        >
-          <ReactIcon />
-        </ActionIcon>
-      </Popover.Target>
+      <IconTooltip label={labels.react} unstyled={unstyled}>
+        <Popover.Target>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="md"
+            radius="xl"
+            unstyled={unstyled}
+            aria-label={labels.react}
+            onClick={() => setOpened(!opened)}
+            {...getStyles('react')}
+          >
+            <ReactIcon />
+          </ActionIcon>
+        </Popover.Target>
+      </IconTooltip>
       <Popover.Dropdown {...getStyles('quickReactions')}>
         {quickReactions.map((emoji) => (
           <ActionIcon

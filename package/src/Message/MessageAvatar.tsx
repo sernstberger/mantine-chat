@@ -8,6 +8,7 @@ import {
   useProps,
 } from '@mantine/core';
 import React from 'react';
+import { readableInitials } from '../utils/colors';
 import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 
@@ -39,6 +40,7 @@ export const MessageAvatar = factory<MessageAvatarFactory>((_props) => {
       src={author?.avatar}
       name={author?.name}
       color="initials"
+      vars={readableInitials}
       alt={author?.name}
       size="var(--message-avatar-size)"
       unstyled={ctx.unstyled}

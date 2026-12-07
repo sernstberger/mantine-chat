@@ -1,4 +1,5 @@
 import { render, screen, tests, userEvent } from '@mantine-tests/core';
+import { act, waitFor } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
 import { Message, MessageProps } from './Message';
@@ -72,12 +73,16 @@ describe('Message answer actions', () => {
     const user = userEvent.setup();
     const onRegenerate = jest.fn();
     render(<Message {...defaultProps} withCopyButton onRegenerate={onRegenerate} />);
-    button('Copy')!.focus();
+    act(() => button('Copy')!.focus());
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Copy');
     await user.keyboard('{Enter}');
-    expect(await navigator.clipboard.readText()).toBe('Set the **fullWidth** prop.');
+    // In act: the tooltip of the button finishes its transition while the clipboard is read
+    const copied = await act(() => navigator.clipboard.readText());
+    expect(copied).toBe('Set the **fullWidth** prop.');
     expect(button('Copied')).toHaveFocus();
     await user.tab();
     expect(button('Regenerate')).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Regenerate'));
     await user.keyboard('{Enter}');
     expect(onRegenerate).toHaveBeenCalledTimes(1);
   });

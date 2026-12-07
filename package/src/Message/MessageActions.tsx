@@ -11,6 +11,7 @@ import {
   useProps,
 } from '@mantine/core';
 import React from 'react';
+import { IconTooltip } from '../utils/IconTooltip';
 import { canRegenerate, getMessageText } from '../utils/message';
 import { classes } from './Message.classes';
 import { type MessageContextValue, useMessageContext } from './Message.context';
@@ -42,19 +43,21 @@ function MoreMenu({ canEdit }: { canEdit: boolean }) {
 
   return (
     <Menu position="bottom-end" unstyled={unstyled}>
-      <Menu.Target>
-        <ActionIcon
-          ref={ctx.moreRef}
-          variant="subtle"
-          color="gray"
-          size="sm"
-          unstyled={unstyled}
-          aria-label={labels.more}
-          {...ctx.getStyles('action')}
-        >
-          <DotsIcon />
-        </ActionIcon>
-      </Menu.Target>
+      <IconTooltip label={labels.more} unstyled={unstyled}>
+        <Menu.Target>
+          <ActionIcon
+            ref={ctx.moreRef}
+            variant="subtle"
+            color="gray"
+            size="md"
+            unstyled={unstyled}
+            aria-label={labels.more}
+            {...ctx.getStyles('action')}
+          >
+            <DotsIcon />
+          </ActionIcon>
+        </Menu.Target>
+      </IconTooltip>
       <Menu.Dropdown>
         {canEdit && (
           <Menu.Item leftSection={<EditIcon />} onClick={() => ctx.setEditing(true)}>
@@ -63,7 +66,8 @@ function MoreMenu({ canEdit }: { canEdit: boolean }) {
         )}
         {ctx.onDelete && (
           <Menu.Item
-            color="red"
+            // Not `color="red"`: the red of Menu.Item is below 4.5:1 on the dropdown
+            c="light-dark(var(--mantine-color-red-9), var(--mantine-color-red-4))"
             leftSection={<TrashIcon />}
             onClick={() => {
               ctx.onDelete!(ctx.message);
@@ -101,7 +105,7 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
   const ctx = useMessageContext();
   const { message, labels, unstyled, getStyles } = ctx;
   const { text, canEdit, withMenu, withCopy, withRegenerate, hidden } = getActions(ctx);
-  const button = { variant: 'subtle', color: 'gray', size: 'sm', unstyled, ...getStyles('action') };
+  const button = { variant: 'subtle', color: 'gray', size: 'md', unstyled, ...getStyles('action') };
 
   if (hidden) {
     return null;
@@ -114,36 +118,42 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
       {...others}
     >
       {ctx.onReply && (
-        <ActionIcon {...button} aria-label={labels.reply} onClick={() => ctx.onReply!(message)}>
-          <ReplyIcon />
-        </ActionIcon>
+        <IconTooltip label={labels.reply} unstyled={unstyled}>
+          <ActionIcon {...button} aria-label={labels.reply} onClick={() => ctx.onReply!(message)}>
+            <ReplyIcon />
+          </ActionIcon>
+        </IconTooltip>
       )}
       {ctx.onReact && <MessageReactButton />}
       {withCopy && (
         <CopyButton value={text}>
           {({ copied, copy }) => (
-            <ActionIcon
-              {...button}
-              aria-label={copied ? labels.copied : labels.copy}
-              mod={{ copied }}
-              onClick={() => {
-                copy();
-                ctx.announce(labels.copied);
-              }}
-            >
-              {copied ? <CheckIcon /> : <CopyIcon />}
-            </ActionIcon>
+            <IconTooltip label={copied ? labels.copied : labels.copy} unstyled={unstyled}>
+              <ActionIcon
+                {...button}
+                aria-label={copied ? labels.copied : labels.copy}
+                mod={{ copied }}
+                onClick={() => {
+                  copy();
+                  ctx.announce(labels.copied);
+                }}
+              >
+                {copied ? <CheckIcon /> : <CopyIcon />}
+              </ActionIcon>
+            </IconTooltip>
           )}
         </CopyButton>
       )}
       {withRegenerate && (
-        <ActionIcon
-          {...button}
-          aria-label={labels.regenerate}
-          onClick={() => ctx.onRegenerate!(message)}
-        >
-          <RegenerateIcon />
-        </ActionIcon>
+        <IconTooltip label={labels.regenerate} unstyled={unstyled}>
+          <ActionIcon
+            {...button}
+            aria-label={labels.regenerate}
+            onClick={() => ctx.onRegenerate!(message)}
+          >
+            <RegenerateIcon />
+          </ActionIcon>
+        </IconTooltip>
       )}
       {withMenu && <MoreMenu canEdit={canEdit} />}
     </Box>

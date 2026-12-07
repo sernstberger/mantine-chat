@@ -63,10 +63,10 @@ export function MessageEditor() {
         {...getStyles('editorInput')}
       />
       <div {...getStyles('editorButtons')}>
-        <Button size="compact-xs" variant="default" unstyled={unstyled} onClick={close}>
+        <Button size="compact-sm" variant="default" unstyled={unstyled} onClick={close}>
           {labels.cancel}
         </Button>
-        <Button size="compact-xs" unstyled={unstyled} disabled={!trimmed} onClick={save}>
+        <Button size="compact-sm" unstyled={unstyled} disabled={!trimmed} onClick={save}>
           {labels.save}
         </Button>
       </div>

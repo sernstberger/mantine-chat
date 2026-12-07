@@ -49,6 +49,8 @@ function MarkdownPre({ children }: React.ComponentPropsWithoutRef<'pre'>) {
       withBorder
       radius="md"
       unstyled={unstyled}
+      // Long lines scroll sideways: the keyboard reaches them through the code
+      attributes={{ pre: { tabIndex: 0, 'aria-label': labels.code } }}
       {...getStyles('codeBlock')}
     />
   );

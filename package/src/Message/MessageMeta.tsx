@@ -48,7 +48,7 @@ function DefaultMeta({ statusLabel }: { statusLabel: ReturnType<typeof getStatus
       {!ctx.withTime && time}
       {statusLabel === 'error' && ctx.onRetry && (
         <Button
-          size="compact-xs"
+          size="compact-sm"
           variant="subtle"
           unstyled={ctx.unstyled}
           onClick={() => ctx.onRetry!(ctx.message)}

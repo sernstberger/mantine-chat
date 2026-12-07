@@ -76,6 +76,9 @@ export interface MessageLabels {
   /** Said by screen readers when an answer that was streaming is complete */
   answerDone: string;
 
+  /** Accessible name of a code block in markdown, which takes focus so the keyboard can scroll it */
+  code: string;
+
   /** Accessible label of an image, a button with `onMediaClick`; `name` is the name of the file */
   openImage: (name: string) => string;
 
@@ -123,6 +126,7 @@ export const defaultLabels: MessageLabels = {
   reactionAdded: (emoji) => `You reacted with ${emoji}`,
   reactionRemoved: (emoji) => `You removed ${emoji}`,
   answerDone: 'Answer finished',
+  code: 'Code',
   openImage: (name) => `Open image ${name}`,
   audio: (name) => `Audio: ${name}`,
   video: (name) => `Video: ${name}`,

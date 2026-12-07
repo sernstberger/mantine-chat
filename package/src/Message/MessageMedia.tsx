@@ -1,4 +1,5 @@
 import { Anchor, Box, UnstyledButton } from '@mantine/core';
+import { IconTooltip } from '../utils/IconTooltip';
 import React, { useRef } from 'react';
 import type { ChatFilePart } from '../types';
 import type { ChatMediaKind } from '../utils/media';
@@ -75,26 +76,28 @@ function VideoPart({ part }: MediaProps) {
         {tracks(part)}
       </video>
       {onMediaClick && (
-        <UnstyledButton
-          unstyled={unstyled}
-          aria-label={labels.openVideo(part.name)}
-          onClick={(event) => {
-            focusPressed(event);
-            player.current!.pause();
-            onMediaClick(part, message);
-          }}
-          {...getStyles('videoOpen')}
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-            <path
-              d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </UnstyledButton>
+        <IconTooltip label={labels.openVideo(part.name)} unstyled={unstyled}>
+          <UnstyledButton
+            unstyled={unstyled}
+            aria-label={labels.openVideo(part.name)}
+            onClick={(event) => {
+              focusPressed(event);
+              player.current!.pause();
+              onMediaClick(part, message);
+            }}
+            {...getStyles('videoOpen')}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+              <path
+                d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </UnstyledButton>
+        </IconTooltip>
       )}
     </Box>
   );

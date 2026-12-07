@@ -18,7 +18,7 @@ export function MessageAnswerError() {
         <span id={ids.alert}>{labels.answerError}</span>
         {onRetry && (
           <Button
-            size="compact-xs"
+            size="compact-sm"
             variant="default"
             unstyled={unstyled}
             onClick={() => onRetry(message)}

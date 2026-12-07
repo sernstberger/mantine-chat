@@ -1,5 +1,6 @@
 import { Box, createVarsResolver, factory, getRadius, useProps, useStyles } from '@mantine/core';
 import React from 'react';
+import { readableFilled } from '../utils/colors';
 import { isEmojiOnlyMessage } from '../utils/message';
 import { classes } from './Message.classes';
 import { type MessageContextValue, MessageProvider } from './Message.context';
@@ -30,7 +31,7 @@ const defaultProps = {
 const varsResolver = createVarsResolver<MessageFactory>(
   (theme, { radius, color, autoContrast }) => {
     const colors = theme.variantColorResolver({
-      color: color || theme.primaryColor,
+      color: readableFilled(color || theme.primaryColor, theme),
       theme,
       variant: 'filled',
       autoContrast,
