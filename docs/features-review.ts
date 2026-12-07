@@ -13,7 +13,7 @@ export const SUGGESTED_REMOVALS: ReviewItem[] = [
     reason: 'The app builds these with the action menu and the composer and list slots.',
   },
   {
-    name: 'Voice input, Audio and video, Swipe to reply',
+    name: 'Voice input, Swipe to reply',
     reason: 'Large, need media handling or native gestures, and few apps need them.',
   },
 ];
