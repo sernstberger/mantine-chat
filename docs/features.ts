@@ -1106,7 +1106,8 @@ export const USES_MANTINE: Record<string, string> = {
   'Text formatting': 'RichTextEditor from @mantine/tiptap, through Custom input',
   'Slash commands': 'Mentions with a "/" trigger, through Custom input',
   'Mention picker': 'Mentions with an "@" trigger, through Custom input',
-  'Image viewer': 'Lightbox from @mantine/lightbox',
+  'Image viewer':
+    'Lightbox from @mantine/lightbox (Embla carousel, as @mantine/carousel), with zoom, thumbnails and video slides',
   'Search in a conversation': 'Highlight, with Jump to a message',
   'Model picker': "Select or Menu in the composer's side section",
   'Keyboard shortcuts': 'useHotkeys from @mantine/hooks',
