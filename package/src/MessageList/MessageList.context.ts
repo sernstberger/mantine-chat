@@ -27,3 +27,11 @@ export const MessageListItemProvider = MessageListItemContext.Provider;
 
 /** `null` for a `Message` outside a `MessageList` */
 export const useMessageListItem = () => useContext(MessageListItemContext);
+
+const MessageListAnnounceContext = createContext<((text: string) => void) | null>(null);
+
+/** Gives what renders in a `MessageList` outside its messages, as a `Message` in `topSection`, the live region of the list */
+export const MessageListAnnounceProvider = MessageListAnnounceContext.Provider;
+
+/** `announce` of the `MessageList` around, `null` outside one */
+export const useMessageListAnnounce = () => useContext(MessageListAnnounceContext);

@@ -6,6 +6,7 @@ import { getMessageText } from '../utils/message';
 import { useAnnouncer } from '../utils/use-announcer';
 import type { MessageListFactory, MessageListLabels, MessageListProps } from './MessageList';
 import { isOwnMessage, isOwnSince } from './get-dividers';
+import { MessageListAnnounceProvider } from './MessageList.context';
 import { Items } from './MessageListItems';
 import { TypingContent } from './MessageListTyping';
 import { useMessageList, useScrollToMessage } from './use-message-list';
@@ -174,7 +175,7 @@ export function MessageListView(props: MessageListViewProps) {
   const arrived = messages.length - 1 - messages.findLastIndex((message) => away?.has(message.id));
 
   return (
-    <>
+    <MessageListAnnounceProvider value={announce}>
       <ScrollArea
         viewportRef={viewportRef}
         onScrollPositionChange={list.onScrollPositionChange}
@@ -212,6 +213,6 @@ export function MessageListView(props: MessageListViewProps) {
           }}
         />
       )}
-    </>
+    </MessageListAnnounceProvider>
   );
 }

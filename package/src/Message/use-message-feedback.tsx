@@ -2,7 +2,7 @@ import { useId } from '@mantine/hooks';
 import React, { useEffect, useRef } from 'react';
 import type { ChatMessage } from '../types';
 import { isFailedAnswer } from '../utils/message';
-import { useMessageListItem } from '../MessageList/MessageList.context';
+import { useMessageListAnnounce, useMessageListItem } from '../MessageList/MessageList.context';
 import { useAnnouncer } from '../utils/use-announcer';
 import type { MessageLabels } from './Message.labels';
 import type { MessageProps } from './Message.types';
@@ -76,13 +76,14 @@ function usePartIds() {
 /**
  * What a message is for screen readers. It is one article named by its own parts: in a
  * `MessageList` the item of the list is that article, outside a list the message itself. It
- * speaks in the polite live region of the list, or in its own outside one
+ * speaks in the polite live region of the list, also from `topSection`, or in its own outside one
  */
 export function useMessageFeedback(options: Options) {
   const { message, labels, own, currentUserId } = options;
   const item = useMessageListItem();
   const announcer = useAnnouncer();
-  const announce = item?.announce ?? announcer.announce;
+  const listAnnounce = useMessageListAnnounce();
+  const announce = item?.announce ?? listAnnounce ?? announcer.announce;
   const ids = usePartIds();
   const labelledBy = Object.values(ids).join(' ');
   const setLabelledBy = item?.setLabelledBy;
@@ -127,6 +128,6 @@ export function useMessageFeedback(options: Options) {
         )}
       </>
     ),
-    region: item ? null : announcer.region,
+    region: item || listAnnounce ? null : announcer.region,
   };
 }

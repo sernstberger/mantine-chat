@@ -1,7 +1,9 @@
 import { MantineProvider } from '@mantine/core';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import type { ChatMessage } from '../types';
+import { Message } from '../Message/Message';
 import { MessageList } from './MessageList';
 
 const item = (id: string): ChatMessage => ({
@@ -47,5 +49,24 @@ describe('MessageList break-it', () => {
 
     rerender([item('a'), item('b'), item('d')]);
     expect(screen.getByRole('button')).toHaveTextContent('1 new message');
+  });
+
+  it('has one live region with a message in the top section, which speaks in it', async () => {
+    const parent: ChatMessage = { ...item('parent'), parts: [{ type: 'text', text: 'Launch?' }] };
+    const { container } = render(
+      <MessageList
+        messages={[item('a')]}
+        renderMessage={(entry) => <span>{entry.id}</span>}
+        topSection={<Message message={parent} withCopyButton />}
+      />,
+      { wrapper: MantineProvider }
+    );
+    const list = within(container.querySelector<HTMLElement>('.mantine-MessageList-root')!);
+    // The typing line and the live region
+    expect(list.getAllByRole('status')).toHaveLength(2);
+
+    Object.assign(navigator, { clipboard: { writeText: () => Promise.resolve() } });
+    await userEvent.click(list.getByRole('button', { name: 'Copy' }));
+    expect(list.getByText('Copied', { selector: '[role="status"] *' })).toBeInTheDocument();
   });
 });
