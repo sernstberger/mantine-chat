@@ -451,6 +451,22 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'small'
       ),
       feature(
+        'First message scrolls with the thread',
+        'In a thread the first message sits above the replies and scrolls away with them.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Unread replies in a thread',
+        'The thread summary marks replies you have not read.',
+        'progress',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
         'Swipe to reply',
         'On a touch screen, swipe a message sideways to answer it.',
         'none',
@@ -543,6 +559,30 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'built',
         'yes',
         'yes'
+      ),
+      feature(
+        'Send button anywhere',
+        'The send button is a part that can sit in any section, for example in a row under the text box.',
+        'built',
+        'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Attach button anywhere',
+        'The attach button is a part that can sit in any section, with its own icon.',
+        'built',
+        'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Another button in place of Send',
+        'While the box is empty another button, such as a microphone, takes the place of Send.',
+        'built',
+        'no',
+        'no',
+        'small'
       ),
       feature(
         'Disabled',
@@ -861,8 +901,24 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Empty conversation',
         'Content shown when a conversation has no messages yet.',
-        'none',
+        'built',
         'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Start of the conversation',
+        'Content above the first message that scrolls with the messages, such as the start of a channel.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Messages without a render function',
+        'The list renders each message itself and knows which are your own and which continue the one before.',
+        'built',
+        'yes',
         'no',
         'small'
       ),
@@ -1038,6 +1094,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'built',
         'yes',
         'yes'
+      ),
+      feature(
+        'Quiet fast chats',
+        'Your app picks which arriving messages screen readers hear, so a busy chat does not talk without end.',
+        'built',
+        'no',
+        'no',
+        'small'
       ),
       feature(
         'Arrow keys in the conversation list',

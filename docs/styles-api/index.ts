@@ -50,7 +50,9 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
   selectors: {
     root: 'Root element',
     scrollArea: 'The `ScrollArea`',
-    list: 'The log that holds the messages',
+    list: 'The feed that holds the messages',
+    topSection: 'Wrapper of `topSection`, above the feed',
+    emptySection: 'Wrapper of `emptySection`, in place of the feed',
     divider: 'Date or time divider',
     unread: 'Line above the first unread message',
     typing: 'Status under the newest message that says who is typing',
@@ -167,8 +169,9 @@ export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
     root: 'Root element',
     section: 'Wrapper of `leftSection`, `rightSection` and `bottomSection`',
     input: 'The `Textarea`',
-    send: 'Send and stop button',
-    attach: 'Attach button, with `withAttachments`; the target of a menu on touch screens',
+    send: 'Send and stop button, `Composer.Send`',
+    attach:
+      'Attach button, `Composer.Attach`, with `withAttachments`; the target of a menu on touch screens',
     reply: 'Header above the text box that says which message is answered',
     replyIcon: 'Reply icon of the header, in `color`',
     replyBody: 'The two lines of the header',

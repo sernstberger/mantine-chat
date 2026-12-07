@@ -16,14 +16,7 @@ interface ThreadPanelProps {
   onClose: () => void;
 }
 
-const renderReply = (message: ChatMessage) => (
-  <Message
-    message={message}
-    own={message.author?.id === me.id}
-    withTime={false}
-    timeZone={DEMO_TIME_ZONE}
-  />
-);
+const replyProps = { withTime: false };
 
 /** A thread beside the conversation: the first message, its replies and a composer of its own */
 export function ThreadPanel({ parent, replies, conversation, onSend, onClose }: ThreadPanelProps) {
@@ -51,23 +44,30 @@ export function ThreadPanel({ parent, replies, conversation, onSend, onClose }: 
         </Title>
         <CloseButton aria-label="Close thread" onClick={onClose} />
       </Group>
-      <div className={classes.threadParent}>
-        {/* The divider below counts the replies: no summary on the message here */}
-        <Message message={{ ...parent, thread: undefined }} own={false} timeZone={DEMO_TIME_ZONE} />
-        <Divider
-          mt="sm"
-          labelPosition="left"
-          label={replies.length === 1 ? '1 reply' : `${replies.length} replies`}
-        />
-      </div>
       <MessageList
         key={parent.id}
         className={classes.messages}
         messages={replies}
-        renderMessage={renderReply}
+        messageProps={replyProps}
         currentUserId={me.id}
         timeZone={DEMO_TIME_ZONE}
         labels={{ list: 'Replies' }}
+        // The first message scrolls away with the replies, as the start of a channel does
+        topSection={
+          <>
+            {/* The divider below counts the replies: no summary on the message here */}
+            <Message
+              message={{ ...parent, thread: undefined }}
+              own={false}
+              timeZone={DEMO_TIME_ZONE}
+            />
+            <Divider
+              mt="sm"
+              labelPosition="left"
+              label={replies.length === 1 ? '1 reply' : `${replies.length} replies`}
+            />
+          </>
+        }
       />
       <div className={classes.composer}>
         <Composer
