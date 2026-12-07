@@ -33,8 +33,12 @@ export function TeamChatShare({ message, channels, onShare, onClose }: TeamChatS
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          onShare(target, note.trim());
-          setNote('');
+
+          // A second Enter while the dialog fades out finds no message
+          if (message) {
+            onShare(target, note.trim());
+            setNote('');
+          }
         }}
       >
         <Stack>

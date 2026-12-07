@@ -175,3 +175,19 @@ test('Phone: on a phone, Cancel of a new message while a search hides every row 
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(search).toBeFocused();
 });
+
+test('Team chat: a double Enter in the note shares the message once and throws nothing', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-teamchat--team-chat');
+  const row = page.locator('[data-message-id]', { hasText: 'Standup moves to 9:30' });
+  await row.hover();
+  await row.getByRole('button', { name: 'Share message' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Share this message' });
+  await dialog.getByLabel('Share to').selectOption({ label: '#random' });
+  const note = dialog.getByLabel('Add a note');
+  await note.press('Enter');
+  await note.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Shared to #random')).toHaveCount(1);
+});
