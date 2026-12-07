@@ -1,6 +1,7 @@
 import { createSafeContext, GetStylesApi } from '@mantine/core';
 import type { ChatMessage } from '../types';
-import type { MessageFactory, MessageLabels, MessageProps } from './Message';
+import type { MessageFactory, MessageProps } from './Message';
+import type { MessageLabels } from './Message.labels';
 
 export interface MessageContextValue {
   getStyles: GetStylesApi<MessageFactory>;

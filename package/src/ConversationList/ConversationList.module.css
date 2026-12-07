@@ -41,8 +41,6 @@
 
   /* A group: two small avatars on the diagonal of the box one avatar takes */
   :where([data-group]) & {
-    --conversation-list-group-avatar-size: rem(24px);
-
     position: relative;
     display: block;
     width: rem(38px);

@@ -96,7 +96,7 @@ describe('ConversationList', () => {
     const { container, rerender } = render(<ConversationList conversations={[group]} />);
     const avatar = () => container.querySelector('.mantine-ConversationList-avatar')!;
     expect(avatar()).toHaveClass('mantine-AvatarGroup-group');
-    expect(avatar()).toHaveTextContent('OHPN');
+    expect(avatar()).toHaveTextContent('OP');
     expect(row(/Design team/)).toHaveAttribute('data-group', 'true');
 
     rerender(<ConversationList conversations={[{ ...group, avatar: '/team.png' }]} />);

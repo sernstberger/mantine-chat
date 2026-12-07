@@ -210,14 +210,9 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
         {group ? (
           <Avatar.Group unstyled={unstyled} {...getStyles('avatar')}>
             {people.slice(0, 2).map((person) => (
-              <Avatar
-                key={person.id}
-                src={person.avatar}
-                name={person.name}
-                alt=""
-                size="var(--conversation-list-group-avatar-size)"
-                unstyled={unstyled}
-              />
+              <Avatar key={person.id} src={person.avatar} alt="" size={24} unstyled={unstyled}>
+                {person.name.charAt(0)}
+              </Avatar>
             ))}
           </Avatar.Group>
         ) : (

@@ -38,11 +38,8 @@
 .jump {
   position: absolute;
   inset-block-end: var(--mantine-spacing-sm);
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
   box-shadow: var(--mantine-shadow-sm);
-
-  @mixin rtl {
-    transform: translateX(50%);
-  }
 }
