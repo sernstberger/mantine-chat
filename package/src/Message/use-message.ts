@@ -43,15 +43,12 @@ export function useResolvedProps(props: WithDefaults): ResolvedProps {
   };
 }
 
-// TODO: drop the optional type when `setKeyDown` is on `MessageListItemValue`
-type ItemKeys = { setKeyDown?: (handler?: React.KeyboardEventHandler<HTMLDivElement>) => void };
-
 /** In a `MessageList` the item has the focus, not the message: it gets `onKeyDown` of the message for the keys pressed on it */
 function useItemKeys(onKeyDown: MessageProps['onKeyDown']) {
-  const setKeyDown = (useMessageListItem() as ItemKeys | null)?.setKeyDown;
+  const setKeyDown = useMessageListItem()?.setKeyDown;
 
   useEffect(() => {
-    setKeyDown?.(onKeyDown);
+    setKeyDown?.(onKeyDown as React.KeyboardEventHandler<HTMLElement> | undefined);
     return () => setKeyDown?.(undefined);
   }, [setKeyDown, onKeyDown]);
 }

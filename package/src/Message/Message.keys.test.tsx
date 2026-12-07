@@ -1,10 +1,11 @@
-import { render, screen } from '@mantine-tests/core';
-import { fireEvent } from '@testing-library/react';
+import { render, screen, userEvent } from '@mantine-tests/core';
+import { act, fireEvent } from '@testing-library/react';
 import React from 'react';
 import {
   MessageListItemProvider,
   type MessageListItemValue,
 } from '../MessageList/MessageList.context';
+import { MessageList } from '../MessageList/MessageList';
 import type { ChatMessage } from '../types';
 import { Message } from './Message';
 
@@ -25,7 +26,7 @@ function item() {
     announce: () => {},
     own: false,
     setKeyDown,
-  } as MessageListItemValue;
+  } satisfies MessageListItemValue;
   return { setKeyDown, value };
 }
 
@@ -74,14 +75,29 @@ describe('Message keys', () => {
     expect(onKeyDown).toHaveBeenCalledTimes(1);
   });
 
-  it('works in an item that takes no keys', () => {
-    const { value } = item();
-    const { setKeyDown: _, ...plain } = value as MessageListItemValue & { setKeyDown: unknown };
+  it('gets the keys pressed on its item in a MessageList, and stopPropagation keeps them from the list', async () => {
+    const onKeyDown = jest.fn((event: React.KeyboardEvent) => {
+      if (event.key === 'ArrowUp') {
+        event.stopPropagation();
+      }
+    });
+    const messages = [message, { ...message, id: '2' }];
     render(
-      <MessageListItemProvider value={plain}>
-        <Message message={message} onKeyDown={() => {}} />
-      </MessageListItemProvider>
+      <MessageList
+        messages={messages}
+        renderMessage={(item) => <Message message={item} onKeyDown={onKeyDown} />}
+      />
     );
-    expect(screen.getByText('Launch is on')).toBeInTheDocument();
+    const [first, second] = screen.getAllByRole('article');
+    act(() => second.focus());
+
+    await userEvent.keyboard('{ArrowUp}');
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onKeyDown.mock.calls[0][0].key).toBe('ArrowUp');
+    expect(second).toHaveFocus();
+
+    await userEvent.keyboard('{Home}');
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+    expect(first).toHaveFocus();
   });
 });
