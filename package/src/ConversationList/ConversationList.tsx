@@ -19,8 +19,7 @@ import { useFocusWithin, useUncontrolled } from '@mantine/hooks';
 import React, { useState } from 'react';
 import type { ChatConversation, ChatConversationGroup } from '../types';
 import classes from './ConversationList.module.css';
-import { ConversationListGroup } from './ConversationListGroup';
-import { ConversationListItem } from './ConversationListItem';
+import { ConversationListGroups, isGroup } from './ConversationListGroup';
 
 export type ConversationListStylesNames =
   | 'root'
@@ -170,9 +169,6 @@ interface Selection extends Pick<ConversationListProps, 'value' | 'defaultValue'
   rows: ChatConversation[];
 }
 
-const isGroup = (item: ChatConversation | ChatConversationGroup): item is ChatConversationGroup =>
-  'items' in item;
-
 /** The open conversation, and the one tab stop: the row that has focus, else the open one, else the first */
 function useSelection({ rows, value, defaultValue, onChange }: Selection) {
   const [selected, setSelected] = useUncontrolled<string | null>({
@@ -237,30 +233,6 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
   const { selected, setSelected, listRef, tabStop, setFocused } = useSelection({ ...props, rows });
   const allLabels = { ...defaultLabels, ...labels };
 
-  const renderRow = (conversation: ChatConversation) => (
-    <ConversationListItem
-      {...props}
-      key={conversation.id}
-      conversation={conversation}
-      active={conversation.id === selected}
-      tabStop={conversation.id === tabStop}
-      onSelect={setSelected}
-      onFocus={setFocused}
-      getStyles={getStyles}
-      labels={allLabels}
-    />
-  );
-
-  const items = conversations.map((item, index) =>
-    isGroup(item)
-      ? item.items.length > 0 && (
-          <ConversationListGroup key={index} label={item.group} getStyles={getStyles}>
-            {item.items.map(renderRow)}
-          </ConversationListGroup>
-        )
-      : renderRow(item)
-  );
-
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>
       {searchSection && <div {...getStyles('search')}>{searchSection}</div>}
@@ -271,7 +243,15 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
         data-conversation-list
         {...getStyles('list')}
       >
-        {items}
+        <ConversationListGroups
+          {...props}
+          selected={selected}
+          tabStop={tabStop}
+          onSelect={setSelected}
+          onFocus={setFocused}
+          getStyles={getStyles}
+          labels={allLabels}
+        />
         {rows.length === 0 && (
           <Text size="sm" unstyled={unstyled} {...getStyles('empty')}>
             {allLabels.empty}

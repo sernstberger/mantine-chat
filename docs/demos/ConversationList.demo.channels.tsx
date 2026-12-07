@@ -13,7 +13,7 @@ const channels: ChatConversation[] = [
   { id: 'general', title: 'general' },
   { id: 'design', title: 'design', unreadCount: 4 },
   { id: 'launch', title: 'launch-plan', unreadCount: 1 },
-  { id: 'random', title: 'random', muted: true },
+  { id: 'random', title: 'random' },
 ];
 
 const people: ChatConversation[] = [
@@ -32,14 +32,7 @@ function Row({ conversation }: { conversation: ChatConversation }) {
       ) : (
         <IconHash size={16} aria-hidden />
       )}
-      <Text
-        span
-        size="sm"
-        truncate
-        flex={1}
-        fw={unread ? 700 : undefined}
-        c={conversation.muted ? 'dimmed' : undefined}
-      >
+      <Text span size="sm" truncate flex={1} fw={unread ? 700 : undefined}>
         {conversation.title}
       </Text>
       {unread > 0 && (
@@ -73,7 +66,7 @@ const channels: ChatConversation[] = [
   { id: 'general', title: 'general' },
   { id: 'design', title: 'design', unreadCount: 4 },
   { id: 'launch', title: 'launch-plan', unreadCount: 1 },
-  { id: 'random', title: 'random', muted: true },
+  { id: 'random', title: 'random' },
 ];
 
 const people: ChatConversation[] = [
@@ -92,14 +85,7 @@ function Row({ conversation }: { conversation: ChatConversation }) {
       ) : (
         <IconHash size={16} aria-hidden />
       )}
-      <Text
-        span
-        size="sm"
-        truncate
-        flex={1}
-        fw={unread ? 700 : undefined}
-        c={conversation.muted ? 'dimmed' : undefined}
-      >
+      <Text span size="sm" truncate flex={1} fw={unread ? 700 : undefined}>
         {conversation.title}
       </Text>
       {unread > 0 && (

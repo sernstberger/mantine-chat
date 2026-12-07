@@ -36,7 +36,7 @@ function MutedIcon() {
   );
 }
 
-interface ConversationListItemProps extends Pick<
+export interface ConversationListItemProps extends Pick<
   ConversationListProps,
   | 'unstyled'
   | 'color'
