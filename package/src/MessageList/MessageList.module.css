@@ -1,0 +1,48 @@
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+}
+
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-md);
+}
+
+.divider {
+  padding-block: var(--mantine-spacing-xs);
+  font-weight: 500;
+}
+
+.loader {
+  position: absolute;
+  inset: rem(4px) 0 auto;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
+.jump {
+  position: absolute;
+  inset-block-end: var(--mantine-spacing-sm);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  box-shadow: var(--mantine-shadow-sm);
+
+  @mixin rtl {
+    transform: translateX(50%);
+  }
+}

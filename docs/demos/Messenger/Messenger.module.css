@@ -1,0 +1,21 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+}
+
+.contact {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background-color: var(--mantine-color-body);
+}
+
+.messages {
+  flex: 1;
+}
+
+.composer {
+  flex-shrink: 0;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md) var(--mantine-spacing-md);
+}

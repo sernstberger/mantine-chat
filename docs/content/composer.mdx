@@ -1,0 +1,18 @@
+import * as demos from "../demos";
+
+## Usage
+
+`Composer` is a `Textarea` that grows with its text, up to `maxRows`. Enter sends and Shift+Enter
+starts a new line. `onSend` gets the trimmed text and the box is emptied; empty text is never
+sent. The text is controlled with `value` and `onChange`, or uncontrolled with `defaultValue`.
+
+While `streaming` is set the send button becomes a Stop button that calls `onStop`.
+`leftSection` and `rightSection` hold your own controls, such as an attach button:
+
+<Demo data={demos.composer} />
+
+## Accessibility
+
+The text box is labeled by `labels.input`, and the buttons by `labels.send` and `labels.stop`.
+Send and Stop differ by icon and label, not only by color. Enter does not send while an input
+method editor is composing a character.

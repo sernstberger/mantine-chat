@@ -1,0 +1,33 @@
+import * as demos from "../demos";
+
+## Usage
+
+`MessageList` takes `messages`, oldest first, and `renderMessage`. It is a Mantine `ScrollArea`,
+so give it a height or let it fill a flex column.
+
+It opens at the newest message and stays there while the reader is at the bottom, also while an
+answer streams in. When the reader scrolls up it stops following and shows a "Jump to latest"
+button. The reader's own messages always scroll into view: set `currentUserId`, or leave it out
+and messages with `role: 'user'` count.
+
+Scroll to the top of this example to load older messages. `onLoadOlder` is called when the top
+comes near while `hasOlder` is set, and the view stays where it is when they arrive:
+
+<Demo data={demos.messageList} />
+
+## Date dividers
+
+A divider with the date sits before the first message of each day: "Today", "Yesterday", a
+weekday within a week and the date before that. `locale` and `timeZone` set the words and where
+days start; `withDateDividers={false}` turns them off.
+
+## Screen readers
+
+The messages sit in an element with `role="log"`, so new messages are read as they arrive. The
+log is `aria-busy` while older messages load and while the last message has
+`status: 'streaming'`, so a streamed answer is read once, when it is complete.
+
+## Keep renderMessage stable
+
+Each message is memoized on its own data and its neighbors. Define `renderMessage` outside the
+component, or wrap it in `useCallback`, and only the messages that change render again.

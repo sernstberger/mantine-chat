@@ -1,0 +1,102 @@
+import type { ChatDate } from '../types';
+
+const DAY = 24 * 60 * 60 * 1000;
+
+export interface DateSettings {
+  locale?: string;
+  timeZone?: string;
+}
+
+// Building an Intl formatter costs about 50 times more than using one, so each one is shared
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function getDateTimeFormat(locale: string | undefined, options: Intl.DateTimeFormatOptions) {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let formatter = formatters.get(key);
+
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    formatters.set(key, formatter);
+  }
+
+  return formatter;
+}
+
+export const toDate = (value: ChatDate) => (value instanceof Date ? value : new Date(value));
+
+/** Days since 1970 of the calendar day `value` falls on in `timeZone` */
+export function dayNumber(value: ChatDate, timeZone?: string) {
+  const parts = getDateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    timeZone,
+  }).formatToParts(toDate(value));
+  const get = (type: string) => Number(parts.find((part) => part.type === type)!.value);
+  return Date.UTC(get('year'), get('month') - 1, get('day')) / DAY;
+}
+
+function daysBefore(date: Date, timeZone?: string) {
+  const today = dayNumber(new Date(), timeZone);
+  const day = dayNumber(date, timeZone);
+  const yearOf = (value: number) => new Date(value * DAY).getUTCFullYear();
+  return { daysAgo: today - day, sameYear: yearOf(today) === yearOf(day) };
+}
+
+/** 9:41 AM */
+export function formatTime(value: ChatDate, { locale, timeZone }: DateSettings) {
+  return getDateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }).format(
+    toDate(value)
+  );
+}
+
+/** Today, Yesterday, Monday, November 3 or November 3, 2025 */
+export function formatDay(value: ChatDate, { locale, timeZone }: DateSettings) {
+  const date = toDate(value);
+  const { daysAgo, sameYear } = daysBefore(date, timeZone);
+
+  if (daysAgo === 0 || daysAgo === 1) {
+    const text = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-daysAgo, 'day');
+    return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+  }
+
+  if (daysAgo > 0 && daysAgo < 7) {
+    return getDateTimeFormat(locale, { weekday: 'long', timeZone }).format(date);
+  }
+
+  return getDateTimeFormat(locale, {
+    month: 'long',
+    day: 'numeric',
+    year: sameYear ? undefined : 'numeric',
+    timeZone,
+  }).format(date);
+}
+
+/** 9:41 AM today, Mon within a week, Nov 3 before that */
+export function formatShort(value: ChatDate, settings: DateSettings) {
+  const { locale, timeZone } = settings;
+  const date = toDate(value);
+  const { daysAgo } = daysBefore(date, timeZone);
+
+  if (daysAgo === 0) {
+    return formatTime(date, settings);
+  }
+
+  if (daysAgo > 0 && daysAgo < 7) {
+    return getDateTimeFormat(locale, { weekday: 'short', timeZone }).format(date);
+  }
+
+  return getDateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone }).format(date);
+}
+
+/** 512 bytes, 1.5 kB, 2 MB */
+export function formatBytes(bytes: number, locale?: string) {
+  const exponent = bytes < 1024 ? 0 : bytes < 1024 * 1024 ? 1 : 2;
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: (['byte', 'kilobyte', 'megabyte'] as const)[exponent],
+    // 'long' for plain bytes: the short form is singular in English ('512 byte')
+    unitDisplay: exponent === 0 ? 'long' : 'short',
+    maximumFractionDigits: 1,
+  }).format(bytes / 1024 ** exponent);
+}

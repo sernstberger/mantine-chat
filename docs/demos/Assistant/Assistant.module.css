@@ -1,0 +1,16 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.messages {
+  flex: 1;
+}
+
+.column {
+  width: 100%;
+  max-width: var(--container-size-sm);
+  margin-inline: auto;
+  gap: var(--mantine-spacing-md);
+}

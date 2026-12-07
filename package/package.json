@@ -1,0 +1,54 @@
+{
+  "name": "mantine-chat",
+  "version": "0.0.0",
+  "description": "Chat components for Mantine: a conversation list, a message list, messages and a composer, for people chat and AI assistants",
+  "homepage": "https://sernstberger.github.io/mantine-chat/",
+  "license": "MIT",
+  "author": "Steve Ernstberger",
+  "keywords": [
+    "ai",
+    "assistant",
+    "chat",
+    "conversation",
+    "mantine",
+    "messages",
+    "react"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.mts",
+        "default": "./dist/esm/index.mjs"
+      },
+      "require": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/cjs/index.cjs"
+      }
+    },
+    "./styles.css": "./dist/styles.css",
+    "./styles.layer.css": "./dist/styles.layer.css"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sernstberger/mantine-chat.git",
+    "directory": "package"
+  },
+  "peerDependencies": {
+    "@mantine/core": "^9.8.0",
+    "@mantine/hooks": "^9.8.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "bugs": "https://github.com/sernstberger/mantine-chat/issues"
+}

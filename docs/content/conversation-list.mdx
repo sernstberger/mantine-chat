@@ -1,0 +1,20 @@
+import * as demos from "../demos";
+
+## Usage
+
+`ConversationList` shows `conversations` in the order you give them. Each row has an avatar, the
+title, one line of `preview`, the time of `lastMessageAt`, the unread count and an icon when the
+conversation is muted. Selection works like a Mantine input: `value` and `onChange`, or
+`defaultValue`.
+
+The list has no search of its own. Put a search box in `searchSection` and filter the array
+yourself:
+
+<Demo data={demos.conversationList} />
+
+## Keyboard and screen readers
+
+The list is one tab stop. Arrow up and down, Home and End move between rows, and Enter or Space
+opens the focused one. The open row has `aria-current="true"`, a tint and an edge, so it never
+depends on color alone. Screen readers hear "3 unread" and "Muted" after the row; change the
+words with `labels`.

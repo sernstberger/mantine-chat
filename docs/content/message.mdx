@@ -1,0 +1,34 @@
+import * as demos from "../demos";
+
+## Usage
+
+`Message` shows one `ChatMessage`. The `bubble` variant puts own messages on the right in a
+filled bubble; the `row` variant shows every message as a full-width row with the avatar on the
+left. `own` is `message.role === 'user'` unless you set it, which is what a chat between people
+does: `own={message.author?.id === currentUserId}`.
+
+<Demo data={demos.messageVariants} />
+
+## Parts
+
+The body renders `message.parts` in order: text as it is, a file as a link, reasoning collapsed
+under a summary and a tool step as its title and state. To render a part yourself, for example
+text as markdown, return it from `renderPart`; return `undefined` to keep the default. The
+package ships no markdown engine, so that choice stays with your app.
+
+<Demo data={demos.messageParts} />
+
+## Compound parts
+
+Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Body` and
+`Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
+order, leave one out or add your own content. Each part reads the message from context and
+takes children to replace what it shows.
+
+<Demo data={demos.messageCompound} />
+
+## Status
+
+`Message.Meta` shows the time and, in words, the status: Sending, Read, Not sent or Stopped.
+`sent` and `streaming` show nothing; an answer that is streaming with no parts yet shows a
+loader. Change every word with `labels`.

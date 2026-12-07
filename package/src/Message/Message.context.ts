@@ -1,0 +1,17 @@
+import { createSafeContext, GetStylesApi } from '@mantine/core';
+import type { ChatMessage } from '../types';
+import type { MessageFactory, MessageLabels, MessageProps } from './Message';
+
+export interface MessageContextValue {
+  getStyles: GetStylesApi<MessageFactory>;
+  unstyled: boolean | undefined;
+  message: ChatMessage;
+  renderPart: MessageProps['renderPart'];
+  labels: MessageLabels;
+  locale: string | undefined;
+  timeZone: string | undefined;
+}
+
+export const [MessageProvider, useMessageContext] = createSafeContext<MessageContextValue>(
+  'Message.Avatar, Message.Author, Message.Body and Message.Meta must be used inside Message'
+);

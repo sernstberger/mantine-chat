@@ -1,0 +1,89 @@
+/** A value that `new Date()` accepts */
+export type ChatDate = Date | string | number;
+
+/** A person or an assistant who takes part in a conversation */
+export interface ChatUser {
+  id: string;
+  name: string;
+
+  /** Image url for the avatar; initials are shown when it is missing */
+  avatar?: string;
+}
+
+/** Text of a message, shown as it is unless `renderPart` renders it, for example as markdown */
+export interface ChatTextPart {
+  type: 'text';
+  text: string;
+}
+
+/** A file sent with a message, shown as a link */
+export interface ChatFilePart {
+  type: 'file';
+  name: string;
+  url: string;
+
+  /** MIME type, for example `'application/pdf'` */
+  mediaType?: string;
+
+  /** Size in bytes */
+  size?: number;
+}
+
+/** What an assistant thought before it answered, shown collapsed */
+export interface ChatReasoningPart {
+  type: 'reasoning';
+  text: string;
+
+  /** `'streaming'` while the reasoning is written: it stays open */
+  state?: 'streaming' | 'done';
+}
+
+/** A tool an assistant called, shown as a step with its state */
+export interface ChatToolPart {
+  type: 'tool';
+
+  /** Tool name, for example `'search_docs'` */
+  name: string;
+
+  /** Shown instead of `name`, for example "Searching the docs" */
+  title?: string;
+  state: 'running' | 'done' | 'error';
+  input?: unknown;
+  output?: unknown;
+}
+
+/** One piece of a message; parts render in order */
+export type ChatMessagePart = ChatTextPart | ChatFilePart | ChatReasoningPart | ChatToolPart;
+
+/** `'streaming'` while an answer is written, `'cancelled'` when the user stopped it */
+export type ChatMessageStatus = 'sending' | 'streaming' | 'sent' | 'read' | 'error' | 'cancelled';
+
+/** A message in a conversation between people, or with an assistant */
+export interface ChatMessage {
+  id: string;
+
+  /** `'user'` for what people write, `'assistant'` for answers, `'system'` for notices */
+  role: 'user' | 'assistant' | 'system';
+
+  /** Who wrote it */
+  author?: ChatUser;
+  createdAt: ChatDate;
+  status?: ChatMessageStatus;
+  parts: ChatMessagePart[];
+}
+
+/** One row of a conversation list */
+export interface ChatConversation {
+  id: string;
+  title: string;
+
+  /** Image url; initials of the title are shown when it is missing */
+  avatar?: string;
+  participants?: ChatUser[];
+
+  /** One line of the last message */
+  preview?: string;
+  lastMessageAt?: ChatDate;
+  unreadCount?: number;
+  muted?: boolean;
+}
