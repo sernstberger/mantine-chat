@@ -66,6 +66,8 @@ export function Messenger({ headerSection }: MessengerProps) {
   const [to, setTo] = useState<string[] | null>(null);
   const [toSearch, setToSearch] = useState('');
   const [read, setRead] = useState([active]);
+  // `id` of the first message that was unread when the conversation was opened
+  const [unreadFrom, setUnreadFrom] = useState<string>();
   const input = useRef<HTMLTextAreaElement>(null);
   // The row of each conversation follows its last message
   const list = conversations.map((item) => {
@@ -106,8 +108,10 @@ export function Messenger({ headerSection }: MessengerProps) {
 
   const select = (id: string) => {
     if (id !== DRAFT) {
+      const unread = list.find((item) => item.id === id)?.unreadCount ?? 0;
       setTo(null);
       setActive(id);
+      setUnreadFrom(unread > 0 ? threads[id].at(-unread)?.id : undefined);
       setRead((current) => [...current, id]);
     }
 
@@ -274,7 +278,9 @@ export function Messenger({ headerSection }: MessengerProps) {
             <Persona size="sm" name={conversation!.title}>
               <Persona.Avatar src={conversation!.avatar} />
               <Persona.Presence presence={conversation!.presence} />
-              <Persona.Text component="h2">{conversation!.title}</Persona.Text>
+              <Persona.Text component="h2" m={0}>
+                {conversation!.title}
+              </Persona.Text>
               {people && <Persona.Text level={2}>{people}</Persona.Text>}
             </Persona>
           </Group>
@@ -289,6 +295,7 @@ export function Messenger({ headerSection }: MessengerProps) {
             currentUserId={me.id}
             timeZone={DEMO_TIME_ZONE}
             withTimeDividers
+            unreadFrom={unreadFrom}
           />
         ) : (
           <Stack className={classes.messages} align="center" justify="center" gap={4} p="md">

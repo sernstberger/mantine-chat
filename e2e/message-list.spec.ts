@@ -88,3 +88,16 @@ test('jumps to the latest message when the button is pressed near its edge', asy
   await expect(jump).toBeHidden();
   await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
 });
+
+test('counts the messages that arrive while the reader is scrolled up', async ({ page }) => {
+  await openStory(page, 'messagelist--streaming');
+  const log = page.getByRole('log');
+  await scrollTo(log, 0);
+  const jump = page.locator('.mantine-MessageList-jump');
+  await expect(jump).toHaveText('Jump to latest');
+  await page.getByRole('button', { name: 'Start answer' }).click();
+  await expect(jump).toHaveText('1 new message');
+  await jump.click();
+  await expect(jump).toBeHidden();
+  await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
+});

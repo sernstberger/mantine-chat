@@ -316,14 +316,6 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'small'
       ),
       feature(
-        'Internal notes',
-        'A message only teammates see, marked as a note.',
-        'none',
-        'no',
-        'yes',
-        'small'
-      ),
-      feature(
         'Message actions',
         'Buttons that show on hover or focus, with a menu for the rest.',
         'none',
@@ -747,7 +739,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'New messages count',
         'The Jump to latest button shows how many messages arrived since the reader left.',
-        'none',
+        'built',
         'yes',
         'no',
         'small'
@@ -755,7 +747,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Unread line',
         'A "New messages" line above the first unread message.',
-        'none',
+        'built',
         'yes',
         'yes',
         'small'

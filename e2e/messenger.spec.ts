@@ -39,9 +39,9 @@ test('a group shows each sender above their run of messages, and the sender in i
   await expect(row).not.toHaveAccessibleName(/unread/);
 
   const log = page.getByRole('log');
-  // Lena wrote five messages in four runs
+  // Lena wrote five messages in four runs; the "New messages" line splits the last run in two
   const names = log.locator('.mantine-Message-author');
-  await expect(names.filter({ hasText: 'Lena Vogel' })).toHaveCount(4);
+  await expect(names.filter({ hasText: 'Lena Vogel' })).toHaveCount(5);
   await expect(names.last()).toHaveText('Omar Haddad');
 
   const composer = page.getByRole('textbox', { name: 'Message' });
@@ -373,4 +373,15 @@ test('a web address in a message is a link that opens in a new tab and wraps on 
   expect(await body.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
   const overflow = await log.evaluate((node) => node.scrollWidth - node.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('a line marks the first unread message of a conversation', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Design team/ }).click();
+  const line = page.getByRole('separator', { name: 'New messages' });
+  await expect(line).toBeVisible();
+  // Three unread: the line sits above the third message from the end
+  await expect(line.locator('xpath=following-sibling::*[@data-message-id]')).toHaveCount(3);
+  await page.getByRole('button', { name: /Maya Chen/ }).click();
+  await expect(line).toBeHidden();
 });

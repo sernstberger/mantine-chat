@@ -42,6 +42,7 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
     scrollArea: 'The `ScrollArea`',
     list: 'The log that holds the messages',
     divider: 'Date or time divider',
+    unread: 'Line above the first unread message',
     loader: 'Loader shown while older messages load',
     item: 'Wrapper of one message',
     jump: 'Jump to latest button',

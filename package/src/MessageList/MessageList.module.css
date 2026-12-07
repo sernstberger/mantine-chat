@@ -23,6 +23,15 @@
   font-weight: 500;
 }
 
+.unread {
+  font-weight: 600;
+
+  /* The label of Divider is dimmed; here the line and its words share one color */
+  & > [data-position] {
+    color: var(--mantine-primary-color-light-color);
+  }
+}
+
 .loader {
   position: absolute;
   inset: rem(4px) 0 auto;

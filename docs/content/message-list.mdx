@@ -15,6 +15,18 @@ comes near while `hasOlder` is set, and the view stays where it is when they arr
 
 <Demo data={demos.messageList} />
 
+## Unread line and new messages
+
+Set `unreadFrom` to the `id` of the first unread message and a "New messages" line sits above
+it. Your app decides when a message counts as read and when the line goes away, for example when
+the reader leaves the conversation.
+
+While the reader is scrolled up, the "Jump to latest" button counts the messages that arrived
+since they left the newest one: "3 new messages". Scroll up in this example and receive a few.
+Both texts come from `labels` (`unreadLine`, `newMessages`):
+
+<Demo data={demos.messageListUnread} />
+
 ## Date dividers
 
 A divider with the date sits before the first message of each day: "Today", "Yesterday", a

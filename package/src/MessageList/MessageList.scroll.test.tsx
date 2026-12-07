@@ -366,6 +366,26 @@ describe('MessageList scrolling', () => {
     expect(viewport.scrollTop).toBe(800);
   });
 
+  it('counts the messages that arrived since the reader left the bottom on the jump button', () => {
+    const { userScrollsTo, rerender } = setup();
+    userScrollsTo(300);
+    expect(screen.getByRole('button')).toHaveTextContent('Jump to latest');
+
+    rerender([...start, item('d')]);
+    expect(screen.getByRole('button')).toHaveTextContent('1 new message');
+    rerender([item('older'), ...start, item('d'), item('e')]);
+    expect(screen.getByRole('button')).toHaveTextContent('2 new messages');
+
+    rerender([item('older'), ...start, item('d'), item('e')], {
+      labels: { newMessages: (count) => `${count} neu` },
+    });
+    expect(screen.getByRole('button')).toHaveTextContent('2 neu');
+
+    userScrollsTo(800);
+    userScrollsTo(300);
+    expect(screen.getByRole('button')).toHaveTextContent('Jump to latest');
+  });
+
   it('scrolls to the bottom on request without animating when the user prefers reduced motion', () => {
     jest.spyOn(window, 'matchMedia').mockImplementation(
       (query) =>

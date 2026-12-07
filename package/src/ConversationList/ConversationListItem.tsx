@@ -53,7 +53,15 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
     return (
       <Avatar.Group aria-hidden unstyled={unstyled} {...getStyles('avatar')}>
         {people.slice(0, 2).map((person) => (
-          <Avatar key={person.id} src={person.avatar} alt="" size={24} unstyled={unstyled}>
+          <Avatar
+            key={person.id}
+            src={person.avatar}
+            name={person.name}
+            color="initials"
+            alt=""
+            size={26}
+            unstyled={unstyled}
+          >
             {person.name.charAt(0)}
           </Avatar>
         ))}

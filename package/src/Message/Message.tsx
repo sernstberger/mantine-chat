@@ -73,6 +73,7 @@ export const MessageAvatar = factory<MessageAvatarFactory>((_props) => {
     <Avatar
       src={author?.avatar}
       name={author?.name}
+      color="initials"
       alt={author?.name}
       size="var(--message-avatar-size)"
       unstyled={ctx.unstyled}

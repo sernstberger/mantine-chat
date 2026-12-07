@@ -1,3 +1,4 @@
+import { Button, Stack } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
 import { ChatMessage, Message, MessageList } from 'mantine-chat';
 import React, { useState } from 'react';
@@ -90,4 +91,73 @@ export const messageList: MantineDemo = {
   type: 'code',
   component: Demo,
   code,
+};
+
+const unreadCode = `
+import { useState } from 'react';
+import { Button, Stack } from '@mantine/core';
+import { ChatMessage, Message, MessageList } from 'mantine-chat';
+import { initialMessages } from './data';
+
+const renderMessage = (message: ChatMessage) => <Message message={message} />;
+
+function Demo() {
+  const [messages, setMessages] = useState(initialMessages);
+
+  const receive = () =>
+    setMessages((current) => [
+      ...current,
+      {
+        id: String(current.length + 1),
+        role: 'assistant',
+        createdAt: new Date(),
+        parts: [{ type: 'text', text: \`Message \${current.length + 1}\` }],
+      },
+    ]);
+
+  return (
+    <Stack>
+      <MessageList h={320} messages={messages} renderMessage={renderMessage} unreadFrom="13" />
+      <Button variant="default" onClick={receive}>
+        Receive a message
+      </Button>
+    </Stack>
+  );
+}
+`;
+
+function UnreadDemo() {
+  const [messages, setMessages] = useState(() => page(16));
+
+  const receive = () =>
+    setMessages((current) => [
+      ...current,
+      {
+        id: String(current.length + 1),
+        role: 'assistant',
+        createdAt: new Date(Date.UTC(2026, 10, 13, 9, current.length)),
+        parts: [{ type: 'text', text: `Message ${current.length + 1}` }],
+      },
+    ]);
+
+  return (
+    <Stack>
+      <MessageList
+        h={320}
+        messages={messages}
+        renderMessage={renderMessage}
+        timeZone={DEMO_TIME_ZONE}
+        unreadFrom="13"
+      />
+      <Button variant="default" onClick={receive}>
+        Receive a message
+      </Button>
+    </Stack>
+  );
+}
+
+export const messageListUnread: MantineDemo = {
+  type: 'code',
+  component: UnreadDemo,
+  code: unreadCode,
 };

@@ -89,6 +89,35 @@ describe('MessageList', () => {
     );
   });
 
+  it('shows a "New messages" line above the first unread message, after its date divider', () => {
+    const renderMessage = jest.fn(renderText);
+    const { container, rerender } = renderList({ unreadFrom: 'c', renderMessage });
+    const line = screen.getByRole('separator', { name: 'New messages' });
+    expect(line).toHaveClass('mantine-MessageList-unread');
+    expect(line.nextElementSibling).toHaveAttribute('data-message-id', 'c');
+    expect(renderMessage).toHaveBeenCalledWith(
+      messages[2],
+      expect.objectContaining({ afterDivider: true })
+    );
+
+    rerender(
+      <MessageList<Note>
+        messages={messages}
+        renderMessage={renderText}
+        unreadFrom="b"
+        labels={{ unreadLine: 'Unread' }}
+      />
+    );
+    const unread = screen.getByRole('separator', { name: 'Unread' });
+    expect(unread.previousElementSibling).toHaveClass('mantine-MessageList-divider');
+    expect(unread.nextElementSibling).toHaveAttribute('data-message-id', 'b');
+
+    rerender(
+      <MessageList<Note> messages={messages} renderMessage={renderText} unreadFrom="gone" />
+    );
+    expect(container.querySelector('.mantine-MessageList-unread')).not.toBeInTheDocument();
+  });
+
   it('adds a divider for each new day in the time zone, unless turned off', () => {
     const { container, rerender } = renderList({ timeZone: 'UTC' });
     const dividers = () =>
