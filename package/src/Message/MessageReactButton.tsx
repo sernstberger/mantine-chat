@@ -1,24 +1,89 @@
-import { ActionIcon, Menu, Popover } from '@mantine/core';
-import { EmojiPickerPopover } from '@mantine/emoji';
-import React, { useState } from 'react';
+import {
+  ActionIcon,
+  type GetStylesApi,
+  Menu,
+  Popover,
+  type PopoverProps,
+  useStyles,
+} from '@mantine/core';
+import { type EmojiPickerData, EmojiPickerPopover } from '@mantine/emoji';
+import React, { cloneElement, use, useState } from 'react';
 import { IconTooltip } from '../utils/IconTooltip';
-
-import { useMessageContext } from './Message.context';
+import { classes } from './Message.classes';
+import { useMessageContext, useOptionalMessageContext } from './Message.context';
 import { PlusIcon, ReactIcon } from './Message.icons';
+import { defaultLabels, type MessageLabels } from './Message.labels';
+import type { MessageFactory } from './Message.types';
+import { MenuCloseContext } from './MessageAction';
 
-/** The button that opens the quick reactions, with the emoji picker behind "More emoji" */
-export function MessageReactButton({
-  stylesName = 'react',
-}: {
+export const DEFAULT_QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+
+export interface MessageReactionPickerProps {
+  /** Called with the emoji that is pressed or picked; inside a `Message` it is `onReact` of the message by default */
+  onReact?: (emoji: string) => void;
+
+  /** Emoji shown when the button is pressed; `quickReactions` of the `Message` by default */
+  quickReactions?: string[];
+
+  /** Data for the emoji picker behind "More emoji"; `emojiData` of the `Message` by default */
+  emojiData?: EmojiPickerData;
+
+  /** `react` names the button and `moreEmoji` the button of the emoji picker; `labels` of the `Message` by default */
+  labels?: Partial<Pick<MessageLabels, 'react' | 'moreEmoji'>>;
+
+  /** Props passed down to the `Popover` of the quick reactions */
+  popoverProps?: Partial<PopoverProps>;
+
+  /** Removes the styles of the package, outside a `Message` */
+  unstyled?: boolean;
+
+  /** Your own button that opens the quick reactions, in place of the icon button */
+  children?: React.ReactElement<{ onClick?: React.MouseEventHandler }>;
+}
+
+interface PickerProps extends MessageReactionPickerProps {
+  /** The look of the button: of the action bar, or of the chip that ends the reactions */
   stylesName?: 'react' | 'reactionAdd';
-}) {
-  const { getStyles, unstyled, labels, react, quickReactions, emojiData } = useMessageContext();
+}
+
+interface ViewProps extends PickerProps {
+  getStyles: GetStylesApi<MessageFactory>;
+  onReact: (emoji: string) => void;
+}
+
+function PickerView(props: ViewProps) {
+  const { getStyles, unstyled, onReact, emojiData, children, stylesName = 'react' } = props;
+  const { quickReactions = DEFAULT_QUICK_REACTIONS } = props;
+  const labels = { ...defaultLabels, ...props.labels };
   const [opened, setOpened] = useState(false);
+  const toggle = () => setOpened(!opened);
 
   const pick = (emoji: string) => {
     setOpened(false);
-    react(emoji);
+    onReact(emoji);
   };
+
+  const target = children ? (
+    cloneElement(children, {
+      onClick: (event: React.MouseEvent) => {
+        children.props.onClick?.(event);
+        toggle();
+      },
+    })
+  ) : (
+    <ActionIcon
+      variant="subtle"
+      color="gray"
+      size="md"
+      radius="xl"
+      unstyled={unstyled}
+      aria-label={labels.react}
+      onClick={toggle}
+      {...getStyles(stylesName)}
+    >
+      <ReactIcon />
+    </ActionIcon>
+  );
 
   return (
     <Popover
@@ -30,22 +95,10 @@ export function MessageReactButton({
       trapFocus
       returnFocus
       unstyled={unstyled}
+      {...props.popoverProps}
     >
-      <IconTooltip label={labels.react} unstyled={unstyled}>
-        <Popover.Target>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="md"
-            radius="xl"
-            unstyled={unstyled}
-            aria-label={labels.react}
-            onClick={() => setOpened(!opened)}
-            {...getStyles(stylesName)}
-          >
-            <ReactIcon />
-          </ActionIcon>
-        </Popover.Target>
+      <IconTooltip label={labels.react} unstyled={unstyled} disabled={Boolean(children)}>
+        <Popover.Target>{target}</Popover.Target>
       </IconTooltip>
       <Popover.Dropdown {...getStyles('quickReactions')}>
         {quickReactions.map((emoji) => (
@@ -87,9 +140,53 @@ export function MessageReactButton({
   );
 }
 
-/** The quick reactions as a row of items at the top of a menu */
+/** Outside a `Message`: the classes of `Message`, and what its theme sets for them */
+function StandalonePicker(props: Omit<ViewProps, 'getStyles'>) {
+  const getStyles = useStyles<MessageFactory>({
+    name: 'Message',
+    classes,
+    props: props as never,
+    unstyled: props.unstyled,
+  });
+
+  return <PickerView {...props} getStyles={getStyles} />;
+}
+
+/**
+ * The button that opens the quick reactions, with the emoji picker behind "More emoji". Inside a
+ * `Message` it reacts to that message; outside one, as in a bar of your app, it calls `onReact`
+ */
+export function MessageReactionPicker(props: PickerProps) {
+  const ctx = useOptionalMessageContext();
+  const onReact = props.onReact ?? (ctx?.onReact && ctx.react);
+
+  if (!onReact) {
+    return null;
+  }
+
+  if (!ctx) {
+    return <StandalonePicker {...props} onReact={onReact} />;
+  }
+
+  return (
+    <PickerView
+      unstyled={ctx.unstyled}
+      quickReactions={ctx.quickReactions}
+      emojiData={ctx.emojiData}
+      {...props}
+      labels={{ ...ctx.labels, ...props.labels }}
+      onReact={onReact}
+      getStyles={ctx.getStyles}
+    />
+  );
+}
+
+MessageReactionPicker.displayName = 'mantine-chat/MessageReactionPicker';
+
+/** The quick reactions as a row of items at the top of a menu, with the emoji picker behind "More emoji" */
 export function MessageQuickReactions() {
-  const { getStyles, labels, react, quickReactions } = useMessageContext();
+  const { getStyles, labels, react, quickReactions, emojiData } = useMessageContext();
+  const closeMenu = use(MenuCloseContext);
 
   return (
     <div role="group" aria-label={labels.react} {...getStyles('quickReactions')}>
@@ -98,6 +195,27 @@ export function MessageQuickReactions() {
           {emoji}
         </Menu.Item>
       ))}
+      {emojiData && (
+        <EmojiPickerPopover
+          data={emojiData}
+          onEmojiSelect={({ emoji }) => {
+            react(emoji);
+            // Items of a menu are always inside one
+            closeMenu!();
+          }}
+          // Inside the menu, so a press in the picker does not close it as a press outside; the arrow keys stay in the picker
+          popoverProps={{ withinPortal: false }}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <Menu.Item
+            closeMenuOnClick={false}
+            aria-label={labels.moreEmoji}
+            {...getStyles('quickReaction')}
+          >
+            <PlusIcon />
+          </Menu.Item>
+        </EmojiPickerPopover>
+      )}
     </div>
   );
 }

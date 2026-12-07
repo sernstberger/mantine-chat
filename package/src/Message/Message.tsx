@@ -21,6 +21,7 @@ import { MessageParts } from './MessageParts';
 import { MessageQuote } from './MessageQuote';
 import { MessageStatus } from './MessageStatus';
 import { MessageTime } from './MessageTime';
+import { DEFAULT_QUICK_REACTIONS, MessageReactionPicker } from './MessageReactButton';
 import { MessageReactions } from './MessageReactions';
 import { MessageThread } from './MessageThread';
 import { getMessageMods, getRootProps, useMessageState, useResolvedProps } from './use-message';
@@ -28,7 +29,7 @@ import { getMessageMods, getRootProps, useMessageState, useResolvedProps } from 
 export type * from './Message.types';
 
 const defaultProps = {
-  quickReactions: ['👍', '❤️', '😂', '😮', '😢', '🙏'],
+  quickReactions: DEFAULT_QUICK_REACTIONS,
   variant: 'bubble',
   withTime: true,
   withCopyButton: true,
@@ -121,6 +122,7 @@ Message.Time = MessageTime;
 Message.Status = MessageStatus;
 Message.Parts = MessageParts;
 Message.Reactions = MessageReactions;
+Message.ReactionPicker = MessageReactionPicker;
 Message.Quote = MessageQuote;
 Message.Actions = MessageActions;
 Message.Action = MessageAction;
@@ -201,6 +203,10 @@ export namespace Message {
   export namespace Thread {
     export type Props = Types.MessageThreadProps;
     export type Factory = Types.MessageThreadFactory;
+  }
+
+  export namespace ReactionPicker {
+    export type Props = Types.MessageReactionPickerProps;
   }
 
   export namespace Reactions {

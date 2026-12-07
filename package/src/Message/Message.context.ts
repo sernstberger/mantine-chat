@@ -1,5 +1,5 @@
-import { createSafeContext, GetStylesApi } from '@mantine/core';
-import React, { createContext } from 'react';
+import type { GetStylesApi } from '@mantine/core';
+import React, { createContext, use } from 'react';
 import type { ChatFilePart } from '../types';
 import type { MessageDeleteScope, MessageFactory, MessageProps } from './Message.types';
 import type { MessageLabels } from './Message.labels';
@@ -91,6 +91,19 @@ export interface MessageContextValue extends Omit<
 /** `true` inside `Message.Body`: a quote and the time in the bubble look different from those around it */
 export const MessageBodyContext = createContext(false);
 
-export const [MessageProvider, useMessageContext] = createSafeContext<MessageContextValue>(
-  'Message component was not found in the tree'
-);
+const MessageContext = createContext<MessageContextValue | null>(null);
+
+export const MessageProvider = MessageContext.Provider;
+
+/** `null` outside a `Message` */
+export const useOptionalMessageContext = () => use(MessageContext);
+
+export function useMessageContext() {
+  const ctx = use(MessageContext);
+
+  if (!ctx) {
+    throw new Error('Message component was not found in the tree');
+  }
+
+  return ctx;
+}

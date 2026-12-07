@@ -83,7 +83,11 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
       {...others}
     >
       {inMenu ? (
-        <MessageActionsMenu opened={ctx.actionsOpened} onChange={ctx.setActionsOpened}>
+        <MessageActionsMenu
+          opened={ctx.actionsOpened}
+          onChange={ctx.setActionsOpened}
+          focusRef={ctx.focusRef}
+        >
           {actions}
         </MessageActionsMenu>
       ) : (

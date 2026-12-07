@@ -20,7 +20,12 @@ import type {
 import type { MessageActionsHandle } from './use-actions-menu';
 import type { MessageActions, MessageActionsFactory, MessageActionsProps } from './MessageActions';
 import type * as BuiltIn from './MessageBuiltInActions';
-import type { MessageBuiltInActionProps, MessageMoreActionProps } from './MessageBuiltInActions';
+import type {
+  MessageBuiltInActionProps,
+  MessageMoreActionProps,
+  MessageRegenerateActionProps,
+} from './MessageBuiltInActions';
+import type { MessageReactionPicker, MessageReactionPickerProps } from './MessageReactButton';
 import type { MessageAuthor, MessageAuthorFactory, MessageAuthorProps } from './MessageAuthor';
 import type { MessageAvatar, MessageAvatarFactory, MessageAvatarProps } from './MessageAvatar';
 import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './MessageBody';
@@ -146,6 +151,8 @@ export type {
   MessageActionFactory,
   MessageBuiltInActionProps,
   MessageMoreActionProps,
+  MessageRegenerateActionProps,
+  MessageReactionPickerProps,
   MessageActionsDisplay,
   MessageActionsHandle,
   MessageThreadProps,
@@ -339,6 +346,7 @@ export type MessageFactory = Factory<{
     Status: typeof MessageStatus;
     Parts: typeof MessageParts;
     Reactions: typeof MessageReactions;
+    ReactionPicker: typeof MessageReactionPicker;
     Quote: typeof MessageQuote;
     Actions: typeof MessageActions;
     Action: typeof MessageAction;

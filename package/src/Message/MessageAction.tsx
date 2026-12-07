@@ -21,6 +21,9 @@ const DisplayContext = createContext<MessageActionsDisplay>('bar');
 export const MessageActionsDisplayProvider = DisplayContext.Provider;
 export const useActionsDisplay = () => useContext(DisplayContext);
 
+/** Closes the menu that an action is an item of */
+export const MenuCloseContext = createContext<(() => void) | null>(null);
+
 export interface MessageActionProps
   extends BoxProps, CompoundStylesApiProps<MessageActionFactory>, ElementProps<'button'> {
   /** Name of the action: the accessible label and the tooltip of the button, and the text of the item in a menu */

@@ -58,6 +58,8 @@ export type {
   MessageActionFactory,
   MessageBuiltInActionProps,
   MessageMoreActionProps,
+  MessageRegenerateActionProps,
+  MessageReactionPickerProps,
   MessageDeleteScope,
   MessageActionsDisplay,
   MessageActionsHandle,

@@ -669,6 +669,25 @@ test('on a touch screen a long press opens the actions of a message as one menu'
   await page.getByRole('menuitem', { name: 'Reply' }).click();
   await expect(page.getByRole('menu')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Cancel reply' })).toBeVisible();
+
+  // The menu ends its quick reactions with the emoji picker, as the bar does
+  await page.getByRole('button', { name: 'Cancel reply' }).tap();
+  const again = (await message.locator('.mantine-Message-body').boundingBox())!;
+  touchPoints[0] = { x: again.x + 20, y: again.y + 10 };
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+  await expect(page.getByRole('menu')).toBeVisible();
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.getByRole('menuitem', { name: 'More emoji' }).tap();
+  const search = page.getByPlaceholder('Search emoji');
+  await expect(search).toBeVisible();
+  await expect(search).toBeInViewport({ ratio: 1 });
+  await search.fill('rocket');
+  await page
+    .getByRole('gridcell', { name: /rocket/i })
+    .first()
+    .tap();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(message.getByRole('button', { name: /^🚀 1/ })).toBeVisible();
   await context.close();
 });
 
