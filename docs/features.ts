@@ -112,7 +112,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'New conversation button',
-        'Your own button next to the search box starts a conversation. The Messenger demo picks the people in a modal.',
+        'Your own button next to the search box starts a conversation. The Messenger demo writes a new message with a To field, as iOS Messages does.',
         'built',
         'no',
         'no',

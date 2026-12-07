@@ -5,7 +5,6 @@ import {
   Burger,
   Button,
   Group,
-  Modal,
   MultiSelect,
   ScrollArea,
   Stack,
@@ -26,7 +25,7 @@ import {
   MessageList,
   MessageListItemContext,
 } from 'mantine-chat';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   contacts,
   conversations as initialConversations,
@@ -40,6 +39,9 @@ interface MessengerProps {
   /** Controls at the end of the header, for example a color scheme switch */
   headerSection?: React.ReactNode;
 }
+
+/** `id` of the row shown while a new message is written */
+const DRAFT = 'draft';
 
 const renderMessage = (message: ChatMessage, { previous, newDay }: MessageListItemContext) => (
   <Message
@@ -56,20 +58,14 @@ export function Messenger({ headerSection }: MessengerProps) {
   const [query, setQuery] = useState('');
   const [conversations, setConversations] = useState(initialConversations);
   const [threads, setThreads] = useState(initialThreads);
-  const [creating, creatingHandlers] = useDisclosure();
-  const [picked, setPicked] = useState<string[]>([]);
-  const [groupName, setGroupName] = useState('');
-  const created = useRef(false);
+  // People picked in the To field while a new message is written; `null` when none is
+  const [to, setTo] = useState<string[] | null>(null);
+  const [toSearch, setToSearch] = useState('');
   const [read, setRead] = useState([active]);
   const input = useRef<HTMLTextAreaElement>(null);
   // The row of each conversation follows its last message
   const list = conversations.map((item) => {
-    const last = threads[item.id].at(-1);
-
-    if (!last) {
-      return { ...item, preview: 'No messages yet' };
-    }
-
+    const last = threads[item.id].at(-1)!;
     const body =
       last.parts.find((part) => part.type === 'text')?.text ??
       last.parts.find((part) => part.type === 'file')?.name;
@@ -86,85 +82,85 @@ export function Messenger({ headerSection }: MessengerProps) {
       unreadCount: read.includes(item.id) ? 0 : item.unreadCount,
     };
   });
-  const conversation = list.find((item) => item.id === active)!;
-  const people = conversation.participants?.map((person) => person.name).join(', ');
+  const recipients = contacts.filter((person) => to?.includes(person.id));
+  // The conversation these people already have: its history shows while the message is written
+  const existing =
+    recipients.length === 1
+      ? list.find((item) => item.id === recipients[0].id)
+      : list.find(
+          (item) =>
+            item.participants?.length === recipients.length + 1 &&
+            recipients.every((person) => item.participants!.includes(person))
+        );
+  const conversation = to ? existing : list.find((item) => item.id === active)!;
+  const messages = conversation ? threads[conversation.id] : [];
+  const people = conversation?.participants?.map((person) => person.name).join(', ');
+  const firstNames = recipients.map((person) => person.name.split(' ')[0]).join(', ');
   const shown = list.filter((item) =>
     item.title.toLowerCase().includes(query.trim().toLowerCase())
   );
 
   const select = (id: string) => {
-    setActive(id);
-    setRead((current) => [...current, id]);
+    if (id !== DRAFT) {
+      setTo(null);
+      setActive(id);
+      setRead((current) => [...current, id]);
+    }
+
     close();
     input.current?.focus();
   };
 
-  const openNew = () => {
-    setPicked([]);
-    setGroupName('');
-    creatingHandlers.open();
+  const startDraft = () => {
+    setTo((current) => current ?? []);
+    setToSearch('');
+    close();
   };
 
-  const create = (event: React.FormEvent) => {
-    event.preventDefault();
-    const people = contacts.filter((person) => picked.includes(person.id));
-    const [first] = people;
-    const group = people.length > 1;
-    const existing = group ? undefined : conversations.find((item) => item.id === first.id);
-    const conversation: ChatConversation =
-      existing ??
-      (group
-        ? {
+  const send = ({ text, files }: ComposerSendPayload) => {
+    const target: ChatConversation =
+      conversation ??
+      (recipients.length === 1
+        ? { id: recipients[0].id, title: recipients[0].name }
+        : {
             id: `group-${conversations.length}`,
-            title: groupName.trim() || people.map((person) => person.name.split(' ')[0]).join(', '),
-            participants: [...people, me],
-          }
-        : { id: first.id, title: first.name });
+            title: firstNames,
+            participants: [...recipients, me],
+          });
 
-    if (!existing) {
-      setConversations((current) => [conversation, ...current]);
-      setThreads((current) => ({ ...current, [conversation.id]: [] }));
+    if (!conversation) {
+      setConversations((current) => [target, ...current]);
     }
 
-    setQuery('');
-    setActive(conversation.id);
-    setRead((current) => [...current, conversation.id]);
-    close();
-    created.current = true;
-    creatingHandlers.close();
+    setThreads((current) => ({
+      ...current,
+      [target.id]: [
+        ...(current[target.id] ?? []),
+        {
+          id: `new-${(current[target.id] ?? []).length}`,
+          role: 'user',
+          author: me,
+          createdAt: new Date(),
+          status: 'sent',
+          // A real app uploads each file and uses the url the server returns
+          parts: [
+            ...(text ? [{ type: 'text', text } as const] : []),
+            ...files.map(
+              (file) =>
+                ({
+                  type: 'file',
+                  name: file.name,
+                  size: file.size,
+                  mediaType: file.type,
+                  url: URL.createObjectURL(file),
+                }) as const
+            ),
+          ],
+        },
+      ],
+    }));
+    select(target.id);
   };
-
-  const send = useCallback(
-    ({ text, files }: ComposerSendPayload) =>
-      setThreads((current) => ({
-        ...current,
-        [active]: [
-          ...current[active],
-          {
-            id: `new-${current[active].length}`,
-            role: 'user',
-            author: me,
-            createdAt: new Date(),
-            status: 'sent',
-            // A real app uploads each file and uses the url the server returns
-            parts: [
-              ...(text ? [{ type: 'text', text } as const] : []),
-              ...files.map(
-                (file) =>
-                  ({
-                    type: 'file',
-                    name: file.name,
-                    size: file.size,
-                    mediaType: file.type,
-                    url: URL.createObjectURL(file),
-                  }) as const
-              ),
-            ],
-          },
-        ],
-      })),
-    [active]
-  );
 
   return (
     <AppShell
@@ -192,8 +188,12 @@ export function Messenger({ headerSection }: MessengerProps) {
       <AppShell.Navbar>
         <AppShell.Section grow component={ScrollArea}>
           <ConversationList
-            conversations={shown}
-            value={active}
+            conversations={
+              to
+                ? [{ id: DRAFT, title: 'New message', preview: firstNames || undefined }, ...shown]
+                : shown
+            }
+            value={to ? DRAFT : active}
             onChange={select}
             timeZone={DEMO_TIME_ZONE}
             labels={{ empty: 'No conversations match' }}
@@ -207,12 +207,12 @@ export function Messenger({ headerSection }: MessengerProps) {
                   value={query}
                   onChange={(event) => setQuery(event.currentTarget.value)}
                 />
-                <Tooltip label="New conversation">
+                <Tooltip label="New message">
                   <ActionIcon
                     variant="default"
                     size="input-sm"
-                    aria-label="New conversation"
-                    onClick={openNew}
+                    aria-label="New message"
+                    onClick={startDraft}
                   >
                     <IconEdit size={18} />
                   </ActionIcon>
@@ -223,36 +223,80 @@ export function Messenger({ headerSection }: MessengerProps) {
         </AppShell.Section>
       </AppShell.Navbar>
 
-      <AppShell.Main className={classes.main}>
-        <Group px="md" h={56} gap="sm" className={classes.contact}>
-          <Avatar name={conversation.title} size="sm" alt="" />
-          <div>
-            <Text component="h2" size="sm" fw={600}>
-              {conversation.title}
-            </Text>
-            {people && (
-              <Text size="xs" c="dimmed">
-                {people}
+      <AppShell.Main
+        className={classes.main}
+        // The first Escape closes the suggestions, the next one drops the new message
+        onKeyDown={(event) => {
+          if (to && event.key === 'Escape') {
+            toSearch ? setToSearch('') : setTo(null);
+          }
+        }}
+      >
+        {to ? (
+          <div className={classes.contact}>
+            <Group px="md" h={56} justify="space-between">
+              <Text component="h2" size="sm" fw={600}>
+                New message
               </Text>
-            )}
+              <Button variant="subtle" size="compact-sm" onClick={() => setTo(null)}>
+                Cancel
+              </Button>
+            </Group>
+            <MultiSelect
+              autoFocus
+              variant="unstyled"
+              px="md"
+              pb={6}
+              aria-label="To"
+              leftSection={<Text c="dimmed">To:</Text>}
+              leftSectionWidth={36}
+              leftSectionPointerEvents="none"
+              data={contacts.map((person) => ({ value: person.id, label: person.name }))}
+              value={to}
+              onChange={setTo}
+              searchable
+              searchValue={toSearch}
+              onSearchChange={setToSearch}
+              // As in iOS Messages, suggestions show only while a name is typed
+              dropdownOpened={toSearch.trim().length > 0}
+              rightSection={<span />}
+              placeholder={to.length > 0 ? undefined : 'Type a name'}
+              hidePickedOptions
+              nothingFoundMessage="Nobody found"
+            />
           </div>
-        </Group>
+        ) : (
+          <Group px="md" h={56} gap="sm" className={classes.contact}>
+            <Avatar name={conversation!.title} size="sm" alt="" />
+            <div>
+              <Text component="h2" size="sm" fw={600}>
+                {conversation!.title}
+              </Text>
+              {people && (
+                <Text size="xs" c="dimmed">
+                  {people}
+                </Text>
+              )}
+            </div>
+          </Group>
+        )}
 
-        {threads[active].length > 0 ? (
+        {messages.length > 0 ? (
           <MessageList
-            key={active}
+            key={conversation!.id}
             className={classes.messages}
-            messages={threads[active]}
+            messages={messages}
             renderMessage={renderMessage}
             currentUserId={me.id}
             timeZone={DEMO_TIME_ZONE}
           />
         ) : (
           <Stack className={classes.messages} align="center" justify="center" gap={4} p="md">
-            <Avatar name={conversation.title} size="lg" alt="" />
             <Text fw={600}>No messages yet</Text>
             <Text size="sm" c="dimmed" ta="center">
-              Write the first message to {conversation.title}.
+              {recipients.length > 0
+                ? `Write the first message to ${firstNames}.`
+                : 'Add the people to write to.'}
             </Text>
           </Stack>
         )}
@@ -261,55 +305,13 @@ export function Messenger({ headerSection }: MessengerProps) {
           <Composer
             onSend={send}
             inputRef={input}
+            disabled={to?.length === 0}
             withAttachments
             maxSize={10 * 1024 ** 2}
             maxFiles={5}
           />
         </div>
       </AppShell.Main>
-
-      <Modal
-        opened={creating}
-        onClose={creatingHandlers.close}
-        title="New conversation"
-        onExitTransitionEnd={() => {
-          if (created.current) {
-            created.current = false;
-            input.current?.focus();
-          }
-        }}
-      >
-        <form onSubmit={create}>
-          <Stack>
-            <MultiSelect
-              data-autofocus
-              label="People"
-              placeholder={picked.length > 0 ? undefined : 'Pick one or more people'}
-              data={contacts.map((person) => ({ value: person.id, label: person.name }))}
-              value={picked}
-              onChange={setPicked}
-              searchable
-              nothingFoundMessage="Nobody found"
-            />
-            {picked.length > 1 && (
-              <TextInput
-                label="Group name"
-                description="Optional"
-                value={groupName}
-                onChange={(event) => setGroupName(event.currentTarget.value)}
-              />
-            )}
-            <Group justify="flex-end">
-              <Button variant="default" onClick={creatingHandlers.close}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={picked.length === 0}>
-                Start conversation
-              </Button>
-            </Group>
-          </Stack>
-        </form>
-      </Modal>
     </AppShell>
   );
 }

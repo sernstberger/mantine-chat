@@ -110,71 +110,123 @@ test('shows "Jump to latest" only after the reader scrolls up, not when the wind
   await expect(jump).toBeHidden();
 });
 
-test('starts a group conversation, which opens empty at the top of the list with the composer focused', async ({
+const rows = (page: Page) => page.getByRole('group', { name: 'Conversations' }).getByRole('button');
+
+async function addPerson(page: Page, name: string) {
+  await page.getByRole('combobox', { name: 'To' }).fill(name.slice(0, 3));
+  await page.getByRole('option', { name }).click();
+}
+
+test('writes a new message to two people, which becomes a group conversation when it is sent', async ({
   page,
 }) => {
   await openStory(page, 'apps-messenger--messenger');
-  await page.getByRole('button', { name: 'New conversation' }).click();
-  const dialog = page.getByRole('dialog', { name: 'New conversation' });
-  const start = dialog.getByRole('button', { name: 'Start conversation' });
-  await expect(start).toBeDisabled();
-  await expect(dialog.getByRole('textbox', { name: 'Group name' })).toBeHidden();
-
-  const people = dialog.getByLabel('People', { exact: true });
-  await people.click();
-  await page.getByRole('option', { name: 'Lena Vogel' }).click();
-  await page.getByRole('option', { name: 'Jonas Berg' }).click();
-  await dialog.getByRole('textbox', { name: 'Group name' }).fill('Lunch');
-  await start.click();
-
-  await expect(dialog).toBeHidden();
-  const rows = page.getByRole('group', { name: 'Conversations' }).getByRole('button');
-  await expect(rows.first()).toHaveAccessibleName(/Lunch/);
-  await expect(rows.first()).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByRole('heading', { name: 'Lunch' })).toBeVisible();
-  await expect(page.getByText('Write the first message to Lunch.')).toBeVisible();
+  await page.getByRole('button', { name: 'New message' }).click();
+  await expect(page.getByRole('heading', { name: 'New message' })).toBeVisible();
+  const to = page.getByRole('combobox', { name: 'To' });
+  await expect(to).toBeFocused();
+  await expect(rows(page).first()).toHaveAccessibleName(/New message/);
+  await expect(rows(page).first()).toHaveAttribute('aria-current', 'true');
   const composer = page.getByRole('textbox', { name: 'Message' });
-  await expect(composer).toBeFocused();
+  await expect(composer).toBeDisabled();
+
+  await addPerson(page, 'Lena Vogel');
+  await addPerson(page, 'Jonas Berg');
+  await expect(rows(page).first()).toContainText('Lena, Jonas');
+  await expect(page.getByText('Write the first message to Lena, Jonas.')).toBeVisible();
+  await expect(rows(page)).toHaveCount(6);
 
   await composer.fill('Tacos?');
   await composer.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Lena, Jonas' })).toBeVisible();
   await expect(page.getByRole('log').getByText('Tacos?')).toBeVisible();
-  await expect(rows.first()).toContainText('You: Tacos?');
+  await expect(rows(page)).toHaveCount(6);
+  await expect(rows(page).first()).toHaveAccessibleName(/Lena, Jonas/);
+  await expect(rows(page).first()).toContainText('You: Tacos?');
+  await expect(rows(page).first()).toHaveAttribute('aria-current', 'true');
+  await expect(composer).toBeFocused();
 });
 
-test('picking one person who already has a conversation opens it instead of a new one', async ({
+test('people who already have a conversation show its history, and the message goes into it', async ({
   page,
 }) => {
   await openStory(page, 'apps-messenger--messenger');
-  const rows = page.getByRole('group', { name: 'Conversations' }).getByRole('button');
-  await expect(rows).toHaveCount(5);
-  await page.getByRole('button', { name: 'New conversation' }).click();
-  const dialog = page.getByRole('dialog', { name: 'New conversation' });
-  await dialog.getByLabel('People', { exact: true }).click();
-  await page.getByRole('option', { name: 'Omar Haddad' }).click();
-  // The open list covers the buttons; Escape closes the list, not the dialog
-  await page.keyboard.press('Escape');
-  await dialog.getByRole('button', { name: 'Start conversation' }).click();
-  await expect(rows).toHaveCount(5);
+  await page.getByRole('button', { name: 'New message' }).click();
+  await addPerson(page, 'Omar Haddad');
+  const log = page.getByRole('log');
+  await expect(log.getByText('Thanks for the review!')).toBeVisible();
+
+  // Removing the person with Backspace empties the thread again
+  await page.getByRole('combobox', { name: 'To' }).press('Backspace');
+  await expect(log).toBeHidden();
+  await addPerson(page, 'Omar Haddad');
+
+  const composer = page.getByRole('textbox', { name: 'Message' });
+  await composer.fill('Anytime');
+  await composer.press('Enter');
+  await expect(rows(page)).toHaveCount(5);
   await expect(page.getByRole('heading', { name: 'Omar Haddad' })).toBeVisible();
-  await expect(page.getByRole('log').getByText('Thanks for the review!')).toBeVisible();
-  await expect(page.getByRole('textbox', { name: 'Message' })).toBeFocused();
+  await expect(log.getByText('Thanks for the review!')).toBeVisible();
+  await expect(log.getByText('Anytime')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Omar Haddad/ })).toHaveAttribute(
+    'aria-current',
+    'true'
+  );
 });
 
-test('on a phone a new conversation closes the navbar', async ({ page }) => {
+test('the people of a group find the group', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: 'New message' }).click();
+  for (const name of ['Omar Haddad', 'Priya Nair', 'Lena Vogel', 'Jonas Berg']) {
+    await addPerson(page, name);
+  }
+  await expect(page.getByRole('log').getByText('New mockups are in the folder')).toBeVisible();
+});
+
+test('Escape closes the list of people first, then drops the new message; so do Cancel and another conversation', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const start = page.getByRole('button', { name: 'New message' });
+  const heading = page.getByRole('heading', { name: 'New message' });
+  const to = page.getByRole('combobox', { name: 'To' });
+
+  await start.click();
+  await to.fill('Le');
+  await expect(page.getByRole('option', { name: 'Lena Vogel' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('option', { name: 'Lena Vogel' })).toBeHidden();
+  await expect(heading).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(heading).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Maya Chen' })).toBeVisible();
+  await expect(rows(page)).toHaveCount(5);
+
+  await start.click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(heading).toBeHidden();
+
+  await start.click();
+  await page.getByRole('button', { name: /Sam Rivera/ }).click();
+  await expect(heading).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Sam Rivera' })).toBeVisible();
+  await expect(rows(page)).toHaveCount(5);
+});
+
+test('on a phone a new message fills the screen, with Cancel', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: 'Toggle conversations' }).click();
-  await page.getByRole('button', { name: 'New conversation' }).click();
-  const dialog = page.getByRole('dialog', { name: 'New conversation' });
-  await dialog.getByLabel('People', { exact: true }).click();
-  await page.getByRole('option', { name: 'Lena Vogel' }).click();
-  // The open list covers the buttons; Escape closes the list, not the dialog
-  await page.keyboard.press('Escape');
-  await dialog.getByRole('button', { name: 'Start conversation' }).click();
-  await expect(page.getByRole('heading', { name: 'Lena Vogel' })).toBeVisible();
+  await page.getByRole('button', { name: 'New message' }).click();
   await expect(page.getByRole('button', { name: /Maya Chen/ })).not.toBeInViewport();
-  await expect(page.getByText('Write the first message to Lena Vogel.')).toBeInViewport();
+  await expect(page.getByRole('combobox', { name: 'To' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeInViewport();
+  await addPerson(page, 'Lena Vogel');
+  const composer = page.getByRole('textbox', { name: 'Message' });
+  await composer.fill('Hi Lena');
+  await composer.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Lena Vogel' })).toBeVisible();
+  await expect(page.getByRole('log').getByText('Hi Lena')).toBeInViewport();
 });
 
 // A 1x1 PNG
