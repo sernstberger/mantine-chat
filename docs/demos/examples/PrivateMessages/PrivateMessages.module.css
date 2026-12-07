@@ -1,0 +1,440 @@
+/* The colors of the example, on the shell and on the portals of its menus, dialogs and tooltips */
+.vars {
+  --mantine-primary-color-filled: var(--mantine-color-teal-8);
+  --mantine-primary-color-filled-hover: var(--mantine-color-teal-9);
+  --mantine-primary-color-light: var(--mantine-color-teal-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-teal-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-teal-light-color);
+  --mantine-primary-color-8: var(--mantine-color-teal-8);
+
+  /* Mantine's dimmed text is below 4.5:1 on these surfaces: the example uses a color that meets WCAG AA */
+  --mantine-color-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  --pm-accent: light-dark(var(--mantine-color-teal-9), var(--mantine-color-teal-4));
+  --pm-read: light-dark(var(--mantine-color-blue-7), var(--mantine-color-blue-4));
+
+  /* On a tint, as the name in a quote and "typing…" in the open row: darker, so it meets WCAG AA there */
+  --pm-accent-strong: light-dark(
+    color-mix(in srgb, var(--mantine-color-teal-9), var(--mantine-color-black) 35%),
+    var(--mantine-color-teal-3)
+  );
+  --pm-quote-yours: light-dark(var(--mantine-color-blue-9), var(--mantine-color-blue-3));
+  --pm-wall: light-dark(
+    color-mix(in srgb, var(--mantine-color-orange-1) 30%, var(--mantine-color-gray-2)),
+    var(--mantine-color-dark-8)
+  );
+  --pm-wall-ink: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 4%));
+  --pm-in: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  --pm-out: light-dark(
+    var(--mantine-color-green-1),
+    color-mix(in srgb, var(--mantine-color-teal-9), var(--mantine-color-black) 35%)
+  );
+  --pm-chip: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  --pm-shadow: 0 rem(1px) rem(1px) rgb(0 0 0 / 14%);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-height: rem(60px);
+  padding: rem(8px) var(--mantine-spacing-md);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    padding-inline-start: var(--mantine-spacing-xs);
+  }
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The wallpaper: a tint with two grids of dots, drawn by gradients */
+.messages {
+  flex: 1;
+  background-color: var(--pm-wall);
+  background-image:
+    radial-gradient(circle, var(--pm-wall-ink) rem(2px), transparent rem(2.5px)),
+    radial-gradient(circle, var(--pm-wall-ink) rem(1px), transparent rem(1.5px));
+  background-position:
+    0 0,
+    rem(14px) rem(14px);
+  background-size: rem(28px) rem(28px);
+}
+
+/* Chats */
+
+.search {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}
+
+.searchInput {
+  --input-placeholder-color: var(--mantine-color-dimmed);
+}
+
+.chats {
+  gap: 0;
+  padding: 0 var(--mantine-spacing-xs) var(--mantine-spacing-xs);
+}
+
+.chat {
+  padding-block: rem(10px);
+}
+
+.chatBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: 1;
+  align-items: center;
+  gap: rem(2px) var(--mantine-spacing-xs);
+  min-width: 0;
+}
+
+.chatTitle {
+  font-weight: 500;
+
+  :where([data-unread]) & {
+    font-weight: 700;
+  }
+}
+
+.chatTime {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+
+  :where([data-unread]:not([data-muted])) & {
+    font-weight: 600;
+    color: var(--pm-accent);
+  }
+}
+
+.chatPreview {
+  display: flex;
+  align-items: center;
+  gap: rem(4px);
+  min-width: 0;
+  min-height: rem(22px);
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
+
+  & > :where(svg) {
+    flex-shrink: 0;
+  }
+
+  &:where([data-deleted]) {
+    font-style: italic;
+  }
+}
+
+.chatTyping {
+  font-weight: 600;
+  color: var(--pm-accent-strong);
+}
+
+.chatMarks {
+  display: flex;
+  align-items: center;
+  gap: rem(6px);
+  color: var(--mantine-color-dimmed);
+}
+
+/* Messages */
+
+.list {
+  gap: rem(2px);
+  padding-inline: max(var(--mantine-spacing-sm), 5%);
+}
+
+/* The day and the unread line: words on a chip, without the lines of the divider */
+.day {
+  padding-block: rem(8px);
+
+  & > :where([data-position])::before,
+  & > :where([data-position])::after {
+    display: none;
+  }
+
+  & > [data-position] {
+    width: fit-content;
+    margin-inline: auto;
+    padding: rem(3px) rem(10px);
+    border-radius: var(--mantine-radius-md);
+    background-color: var(--pm-chip);
+    box-shadow: var(--pm-shadow);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 500;
+    color: var(--mantine-color-dimmed);
+  }
+}
+
+.notice {
+  padding: rem(4px) rem(10px);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--pm-chip);
+  box-shadow: var(--pm-shadow);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.message {
+  --message-own-bg: var(--pm-out);
+  --message-own-color: var(--mantine-color-text);
+  --message-actions-space: rem(104px);
+  --message-bubble-max: min(78%, rem(520px));
+  --message-gutter: auto;
+  --pm-bubble: var(--pm-in);
+  --pm-tail: rem(8px);
+
+  &:where([data-own]) {
+    --pm-bubble: var(--pm-out);
+  }
+
+  &:where([data-role='system']) {
+    --pm-bubble: var(--pm-chip);
+
+    margin-block: rem(6px);
+  }
+
+  /* A new run stands off from the one before */
+  &:where(:not([data-continued])) {
+    margin-block-start: rem(6px);
+  }
+}
+
+/* Every bubble keeps its fill: a deleted one and one of only emoji as well */
+.bubble {
+  position: relative;
+  flex-flow: row wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: rem(2px) rem(10px);
+  padding: rem(6px) rem(9px);
+  border: 0;
+  background-color: var(--pm-bubble);
+  box-shadow: var(--pm-shadow);
+  color: var(--mantine-color-text);
+
+  /* Each part is a line of its own; the text shares its last line with the time when both fit */
+  & > * {
+    flex: 1 1 100%;
+  }
+
+  .message:where([data-role='system']) > & {
+    max-width: rem(420px);
+    padding: rem(4px) rem(10px);
+    color: var(--mantine-color-dimmed);
+  }
+
+  /* The tail: a corner of the first bubble of a run, drawn in the color of the bubble */
+  .message:where(:not([data-continued], [data-role='system'])) > & {
+    border-start-start-radius: 0;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: calc(-1 * var(--pm-tail));
+      width: var(--pm-tail);
+      height: rem(12px);
+      background-color: inherit;
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+    }
+  }
+
+  .message:where([data-own]:not([data-continued])) > & {
+    border-start-start-radius: var(--message-radius);
+    border-start-end-radius: 0;
+
+    &::before {
+      inset-inline: auto calc(-1 * var(--pm-tail));
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+  }
+
+  :where([dir='rtl']) .message:where(:not([data-continued])) > &::before {
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  :where([dir='rtl']) .message:where([data-own]:not([data-continued])) > &::before {
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+}
+
+.bubble > .text {
+  flex: 1 1 auto;
+}
+
+.bubble > .author {
+  font-size: var(--mantine-font-size-sm);
+  color: var(--pm-accent);
+}
+
+/* The time and the ticks: at the end of the last line, smaller and quieter than the text */
+.message .bubble > .meta {
+  flex: 0 0 auto;
+  gap: rem(3px);
+  margin-inline-start: auto;
+  font-size: rem(11px);
+  line-height: 1.4;
+  color: var(--mantine-color-dimmed);
+}
+
+/* Read: bold ticks, and blue as well */
+.message .tick,
+.tick {
+  display: inline-flex;
+  align-items: center;
+
+  &[data-status='read'] {
+    color: var(--pm-read);
+  }
+}
+
+/* The message that is answered: in the bubble, with a bar in the color of who wrote it */
+.bubble > .quote {
+  --pm-quote: var(--pm-accent-strong);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 rem(8px);
+  max-width: none;
+  margin-block-end: rem(2px);
+  padding: rem(4px) rem(8px);
+  border-inline-start: rem(4px) solid var(--pm-quote);
+  border-radius: rem(6px);
+  background-color: light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 22%));
+  color: var(--mantine-color-dimmed);
+
+  &:where([data-own]) {
+    --pm-quote: var(--pm-quote-yours);
+  }
+}
+
+.quoteAuthor {
+  grid-column: 1;
+  color: var(--pm-quote);
+}
+
+.quoteText {
+  grid-column: 1;
+}
+
+.bubble > .quote > .quoteImage {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: rem(40px);
+  height: rem(40px);
+}
+
+.image {
+  border-radius: rem(6px);
+}
+
+.file {
+  padding: rem(8px);
+  border-radius: rem(6px);
+  background-color: light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 22%));
+}
+
+/* Under the corner of the bubble, over its edge */
+.reactions {
+  position: relative;
+  margin-block: rem(-6px) rem(2px);
+  padding-inline: rem(8px);
+}
+
+.reaction {
+  border-color: var(--pm-wall);
+  background-color: var(--pm-chip);
+  box-shadow: var(--pm-shadow);
+  color: var(--mantine-color-text);
+}
+
+/* The dots alone, in a bubble: the words stay for screen readers */
+.typing {
+  &:where([data-active]) {
+    gap: 0;
+    width: fit-content;
+    margin: 0 max(var(--mantine-spacing-sm), 5%) var(--mantine-spacing-sm);
+    padding: rem(10px) rem(12px);
+    border-radius: rem(8px);
+    background-color: var(--pm-in);
+    box-shadow: var(--pm-shadow);
+  }
+}
+
+.typingLabel {
+  position: absolute;
+  width: rem(1px);
+  height: rem(1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Composer */
+
+.composerRow {
+  flex-shrink: 0;
+  padding: rem(6px) var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+  background-color: var(--pm-wall);
+}
+
+/* The round button stands after the field, not in it */
+.composer {
+  --pm-round: rem(44px);
+
+  position: relative;
+  min-height: var(--pm-round);
+  margin-inline-end: calc(var(--pm-round) + rem(8px));
+  border-color: transparent;
+  box-shadow: var(--pm-shadow);
+}
+
+.composerSection:where([data-position='right']) {
+  padding-inline-end: rem(4px);
+}
+
+.round {
+  border-radius: 50%;
+}
+
+.composer .round {
+  position: absolute;
+  inset-block-end: rem(-1px);
+  inset-inline-end: calc(-1 * (var(--pm-round) + rem(9px)));
+}
+
+.recorder {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-height: rem(44px);
+  padding-inline-start: rem(4px);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.recorderDot {
+  width: rem(10px);
+  height: rem(10px);
+  border-radius: 50%;
+  background-color: var(--mantine-color-red-6);
+  animation: pulse 1.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
