@@ -1,6 +1,7 @@
 import {
   ActionIcon,
-  BoxProps,
+  ActionIconProps,
+  ActionIconVariant,
   CompoundStylesApiProps,
   ElementProps,
   factory,
@@ -14,7 +15,10 @@ import { useComposerContext } from './Composer.context';
 import { SendIcon, StopIcon } from './Composer.icons';
 
 export interface ComposerSendProps
-  extends BoxProps, CompoundStylesApiProps<ComposerSendFactory>, ElementProps<'button'> {
+  extends
+    Omit<ActionIconProps, 'classNames' | 'styles' | 'vars'>,
+    CompoundStylesApiProps<ComposerSendFactory>,
+    ElementProps<'button', 'color'> {
   /** Icon of the button; the send icon, or the stop icon while `streaming`, by default */
   children?: React.ReactNode;
 }
@@ -23,6 +27,7 @@ export type ComposerSendFactory = Factory<{
   props: ComposerSendProps;
   ref: HTMLButtonElement;
   stylesNames: 'send';
+  variant: ActionIconVariant;
   compound: true;
 }>;
 

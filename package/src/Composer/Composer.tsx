@@ -2,6 +2,7 @@ import {
   Box,
   BoxProps,
   createVarsResolver,
+  DataAttributes,
   ElementProps,
   factory,
   Factory,
@@ -132,7 +133,7 @@ export interface ComposerProps
   /** Content between the text box and the send button */
   rightSection?: React.ReactNode;
 
-  /** Content in a row under the text box, for example a checkbox that belongs to the message */
+  /** Content in a row under the text box, for example a checkbox that belongs to the message. Enter on a checkbox, switch or radio in a section sends, as it submits a form */
   bottomSection?: React.ReactNode;
 
   /** Placeholder of the text box; `labels.input` by default */
@@ -153,8 +154,11 @@ export interface ComposerProps
   /** Ref of the textarea */
   inputRef?: React.Ref<HTMLTextAreaElement>;
 
+  /** Gets a function that puts text in the box at the caret, in place of what is selected, for example the emoji of a picker; focus stays where it is */
+  insertRef?: React.Ref<(text: string) => void>;
+
   /** Props passed down to the `Textarea` */
-  textareaProps?: Omit<TextareaProps, 'value' | 'defaultValue'>;
+  textareaProps?: Omit<TextareaProps, 'value' | 'defaultValue'> & DataAttributes;
 
   /** Text, for translation */
   labels?: Partial<ComposerLabels>;
@@ -232,6 +236,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
     color,
     radius,
     inputRef,
+    insertRef,
     textareaProps,
     labels,
     mod,

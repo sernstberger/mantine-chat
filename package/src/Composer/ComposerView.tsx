@@ -1,6 +1,7 @@
 import type { GetStylesApi } from '@mantine/core';
-import { useMergedRef } from '@mantine/hooks';
+import { assignRef, useMergedRef } from '@mantine/hooks';
 import React, { useRef } from 'react';
+import { isSubmitKey } from '../utils/keys';
 import type { ComposerFactory, ComposerProps } from './Composer';
 import { ComposerProvider } from './Composer.context';
 import type { ComposerLabels } from './Composer.labels';
@@ -17,12 +18,41 @@ export interface ComposerViewProps extends Omit<ComposerProps, 'labels'> {
   labels: ComposerLabels;
 }
 
+interface SectionProps extends Pick<ComposerViewProps, 'getStyles'> {
+  position: 'left' | 'right' | 'bottom';
+  onSend: () => void;
+  children: React.ReactNode;
+}
+
+/** A section of `Composer`. Enter on a checkbox, switch or radio in it sends, as it submits the form they are in */
+function Section({ position, onSend, children, getStyles }: SectionProps) {
+  return (
+    <div
+      data-position={position}
+      onKeyDown={(event) => {
+        const choice = (event.target as HTMLElement).matches(
+          'input:is([type=checkbox], [type=radio])'
+        );
+
+        if (choice && isSubmitKey(event) && !event.defaultPrevented) {
+          event.preventDefault();
+          onSend();
+        }
+      }}
+      {...getStyles('section')}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** What is inside the root of `Composer`: the files, the text box and the buttons */
 export function ComposerView(props: ComposerViewProps) {
   const { getStyles, withAttachments } = props;
   const composer = useComposer(props);
   const inputRef = useMergedRef(composer.inputRef, props.inputRef);
   const openRef = useRef<() => void>(null);
+  assignRef(props.insertRef, composer.insert);
   const context = {
     ...props,
     canSend: composer.canSend,
@@ -46,9 +76,9 @@ export function ComposerView(props: ComposerViewProps) {
       )}
       {withAttachments && props.withAttachButton && <ComposerAttach />}
       {props.leftSection && (
-        <div data-position="left" {...getStyles('section')}>
+        <Section position="left" onSend={composer.send} getStyles={getStyles}>
           {props.leftSection}
-        </div>
+        </Section>
       )}
       <ComposerInput
         {...props}
@@ -60,15 +90,15 @@ export function ComposerView(props: ComposerViewProps) {
         onCancelReply={cancelReply}
       />
       {props.rightSection && (
-        <div data-position="right" {...getStyles('section')}>
+        <Section position="right" onSend={composer.send} getStyles={getStyles}>
           {props.rightSection}
-        </div>
+        </Section>
       )}
       {props.withSendButton && <ComposerSend />}
       {props.bottomSection && (
-        <div data-position="bottom" {...getStyles('section')}>
+        <Section position="bottom" onSend={composer.send} getStyles={getStyles}>
           {props.bottomSection}
-        </div>
+        </Section>
       )}
     </ComposerProvider>
   );

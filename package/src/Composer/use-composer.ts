@@ -1,5 +1,5 @@
 import type { FileRejection } from '@mantine/dropzone';
-import { useUncontrolled } from '@mantine/hooks';
+import { useIsomorphicEffect, useUncontrolled } from '@mantine/hooks';
 import { useEffect, useRef, useState } from 'react';
 import { validateFiles } from '../utils/files';
 import { formatBytes } from '../utils/format';
@@ -91,6 +91,21 @@ export function useComposer(options: Options) {
     }
   }, [replyId]);
 
+  // Where the caret goes once the inserted text is in the box
+  const caret = useRef<number | null>(null);
+  useIsomorphicEffect(() => {
+    if (caret.current !== null) {
+      inputRef.current!.setSelectionRange(caret.current, caret.current);
+      caret.current = null;
+    }
+  });
+
+  const insert = (inserted: string) => {
+    const { selectionStart, selectionEnd } = inputRef.current!;
+    setText(text.slice(0, selectionStart) + inserted + text.slice(selectionEnd));
+    caret.current = selectionStart + inserted.length;
+  };
+
   const stop = () => {
     onStop?.();
     focusInput();
@@ -106,6 +121,7 @@ export function useComposer(options: Options) {
     addFiles,
     removeFile,
     send,
+    insert,
     stop,
   };
 }

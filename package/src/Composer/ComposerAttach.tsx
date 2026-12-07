@@ -1,6 +1,7 @@
 import {
   ActionIcon,
-  BoxProps,
+  ActionIconProps,
+  ActionIconVariant,
   CompoundStylesApiProps,
   ElementProps,
   factory,
@@ -17,7 +18,10 @@ import { AttachIcon } from './Composer.icons';
 import { ComposerAttachMenu } from './ComposerAttachMenu';
 
 export interface ComposerAttachProps
-  extends BoxProps, CompoundStylesApiProps<ComposerAttachFactory>, ElementProps<'button'> {
+  extends
+    Omit<ActionIconProps, 'classNames' | 'styles' | 'vars'>,
+    CompoundStylesApiProps<ComposerAttachFactory>,
+    ElementProps<'button', 'color'> {
   /** Icon of the button; a paper clip by default */
   children?: React.ReactNode;
 }
@@ -26,6 +30,7 @@ export type ComposerAttachFactory = Factory<{
   props: ComposerAttachProps;
   ref: HTMLButtonElement;
   stylesNames: 'attach';
+  variant: ActionIconVariant;
   compound: true;
 }>;
 
