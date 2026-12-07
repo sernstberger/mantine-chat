@@ -49,6 +49,8 @@ export function MessageEditor() {
         autoFocus
         unstyled={unstyled}
         aria-label={labels.editInput}
+        // Escape closes the editor: a Modal around the message leaves it alone, as with Select
+        data-mantine-stop-propagation
         value={text}
         onChange={(event) => setText(event.currentTarget.value)}
         onFocus={({ currentTarget }) => currentTarget.setSelectionRange(text.length, text.length)}
