@@ -32,6 +32,7 @@ export type ConversationListStylesNames =
   | 'item'
   | 'menuControl'
   | 'leftSection'
+  | 'rightSection'
   | 'avatar'
   | 'body'
   | 'title'

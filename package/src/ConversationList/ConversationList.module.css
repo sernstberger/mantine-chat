@@ -170,6 +170,14 @@ button.menuControl {
   }
 }
 
+.rightSection {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--conversation-list-dimmed);
+}
+
 .avatar {
   flex-shrink: 0;
 

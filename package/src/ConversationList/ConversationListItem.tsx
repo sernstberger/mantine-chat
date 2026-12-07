@@ -191,6 +191,9 @@ function ItemContent(props: ConversationListItemProps & { titleId: string }) {
         {withPreview && <ItemPreview {...props} />}
         <ItemStatus {...props} />
       </span>
+      {conversation.rightSection && (
+        <span {...getStyles('rightSection')}>{conversation.rightSection}</span>
+      )}
     </>
   );
 }

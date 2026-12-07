@@ -181,7 +181,7 @@ move across headings and rows, and Enter or Space on a heading hides or shows it
 ### Rows that cannot be opened
 
 A conversation with `disabled: true` is a row that cannot be opened: a voice channel that only
-shows who is in it, or an archived chat. It keeps its place in the list and in the arrow keys, so
+shows how many people are in it (in its `rightSection`), or an archived chat. It keeps its place in the list and in the arrow keys, so
 screen reader and keyboard users find it, and it has `aria-disabled` and `data-disabled`; pressing
 it does nothing.
 
@@ -198,7 +198,9 @@ by day and a row menu:
 <Demo data={demos.conversationListHistory} />
 
 A conversation with a `leftSection` shows it in place of its avatar, with or without
-`withAvatar`: an icon for a channel, a small `Avatar` for a person.
+`withAvatar`: an icon for a channel, a small `Avatar` for a person. A `rightSection` shows at
+the end of the row, after the title and the count: how many people are in a voice channel, or a
+pin.
 
 ### Unread and mentions
 

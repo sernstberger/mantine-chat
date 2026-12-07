@@ -186,6 +186,9 @@ export interface ChatConversation {
   /** Content before the title in place of the avatar, for example the icon of a channel */
   leftSection?: React.ReactNode;
 
+  /** Content at the end of the row, after the title and the count, for example how many people are in a voice channel */
+  rightSection?: React.ReactNode;
+
   /** Who is in the conversation; two or more make it a group */
   participants?: ChatUser[];
 

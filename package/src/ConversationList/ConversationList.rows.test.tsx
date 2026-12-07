@@ -146,6 +146,16 @@ describe('ConversationList rows', () => {
     );
   });
 
+  it('shows the rightSection of a conversation at the end of its row, only when set', () => {
+    const { container } = render(
+      <ConversationList conversations={[{ ...lounge, rightSection: '3 in voice' }, maya]} />
+    );
+    const sections = container.querySelectorAll('.mantine-ConversationList-rightSection');
+    expect(sections).toHaveLength(1);
+    expect(row(/Lounge/).lastElementChild).toBe(sections[0]);
+    expect(sections[0]).toHaveTextContent('3 in voice');
+  });
+
   describe('unread count', () => {
     it('takes its text color from the contrast color of the primary color', () => {
       render(<ConversationList conversations={[team]} />);

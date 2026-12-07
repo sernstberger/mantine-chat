@@ -18,6 +18,7 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     item: 'Button for one conversation',
     menuControl: 'Menu button of a row, see `renderMenu`',
     leftSection: 'Wrapper of the `leftSection` of a conversation, in place of its avatar',
+    rightSection: 'Wrapper of the `rightSection` of a conversation, at the end of its row',
     avatar: 'Conversation avatar: a `Persona`, or the `Avatar.Group` of a group',
     body: 'Grid holding the title, time, preview, muted icon and unread count',
     title: 'Conversation title',
