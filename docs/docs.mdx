@@ -95,8 +95,8 @@ title, one line of `preview`, the time of `lastMessageAt`, the unread count and 
 conversation is muted. Selection works like a Mantine input: `value` and `onChange`, or
 `defaultValue`.
 
-The list has no search of its own. Put a search box in `searchSection` and filter the array
-yourself. `searchSection` takes any content, so a button that starts a new conversation goes next
+The list has no search of its own. Put a search box in `topSection` and filter the array
+yourself. `topSection` takes any content, so a button that starts a new conversation goes next
 to the search box. Your app adds the new conversation to the array and sets `value` to open it,
 as the [Messenger demo](/demos/messenger) does:
 
@@ -262,8 +262,9 @@ The list is one tab stop. Arrow up and down, Home and End move between rows, and
 opens the focused one. With [sections](#sections), each group is named by its heading. A plain
 heading is never a stop; the heading of a [collapsible group](#collapsible-groups) is a button
 among the rows, with `aria-expanded`. A [disabled row](#rows-that-cannot-be-opened) takes focus
-and says that it is unavailable. With `renderMenu`, Tab moves from the focused row to its menu button, and
-once more leaves the list: the arrow keys never land on a menu button. Screen readers hear the
+and says that it is unavailable. With `renderMenu`, the menu button is part of the same tab stop: Arrow Right
+moves from the focused row to its menu button and Arrow Left back, as into and out of a submenu
+of `Menu` (the two are swapped in a right-to-left page). Tab leaves the list from either. Screen readers hear the
 button as "More actions" with the title of the conversation as its description. The open row has `aria-current="true"`, a tint and an edge, so it never
 depends on color alone. Screen readers hear "3 unread", "2 mentions", "Unread" and "Muted" after
 the row; change the words with `labels`.
@@ -1414,7 +1415,7 @@ const [drafts, setDrafts] = useState<Record<string, string>>({});
 Set `replyTo` to the message that is being answered (`{ id, author, text }`) and a header above the
 text box says "Replying to Maya Chen", with the first line of that message under it. Focus moves to the
 box, and screen readers hear the bar when it appears. The close button and Escape call
-`onCancelReply`. `onSend` gets the same `replyTo`, to put on the new message; set it back to
+`onReplyCancel`. `onSend` gets the same `replyTo`, to put on the new message; set it back to
 `null` there:
 
 <Demo data={demos.composerReply} />

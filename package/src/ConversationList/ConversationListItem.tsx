@@ -8,6 +8,7 @@ import {
   Persona,
   Text,
   UnstyledButton,
+  useDirection,
   useMantineTheme,
   VisuallyHidden,
 } from '@mantine/core';
@@ -212,14 +213,33 @@ const hasGroupAvatar = ({
   !conversation.avatar &&
   (conversation.participants ?? []).length > 1;
 
+const ITEM = '[data-conversation-list-item]';
+const MENU = '[data-conversation-list-menu]';
+
 /** The arrow keys, Home and End of the list: between its rows and the headings that are buttons */
 export const rowKeyDown = createScopedKeydownHandler({
-  siblingSelector: '[data-conversation-list-item]',
+  siblingSelector: ITEM,
   parentSelector: '[data-conversation-list]',
   orientation: 'vertical',
   loop: false,
   activateOnFocus: false,
 });
+
+/** The arrow keys between a row and its menu button, as into and out of a submenu of `Menu`: toward the end of the line goes to the button, toward its start goes back */
+function useMenuKeys() {
+  const { dir } = useDirection();
+  const [toMenu, toRow] = dir === 'rtl' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+  const targets: Record<string, string> = { [toMenu]: MENU, [toRow]: ITEM };
+
+  return (event: React.KeyboardEvent<HTMLElement>) => {
+    const selector = targets[event.key];
+
+    // The keys of the menu that is open are its own, wherever it renders
+    if (selector && (event.target as HTMLElement).matches(`${ITEM}, ${MENU}`)) {
+      event.currentTarget.querySelector<HTMLElement>(selector)?.focus();
+    }
+  };
+}
 
 /** One row of `ConversationList` */
 export function ConversationListItem(props: ConversationListItemProps) {
@@ -227,6 +247,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
     props;
   const titleId = useId();
   const menu = props.renderMenu?.(conversation);
+  const onMenuKeys = useMenuKeys();
 
   const item = (
     <UnstyledButton
@@ -261,6 +282,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
     <Box
       mod={{ 'with-menu': !!menu }}
       onFocus={() => props.onFocus(conversation.id)}
+      onKeyDown={onMenuKeys}
       {...getStyles('row')}
     >
       {item}

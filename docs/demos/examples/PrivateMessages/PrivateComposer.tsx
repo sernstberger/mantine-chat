@@ -146,7 +146,7 @@ export function PrivateComposer(props: PrivateComposerProps) {
       files={draft.files}
       onFilesChange={(files) => onDraftChange({ files })}
       replyTo={draft.replyTo}
-      onCancelReply={() => onDraftChange({ replyTo: null })}
+      onReplyCancel={() => onDraftChange({ replyTo: null })}
       onSend={props.onSend}
       inputRef={inputRef}
       insertRef={insert}

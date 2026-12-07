@@ -54,7 +54,7 @@ export const phoneTheme = createTheme({
     ConversationList: ConversationList.extend({
       defaultProps: { labels: text.listLabels },
       classNames: {
-        search: classes.search,
+        topSection: classes.search,
         groupLabel: classes.groupLabel,
         item: classes.row,
         title: classes.rowTitle,

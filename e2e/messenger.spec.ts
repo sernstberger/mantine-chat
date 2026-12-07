@@ -798,17 +798,20 @@ test('an open conversation that is marked as unread stays open, and is read when
   await expect(maya).not.toHaveAccessibleName(/unread/);
 });
 
-test('the menu of a row is reached with Tab from the row, and the arrow keys skip it', async ({
+test('the menu of a row is reached with Arrow Right from the row, and Arrow Left goes back', async ({
   page,
 }) => {
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: /Maya Chen/ }).focus();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('button', { name: /Sam Rivera/ })).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowRight');
   const menu = menuOf(page, /Sam Rivera/);
   await expect(menu).toBeFocused();
   await expect(menu).toHaveCSS('opacity', '1');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('button', { name: /Sam Rivera/ })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
 
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menuitem', { name: 'Mark as unread' })).toBeVisible();

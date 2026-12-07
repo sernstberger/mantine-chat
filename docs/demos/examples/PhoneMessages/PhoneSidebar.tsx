@@ -55,7 +55,7 @@ export function PhoneSidebar(props: PhoneSidebarProps) {
               </Menu.Item>
             )
           }
-          searchSection={
+          topSection={
             <TextInput
               variant="filled"
               radius="md"

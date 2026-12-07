@@ -3,12 +3,12 @@ import React from 'react';
 import { isSubmitKey } from '../utils/keys';
 import type { ComposerViewProps } from './ComposerView';
 
-interface ComposerInputProps extends Omit<ComposerViewProps, 'onSend' | 'onCancelReply'> {
+interface ComposerInputProps extends Omit<ComposerViewProps, 'onSend' | 'onReplyCancel'> {
   text: string;
   onText: (text: string) => void;
   onFiles: (files: File[]) => void;
   onSend: () => void;
-  onCancelReply: () => void;
+  onReplyCancel: () => void;
 }
 
 /** The text box of `Composer`: Enter sends, Escape cancels a reply and pasted files are attached */
@@ -51,7 +51,7 @@ export function ComposerInput(props: ComposerInputProps) {
         if (event.key === 'Escape' && props.replyTo) {
           // The key ends here: a dialog around the chat stays open
           event.stopPropagation();
-          props.onCancelReply();
+          props.onReplyCancel();
         }
 
         textareaProps?.onKeyDown?.(event);

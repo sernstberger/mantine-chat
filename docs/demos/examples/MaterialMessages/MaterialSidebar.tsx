@@ -25,7 +25,7 @@ export function MaterialSidebar(props: MaterialSidebarProps) {
           conversations={props.conversations}
           value={props.value}
           onChange={props.onChange}
-          searchSection={
+          topSection={
             <TextInput
               variant="filled"
               size="lg"

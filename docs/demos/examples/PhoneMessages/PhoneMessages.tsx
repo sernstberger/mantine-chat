@@ -361,7 +361,7 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
               files={draft.files}
               onFilesChange={(files) => setDraft({ files })}
               replyTo={draft.replyTo}
-              onCancelReply={() => setDraft({ replyTo: null })}
+              onReplyCancel={() => setDraft({ replyTo: null })}
               onSend={send}
               inputRef={input}
               disabled={addressing}

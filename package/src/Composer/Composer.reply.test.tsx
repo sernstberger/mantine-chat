@@ -42,19 +42,19 @@ describe('Composer reply bar', () => {
   });
 
   it('cancels the reply with the close button or Escape, and keeps focus in the box', async () => {
-    const onCancelReply = jest.fn();
-    const { rerender } = render(<Composer replyTo={replyTo} onCancelReply={onCancelReply} />);
+    const onReplyCancel = jest.fn();
+    const { rerender } = render(<Composer replyTo={replyTo} onReplyCancel={onReplyCancel} />);
     await userEvent.click(screen.getByRole('button', { name: 'Cancel reply' }));
-    expect(onCancelReply).toHaveBeenCalledTimes(1);
+    expect(onReplyCancel).toHaveBeenCalledTimes(1);
     expect(box()).toHaveFocus();
     await userEvent.keyboard('{Escape}');
-    expect(onCancelReply).toHaveBeenCalledTimes(2);
+    expect(onReplyCancel).toHaveBeenCalledTimes(2);
 
     rerender(<Composer replyTo={replyTo} />);
     await userEvent.keyboard('{Escape}');
-    rerender(<Composer onCancelReply={onCancelReply} />);
+    rerender(<Composer onReplyCancel={onReplyCancel} />);
     await userEvent.keyboard('{Escape}');
-    expect(onCancelReply).toHaveBeenCalledTimes(2);
+    expect(onReplyCancel).toHaveBeenCalledTimes(2);
   });
 
   it('shows the bar first, then the files, then the text box', () => {

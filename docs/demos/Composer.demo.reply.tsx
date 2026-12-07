@@ -26,7 +26,7 @@ function Demo() {
       <Composer
         w="100%"
         replyTo={replyTo}
-        onCancelReply={() => setReplyTo(null)}
+        onReplyCancel={() => setReplyTo(null)}
         onSend={({ text, replyTo: answered }) => {
           setSent(answered ? \`"\${text}" in reply to \${answered.author?.name}\` : \`"\${text}"\`);
           setReplyTo(null);
@@ -56,7 +56,7 @@ function ReplyDemo() {
       <Composer
         w="100%"
         replyTo={replyTo}
-        onCancelReply={() => setReplyTo(null)}
+        onReplyCancel={() => setReplyTo(null)}
         onSend={({ text, replyTo: answered }) => {
           setSent(answered ? `"${text}" in reply to ${answered.author?.name}` : `"${text}"`);
           setReplyTo(null);

@@ -120,7 +120,7 @@ describe('Composer sections', () => {
         withAttachments: true,
         onSend,
         replyTo: { id: 'm1', text: 'See you at 10' },
-        onCancelReply: jest.fn(),
+        onReplyCancel: jest.fn(),
       };
       render(<Recording {...props} />);
       await userEvent.type(box(), 'Half a thought');
@@ -145,7 +145,7 @@ describe('Composer sections', () => {
     it('keeps the buttons working without a text box to move focus to', async () => {
       const onSend = jest.fn();
       const onStop = jest.fn();
-      const onCancelReply = jest.fn();
+      const onReplyCancel = jest.fn();
       const insertRef = React.createRef<(text: string) => void>();
       const props: ComposerProps = {
         defaultValue: 'Hi',
@@ -155,13 +155,13 @@ describe('Composer sections', () => {
         insertRef,
         onSend,
         onStop,
-        onCancelReply,
+        onReplyCancel,
         replyTo: { id: 'm1', text: 'See you at 10' },
       };
       const { rerender } = render(<Composer {...props} />);
       act(() => insertRef.current!(' there'));
       await userEvent.click(screen.getByRole('button', { name: 'Cancel reply' }));
-      expect(onCancelReply).toHaveBeenCalledTimes(1);
+      expect(onReplyCancel).toHaveBeenCalledTimes(1);
       await userEvent.click(screen.getByRole('button', { name: 'Remove photo.png' }));
       fireEvent.change(picker(), { target: { files: [file('plan.pdf', 'application/pdf')] } });
       expect(await screen.findByText('plan.pdf')).toBeInTheDocument();

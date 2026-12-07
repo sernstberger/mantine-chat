@@ -88,7 +88,7 @@ export interface ComposerProps
   replyTo?: ChatReply | null;
 
   /** Called when the user cancels the reply with the close button or Escape; set `replyTo` to `null` here and after `onSend` */
-  onCancelReply?: () => void;
+  onReplyCancel?: () => void;
 
   /** Attached files, controlled; for example to keep them with a draft */
   files?: File[];
@@ -227,7 +227,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
     onChange,
     onSend,
     replyTo,
-    onCancelReply,
+    onReplyCancel,
     files,
     defaultFiles,
     onFilesChange,

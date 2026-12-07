@@ -392,7 +392,7 @@ export function Messenger({ headerSection }: MessengerProps) {
             files={draft.files}
             onFilesChange={(files) => setDraft({ files })}
             replyTo={draft.replyTo}
-            onCancelReply={() => setDraft({ replyTo: null })}
+            onReplyCancel={() => setDraft({ replyTo: null })}
             onSend={send}
             inputRef={input}
             disabled={to?.length === 0}

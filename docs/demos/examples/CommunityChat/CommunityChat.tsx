@@ -210,7 +210,7 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
               placeholder={text.placeholder(channel.name)}
               labels={{ attach: text.attach }}
               replyTo={chat.replyTo}
-              onCancelReply={chat.cancelReply}
+              onReplyCancel={chat.cancelReply}
               onSend={chat.send}
               leftSection={attachButton}
               rightSection={

@@ -54,7 +54,7 @@ export const privateTheme = createTheme({
     ConversationList: ConversationList.extend({
       defaultProps: { labels: text.chatListLabels },
       classNames: {
-        search: classes.search,
+        topSection: classes.search,
         list: classes.chats,
         item: classes.chat,
         time: classes.chatTime,

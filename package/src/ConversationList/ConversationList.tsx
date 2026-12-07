@@ -24,7 +24,7 @@ import { useMenuClosed } from './ConversationListMenu';
 
 export type ConversationListStylesNames =
   | 'root'
-  | 'search'
+  | 'topSection'
   | 'list'
   | 'group'
   | 'groupLabel'
@@ -96,7 +96,7 @@ export interface ConversationListProps
   onChange?: (id: string) => void;
 
   /** Content above the list, for example a `TextInput` to search with */
-  searchSection?: React.ReactNode;
+  topSection?: React.ReactNode;
 
   /** Content of the menu of a row, for example `Menu.Item` components; rows it returns nothing for have no menu button */
   renderMenu?: (conversation: ChatConversation) => React.ReactNode;
@@ -213,7 +213,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
     value,
     defaultValue,
     onChange,
-    searchSection,
+    topSection,
     renderMenu,
     menuProps,
     renderConversation,
@@ -248,7 +248,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
 
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>
-      {searchSection && <div {...getStyles('search')}>{searchSection}</div>}
+      {topSection && <div {...getStyles('topSection')}>{topSection}</div>}
       <div
         ref={listRef}
         role="group"

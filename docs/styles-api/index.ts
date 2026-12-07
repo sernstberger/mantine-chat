@@ -9,7 +9,7 @@ import type { StylesApiData } from '../components/styles-api.types';
 export const ConversationListStylesApi: StylesApiData<ConversationListFactory> = {
   selectors: {
     root: 'Root element',
-    search: 'Wrapper of `searchSection`',
+    topSection: 'Wrapper of `topSection`',
     list: 'Group that holds the rows',
     group: 'Rows under one heading, see `conversations`',
     groupLabel: 'Heading of a group; a button when the group has `collapsed`',

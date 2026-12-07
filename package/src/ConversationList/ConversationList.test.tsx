@@ -4,11 +4,13 @@ import {
   Avatar,
   AvatarGroup,
   Badge,
+  DirectionProvider,
   Menu,
   Persona,
   Text,
   UnstyledButton,
 } from '@mantine/core';
+import { waitFor } from '@testing-library/react';
 import React from 'react';
 import type { ChatConversation } from '../types';
 import {
@@ -41,7 +43,7 @@ const conversations: ChatConversation[] = [
 const defaultProps: ConversationListProps = {
   conversations,
   timeZone: 'UTC',
-  searchSection: <input aria-label="Search" />,
+  topSection: <input aria-label="Search" />,
 };
 const row = (name: RegExp) => screen.getByRole('button', { name });
 const renderMenu = (conversation: ChatConversation) => (
@@ -72,7 +74,7 @@ describe('ConversationList', () => {
     displayName: 'mantine-chat/ConversationList',
     stylesApiSelectors: [
       'root',
-      'search',
+      'topSection',
       'list',
       'row',
       'item',
@@ -336,7 +338,40 @@ describe('ConversationList', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
 
-    it('is the next tab stop after its row, and the arrow keys still move between rows only', async () => {
+    it('is in the one tab stop of the list: Arrow Right moves from a row to its menu button, Arrow Left back', async () => {
+      render(
+        <>
+          <ConversationList conversations={conversations} renderMenu={renderMenu} />
+          <button type="button">After</button>
+        </>
+      );
+      screen
+        .getAllByRole('button', { name: 'More actions' })
+        .forEach((button) => expect(button).toHaveAttribute('tabindex', '-1'));
+      await userEvent.tab();
+      expect(row(/Maya Chen/)).toHaveFocus();
+      await userEvent.keyboard('{ArrowDown}');
+      expect(row(/Design team/)).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}');
+      expect(menuOf('Design team')).toHaveFocus();
+      expect(row(/Design team/)).toHaveAttribute('tabindex', '0');
+      await userEvent.keyboard('{ArrowRight}');
+      expect(menuOf('Design team')).toHaveFocus();
+      await userEvent.keyboard('{ArrowLeft}');
+      expect(row(/Design team/)).toHaveFocus();
+      await userEvent.keyboard('{ArrowLeft}');
+      expect(row(/Design team/)).toHaveFocus();
+      await userEvent.keyboard('{End}');
+      expect(row(/Omar Haddad/)).toHaveFocus();
+      await userEvent.keyboard('{Home}');
+      expect(row(/Maya Chen/)).toHaveFocus();
+      await userEvent.tab();
+      expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      expect(row(/Maya Chen/)).toHaveFocus();
+    });
+
+    it('leaves the list with Tab from a menu button, and Shift+Tab goes back to its row', async () => {
       render(
         <>
           <ConversationList conversations={conversations} renderMenu={renderMenu} />
@@ -344,34 +379,66 @@ describe('ConversationList', () => {
         </>
       );
       await userEvent.tab();
-      expect(row(/Maya Chen/)).toHaveFocus();
-      await userEvent.keyboard('{ArrowDown}');
-      expect(row(/Design team/)).toHaveFocus();
-      await userEvent.tab();
-      expect(menuOf('Design team')).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}');
       await userEvent.tab({ shift: true });
-      expect(row(/Design team/)).toHaveFocus();
-      await userEvent.keyboard('{End}');
-      expect(row(/Omar Haddad/)).toHaveFocus();
-      await userEvent.keyboard('{Home}');
       expect(row(/Maya Chen/)).toHaveFocus();
-      await userEvent.tab();
+      await userEvent.keyboard('{ArrowRight}');
       await userEvent.tab();
       expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
-      await userEvent.tab({ shift: true });
+    });
+
+    it('does nothing with Arrow Right on a row without a menu', async () => {
+      render(
+        <ConversationList
+          conversations={conversations}
+          renderMenu={({ id }) => id === 'team' && <Menu.Item>Mute</Menu.Item>}
+        />
+      );
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowRight}');
+      expect(row(/Maya Chen/)).toHaveFocus();
+    });
+
+    it('swaps the two arrows in a right-to-left page', async () => {
+      render(
+        <DirectionProvider initialDirection="rtl" detectDirection={false}>
+          <ConversationList conversations={conversations} renderMenu={renderMenu} />
+        </DirectionProvider>
+      );
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowRight}');
+      expect(row(/Maya Chen/)).toHaveFocus();
+      await userEvent.keyboard('{ArrowLeft}');
       expect(menuOf('Maya Chen')).toHaveFocus();
+      await userEvent.keyboard('{ArrowLeft}');
+      expect(menuOf('Maya Chen')).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}');
+      expect(row(/Maya Chen/)).toHaveFocus();
+    });
+
+    it('leaves the arrows to the menu while it is open', async () => {
+      render(<ConversationList conversations={conversations} renderMenu={renderMenu} />);
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowRight}{Enter}');
+      const item = await screen.findByRole('menuitem', { name: 'Mute Maya Chen' });
+      await waitFor(() =>
+        expect(screen.getByRole('menu')).toContainElement(document.activeElement as HTMLElement)
+      );
+      await userEvent.keyboard('{ArrowDown}');
+      expect(item).toHaveFocus();
+      await userEvent.keyboard('{ArrowLeft}');
+      expect(item).toHaveFocus();
     });
 
     it('opens with Enter, and Escape closes it and returns focus to its button', async () => {
       render(<ConversationList conversations={conversations} renderMenu={renderMenu} />);
       await userEvent.tab();
-      await userEvent.tab();
+      await userEvent.keyboard('{ArrowRight}');
       await userEvent.keyboard('{Enter}');
       expect(await screen.findByRole('menuitem', { name: 'Mute Maya Chen' })).toBeInTheDocument();
       await userEvent.keyboard('{Escape}');
       expect(screen.queryByRole('menuitem')).not.toBeInTheDocument();
       expect(menuOf('Maya Chen')).toHaveFocus();
-      expect(menuOf('Maya Chen')).toHaveAttribute('tabindex', '0');
     });
 
     it('takes its label from labels, and menuProps for the Menu', async () => {
@@ -398,13 +465,13 @@ describe('ConversationList', () => {
     });
   });
 
-  it('renders searchSection above the list, only when set', () => {
+  it('renders topSection above the list, only when set', () => {
     const { container, rerender } = render(<ConversationList {...defaultProps} />);
-    expect(container.querySelector('.mantine-ConversationList-search')).toContainElement(
+    expect(container.querySelector('.mantine-ConversationList-topSection')).toContainElement(
       screen.getByRole('textbox', { name: 'Search' })
     );
     rerender(<ConversationList conversations={conversations} />);
-    expect(container.querySelector('.mantine-ConversationList-search')).toBeNull();
+    expect(container.querySelector('.mantine-ConversationList-topSection')).toBeNull();
   });
 
   it('says when there are no conversations, and takes labels', () => {
@@ -615,7 +682,7 @@ describe('ConversationList', () => {
         />
       );
       await userEvent.tab();
-      await userEvent.tab();
+      await userEvent.keyboard('{ArrowRight}');
       expect(
         screen.getByRole('button', { name: 'More actions', description: '# Maya Chen' })
       ).toHaveFocus();

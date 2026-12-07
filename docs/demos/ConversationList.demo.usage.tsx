@@ -32,7 +32,7 @@ function Demo() {
       conversations={shown}
       value={value}
       onChange={setValue}
-      searchSection={
+      topSection={
         <Group gap="xs" wrap="nowrap">
           <TextInput
             flex={1}
@@ -72,7 +72,7 @@ function Demo() {
       value={value}
       onChange={setValue}
       timeZone={DEMO_TIME_ZONE}
-      searchSection={
+      topSection={
         <Group gap="xs" wrap="nowrap">
           <TextInput
             flex={1}

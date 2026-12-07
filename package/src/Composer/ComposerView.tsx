@@ -76,7 +76,7 @@ export function ComposerView(props: ComposerViewProps) {
   const focusHandlers = useFocusFallback(composer.focusInput);
 
   const cancelReply = () => {
-    props.onCancelReply?.();
+    props.onReplyCancel?.();
     composer.focusInput();
   };
 
@@ -112,7 +112,7 @@ export function ComposerView(props: ComposerViewProps) {
             onText={composer.setText}
             onFiles={composer.addFiles}
             onSend={composer.send}
-            onCancelReply={cancelReply}
+            onReplyCancel={cancelReply}
           />
         )}
         {props.rightSection && (

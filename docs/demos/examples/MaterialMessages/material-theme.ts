@@ -62,7 +62,7 @@ export const materialTheme = createTheme({
       defaultProps: { labels: text.listLabels },
       classNames: {
         root: classes.conversations,
-        search: classes.search,
+        topSection: classes.search,
         item: classes.row,
         title: classes.rowTitle,
       },

@@ -104,7 +104,7 @@ export function PrivateSidebar(props: PrivateSidebarProps) {
           }))}
           value={props.value}
           onChange={props.onChange}
-          searchSection={
+          topSection={
             <TextInput
               variant="filled"
               radius="xl"

@@ -80,7 +80,7 @@ export function MessengerNavbar(props: MessengerNavbarProps) {
               </>
             )
           }
-          searchSection={
+          topSection={
             <Group gap="xs" wrap="nowrap">
               <TextInput
                 flex={1}

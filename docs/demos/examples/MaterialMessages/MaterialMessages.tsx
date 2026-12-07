@@ -357,7 +357,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
               files={draft.files}
               onFilesChange={(files) => setDraft({ files })}
               replyTo={draft.replyTo}
-              onCancelReply={() => setDraft({ replyTo: null })}
+              onReplyCancel={() => setDraft({ replyTo: null })}
               onSend={send}
               onSendText={(value) => send({ text: value, files: [] })}
               suggestions={selecting ? undefined : suggestionsOf(messages.at(-1))}

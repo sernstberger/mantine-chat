@@ -41,7 +41,6 @@ interface ConversationListMenuProps {
 
   /** `id` of the title of the row, which describes the button */
   titleId: string;
-  tabStop: boolean;
   getStyles: GetStylesApi<ConversationListFactory>;
   unstyled?: boolean;
   labels: ConversationListLabels;
@@ -63,9 +62,9 @@ function Control({ titleId, 'aria-describedby': _tooltipId, ...others }: Control
   );
 }
 
-/** The menu button of one row of `ConversationList`, a tab stop after its row */
+/** The menu button of one row of `ConversationList`: out of the tab order, an arrow key away from its row */
 export function ConversationListMenu(props: ConversationListMenuProps) {
-  const { id, menuClosed, titleId, tabStop, getStyles, unstyled, labels, menuProps } = props;
+  const { id, menuClosed, titleId, getStyles, unstyled, labels, menuProps } = props;
   const control = useRef<HTMLButtonElement>(null);
 
   // Its menu moved the row, as Pin does to another section: the menu button is new, and focus comes back to it
@@ -91,7 +90,8 @@ export function ConversationListMenu(props: ConversationListMenuProps) {
             ref={control}
             titleId={titleId}
             aria-label={labels.menu}
-            tabIndex={tabStop ? 0 : -1}
+            data-conversation-list-menu
+            tabIndex={-1}
             unstyled={unstyled}
             {...getStyles('menuControl')}
           />

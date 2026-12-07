@@ -31,7 +31,7 @@ export function WithSearch() {
         value={value}
         onChange={setValue}
         timeZone={DEMO_TIME_ZONE}
-        searchSection={
+        topSection={
           <TextInput
             placeholder="Search"
             aria-label="Search conversations"
