@@ -16,10 +16,11 @@ import {
   type PersonaPresenceLabels,
 } from '@mantine/core';
 import { useFocusWithin, useUncontrolled } from '@mantine/hooks';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import type { ChatConversation, ChatConversationGroup } from '../types';
 import classes from './ConversationList.module.css';
 import { ConversationListGroups, focusKeys, isGroup } from './ConversationListGroup';
+import { useMenuClosed } from './ConversationListMenu';
 
 export type ConversationListStylesNames =
   | 'root'
@@ -242,11 +243,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
 
   const rows = conversations.flatMap((item) => (isGroup(item) ? item.items : [item]));
   const { selected, setSelected, listRef, tabStop, setFocused } = useSelection(props);
-  // `id` of the row whose menu closed since the last render: a row its menu moved is a new button
-  const menuClosed = useRef<string | null>(null);
-  useEffect(() => {
-    menuClosed.current = null;
-  });
+  const menuClosed = useMenuClosed();
   const allLabels = { ...defaultLabels, ...labels };
 
   return (

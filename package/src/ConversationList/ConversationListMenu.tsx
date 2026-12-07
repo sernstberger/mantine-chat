@@ -21,6 +21,17 @@ function DotsIcon() {
   );
 }
 
+/** `id` of the row whose menu closed since the list last rendered: a row its menu moved is a new button */
+export function useMenuClosed() {
+  const menuClosed = useRef<string | null>(null);
+
+  useEffect(() => {
+    menuClosed.current = null;
+  });
+
+  return menuClosed;
+}
+
 interface ConversationListMenuProps {
   /** `id` of the conversation of the row */
   id: string;
