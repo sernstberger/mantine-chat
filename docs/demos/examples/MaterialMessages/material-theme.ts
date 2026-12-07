@@ -48,7 +48,8 @@ export const materialTheme = createTheme({
     Composer: Composer.extend({
       defaultProps: { radius: rem(28), labels: text.composerLabels },
       classNames: {
-        root: classes.composer,
+        root: classes.composerRoot,
+        field: classes.composer,
         input: classes.composerInput,
         section: classes.composerSection,
         attach: classes.fieldButton,
@@ -62,7 +63,6 @@ export const materialTheme = createTheme({
         search: classes.search,
         item: classes.row,
         title: classes.rowTitle,
-        unread: classes.count,
       },
     }),
   },

@@ -1,11 +1,5 @@
 import { AppShell, Avatar, ScrollArea, TextInput, Title, VisuallyHidden } from '@mantine/core';
-import {
-  IconFile,
-  IconMicrophone,
-  IconPhoto,
-  IconSearch,
-  IconUsers,
-} from '@tabler/icons-react';
+import { IconFile, IconMicrophone, IconPhoto, IconSearch, IconUsers } from '@tabler/icons-react';
 import { ConversationList, readableInitials } from 'mantine-chat';
 import React from 'react';
 import { me } from '../../data';

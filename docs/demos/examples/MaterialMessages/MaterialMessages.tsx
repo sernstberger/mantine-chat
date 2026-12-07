@@ -145,25 +145,22 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
   );
 
   const renderMessage = useCallback(
-    (
-      message: MaterialMessage,
-      { own, continued, lastInGroup, lastOwn }: MessageListItemContext<MaterialMessage>
-    ) => (
+    (message: MaterialMessage, context: MessageListItemContext<MaterialMessage>) => (
       <MaterialBubble
         message={message}
-        own={own}
-        continued={continued}
-        lastInGroup={lastInGroup}
+        own={context.own}
+        continued={context.continued}
+        lastInGroup={context.lastInGroup}
         group={group}
         selecting={selecting}
-        selected={selected.includes(message.id)}
+        selected={context.selected}
         withTime={timeOf === message.id}
-        withStatus={lastOwn}
+        withStatus={context.lastOwn}
         onReact={({ id }, emoji) => react(id, emoji)}
         onQuoteClick={(id) => scrollToMessage.current?.(id)}
       />
     ),
-    [group, selecting, selected, timeOf, react]
+    [group, selecting, timeOf, react]
   );
 
   /** Ends the selection; the focus goes to the first message that was picked, or to the text box */
@@ -331,11 +328,13 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
               <ConversationBar conversation={conversation} onBack={showList} />
             )}
 
-            <div className={classes.messages} data-selecting={selecting || undefined} {...handlers}>
+            <div className={classes.messages} {...handlers}>
               <MessageList<MaterialMessage>
                 key={active}
                 messages={messages}
                 renderMessage={renderMessage}
+                selectedIds={selected}
+                onSelectionChange={setSelected}
                 currentUserId={me.id}
                 scrollToMessageRef={scrollToMessage}
                 announceRef={announce}

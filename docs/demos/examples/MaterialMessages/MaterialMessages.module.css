@@ -144,12 +144,6 @@
   font-size: var(--mantine-font-size-md);
 }
 
-/* The count takes the primary color of the theme, which is not the color of this app */
-.count {
-  background-color: var(--md-primary);
-  color: var(--md-on-primary);
-}
-
 /* The extended floating action button: a rounded square, larger than a button */
 .fab {
   position: absolute;
@@ -379,15 +373,15 @@
   gap: rem(4px);
 }
 
-/* The send button stands after the pill, not in it: the pill leaves room, and the button sits there */
-.composer {
-  --composer-send-size: rem(48px);
-  --composer-dimmed: var(--md-on-surface-variant);
-
-  position: relative;
+.composerRoot {
   flex: 1;
   min-width: 0;
-  margin-inline-end: calc(var(--composer-send-size) + var(--mantine-spacing-xs));
+}
+
+/* The pill: the send button stands after it, in `outsideSection` */
+.composer {
+  --composer-dimmed: var(--md-on-surface-variant);
+
   padding: rem(4px);
   border-color: transparent;
   background-color: var(--md-surface-container-high);
@@ -408,14 +402,11 @@
 }
 
 .send {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-end: calc(-1 * (var(--composer-send-size) + var(--mantine-spacing-xs)));
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--composer-send-size);
-  height: var(--composer-send-size);
+  width: rem(48px);
+  height: rem(48px);
   border-radius: 50%;
   background-color: var(--md-primary);
   color: var(--md-on-primary);

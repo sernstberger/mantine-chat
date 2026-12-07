@@ -12,8 +12,9 @@ interface Options {
 
 /**
  * The selection mode of a phone messenger. A long press or the context menu picks a message, and
- * from then on a press picks or drops one; Space does the same for the message that has focus,
- * and Escape ends it. The handlers go on one element around the `MessageList`
+ * from then on a press picks or drops one; Escape ends it. The handlers go on one element around
+ * the `MessageList`, which gets `selected` and `setSelected` as `selectedIds` and
+ * `onSelectionChange`: Space on the message that has focus is the list's own
  */
 export function useSelection({ onPress }: Options) {
   const [selected, setSelected] = useState<string[]>([]);
@@ -53,12 +54,7 @@ export function useSelection({ onPress }: Options) {
       }
     },
     onKeyDown: (event: React.KeyboardEvent) => {
-      const { messageId } = (event.target as HTMLElement).dataset;
-
-      if (event.key === ' ' && messageId) {
-        event.preventDefault();
-        toggle(messageId);
-      } else if (event.key === 'Escape' && selecting) {
+      if (event.key === 'Escape' && selecting) {
         setSelected([]);
       }
     },
