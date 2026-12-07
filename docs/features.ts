@@ -74,7 +74,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Group conversations',
         'Several people in one conversation: a group avatar in the list and previews such as "Omar: On my way".',
-        'progress',
+        'built',
         'partly',
         'partly'
       ),
@@ -216,7 +216,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Names above runs',
         'In a group chat, the name of the author sits above each run of their messages.',
-        'progress',
+        'built',
         'yes',
         'yes'
       ),
