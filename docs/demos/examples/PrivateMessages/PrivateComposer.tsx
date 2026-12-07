@@ -36,8 +36,9 @@ const clock = (seconds: number) =>
 
 /**
  * The field with the emoji and attach buttons in it, and a round button after it: the microphone
- * while there is nothing to send, Send once there is. The recording is simulated: the microphone
- * starts a timer, and sending it posts a clip that ships with the example
+ * while there is nothing to send, Send once there is. A recording takes the place of the text
+ * box. It is simulated: the microphone starts a timer, and sending it posts a clip that ships
+ * with the example
  */
 export function PrivateComposer(props: PrivateComposerProps) {
   const { draft, onDraftChange, inputRef } = props;
@@ -45,7 +46,6 @@ export function PrivateComposer(props: PrivateComposerProps) {
   const [seconds, setSeconds] = useState(0);
   const timer = useInterval(() => setSeconds((current) => current + 1), 1000);
   const insert = useRef<(text: string) => void>(null);
-  const hasContent = draft.text.trim().length > 0 || draft.files.length > 0;
 
   useDidUpdate(() => {
     if (!recording) {
@@ -74,44 +74,59 @@ export function PrivateComposer(props: PrivateComposerProps) {
   // On the buttons: a tooltip that is open takes the Escape that reaches the document
   const onKeyDown = getHotkeyHandler([['Escape', () => finish(false)]]);
 
-  if (recording) {
-    return (
-      <div className={classes.recorder} role="group" aria-label={text.recording}>
-        <Tooltip label={text.cancelRecording}>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="lg"
-            radius="xl"
-            aria-label={text.cancelRecording}
-            onClick={() => finish(false)}
-            onKeyDown={onKeyDown}
-          >
-            <IconTrash size={20} />
-          </ActionIcon>
-        </Tooltip>
-        <span className={classes.recorderDot} aria-hidden />
-        <Text span ff="monospace" role="timer">
-          {clock(seconds)}
-        </Text>
-        <Text span size="sm" c="dimmed" flex={1}>
-          {text.recordingHint}
-        </Text>
-        <Tooltip label={text.sendRecording}>
-          <ActionIcon
-            autoFocus
-            className={classes.round}
-            size={44}
-            aria-label={text.sendRecording}
-            onClick={() => finish(true)}
-            onKeyDown={onKeyDown}
-          >
-            <IconSend2 size={22} />
-          </ActionIcon>
-        </Tooltip>
-      </div>
-    );
-  }
+  const emoji = (
+    <EmojiPickerPopover
+      data={emojiData}
+      onEmojiSelect={({ emoji: picked }) => insert.current?.(picked)}
+      popoverProps={{
+        position: 'top-start',
+        onExitTransitionEnd: () => inputRef.current?.focus(),
+      }}
+    >
+      <ActionIcon variant="subtle" color="gray" size="lg" radius="xl" aria-label={text.emoji}>
+        <IconMoodSmile size={22} />
+      </ActionIcon>
+    </EmojiPickerPopover>
+  );
+
+  const discard = (
+    <Tooltip label={text.cancelRecording}>
+      <ActionIcon
+        variant="subtle"
+        color="gray"
+        size="lg"
+        radius="xl"
+        aria-label={text.cancelRecording}
+        onClick={() => finish(false)}
+        onKeyDown={onKeyDown}
+      >
+        <IconTrash size={20} />
+      </ActionIcon>
+    </Tooltip>
+  );
+
+  const sendRecording = (
+    <Tooltip label={text.sendRecording}>
+      <ActionIcon
+        autoFocus
+        className={classes.round}
+        size={44}
+        aria-label={text.sendRecording}
+        onClick={() => finish(true)}
+        onKeyDown={onKeyDown}
+      >
+        <IconSend2 size={22} />
+      </ActionIcon>
+    </Tooltip>
+  );
+
+  const microphone = (
+    <Tooltip label={text.record}>
+      <ActionIcon className={classes.round} size={44} aria-label={text.record} onClick={record}>
+        <IconMicrophone size={22} />
+      </ActionIcon>
+    </Tooltip>
+  );
 
   return (
     <Composer
@@ -127,42 +142,40 @@ export function PrivateComposer(props: PrivateComposerProps) {
       withAttachments
       withAttachButton={false}
       withSendButton={false}
-      leftSection={
-        <EmojiPickerPopover
-          data={emojiData}
-          onEmojiSelect={({ emoji }) => insert.current?.(emoji)}
-          popoverProps={{
-            position: 'top-start',
-            onExitTransitionEnd: () => inputRef.current?.focus(),
-          }}
-        >
-          <ActionIcon variant="subtle" color="gray" size="lg" radius="xl" aria-label={text.emoji}>
-            <IconMoodSmile size={22} />
-          </ActionIcon>
-        </EmojiPickerPopover>
+      // While it records, the composer is the recorder: the draft stays in it
+      labels={recording ? { ...text.composerLabels, composer: text.recording } : undefined}
+      leftSection={recording ? discard : emoji}
+      inputSection={
+        recording && (
+          <>
+            <span className={classes.recorderDot} aria-hidden />
+            <Text span ff="monospace" role="timer">
+              {clock(seconds)}
+            </Text>
+            <Text span size="sm" c="dimmed">
+              {text.recordingHint}
+            </Text>
+          </>
+        )
       }
       rightSection={
-        <>
+        !recording && (
           <Composer.Attach variant="subtle" color="gray" radius="xl">
             <IconPaperclip size={20} />
           </Composer.Attach>
-          {hasContent ? (
-            <Composer.Send className={classes.round} size={44} radius="xl">
-              <IconSend2 size={22} />
-            </Composer.Send>
-          ) : (
-            <Tooltip label={text.record}>
-              <ActionIcon
-                className={classes.round}
-                size={44}
-                aria-label={text.record}
-                onClick={record}
-              >
-                <IconMicrophone size={22} />
-              </ActionIcon>
-            </Tooltip>
-          )}
-        </>
+        )
+      }
+      // The round button stands after the field: the microphone while there is nothing to send
+      outsideSection={({ canSend }) =>
+        recording ? (
+          sendRecording
+        ) : canSend ? (
+          <Composer.Send className={classes.round} size={44} radius="xl">
+            <IconSend2 size={22} />
+          </Composer.Send>
+        ) : (
+          microphone
+        )
       }
     />
   );

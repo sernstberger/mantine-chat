@@ -50,11 +50,18 @@ export const privateTheme = createTheme({
     }),
     Composer: Composer.extend({
       defaultProps: { radius: rem(24), labels: text.composerLabels },
-      classNames: { root: classes.composer, section: classes.composerSection },
+      classNames: { field: classes.composer, section: classes.composerSection },
     }),
     ConversationList: ConversationList.extend({
       defaultProps: { labels: text.chatListLabels },
-      classNames: { search: classes.search, list: classes.chats, item: classes.chat },
+      classNames: {
+        search: classes.search,
+        list: classes.chats,
+        item: classes.chat,
+        time: classes.chatTime,
+        preview: classes.chatPreview,
+        unread: classes.chatCount,
+      },
     }),
   },
 });

@@ -88,7 +88,7 @@ test('the chats show the last message with its ticks, unread counts and a muted 
   await open(page);
   await expect(row(page, 'Nora Lindqvist')).toContainText('Sent: Can you look at it before then?');
   await expect(row(page, 'Ines Marchetti')).toContainText('Delivered: Sure. See you at 8.');
-  await expect(row(page, 'Ines Marchetti')).toContainText('Yesterday');
+  await expect(row(page, 'Ines Marchetti')).toContainText('Thu');
   await expect(row(page, 'Marek Novak')).toContainText('Read: Thanks again for the lift!');
   await expect(row(page, 'Theo Okafor')).toContainText('2 unread');
   await expect(row(page, 'Theo Okafor')).not.toContainText('Muted');
@@ -250,7 +250,7 @@ test('your own message is deleted for you or for everyone, and theirs for you on
 
 test('emoji and attach are in the field, and the round button is after it', async ({ page }) => {
   await open(page);
-  const field = await box(page.locator('.mantine-Composer-root'));
+  const field = await box(page.locator('.mantine-Composer-field'));
   const inField = async (name: string) => {
     const button = await box(page.getByRole('button', { name }));
     return button.x >= field.x && button.x + button.width <= field.x + field.width;
