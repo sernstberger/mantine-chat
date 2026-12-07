@@ -11,7 +11,7 @@ const message: ChatMessage = {
   parts: [{ type: 'text', text: 'Launch is on' }],
 };
 const answer: ChatMessage = { ...message, role: 'assistant', author: { id: 'ai', name: 'AI' } };
-const props: MessageProps = { message, own: true, timeZone: 'UTC' };
+const props: MessageProps = { message, own: true, timeZone: 'UTC', withDeleteConfirm: false };
 const bar = (container: HTMLElement) => container.querySelector('.mantine-Message-actions')!;
 const button = (name: string) => screen.getByRole('button', { name });
 const noButton = (name: string) =>

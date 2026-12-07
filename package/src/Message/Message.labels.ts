@@ -43,6 +43,12 @@ export interface MessageLabels {
   edit: string;
   delete: string;
 
+  /** The dialog that asks before a message is deleted: its title and text; its buttons are `cancel` and `delete`, or one for each scope of `deleteScopes` */
+  deleteTitle: string;
+  deleteDescription: string;
+  deleteForMe: string;
+  deleteForEveryone: string;
+
   /** Accessible label of the text box that edits a message, and its buttons */
   editInput: string;
   save: string;
@@ -113,6 +119,10 @@ export const defaultLabels: MessageLabels = {
   more: 'More actions',
   edit: 'Edit',
   delete: 'Delete',
+  deleteTitle: 'Delete message?',
+  deleteDescription: 'This cannot be undone.',
+  deleteForMe: 'Delete for me',
+  deleteForEveryone: 'Delete for everyone',
   editInput: 'Edit message',
   save: 'Save',
   cancel: 'Cancel',

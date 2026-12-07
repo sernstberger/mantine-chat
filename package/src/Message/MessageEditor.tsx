@@ -13,13 +13,15 @@ export function useEditing(focusItem?: () => void) {
   const [editing, setEditing] = useState(false);
   const focusRef = useRef<HTMLButtonElement>(null);
 
+  const restoreFocus = focusItem ?? (() => focusRef.current?.focus());
+
   useDidUpdate(() => {
     if (!editing) {
-      (focusItem ?? (() => focusRef.current?.focus()))();
+      restoreFocus();
     }
   }, [editing]);
 
-  return { editing, setEditing, focusRef };
+  return { editing, setEditing, focusRef, restoreFocus };
 }
 
 /** The text of the message in a text box, in place of its parts: Enter saves, Escape cancels */

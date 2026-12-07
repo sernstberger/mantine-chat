@@ -157,6 +157,7 @@ describe('Message for screen readers', () => {
     render(<Message {...props} message={own} onDelete={jest.fn()} />);
     await userEvent.click(button('More actions'));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     expect(said()).toHaveTextContent('Message deleted');
   });
 

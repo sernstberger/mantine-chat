@@ -4,6 +4,7 @@ import type {
   Factory,
   MantineColor,
   MantineRadius,
+  ModalProps,
   StylesApiProps,
 } from '@mantine/core';
 import type { EmojiPickerData } from '@mantine/emoji';
@@ -139,6 +140,18 @@ export interface MessageProps
 
   /** Called with the message and the scope when the user deletes it; adds Delete to the menu of the messages `canDelete` allows. Set `deleted` on the message or remove it here */
   onDelete?: (message: ChatMessage, scope: MessageDeleteScope) => void;
+
+  /** Asks in a dialog before `onDelete` is called; Shift held while Delete is pressed skips it @default true */
+  withDeleteConfirm?: boolean;
+
+  /** Who a message can be deleted for: with more than one scope the dialog has a button for each, for example `['me', 'everyone']` @default ['everyone'] */
+  deleteScopes?: (message: ChatMessage) => MessageDeleteScope[];
+
+  /** Called with the message instead of opening the dialog when the user presses Delete: show your own confirmation or an undo toast, and delete the message yourself */
+  onDeleteRequest?: (message: ChatMessage) => void;
+
+  /** Props passed down to the `Modal` that asks before deleting */
+  deleteModalProps?: Partial<ModalProps>;
 
   /** Whether Edit shows for a message, for example for a moderator; own messages by default */
   canEdit?: (message: ChatMessage) => boolean;

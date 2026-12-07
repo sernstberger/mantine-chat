@@ -14,6 +14,7 @@ import { MessageAnswerError } from './MessageAnswerError';
 import { MessageAuthor } from './MessageAuthor';
 import { MessageAvatar } from './MessageAvatar';
 import { MessageBody } from './MessageBody';
+import { MessageDeleteConfirm } from './MessageDeleteConfirm';
 import { useEditing } from './MessageEditor';
 import { MessageMeta } from './MessageMeta';
 import { MessageQuote } from './MessageQuote';
@@ -29,6 +30,7 @@ const defaultProps = {
   variant: 'bubble',
   withTime: true,
   withCopyButton: true,
+  withDeleteConfirm: true,
   locale: 'en',
 } satisfies Partial<MessageProps>;
 
@@ -103,6 +105,10 @@ export const Message = factory<MessageFactory>((_props) => {
     onReply,
     onEdit,
     onDelete,
+    onDeleteRequest,
+    withDeleteConfirm,
+    deleteScopes,
+    deleteModalProps,
     canEdit,
     canDelete,
     renderMenu,
@@ -141,7 +147,7 @@ export const Message = factory<MessageFactory>((_props) => {
   const feedback = useMessageFeedback({ ...props, own, labels: allLabels });
   const { article, who, region, ...spoken } = feedback;
   const editing = useEditing(feedback.focusItem);
-  const actions = useMessageActions({ ...props, own }, spoken.announce, allLabels);
+  const actions = useMessageActions({ ...props, ...editing, ...spoken, own, labels: allLabels });
   const context = {
     ...props,
     ...editing,
@@ -165,6 +171,7 @@ export const Message = factory<MessageFactory>((_props) => {
         {who}
         {children ?? <DefaultParts withAuthor={!continued && !(own && variant === 'bubble')} />}
         <MessageAnswerError />
+        <MessageDeleteConfirm />
         {region}
       </Box>
     </MessageProvider>

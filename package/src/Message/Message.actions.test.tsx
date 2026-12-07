@@ -15,7 +15,13 @@ const message: ChatMessage = {
     { type: 'text', text: 'See the plan' },
   ],
 };
-const props: MessageProps = { message, own: true, timeZone: 'UTC', withCopyButton: false };
+const props: MessageProps = {
+  message,
+  own: true,
+  timeZone: 'UTC',
+  withCopyButton: false,
+  withDeleteConfirm: false,
+};
 const bar = (container: HTMLElement) => container.querySelector('.mantine-Message-actions');
 const button = (name: string) => screen.getByRole('button', { name });
 const editBox = () => screen.getByRole('textbox', { name: 'Edit message' });

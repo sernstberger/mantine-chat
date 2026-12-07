@@ -1,10 +1,12 @@
 import { createSafeContext, GetStylesApi } from '@mantine/core';
 import type React from 'react';
-import type { MessageFactory, MessageProps } from './Message.types';
+import type { MessageDeleteScope, MessageFactory, MessageProps } from './Message.types';
 import type { MessageLabels } from './Message.labels';
 
 /** The props of `Message` after defaults, for its compound parts */
-export interface MessageContextValue extends Omit<MessageProps, 'labels'> {
+export interface MessageContextValue extends Omit<MessageProps, 'labels' | 'deleteScopes'> {
+  /** Who the message can be deleted for: `deleteScopes` of the message */
+  deleteScopes: MessageDeleteScope[];
   getStyles: GetStylesApi<MessageFactory>;
   labels: MessageLabels;
   own: boolean;
@@ -35,8 +37,13 @@ export interface MessageContextValue extends Omit<MessageProps, 'labels'> {
   /** Delete applies: `onDelete` is set and `canDelete` allows it */
   deletable: boolean;
 
-  /** Deletes the message through `onDelete` */
+  /** What Delete does: `onDeleteRequest`, or the dialog that asks first; `onDelete` at once with `skipConfirm` */
   requestDelete: (skipConfirm?: boolean) => void;
+
+  /** The dialog that asks before deleting is open */
+  confirmingDelete: boolean;
+  confirmDelete: (scope: MessageDeleteScope) => void;
+  cancelDelete: () => void;
 
   /** The button that gets focus back when editing ends outside a list: "More actions", or Edit in the bar */
   focusRef: React.RefObject<HTMLButtonElement | null>;
