@@ -61,4 +61,8 @@ export type {
   ComposerCssVariables,
   ComposerLabels,
   ComposerSendPayload,
+  ComposerSendProps,
+  ComposerSendFactory,
+  ComposerAttachProps,
+  ComposerAttachFactory,
 } from './Composer/Composer';

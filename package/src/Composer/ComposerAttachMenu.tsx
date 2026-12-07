@@ -2,7 +2,7 @@ import { FileButton, Menu } from '@mantine/core';
 import React, { useRef } from 'react';
 import { mediaTokens } from '../utils/files';
 import { AttachIcon, CameraIcon, PhotoIcon } from './Composer.icons';
-import type { ComposerAttachProps } from './ComposerAttach';
+import { useComposerContext } from './Composer.context';
 
 interface PickerProps {
   ref: React.Ref<HTMLInputElement>;
@@ -34,16 +34,22 @@ function Picker({ ref, accept, capture, multiple, onFiles }: PickerProps) {
   );
 }
 
-interface ComposerAttachMenuProps extends ComposerAttachProps {
+interface ComposerAttachMenuProps {
   /** Image and video types that `accept` allows */
   media: string[];
-  onOpenPicker: () => void;
   children: React.ReactNode;
 }
 
 /** The menu of the attach button on touch screens: the camera, the photo library and the file picker */
-export function ComposerAttachMenu(props: ComposerAttachMenuProps) {
-  const { media, onOpenPicker, onFiles, labels, unstyled, accept, maxFiles, children } = props;
+export function ComposerAttachMenu({ media, children }: ComposerAttachMenuProps) {
+  const {
+    addFiles: onFiles,
+    openPicker,
+    labels,
+    unstyled,
+    accept,
+    maxFiles,
+  } = useComposerContext();
   const images = mediaTokens(accept, ['image']);
 
   const camera = useRef<HTMLInputElement>(null);
@@ -66,7 +72,7 @@ export function ComposerAttachMenu(props: ComposerAttachMenuProps) {
           <Menu.Item leftSection={<PhotoIcon />} onClick={() => library.current!.click()}>
             {labels.photoLibrary}
           </Menu.Item>
-          <Menu.Item leftSection={<AttachIcon />} onClick={onOpenPicker}>
+          <Menu.Item leftSection={<AttachIcon />} onClick={openPicker}>
             {labels.chooseFiles}
           </Menu.Item>
         </Menu.Dropdown>

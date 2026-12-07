@@ -18,7 +18,14 @@ import React from 'react';
 import type { ChatReply } from '../types';
 import { ComposerLabels, defaultLabels } from './Composer.labels';
 import classes from './Composer.module.css';
+import { ComposerAttach } from './ComposerAttach';
+import { ComposerSend } from './ComposerSend';
 import { ComposerView } from './ComposerView';
+import type * as AttachTypes from './ComposerAttach';
+import type * as SendTypes from './ComposerSend';
+
+export type { ComposerAttachProps, ComposerAttachFactory } from './ComposerAttach';
+export type { ComposerSendProps, ComposerSendFactory } from './ComposerSend';
 
 export type { ComposerLabels };
 
@@ -89,6 +96,12 @@ export interface ComposerProps
   /** Adds an attach button, and attaches files pasted into the text box or dropped on the window @default false */
   withAttachments?: boolean;
 
+  /** With `withAttachments`, the attach button before the text box; `false` leaves it out, to place `Composer.Attach` in a section @default true */
+  withAttachButton?: boolean;
+
+  /** The send button after the text box; `false` leaves it out, to place `Composer.Send` in a section or another button in its place @default true */
+  withSendButton?: boolean;
+
   /** Mime types of the files that can be attached. By default, all file types are accepted. */
   accept?: DropzoneProps['accept'];
 
@@ -156,11 +169,17 @@ export type ComposerFactory = Factory<{
   ref: HTMLDivElement;
   stylesNames: ComposerStylesNames;
   vars: ComposerCssVariables;
+  staticComponents: {
+    Send: typeof ComposerSend;
+    Attach: typeof ComposerAttach;
+  };
 }>;
 
 const defaultProps = {
   maxRows: 8,
   locale: 'en',
+  withAttachButton: true,
+  withSendButton: true,
 } satisfies Partial<ComposerProps>;
 
 const varsResolver = createVarsResolver<ComposerFactory>((theme, { radius, color }) => ({
@@ -194,6 +213,8 @@ export const Composer = factory<ComposerFactory>((_props) => {
     defaultFiles,
     onFilesChange,
     withAttachments,
+    withAttachButton,
+    withSendButton,
     accept,
     maxSize,
     maxFiles,
@@ -241,6 +262,8 @@ export const Composer = factory<ComposerFactory>((_props) => {
 Composer.displayName = 'Composer';
 Composer.classes = classes;
 Composer.varsResolver = varsResolver;
+Composer.Send = ComposerSend;
+Composer.Attach = ComposerAttach;
 
 export namespace Composer {
   export type Props = ComposerProps;
@@ -249,4 +272,14 @@ export namespace Composer {
   export type CssVariables = ComposerCssVariables;
   export type Labels = ComposerLabels;
   export type SendPayload = ComposerSendPayload;
+
+  export namespace Send {
+    export type Props = SendTypes.ComposerSendProps;
+    export type Factory = SendTypes.ComposerSendFactory;
+  }
+
+  export namespace Attach {
+    export type Props = AttachTypes.ComposerAttachProps;
+    export type Factory = AttachTypes.ComposerAttachFactory;
+  }
 }

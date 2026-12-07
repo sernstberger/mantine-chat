@@ -1,10 +1,12 @@
 import { GetStylesApi, Textarea } from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
-import React from 'react';
+import React, { useRef } from 'react';
 import { isSubmitKey } from '../utils/keys';
 import type { ComposerFactory, ComposerProps } from './Composer';
+import { ComposerProvider } from './Composer.context';
 import type { ComposerLabels } from './Composer.labels';
 import { ComposerAttach } from './ComposerAttach';
+import { ComposerDropzone } from './ComposerDropzone';
 import { ComposerFiles } from './ComposerFiles';
 import { ComposerReply } from './ComposerReply';
 import { ComposerSend } from './ComposerSend';
@@ -20,6 +22,15 @@ export function ComposerView(props: ComposerViewProps) {
   const { getStyles, labels, unstyled, disabled, textareaProps, withAttachments } = props;
   const composer = useComposer(props);
   const inputRef = useMergedRef(composer.inputRef, props.inputRef);
+  const openRef = useRef<() => void>(null);
+  const context = {
+    ...props,
+    canSend: composer.canSend,
+    send: composer.send,
+    stop: composer.stop,
+    addFiles: composer.addFiles,
+    openPicker: () => openRef.current?.(),
+  };
 
   const cancelReply = () => {
     props.onCancelReply?.();
@@ -27,10 +38,13 @@ export function ComposerView(props: ComposerViewProps) {
   };
 
   return (
-    <>
+    <ComposerProvider value={context}>
       {props.replyTo && <ComposerReply {...props} replyTo={props.replyTo} onCancel={cancelReply} />}
       <ComposerFiles {...props} {...composer} onRemove={composer.removeFile} />
-      {withAttachments && <ComposerAttach {...props} onFiles={composer.addFiles} />}
+      {withAttachments && (
+        <ComposerDropzone {...props} openRef={openRef} onFiles={composer.addFiles} />
+      )}
+      {withAttachments && props.withAttachButton && <ComposerAttach />}
       {props.leftSection && (
         <div data-position="left" {...getStyles('section')}>
           {props.leftSection}
@@ -82,17 +96,12 @@ export function ComposerView(props: ComposerViewProps) {
           {props.rightSection}
         </div>
       )}
-      <ComposerSend
-        {...props}
-        canSend={composer.canSend}
-        onSend={composer.send}
-        onStop={composer.stop}
-      />
+      {props.withSendButton && <ComposerSend />}
       {props.bottomSection && (
         <div data-position="bottom" {...getStyles('section')}>
           {props.bottomSection}
         </div>
       )}
-    </>
+    </ComposerProvider>
   );
 }
