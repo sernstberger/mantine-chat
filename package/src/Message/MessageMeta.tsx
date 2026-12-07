@@ -11,6 +11,7 @@ import React, { use } from 'react';
 import { classes } from './Message.classes';
 import { MessageBodyContext, useMessageContext } from './Message.context';
 import { getStatusLabel } from './Message.words';
+import { MessageEdited } from './MessageEdited';
 import { MessageStatus } from './MessageStatus';
 import { MessageTime } from './MessageTime';
 
@@ -24,7 +25,7 @@ export type MessageMetaFactory = Factory<{
   compound: true;
 }>;
 
-/** `Message.Time` and `Message.Status`, or its children; without `withTime`, and with `timePosition="top"`, only a status shows */
+/** `Message.Time`, `Message.Edited` and `Message.Status`, or its children: under the message, or in `Message.Body` after `Message.Parts`, where it shares the last line of the text */
 export const MessageMeta = factory<MessageMetaFactory>((_props) => {
   const { classNames, className, style, styles, vars, children, mod, ...others } = useProps(
     'MessageMeta',
@@ -34,9 +35,8 @@ export const MessageMeta = factory<MessageMetaFactory>((_props) => {
   const ctx = useMessageContext();
   const inBody = use(MessageBodyContext);
   const statusLabel = getStatusLabel(ctx.message, ctx);
-  const timeHere = ctx.timePosition !== 'top';
-  const edited = ctx.message.edited && ctx.editedPosition !== 'text';
-  const shown = (ctx.withTime && timeHere) || statusLabel || edited || children !== undefined;
+  const edited = ctx.message.edited && !ctx.message.deleted;
+  const shown = ctx.withTime || statusLabel || edited || children !== undefined;
 
   return (
     <Box
@@ -46,7 +46,8 @@ export const MessageMeta = factory<MessageMetaFactory>((_props) => {
     >
       {children ?? (
         <>
-          {timeHere && <MessageTime />}
+          <MessageTime />
+          <MessageEdited />
           <MessageStatus />
         </>
       )}

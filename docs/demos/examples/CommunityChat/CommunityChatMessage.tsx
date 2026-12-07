@@ -83,7 +83,10 @@ export function CommunityChatMessage(props: CommunityChatMessageProps) {
         />
       )}
       <Message.Time />
-      <Message.Body />
+      <Message.Body>
+        <Message.Parts />
+        <Message.Edited />
+      </Message.Body>
       <Message.Actions>
         <Message.ReactAction />
         <Message.ReplyAction />
@@ -96,7 +99,9 @@ export function CommunityChatMessage(props: CommunityChatMessageProps) {
       </Message.Actions>
       <Message.Reactions />
       <Message.Thread />
-      <Message.Meta />
+      <Message.Meta>
+        <Message.Status />
+      </Message.Meta>
     </Message>
   );
 }

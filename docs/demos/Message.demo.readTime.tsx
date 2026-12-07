@@ -34,7 +34,7 @@ function Demo() {
         <Message
           key={message.id}
           message={message}
-          withTime={false}
+          timeDisplay="never"
           withStatus={index === messages.length - 1}
         />
       ))}
@@ -70,7 +70,7 @@ function Demo() {
           key={message.id}
           message={message}
           timeZone={DEMO_TIME_ZONE}
-          withTime={false}
+          timeDisplay="never"
           withStatus={index === messages.length - 1}
         />
       ))}

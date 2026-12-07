@@ -41,11 +41,7 @@ export const communityChatTheme = createTheme({
     Message: Message.extend({
       defaultProps: {
         variant: 'row',
-        timePosition: 'top',
-        editedPosition: 'text',
         actionsPosition: 'floating',
-        // The line of an answer runs above the avatar and the name
-        quotePosition: 'top',
         // A message that mentions you is a tinted row with an edge
         isMentioned: mentionsMe,
         withAddReactionButton: true,

@@ -4,16 +4,23 @@ import { useMessageListItem } from '../MessageList/MessageList.context';
 import { isEmojiOnlyMessage } from '../utils/message';
 import type { MessageContextValue } from './Message.context';
 import { DEFAULT_MESSAGE_LABELS } from './Message.labels';
-import type { MessageFactory, MessageProps } from './Message.types';
+import type { MessageActionsPosition, MessageFactory, MessageProps } from './Message.types';
 import { useEditing } from './MessageEditor';
 import { useActionsMenu } from './use-actions-menu';
 import { useMessageActions } from './use-message-actions';
 import { useMessageFeedback } from './use-message-feedback';
 
-type Defaults = 'variant' | 'quickReactions' | 'actionsDisplay' | 'isViewable';
+type Defaults =
+  | 'variant'
+  | 'quickReactions'
+  | 'actionsDisplay'
+  | 'isViewable'
+  | 'timeDisplay'
+  | 'avatarPosition';
 type WithDefaults = MessageProps & Required<Pick<MessageProps, Defaults>>;
 type ResolvedProps = WithDefaults & {
   own: boolean;
+  actionsPosition: MessageActionsPosition;
   withAuthor: boolean;
   withAvatar: boolean;
   mentioned: boolean;
@@ -32,11 +39,15 @@ export function useResolvedProps(props: WithDefaults): ResolvedProps {
       : withAuthor;
 
   const currentUserId = props.currentUserId ?? item?.currentUserId;
+  // Under an assistant answer the bar is a row below it
+  const actionsPosition =
+    props.actionsPosition ?? (props.message.role === 'assistant' ? 'bottom' : 'side');
 
   return {
     ...props,
     own,
     currentUserId,
+    actionsPosition,
     mentioned: Boolean(props.isMentioned?.(props.message, currentUserId)),
     withAuthor,
     withAvatar,
@@ -55,15 +66,15 @@ function useItemKeys(onKeyDown: MessageProps['onKeyDown']) {
 
 const CONTROLS = 'a, button, summary, input, textarea, select, audio, video';
 
-/** `timeDisplay="click"`: the time is hidden as it is without `withTime`, until the body is pressed */
-function useTimeDisplay({ timeDisplay, withTime }: ResolvedProps) {
+/** Whether the time is in view: `timeDisplay="click"` hides it as `"never"` does, until the body is pressed */
+function useTimeDisplay({ timeDisplay }: ResolvedProps) {
   const [shown, setShown] = useState(false);
   const onClick = timeDisplay === 'click';
-  const timeShown = onClick && shown && Boolean(withTime);
+  const timeShown = onClick && shown;
 
   return {
     timeShown,
-    withTime: onClick ? timeShown : withTime,
+    withTime: onClick ? shown : timeDisplay !== 'never',
     onBodyClick: (event: React.MouseEvent<HTMLElement>) => {
       if (onClick && !(event.target as Element).closest(CONTROLS)) {
         setShown(!shown);
@@ -110,14 +121,11 @@ export function getMessageMods(ctx: MessageContextValue) {
     status: message.status,
     deleted: message.deleted,
     'emoji-only': !message.deleted && !editing && isEmojiOnlyMessage(message),
-    'time-position': ctx.timePosition,
     'time-display': ctx.timeDisplay,
     'time-shown': ctx.timeShown,
     'actions-position': ctx.actionsPosition,
     'avatar-position': ctx.avatarPosition,
-    'reactions-position': ctx.reactionsPosition,
-    'quote-position': ctx.quotePosition,
-    'bubble-display': ctx.bubbleDisplay === 'always' ? 'always' : undefined,
+    'keep-bubble': ctx.keepBubble,
   };
 }
 
@@ -136,13 +144,9 @@ export function getRootProps(props: ResolvedProps) {
     continued,
     lastInGroup,
     avatarPosition,
-    timePosition,
     timeDisplay,
-    editedPosition,
     actionsPosition,
-    reactionsPosition,
-    quotePosition,
-    bubbleDisplay,
+    keepBubble,
     bottomSection,
     withAvatar,
     mentioned,
@@ -182,7 +186,6 @@ export function getRootProps(props: ResolvedProps) {
     color,
     autoContrast,
     radius,
-    withTime,
     withStatus,
     withStatusIcons,
     locale,

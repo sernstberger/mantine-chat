@@ -33,9 +33,7 @@ export const teamChatTheme = createTheme({
     Message: Message.extend({
       defaultProps: {
         variant: 'row',
-        // The name and the time share a line, "(edited)" follows the text and the bar floats over the row
-        timePosition: 'top',
-        editedPosition: 'text',
+        // The bar floats over the row
         actionsPosition: 'floating',
         withAddReactionButton: true,
         timeZone: DEMO_TIME_ZONE,

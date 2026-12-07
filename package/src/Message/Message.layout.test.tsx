@@ -1,4 +1,4 @@
-import { render, screen } from '@mantine-tests/core';
+import { render, screen, userEvent } from '@mantine-tests/core';
 import React from 'react';
 import type { ChatMessage } from '../types';
 import { Message, MessageProps } from './Message';
@@ -22,109 +22,132 @@ const order = (container: HTMLElement) =>
   );
 
 describe('Message layout: time', () => {
-  it('sets no layout attributes by default', () => {
+  it('sets the defaults of the layout on the root', () => {
     const { container } = render(<Message {...props} />);
-    const names = root(container).getAttributeNames();
-    expect(names.filter((name) => name.endsWith('-position'))).toEqual([]);
+    expect(root(container)).toHaveAttribute('data-avatar-position', 'top');
+    expect(root(container)).toHaveAttribute('data-actions-position', 'side');
+    expect(root(container)).toHaveAttribute('data-time-display', 'always');
     expect(order(container)).toEqual(['avatar', 'author', 'body', 'meta']);
   });
 
-  it('puts the time on the line of the author with timePosition="top"', () => {
+  it('puts the time on the line of the author with Message.Time after Message.Author', () => {
     const { container } = render(
-      <Message
-        {...props}
-        variant="row"
-        timePosition="top"
-        message={{ ...message, status: 'read' }}
-      />
+      <Message {...props} variant="row" message={{ ...message, status: 'read' }}>
+        <Message.Avatar />
+        <Message.Author />
+        <Message.Time />
+        <Message.Body />
+        <Message.Meta>
+          <Message.Status />
+        </Message.Meta>
+      </Message>
     );
-    expect(root(container)).toHaveAttribute('data-time-position', 'top');
     expect(order(container)).toEqual(['avatar', 'author', 'time', 'body', 'meta']);
     expect(container.querySelectorAll('time')).toHaveLength(1);
+    expect(part(container, 'time')!.parentElement).toBe(root(container));
     expect(part(container, 'meta')).toHaveTextContent(/^Read$/);
     expect(screen.getByRole('article')).toHaveAccessibleName('Maya Chen 9:41 AM Launch is on Read');
   });
 
-  it('keeps the time of a continued message for the gutter, and hides a meta with nothing in it', () => {
-    const { container } = render(<Message {...props} variant="row" timePosition="top" continued />);
-    expect(order(container)).toEqual(['time', 'body', 'meta']);
-    expect(part(container, 'meta')).toHaveAttribute('data-hidden', 'true');
-    expect(part(container, 'meta')).toBeEmptyDOMElement();
-  });
-
-  it('keeps Message.Meta with children as it is with timePosition="top"', () => {
+  it('leaves Message.Meta empty when its children render nothing, so it takes no line', () => {
     const { container } = render(
-      <Message {...props} timePosition="top">
+      <Message {...props} variant="row" continued>
+        <Message.Time />
         <Message.Body />
         <Message.Meta>
-          <Message.Time />
+          <Message.Edited />
+          <Message.Status />
         </Message.Meta>
       </Message>
     );
-    expect(part(container, 'meta')).toContainElement(part(container, 'time') as HTMLElement);
-    expect(part(container, 'meta')).not.toHaveAttribute('data-hidden');
+    expect(order(container)).toEqual(['time', 'body', 'meta']);
+    expect(part(container, 'meta')).toBeEmptyDOMElement();
+  });
+
+  it('hides Message.Meta from view when the default parts have nothing to show', () => {
+    const { container } = render(<Message {...props} timeDisplay="never" />);
+    expect(part(container, 'meta')).toHaveAttribute('data-hidden', 'true');
   });
 });
 
 describe('Message layout: edited note', () => {
   const edited = { ...message, edited: true };
+  const inText = (
+    <Message.Body>
+      <Message.Parts />
+      <Message.Edited />
+    </Message.Body>
+  );
 
-  it('puts the edited note in the line of the text with editedPosition="text"', () => {
+  it('keeps the edited note in Message.Meta by default, before the status', () => {
+    const { container } = render(<Message {...props} message={{ ...edited, status: 'read' }} />);
+    expect(part(container, 'meta')).toHaveTextContent('9:41 AMEditedRead');
+    expect(part(container, 'edited')!.tagName).toBe('SPAN');
+  });
+
+  it('puts the edited note after the text with Message.Edited in the body, where it is read with the body', () => {
     const { container } = render(
-      <Message {...props} editedPosition="text" message={edited} labels={{ edited: '(edited)' }} />
+      <Message {...props} message={{ ...edited, status: 'error' }} labels={{ edited: '(edited)' }}>
+        {inText}
+        <Message.Meta>
+          <Message.Time />
+          <Message.Status />
+        </Message.Meta>
+      </Message>
     );
     const note = part(container, 'edited')!;
     expect(note).toHaveTextContent('(edited)');
-    expect(part(container, 'text')).toContainElement(note as HTMLElement);
-    expect(part(container, 'status')).not.toBeInTheDocument();
+    expect(note.previousElementSibling).toBe(part(container, 'text'));
+    expect(container.querySelectorAll('.mantine-Message-edited')).toHaveLength(1);
+    expect(part(container, 'state')).toHaveTextContent(/^Not delivered$/);
     expect(screen.getByRole('article')).toHaveAccessibleName(
-      'Maya Chen 9:41 AM Launch is on (edited)'
+      '9:41 AM Launch is on (edited) Not delivered'
     );
   });
 
-  it('puts the note after the last text part only, and after the parts when the last one is not text', () => {
-    const file = { type: 'file', name: 'plan.pdf', url: '/plan.pdf' } as const;
-    const two = [...message.parts, { type: 'text', text: 'Second' } as const];
+  it('takes children, and shows no note on a deleted or unedited message, or in the body while the text is edited', async () => {
+    const onEdit = jest.fn();
     const { container, rerender } = render(
-      <Message {...props} editedPosition="text" message={{ ...edited, parts: two }} />
+      <Message {...props} message={edited}>
+        <Message.Edited>changed</Message.Edited>
+      </Message>
     );
-    expect(container.querySelectorAll('.mantine-Message-edited')).toHaveLength(1);
-    expect(container.querySelectorAll('.mantine-Message-text')[1]).toContainElement(
-      part(container, 'edited') as HTMLElement
-    );
+    expect(part(container, 'edited')).toHaveTextContent('changed');
+
+    rerender(<Message {...props} message={{ ...edited, deleted: true }} />);
+    expect(part(container, 'edited')).not.toBeInTheDocument();
+
+    rerender(<Message {...props} />);
+    expect(part(container, 'edited')).not.toBeInTheDocument();
 
     rerender(
-      <Message {...props} editedPosition="text" message={{ ...edited, parts: [...two, file] }} />
+      <Message {...props} message={edited} own onEdit={onEdit}>
+        {inText}
+        <Message.Actions>
+          <Message.EditAction />
+        </Message.Actions>
+        <Message.Meta />
+      </Message>
     );
-    expect(part(container, 'edited')!.parentElement).toBe(part(container, 'body'));
-    expect(part(container, 'body')!.lastElementChild).toBe(part(container, 'edited'));
-  });
-
-  it('keeps the status beside an inline edited note, and shows no note on a deleted or unedited message', () => {
-    const { container, rerender } = render(
-      <Message {...props} editedPosition="text" message={{ ...edited, status: 'error' }} />
-    );
-    expect(part(container, 'state')).toHaveTextContent(/^Not delivered$/);
-    expect(part(container, 'edited')).toHaveTextContent('Edited');
-
-    rerender(<Message {...props} editedPosition="text" message={{ ...edited, deleted: true }} />);
-    expect(part(container, 'edited')).not.toBeInTheDocument();
-
-    rerender(<Message {...props} editedPosition="text" />);
-    expect(part(container, 'edited')).not.toBeInTheDocument();
-  });
-
-  it('keeps the edited note in the status by default', () => {
-    const { container } = render(<Message {...props} message={edited} />);
-    expect(part(container, 'edited')).not.toBeInTheDocument();
-    expect(part(container, 'state')).toHaveTextContent('Edited');
+    expect(container.querySelectorAll('.mantine-Message-edited')).toHaveLength(2);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(container.querySelectorAll('.mantine-Message-edited')).toHaveLength(1);
+    expect(part(container, 'edited')!.parentElement).toBe(part(container, 'meta'));
   });
 });
 
 describe('Message layout: actions', () => {
   const answer: ChatMessage = { ...message, role: 'assistant' };
 
-  it('sets data-actions-position on the root', () => {
+  it('sets data-actions-position on the root: the bottom under an assistant answer by default', () => {
+    const { container: answered } = render(<Message {...props} message={answer} />);
+    expect(root(answered)).toHaveAttribute('data-actions-position', 'bottom');
+
+    const { container: beside } = render(
+      <Message {...props} message={answer} actionsPosition="side" />
+    );
+    expect(root(beside)).toHaveAttribute('data-actions-position', 'side');
+
     const { container, rerender } = render(
       <Message {...props} actionsPosition="bottom" onReply={jest.fn()} />
     );
@@ -208,30 +231,6 @@ describe('Message layout: avatar and author', () => {
 });
 
 describe('Message layout: reactions and bottom section', () => {
-  const reactions = [{ emoji: '👍', users: [me] }];
-
-  it('puts the reactions on the bubble with reactionsPosition="corner"', () => {
-    const { container, rerender } = render(
-      <Message {...props} reactionsPosition="corner" message={{ ...message, reactions }} />
-    );
-    expect(root(container)).toHaveAttribute('data-reactions-position', 'corner');
-    expect(part(container, 'body')).toContainElement(part(container, 'reactions') as HTMLElement);
-    expect(container.querySelectorAll('.mantine-Message-reactions')).toHaveLength(1);
-    expect(order(container)).toEqual(['avatar', 'author', 'body', 'meta']);
-
-    rerender(<Message {...props} message={{ ...message, reactions }} />);
-    expect(part(container, 'reactions')!.parentElement).toBe(root(container));
-  });
-
-  it('keeps the children of Message.Body as they are with reactionsPosition="corner"', () => {
-    const { container } = render(
-      <Message {...props} reactionsPosition="corner" message={{ ...message, reactions }}>
-        <Message.Body>Mine</Message.Body>
-      </Message>
-    );
-    expect(part(container, 'reactions')).not.toBeInTheDocument();
-  });
-
   it('renders bottomSection under the default parts, and under children', () => {
     const { container, rerender } = render(
       <Message {...props} bottomSection={<button type="button">Yes</button>} />
@@ -256,17 +255,15 @@ describe('Message layout: reactions and bottom section', () => {
     const { container } = render(
       <Message
         {...props}
-        timePosition="top"
-        editedPosition="text"
+        timeDisplay="hover"
         actionsPosition="bottom"
         avatarPosition="bottom"
-        reactionsPosition="corner"
         bottomSection="x"
       />
     );
     const names = root(container).getAttributeNames();
     expect(
-      names.filter((name) => /position|section/i.test(name) && !name.startsWith('data-'))
+      names.filter((name) => /position|display|section/i.test(name) && !name.startsWith('data-'))
     ).toEqual([]);
   });
 });

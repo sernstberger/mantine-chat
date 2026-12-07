@@ -44,13 +44,20 @@ function Demo() {
           message={message}
           variant="row"
           continued={index > 0}
-          timePosition="top"
-          editedPosition="text"
           actionsPosition="floating"
           labels={{ edited: '(edited)' }}
           onReply={() => {}}
           py={4}
-        />
+        >
+          {index === 0 && <Message.Avatar />}
+          {index === 0 && <Message.Author />}
+          <Message.Time />
+          <Message.Body>
+            <Message.Parts />
+            <Message.Edited />
+          </Message.Body>
+          <Message.Actions />
+        </Message>
       ))}
     </Stack>
   );
@@ -94,13 +101,20 @@ function Demo() {
           timeZone={DEMO_TIME_ZONE}
           variant="row"
           continued={index > 0}
-          timePosition="top"
-          editedPosition="text"
           actionsPosition="floating"
           labels={{ edited: '(edited)' }}
           onReply={() => {}}
           py={4}
-        />
+        >
+          {index === 0 && <Message.Avatar />}
+          {index === 0 && <Message.Author />}
+          <Message.Time />
+          <Message.Body>
+            <Message.Parts />
+            <Message.Edited />
+          </Message.Body>
+          <Message.Actions />
+        </Message>
       ))}
     </Stack>
   );

@@ -51,10 +51,10 @@ describe('Message read time and status options', () => {
     ['read', 'Read'],
     ['cancelled', 'Stopped'],
   ])(
-    'shows no time after "%s" with withTime={false}: it stays for screen readers',
+    'shows no time after "%s" with timeDisplay="never": it stays for screen readers',
     (status, word) => {
       const { container } = render(
-        <Message {...props} withTime={false} message={{ ...message, status }} />
+        <Message {...props} timeDisplay="never" message={{ ...message, status }} />
       );
       expect(part(container, 'meta')).not.toHaveAttribute('data-hidden');
       expect(part(container, 'state')).toHaveTextContent(word);
@@ -111,7 +111,8 @@ describe('Message read time and status options', () => {
         message={{ ...message, status: 'read', edited: true }}
       />
     );
-    expect(part(container, 'state')).toHaveTextContent(/^Edited$/);
+    expect(part(container, 'state')).not.toBeInTheDocument();
+    expect(part(container, 'edited')).toHaveTextContent(/^Edited$/);
   });
 
   it('keeps withStatus off the root element', () => {

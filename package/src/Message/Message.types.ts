@@ -36,6 +36,7 @@ import type {
 import type { MessageAuthor, MessageAuthorFactory, MessageAuthorProps } from './MessageAuthor';
 import type { MessageAvatar, MessageAvatarFactory, MessageAvatarProps } from './MessageAvatar';
 import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './MessageBody';
+import type { MessageEdited, MessageEditedFactory, MessageEditedProps } from './MessageEdited';
 import type { MessageLink } from './MessageLink';
 import type { MessageMeta, MessageMetaFactory, MessageMetaProps } from './MessageMeta';
 import type { MessageParts } from './MessageParts';
@@ -119,19 +120,14 @@ export type MessageStylesNames =
 
 export type MessageVariant = 'bubble' | 'row';
 
-/** Where a part of a message is placed */
-export type MessageTimePosition = 'bottom' | 'top' | 'inline';
-
 /** When the time of a message shows */
-export type MessageTimeDisplay = 'always' | 'hover' | 'click';
-export type MessageEditedPosition = 'status' | 'text';
-export type MessageActionsPosition = 'side' | 'bottom' | 'floating';
-export type MessageAvatarPosition = 'top' | 'bottom';
-export type MessageReactionsPosition = 'bottom' | 'corner' | 'edge';
-export type MessageQuotePosition = 'body' | 'top';
+export type MessageTimeDisplay = 'always' | 'hover' | 'click' | 'never';
 
-/** Which messages are in a bubble */
-export type MessageBubbleDisplay = 'auto' | 'always';
+/** Where the action bar is */
+export type MessageActionsPosition = 'side' | 'bottom' | 'floating';
+
+/** Where the avatar is */
+export type MessageAvatarPosition = 'top' | 'bottom';
 
 /** How a tool step looks: in a box with its state in words, or as a plain line */
 export type MessageToolVariant = 'default' | 'plain';
@@ -150,6 +146,8 @@ export type {
   MessageMetaFactory,
   MessageTimeProps,
   MessageTimeFactory,
+  MessageEditedProps,
+  MessageEditedFactory,
   MessageStatusProps,
   MessageStatusFactory,
   MessageStatusIcons,
@@ -194,26 +192,14 @@ export interface MessageProps
   /** `'top'` shows the avatar with the author, on the first message of a run; `'bottom'` shows it beside the body of the message with `lastInGroup`, and the author stays on the first, as in group chats on phones @default 'top' */
   avatarPosition?: MessageAvatarPosition;
 
-  /** `'bottom'` shows the time in `Message.Meta`, under the message; `'top'` shows it after the author, and in the gutter of a `continued` message while it is hovered or has focus; `'inline'` puts `Message.Meta` in the body, where it shares the last line of the text when they fit @default 'bottom' */
-  timePosition?: MessageTimePosition;
-
-  /** `'always'` shows the time; `'hover'` keeps its place and shows it while the message is hovered or has focus; `'click'` shows it, where `timePosition` puts it, after a press on the body, and hides it on the next. Screen readers hear the time either way @default 'always' */
+  /** `'always'` shows the time; `'hover'` keeps its place and shows it while the message is hovered or has focus; `'click'` shows it after a press on the body and while the keyboard is in the message, and hides it on the next press; `'never'` hides it, and it is the `title` of the body. Screen readers hear the time either way @default 'always' */
   timeDisplay?: MessageTimeDisplay;
 
-  /** `'status'` shows the edited note in `Message.Status`, next to the time; `'text'` shows it in the line of the last text part @default 'status' */
-  editedPosition?: MessageEditedPosition;
-
-  /** Where the action bar is: `'side'` is beside the body, `'bottom'` is a row under it, `'floating'` is a toolbar over the top corner at the end. By default the side, and the bottom under an assistant answer */
+  /** Where the action bar is: `'side'` is beside the body, `'bottom'` is a row under it, `'floating'` is a toolbar over the top corner at the end. By default `'bottom'` under an assistant answer and `'side'` elsewhere */
   actionsPosition?: MessageActionsPosition;
 
-  /** `'bottom'` shows the reactions under the body; `'corner'` shows them on the corner of the bubble that faces the other person; `'edge'` hangs them over its lower edge @default 'bottom' */
-  reactionsPosition?: MessageReactionsPosition;
-
-  /** `'body'` shows the quote of a reply above the body; `'top'` shows it above the avatar and the author, as a line over the whole message @default 'body' */
-  quotePosition?: MessageQuotePosition;
-
-  /** `'auto'` shows a deleted message and one of only emoji without the fill of a bubble; `'always'` keeps the bubble on them @default 'auto' */
-  bubbleDisplay?: MessageBubbleDisplay;
+  /** Keeps the fill of the bubble on a deleted message and on one of only emoji, which are plain by default @default false */
+  keepBubble?: boolean;
 
   /** Content under the parts of the message, as wide as the message: for example quick replies */
   bottomSection?: React.ReactNode;
@@ -329,9 +315,6 @@ export interface MessageProps
   /** Key of `theme.radius` or any valid CSS value to set the `border-radius` of bubbles @default 'lg' */
   radius?: MantineRadius;
 
-  /** Shows the time under the message. Without it the time is the `title` of the body and is still read by screen readers, and only a status shows @default true */
-  withTime?: boolean;
-
   /** Shows the delivery status: sending, sent, delivered and read. `false` hides it, for example on every message but your last one; a send that failed and an answer that was stopped always show @default true */
   withStatus?: boolean;
 
@@ -347,7 +330,7 @@ export interface MessageProps
   /** Text, for translation */
   labels?: Partial<MessageLabels>;
 
-  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions`, `Message.Thread`, `Message.Actions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages, and only the body for a `system` message). `Message.Body` holds `Message.Parts`, and `Message.Meta` holds `Message.Time` and `Message.Status` */
+  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Actions`, `Message.Reactions`, `Message.Thread` and `Message.Meta` in your own order: the order decides where each part is. All of them by default (no avatar or author on own bubbles and `continued` messages, and only the body for a `system` message). `Message.Body` holds `Message.Parts`, and `Message.Meta` holds `Message.Time`, `Message.Edited` and `Message.Status` */
   children?: React.ReactNode;
 }
 
@@ -372,6 +355,7 @@ export type MessageFactory = Factory<{
     Body: typeof MessageBody;
     Meta: typeof MessageMeta;
     Time: typeof MessageTime;
+    Edited: typeof MessageEdited;
     Status: typeof MessageStatus;
     Parts: typeof MessageParts;
     Reactions: typeof MessageReactions;

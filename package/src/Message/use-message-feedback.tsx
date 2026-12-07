@@ -65,6 +65,7 @@ function usePartIds() {
     author: `${id}-author`,
     time: `${id}-time`,
     body: `${id}-body`,
+    edited: `${id}-edited`,
     state: `${id}-state`,
     alert: `${id}-alert`,
     reactions: `${id}-reactions`,

@@ -17,7 +17,7 @@ import { ToolPart } from './MessageTool';
 
 type PartProps<T extends ChatMessagePart['type']> = { part: Extract<ChatMessagePart, { type: T }> };
 
-function TextPart({ part, suffix }: PartProps<'text'> & { suffix?: React.ReactNode }) {
+function TextPart({ part }: PartProps<'text'>) {
   const { getStyles, unstyled, message, renderText } = useMessageContext();
   const adapter = useMarkdownAdapter();
   const last = part === message.parts.at(-1);
@@ -25,15 +25,12 @@ function TextPart({ part, suffix }: PartProps<'text'> & { suffix?: React.ReactNo
 
   if (adapter) {
     return (
-      <>
-        <MessageMarkdown
-          text={part.text}
-          adapter={adapter}
-          streaming={isUnfinished(message) && last}
-          writing={writing}
-        />
-        {suffix}
-      </>
+      <MessageMarkdown
+        text={part.text}
+        adapter={adapter}
+        streaming={isUnfinished(message) && last}
+        writing={writing}
+      />
     );
   }
 
@@ -56,7 +53,6 @@ function TextPart({ part, suffix }: PartProps<'text'> & { suffix?: React.ReactNo
           )
         )}
       </bdi>
-      {suffix}
     </Text>
   );
 }
@@ -136,7 +132,7 @@ function ReasoningPart({ part }: PartProps<'reasoning'>) {
   );
 }
 
-const PARTS: Record<string, React.ComponentType<{ part: any; suffix?: React.ReactNode }>> = {
+const PARTS: Record<string, React.ComponentType<{ part: any }>> = {
   text: TextPart,
   file: FilePart,
   reasoning: ReasoningPart,
@@ -145,14 +141,11 @@ const PARTS: Record<string, React.ComponentType<{ part: any; suffix?: React.Reac
 
 interface MessagePartProps {
   part: ChatMessagePart;
-
-  /** Shown in the line of a text part, after its text: the edited note */
-  suffix?: React.ReactNode;
 }
 
 /** Default rendering of one part of a message */
-export function MessagePart({ part, suffix }: MessagePartProps) {
+export function MessagePart({ part }: MessagePartProps) {
   // A data part is for `renderPart`, and data from a server can hold types this version does not know
   const Part = PARTS[part.type];
-  return Part ? <Part part={part} suffix={suffix} /> : null;
+  return Part ? <Part part={part} /> : null;
 }

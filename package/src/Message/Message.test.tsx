@@ -320,7 +320,7 @@ describe('Message', () => {
   });
 
   it('without the time, keeps it for screen readers and as a title of the body', () => {
-    const { container } = render(<Message {...defaultProps} withTime={false} />);
+    const { container } = render(<Message {...defaultProps} timeDisplay="never" />);
     const meta = container.querySelector('.mantine-Message-meta')!;
     expect(meta).toHaveAttribute('data-hidden', 'true');
     expect(screen.getByText('9:41 AM')).toHaveAttribute('datetime', '2026-11-13T09:41:00.000Z');
@@ -330,7 +330,7 @@ describe('Message', () => {
   it('without the time, still shows a status, and the time only for screen readers', () => {
     const read = { ...message, status: 'read' } as const;
     const { container, rerender } = render(
-      <Message {...defaultProps} message={read} withTime={false} />
+      <Message {...defaultProps} message={read} timeDisplay="never" />
     );
     const meta = () => container.querySelector('.mantine-Message-meta')!;
     expect(meta()).not.toHaveAttribute('data-hidden');
@@ -345,14 +345,14 @@ describe('Message', () => {
     const { container, rerender } = render(
       <Message
         {...defaultProps}
-        withTime={false}
+        timeDisplay="never"
         message={{ ...message, createdAt: 'not a date' }}
       />
     );
     const body = () => container.querySelector('.mantine-Message-body')!;
     expect(body()).not.toHaveAttribute('title');
     rerender(
-      <Message {...defaultProps} withTime={false}>
+      <Message {...defaultProps} timeDisplay="never">
         <Message.Body title="Mine" />
       </Message>
     );

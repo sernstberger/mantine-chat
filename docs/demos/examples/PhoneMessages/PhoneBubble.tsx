@@ -28,7 +28,6 @@ export function PhoneBubble({ message, group, onUndoSend, ...others }: PhoneBubb
       message={message}
       mod={{ group }}
       avatarPosition={group ? 'bottom' : undefined}
-      reactionsPosition="corner"
       canEdit={(item) => !!own && age(item) < EDIT_MS}
       renderMenu={(item) => (
         <>
@@ -47,7 +46,10 @@ export function PhoneBubble({ message, group, onUndoSend, ...others }: PhoneBubb
       {named && !continued && <Message.Author />}
       <Message.Quote />
       {named && lastInGroup && <Message.Avatar />}
-      <Message.Body />
+      <Message.Body>
+        <Message.Parts />
+        <Message.Reactions />
+      </Message.Body>
       <Message.Actions>
         <Message.ReactAction />
         <Message.ReplyAction />

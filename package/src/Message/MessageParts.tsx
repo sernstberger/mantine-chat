@@ -17,26 +17,17 @@ export function MessageParts() {
     return <MessageEditor />;
   }
 
-  const inText = ctx.editedPosition === 'text' && ctx.message.edited;
-  const note = inText ? <span {...ctx.getStyles('edited')}>{ctx.labels.edited}</span> : null;
-  let noteInLine = false;
-
   return (
     <>
       {parts.map((part, index) => {
         const custom = ctx.renderPart?.(part, index);
-        // In the line of the last part when it is text that the package renders
-        const suffix =
-          custom === undefined && part.type === 'text' && index === parts.length - 1 && note;
-        noteInLine = Boolean(suffix);
 
         return (
           <React.Fragment key={index}>
-            {custom === undefined ? <MessagePart part={part} suffix={suffix} /> : custom}
+            {custom === undefined ? <MessagePart part={part} /> : custom}
           </React.Fragment>
         );
       })}
-      {!noteInLine && note}
       {status === 'streaming' && parts.length === 0 && (
         <Loader
           type="dots"

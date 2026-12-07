@@ -33,7 +33,7 @@ function Demo() {
       <Message
         message={prompt}
         actionsPosition="bottom"
-        withTime={false}
+        timeDisplay="never"
         onEdit={() => {}}
       >
         <Message.Body />
@@ -47,7 +47,7 @@ function Demo() {
         message={answer}
         variant="row"
         withAuthor={false}
-        withTime={false}
+        timeDisplay="never"
       >
         <Message.Body />
         <Message.Actions pinned>
@@ -89,7 +89,7 @@ function Demo() {
         message={prompt}
         timeZone={DEMO_TIME_ZONE}
         actionsPosition="bottom"
-        withTime={false}
+        timeDisplay="never"
         onEdit={() => {}}
       >
         <Message.Body />
@@ -104,7 +104,7 @@ function Demo() {
         timeZone={DEMO_TIME_ZONE}
         variant="row"
         withAuthor={false}
-        withTime={false}
+        timeDisplay="never"
       >
         <Message.Body />
         <Message.Actions pinned>

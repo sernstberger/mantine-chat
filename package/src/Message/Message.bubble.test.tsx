@@ -27,37 +27,43 @@ const names = (element: Element) =>
   );
 
 describe('Message bubble layout', () => {
-  it('puts the time and the status in the body, after the parts, with timePosition="inline"', () => {
+  it('puts the time and the status in the body with Message.Meta after Message.Parts, and marks it there', () => {
     const { container } = render(
-      <Message {...props} timePosition="inline" message={{ ...message, status: 'read' }} />
-    );
-    expect(root(container)).toHaveAttribute('data-time-position', 'inline');
-    expect(names(root(container))).toEqual(['avatar', 'author', 'body']);
-    expect(names(part(container, 'body')!)).toEqual(['text', 'meta']);
-    expect(part(container, 'meta')).toHaveTextContent('9:41 AMRead');
-    expect(part(container, 'meta')).toHaveAttribute('data-in-body', 'true');
-    expect(screen.getByRole('article')).toHaveAccessibleName('Maya Chen 9:41 AM Launch is on Read');
-  });
-
-  it('marks Message.Meta that an app puts in the body, and not one under it', () => {
-    const { container } = render(
-      <Message {...props}>
+      <Message {...props} message={{ ...message, status: 'read' }}>
+        <Message.Author />
         <Message.Body>
           <Message.Parts />
           <Message.Meta />
         </Message.Body>
       </Message>
     );
+    expect(names(root(container))).toEqual(['author', 'body']);
+    expect(names(part(container, 'body')!)).toEqual(['text', 'meta']);
+    expect(part(container, 'meta')).toHaveTextContent('9:41 AMRead');
     expect(part(container, 'meta')).toHaveAttribute('data-in-body', 'true');
+    expect(screen.getByRole('article')).toHaveAccessibleName('Maya Chen 9:41 AM Launch is on Read');
 
     const { container: under } = render(<Message {...props} />);
     expect(part(under, 'meta')).not.toHaveAttribute('data-in-body');
+    expect(names(part(under, 'body')!)).toEqual(['text']);
   });
 
-  it('keeps the reactions under the body with reactionsPosition="edge", marked to hang on its edge', () => {
-    const { container } = render(<Message {...props} message={reacted} reactionsPosition="edge" />);
-    expect(root(container)).toHaveAttribute('data-reactions-position', 'edge');
-    expect(names(root(container))).toEqual(['avatar', 'author', 'body', 'reactions', 'meta']);
+  it('puts the reactions on the bubble with Message.Reactions in the body, and marks them there', () => {
+    const { container } = render(
+      <Message {...props} message={reacted}>
+        <Message.Body>
+          <Message.Parts />
+          <Message.Reactions mod={{ mine: true }} />
+        </Message.Body>
+      </Message>
+    );
+    expect(names(part(container, 'body')!)).toEqual(['text', 'reactions']);
+    expect(part(container, 'reactions')).toHaveAttribute('data-in-body', 'true');
+    expect(part(container, 'reactions')).toHaveAttribute('data-mine', 'true');
+
+    const { container: under } = render(<Message {...props} message={reacted} />);
+    expect(names(root(under))).toEqual(['avatar', 'author', 'body', 'reactions', 'meta']);
+    expect(part(under, 'reactions')).not.toHaveAttribute('data-in-body');
   });
 
   it('marks a quote that is inside the body, so it fills the bubble', () => {
@@ -78,34 +84,33 @@ describe('Message bubble layout', () => {
     expect(part(above, 'quote')).not.toHaveAttribute('data-in-body');
   });
 
-  it('puts the quote above the avatar and the author with quotePosition="top"', () => {
+  it('puts the quote where it is among the children: above the avatar and the author', () => {
     const { container } = render(
-      <Message {...props} variant="row" message={reply} quotePosition="top" />
+      <Message {...props} variant="row" message={reply}>
+        <Message.Quote />
+        <Message.Avatar />
+        <Message.Author />
+        <Message.Body />
+      </Message>
     );
-    expect(root(container)).toHaveAttribute('data-quote-position', 'top');
-    expect(names(root(container))).toEqual(['quote', 'avatar', 'author', 'body', 'meta']);
-
-    const { container: beside } = render(
-      <Message {...props} message={reply} quotePosition="top" avatarPosition="bottom" lastInGroup />
-    );
-    expect(names(root(beside))).toEqual(['quote', 'author', 'avatar', 'body', 'meta']);
+    expect(names(root(container))).toEqual(['quote', 'avatar', 'author', 'body']);
   });
 
   it('keeps the quote above the body by default', () => {
     const { container } = render(<Message {...props} variant="row" message={reply} />);
-    expect(root(container)).not.toHaveAttribute('data-quote-position');
     expect(names(root(container))).toEqual(['avatar', 'author', 'quote', 'body', 'meta']);
   });
 
-  it('marks the message with bubbleDisplay="always", so a deleted one and one of emoji keep the bubble', () => {
+  it('marks the message with keepBubble, so a deleted one and one of emoji keep the bubble', () => {
     const { container } = render(
-      <Message {...props} bubbleDisplay="always" message={{ ...message, deleted: true }} />
+      <Message {...props} keepBubble message={{ ...message, deleted: true }} />
     );
-    expect(root(container)).toHaveAttribute('data-bubble-display', 'always');
+    expect(root(container)).toHaveAttribute('data-keep-bubble', 'true');
     expect(root(container)).toHaveAttribute('data-deleted', 'true');
+    expect(root(container)).not.toHaveAttribute('keepbubble');
 
-    const { container: auto } = render(<Message {...props} />);
-    expect(root(auto)).not.toHaveAttribute('data-bubble-display');
+    const { container: plain } = render(<Message {...props} />);
+    expect(root(plain)).not.toHaveAttribute('data-keep-bubble');
   });
 
   it('marks the buttons of the delete dialog with the number of scopes, so two stack where they do not fit', async () => {

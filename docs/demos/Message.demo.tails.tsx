@@ -28,7 +28,7 @@ function Demo() {
           message={message}
           own={message.author?.id === 'me'}
           withAuthor={false}
-          withTime={false}
+          timeDisplay="never"
           // In a MessageList, renderMessage gets previous and next to work these out
           continued={messages[index - 1]?.author?.id === message.author?.id}
           lastInGroup={messages[index + 1]?.author?.id !== message.author?.id}
@@ -75,7 +75,7 @@ function Demo() {
           message={message}
           own={message.author?.id === 'me'}
           withAuthor={false}
-          withTime={false}
+          timeDisplay="never"
           // In a MessageList, renderMessage gets previous and next to work these out
           continued={messages[index - 1]?.author?.id === message.author?.id}
           lastInGroup={messages[index + 1]?.author?.id !== message.author?.id}

@@ -33,7 +33,7 @@ function Demo() {
           message={message}
           variant={message.role === 'assistant' ? 'row' : 'bubble'}
           withAuthor={false}
-          withTime={false}
+          timeDisplay="never"
         />
       ))}
     </Stack>
@@ -67,7 +67,7 @@ function Demo() {
           message={message}
           variant={message.role === 'assistant' ? 'row' : 'bubble'}
           withAuthor={false}
-          withTime={false}
+          timeDisplay="never"
         />
       ))}
     </Stack>

@@ -20,30 +20,22 @@
   }
 }
 
-/* reactionsPosition="corner": on the corner of the bubble that faces the other person, as tapbacks are */
-:where([data-reactions-position='corner']) > :has(> .reactions) {
+/* Message.Reactions in Message.Body: on the corner of the bubble that faces the other person, as tapbacks are */
+:where(:has(> .reactions[data-in-body])) {
   position: relative;
   margin-block-start: rem(14px);
 }
 
-:where([data-reactions-position='corner']) > * > .reactions {
+.reactions:where([data-in-body]) {
   position: absolute;
   inset-block-start: rem(-16px);
   inset-inline-end: rem(-10px);
   flex-wrap: nowrap;
   gap: rem(2px);
-}
 
-:where([data-reactions-position='corner'][data-variant='bubble'][data-own]) > * > .reactions {
-  inset-inline: rem(-10px) auto;
-}
-
-/* reactionsPosition="edge": over the lower edge of the bubble, inside its corners */
-:where([data-reactions-position='edge']) > .reactions {
-  position: relative;
-  z-index: 1;
-  margin-block-start: rem(-8px);
-  padding-inline: var(--mantine-spacing-xs);
+  :where([data-variant='bubble'][data-own]) & {
+    inset-inline: rem(-10px) auto;
+  }
 }
 
 .reaction {

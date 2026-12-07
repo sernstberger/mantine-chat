@@ -9,11 +9,11 @@ import {
   UnstyledButton,
   useProps,
 } from '@mantine/core';
-import React from 'react';
+import React, { use } from 'react';
 import type { ChatReaction } from '../types';
 import { classes } from './Message.classes';
 import { getReactionPeople } from './Message.words';
-import { useMessageContext } from './Message.context';
+import { MessageBodyContext, useMessageContext } from './Message.context';
 import { ReactionPickerBase } from './MessageReactionPicker';
 
 export interface MessageReactionsProps
@@ -63,14 +63,15 @@ function Reaction({ emoji, users }: ChatReaction) {
   );
 }
 
-/** Reactions to the message as emoji with counts; with `onReact` each one is a button that toggles the reaction of the current user, and `withAddReactionButton` ends them with a button that adds one */
+/** Reactions to the message as emoji with counts; with `onReact` each one is a button that toggles the reaction of the current user, and `withAddReactionButton` ends them with a button that adds one. Under the body by default; in `Message.Body` they sit on the corner of the bubble */
 export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
-  const { classNames, className, style, styles, vars, ...others } = useProps(
+  const { classNames, className, style, styles, vars, mod, ...others } = useProps(
     'MessageReactions',
     null,
     _props
   );
   const ctx = useMessageContext();
+  const inBody = use(MessageBodyContext);
   const reactions = (ctx.message.reactions ?? []).filter(({ users }) => users.length > 0);
 
   if (reactions.length === 0 || ctx.message.deleted) {
@@ -80,6 +81,7 @@ export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
   return (
     <Box
       id={ctx.ids.reactions}
+      mod={[{ 'in-body': inBody }, mod]}
       {...ctx.getStyles('reactions', { className, style, classNames, styles })}
       {...others}
     >

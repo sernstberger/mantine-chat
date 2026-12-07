@@ -15,9 +15,9 @@ const part = (container: HTMLElement, name: string) =>
   container.querySelector<HTMLElement>(`.mantine-Message-${name}`)!;
 
 describe('Message timeDisplay', () => {
-  it('always shows the time by default, with no attribute', () => {
+  it('always shows the time by default', () => {
     const { container } = render(<Message {...props} />);
-    expect(part(container, 'root')).not.toHaveAttribute('data-time-display');
+    expect(part(container, 'root')).toHaveAttribute('data-time-display', 'always');
     expect(part(container, 'time')).not.toHaveAttribute('data-hidden');
   });
 
@@ -63,11 +63,16 @@ describe('Message timeDisplay', () => {
     expect(part(container, 'root')).not.toHaveAttribute('data-time-shown');
   });
 
-  it('never shows the time on a press without withTime, and a press does nothing with the other displays', async () => {
-    const { container } = render(<Message {...props} timeDisplay="click" withTime={false} />);
+  it('never shows the time with timeDisplay="never": it is the title of the body, and screen readers hear it', async () => {
+    const { container } = render(<Message {...props} timeDisplay="never" />);
     await userEvent.click(screen.getByText(/^See/));
     expect(part(container, 'time')).toHaveAttribute('data-hidden', 'true');
+    expect(part(container, 'meta')).toHaveAttribute('data-hidden', 'true');
+    expect(part(container, 'body')).toHaveAttribute('title', '9:41 AM');
+    expect(screen.getByRole('article')).toHaveAccessibleName(/9:41 AM/);
+  });
 
+  it('does nothing on a press with the other displays', async () => {
     const { container: always } = render(<Message {...props} />);
     await userEvent.click(part(always, 'body'));
     expect(part(always, 'root')).not.toHaveAttribute('data-time-shown');

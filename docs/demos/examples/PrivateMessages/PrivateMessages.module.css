@@ -275,6 +275,14 @@
   background-color: light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 22%));
 }
 
+/* The reactions hang over the lower edge of the bubble, inside its corners */
+.reactions {
+  position: relative;
+  z-index: 1;
+  margin-block-start: rem(-8px);
+  padding-inline: var(--mantine-spacing-xs);
+}
+
 .reaction {
   border-color: var(--pm-wall);
   background-color: var(--pm-chip);

@@ -16,6 +16,7 @@ import { MessageAvatar } from './MessageAvatar';
 import { MessageBody } from './MessageBody';
 import { MessageDefaultParts } from './MessageDefaultParts';
 import { MessageDeleteConfirm } from './MessageDeleteConfirm';
+import { MessageEdited } from './MessageEdited';
 import { MessageLink } from './MessageLink';
 import { MessageMeta } from './MessageMeta';
 import { MessageParts } from './MessageParts';
@@ -36,10 +37,16 @@ export type * from './Message.types';
 const defaultProps = {
   quickReactions: DEFAULT_QUICK_REACTIONS,
   variant: 'bubble',
-  withTime: true,
+  avatarPosition: 'top',
+  timeDisplay: 'always',
+  actionsDisplay: 'auto',
+  keepBubble: false,
+  toolVariant: 'default',
   withCopyButton: true,
   withDeleteConfirm: true,
-  actionsDisplay: 'auto',
+  withAddReactionButton: false,
+  withStatus: true,
+  withStatusIcons: false,
   locale: 'en',
   isViewable: isViewableFile,
 } satisfies Partial<MessageProps>;
@@ -125,6 +132,7 @@ Message.Author = MessageAuthor;
 Message.Body = MessageBody;
 Message.Meta = MessageMeta;
 Message.Time = MessageTime;
+Message.Edited = MessageEdited;
 Message.Status = MessageStatus;
 Message.Parts = MessageParts;
 Message.Reactions = MessageReactions;
@@ -152,14 +160,9 @@ export namespace Message {
   export type ToolVariant = Types.MessageToolVariant;
   export type DeleteScope = Types.MessageDeleteScope;
   export type ActionsDisplay = Types.MessageActionsDisplay;
-  export type TimePosition = Types.MessageTimePosition;
   export type TimeDisplay = Types.MessageTimeDisplay;
-  export type EditedPosition = Types.MessageEditedPosition;
   export type ActionsPosition = Types.MessageActionsPosition;
   export type AvatarPosition = Types.MessageAvatarPosition;
-  export type ReactionsPosition = Types.MessageReactionsPosition;
-  export type QuotePosition = Types.MessageQuotePosition;
-  export type BubbleDisplay = Types.MessageBubbleDisplay;
 
   export namespace Actions {
     export type Props = Types.MessageActionsProps;
@@ -194,6 +197,11 @@ export namespace Message {
   export namespace Time {
     export type Props = Types.MessageTimeProps;
     export type Factory = Types.MessageTimeFactory;
+  }
+
+  export namespace Edited {
+    export type Props = Types.MessageEditedProps;
+    export type Factory = Types.MessageEditedFactory;
   }
 
   export namespace Status {

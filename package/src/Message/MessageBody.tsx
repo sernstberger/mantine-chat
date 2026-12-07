@@ -11,9 +11,7 @@ import React from 'react';
 import { classes } from './Message.classes';
 import { MessageBodyContext, useMessageContext } from './Message.context';
 import { formatTime } from '../utils/format';
-import { MessageMeta } from './MessageMeta';
 import { MessageParts } from './MessageParts';
-import { MessageReactions } from './MessageReactions';
 
 export interface MessageBodyProps
   extends BoxProps, CompoundStylesApiProps<MessageBodyFactory>, ElementProps<'div'> {}
@@ -25,7 +23,7 @@ export type MessageBodyFactory = Factory<{
   compound: true;
 }>;
 
-/** The bubble or row that holds `Message.Parts`, or its children; with `reactionsPosition="corner"` it holds `Message.Reactions` as well, and with `timePosition="inline"` `Message.Meta` */
+/** The bubble or row that holds `Message.Parts`, or its children: `Message.Quote`, `Message.Reactions`, `Message.Edited` and `Message.Meta` look different in it */
 export const MessageBody = factory<MessageBodyFactory>((_props) => {
   const { classNames, className, style, styles, vars, children, onClick, ...others } = useProps(
     'MessageBody',
@@ -33,7 +31,6 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
     _props
   );
   const ctx = useMessageContext();
-  const inline = ctx.timePosition === 'inline' && ctx.message.role !== 'system';
 
   return (
     <Box
@@ -46,15 +43,7 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
       }}
       {...others}
     >
-      <MessageBodyContext value>
-        {children ?? (
-          <>
-            <MessageParts />
-            {ctx.reactionsPosition === 'corner' && <MessageReactions />}
-            {inline && <MessageMeta />}
-          </>
-        )}
-      </MessageBodyContext>
+      <MessageBodyContext value>{children ?? <MessageParts />}</MessageBodyContext>
     </Box>
   );
 });

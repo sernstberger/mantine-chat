@@ -67,7 +67,7 @@ export const theme = createTheme({
       classNames: { root: classes.composer, section: classes.composerSection },
     }),
     Message: Message.extend({
-      defaultProps: { radius: rem(18), withTime: false, actionsDisplay: 'bar' },
+      defaultProps: { radius: rem(18), timeDisplay: 'never', actionsDisplay: 'bar' },
       classNames: {
         root: classes.message,
         toolTitle: classes.toolTitle,

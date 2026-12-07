@@ -67,7 +67,7 @@
   }
 
   /* Under an assistant answer the bar is a row below it, as in ChatGPT and Claude */
-  :where([data-role='assistant']:not([data-actions-position])) & {
+  :where([data-role='assistant'][data-actions-position='bottom']) & {
     grid-column: 2 / -1;
     order: 1;
     margin-inline: rem(-6px) 0;

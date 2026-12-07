@@ -47,7 +47,7 @@ export function SupportConversation(props: SupportConversationProps) {
         message={message}
         own={own}
         continued={continued}
-        withTime={false}
+        timeDisplay="never"
         // "Delivered" and "Read" show under your last message only
         withStatus={lastOwn}
         withCopyButton={false}

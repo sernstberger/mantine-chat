@@ -34,7 +34,7 @@ export type MessageStatusFactory = Factory<{
   compound: true;
 }>;
 
-/** Whether the message was edited, its status in words or as an icon, and Retry after a send that failed; nothing without any of them */
+/** The status of the message in words or as an icon, and Retry after a send that failed; nothing for a message without a status */
 export const MessageStatus = factory<MessageStatusFactory>((_props) => {
   const { classNames, className, style, styles, vars, withIcons, icons, ...others } = useProps(
     'MessageStatus',
@@ -43,14 +43,13 @@ export const MessageStatus = factory<MessageStatusFactory>((_props) => {
   );
   const ctx = useMessageContext();
   const { labels, unstyled, getStyles } = ctx;
-  const { status, deleted, edited } = ctx.message;
+  const { status } = ctx.message;
   const iconsOn = withIcons ?? ctx.withStatusIcons;
   const label = getStatusLabel(ctx.message, { ...ctx, withStatusIcons: iconsOn });
   const word = label && getStatusWord(label, ctx.message, ctx);
   const icon = iconsOn && label && { ...STATUS_ICONS, ...icons }[status!];
-  const wasEdited = edited && !deleted && ctx.editedPosition !== 'text';
 
-  if (!wasEdited && !label) {
+  if (!label) {
     return null;
   }
 
@@ -61,7 +60,6 @@ export const MessageStatus = factory<MessageStatusFactory>((_props) => {
       {...others}
     >
       <span id={ctx.ids.state} {...getStyles('state')}>
-        {wasEdited && <span>{labels.edited}</span>}
         {icon ? (
           <Tooltip
             label={word}
@@ -73,7 +71,7 @@ export const MessageStatus = factory<MessageStatusFactory>((_props) => {
             </span>
           </Tooltip>
         ) : (
-          word && <span data-status={status}>{word}</span>
+          <span data-status={status}>{word}</span>
         )}
       </span>
       {label === 'error' && ctx.onRetry && (
