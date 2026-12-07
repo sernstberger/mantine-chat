@@ -1,6 +1,7 @@
 import { GetStylesApi, Textarea } from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
 import React from 'react';
+import { isSubmitKey } from '../utils/keys';
 import type { ComposerFactory, ComposerProps } from './Composer';
 import type { ComposerLabels } from './Composer.labels';
 import { ComposerAttach } from './ComposerAttach';
@@ -60,10 +61,7 @@ export function ComposerView(props: ComposerViewProps) {
           textareaProps?.onPaste?.(event);
         }}
         onKeyDown={(event) => {
-          // Safari ends a composition before the keydown of its Enter, and marks it only with 229
-          const composing = event.nativeEvent.isComposing || event.keyCode === 229;
-
-          if (event.key === 'Enter' && !event.shiftKey && !composing) {
+          if (isSubmitKey(event)) {
             event.preventDefault();
             composer.send();
           }

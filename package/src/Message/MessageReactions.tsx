@@ -13,7 +13,6 @@ import React from 'react';
 import type { ChatReaction } from '../types';
 import classes from './Message.module.css';
 import { useMessageContext } from './Message.context';
-import { MessageReactButton } from './MessageReactButton';
 
 export interface MessageReactionsProps
   extends BoxProps, CompoundStylesApiProps<MessageReactionsFactory>, ElementProps<'div'> {}
@@ -64,7 +63,7 @@ function Reaction({ emoji, users }: ChatReaction) {
   );
 }
 
-/** Reactions to the message as emoji with counts, and the button that adds one when `onReact` is set */
+/** Reactions to the message as emoji with counts; with `onReact` each one is a button that toggles the reaction of the current user */
 export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
   const { classNames, className, style, styles, vars, ...others } = useProps(
     'MessageReactions',
@@ -74,20 +73,15 @@ export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
   const ctx = useMessageContext();
   const reactions = (ctx.message.reactions ?? []).filter(({ users }) => users.length > 0);
 
-  if (reactions.length === 0 && !ctx.onReact) {
+  if (reactions.length === 0 || ctx.message.deleted) {
     return null;
   }
 
   return (
-    <Box
-      mod={{ empty: reactions.length === 0 }}
-      {...ctx.getStyles('reactions', { className, style, classNames, styles })}
-      {...others}
-    >
+    <Box {...ctx.getStyles('reactions', { className, style, classNames, styles })} {...others}>
       {reactions.map((reaction) => (
         <Reaction key={reaction.emoji} {...reaction} />
       ))}
-      {ctx.onReact && <MessageReactButton />}
     </Box>
   );
 });

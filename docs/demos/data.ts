@@ -74,6 +74,12 @@ export function toggleReaction(
   return reactions.map((reaction) => (reaction === existing ? { emoji, users } : reaction));
 }
 
+/** The change an edit makes: one text part with the new text, the files as they were, and the "Edited" note */
+export const editText = ({ parts }: ChatMessage, text: string): Partial<ChatMessage> => ({
+  parts: [{ type: 'text', text }, ...parts.filter((part) => part.type !== 'text')],
+  edited: true,
+});
+
 let count = 0;
 const text = (
   author: ChatUser,

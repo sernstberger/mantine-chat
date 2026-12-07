@@ -19,6 +19,7 @@ import { IconChevronLeft, IconEdit, IconSearch } from '@tabler/icons-react';
 import {
   ChatConversation,
   ChatMessage,
+  ChatReply,
   Composer,
   ComposerSendPayload,
   ConversationList,
@@ -34,6 +35,8 @@ import {
   me,
   threads as initialThreads,
   toggleReaction,
+  editText,
+  replyTo,
 } from '../data';
 import classes from './Messenger.module.css';
 import { useListScreen } from './use-list-screen';
@@ -70,13 +73,16 @@ export function Messenger({ headerSection }: MessengerProps) {
   // `id` of the first message that was unread when the conversation was opened
   const [unreadFrom, setUnreadFrom] = useState<string>();
   // Unsent text and files of each conversation, kept while another one is open
-  const [drafts, setDrafts] = useState<Record<string, { text: string; files: File[] }>>({});
+  const [drafts, setDrafts] = useState<
+    Record<string, { text: string; files: File[]; replyTo?: ChatReply | null }>
+  >({});
   const input = useRef<HTMLTextAreaElement>(null);
   const scrollToMessage = useRef<(messageId: string) => void>(null);
   // The row of each conversation follows its last message
   const list = conversations.map((item) => {
     const last = threads[item.id].at(-1)!;
     const body =
+      (last.deleted ? 'Message deleted' : undefined) ??
       last.parts.find((part) => part.type === 'text')?.text ??
       last.parts.find((part) => part.type === 'file')?.name;
     const sender =
@@ -183,6 +189,11 @@ export function Messenger({ headerSection }: MessengerProps) {
         onReact={({ id, reactions }, emoji) =>
           updateMessage(conversationId!, id, { reactions: toggleReaction(reactions, emoji, me) })
         }
+        withCopyButton
+        onReply={(item) => setDraft({ replyTo: replyTo(item) })}
+        onEdit={(item, text) => updateMessage(conversationId!, item.id, editText(item, text))}
+        // A real app may ask first; a deleted message stays in the thread as a note
+        onDelete={({ id }) => updateMessage(conversationId!, id, { deleted: true })}
       />
     ),
     [conversationId]
@@ -207,7 +218,7 @@ export function Messenger({ headerSection }: MessengerProps) {
     showThread();
   };
 
-  const send = ({ text, files }: ComposerSendPayload) => {
+  const send = ({ text, files, replyTo: answered }: ComposerSendPayload) => {
     const target: ChatConversation =
       conversation ??
       (recipients.length === 1
@@ -232,6 +243,7 @@ export function Messenger({ headerSection }: MessengerProps) {
           author: me,
           createdAt: new Date(),
           status: 'sent',
+          replyTo: answered,
           // A real app uploads each file and uses the url the server returns
           parts: [
             ...(text ? [{ type: 'text', text } as const] : []),
@@ -249,6 +261,7 @@ export function Messenger({ headerSection }: MessengerProps) {
         },
       ],
     }));
+    setDraft({ replyTo: null });
     select(target.id);
     simulateReply(target.id);
   };
@@ -416,6 +429,8 @@ export function Messenger({ headerSection }: MessengerProps) {
             onChange={(text) => setDraft({ text })}
             files={draft.files}
             onFilesChange={(files) => setDraft({ files })}
+            replyTo={draft.replyTo}
+            onCancelReply={() => setDraft({ replyTo: null })}
             onSend={send}
             inputRef={input}
             disabled={to?.length === 0}

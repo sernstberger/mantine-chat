@@ -23,6 +23,27 @@ export interface MessageLabels {
   /** Button after the `error` status, with `onRetry` */
   retry: string;
 
+  /** Shown next to the time of a message with `edited` */
+  edited: string;
+
+  /** Shown in place of a message with `deleted` */
+  deleted: string;
+
+  /** Accessible labels of the buttons in the action bar */
+  reply: string;
+  copy: string;
+  copied: string;
+  more: string;
+
+  /** Items of the menu behind the "More actions" button, on own messages */
+  edit: string;
+  delete: string;
+
+  /** Accessible label of the text box that edits a message, and its buttons */
+  editInput: string;
+  save: string;
+  cancel: string;
+
   /** Read by screen readers before the quote of the message that is answered */
   inReplyTo: string;
 
@@ -52,6 +73,17 @@ export const defaultLabels: MessageLabels = {
   error: 'Not delivered',
   cancelled: 'Stopped',
   retry: 'Retry',
+  edited: 'Edited',
+  deleted: 'Message deleted',
+  reply: 'Reply',
+  copy: 'Copy',
+  copied: 'Copied',
+  more: 'More actions',
+  edit: 'Edit',
+  delete: 'Delete',
+  editInput: 'Edit message',
+  save: 'Save',
+  cancel: 'Cancel',
   inReplyTo: 'In reply to',
   react: 'Add reaction',
   moreEmoji: 'More emoji',

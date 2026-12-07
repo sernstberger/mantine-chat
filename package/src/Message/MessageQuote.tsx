@@ -33,7 +33,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   const { message, getStyles, unstyled, labels, onQuoteClick } = useMessageContext();
   const { replyTo } = message;
 
-  if (!replyTo) {
+  if (!replyTo || message.deleted) {
     return null;
   }
 

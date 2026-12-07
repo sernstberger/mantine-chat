@@ -15,12 +15,18 @@ import {
 import type { EmojiPickerData } from '@mantine/emoji';
 import React from 'react';
 import type { ChatMessage, ChatMessagePart } from '../types';
-import { isEmojiOnly } from '../utils/emoji';
+import { isEmojiOnlyMessage } from '../utils/message';
 import classes from './Message.module.css';
-import { MessageProvider } from './Message.context';
+import { type MessageContextValue, MessageProvider } from './Message.context';
 import { defaultLabels, type MessageLabels } from './Message.labels';
+import {
+  MessageActions,
+  type MessageActionsFactory,
+  type MessageActionsProps,
+} from './MessageActions';
 import { MessageAuthor, type MessageAuthorFactory, type MessageAuthorProps } from './MessageAuthor';
 import { MessageAvatar, type MessageAvatarFactory, type MessageAvatarProps } from './MessageAvatar';
+import { useEditing } from './MessageEditor';
 import { MessageBody, type MessageBodyFactory, type MessageBodyProps } from './MessageBody';
 import { MessageMeta, type MessageMetaFactory, type MessageMetaProps } from './MessageMeta';
 import { MessageQuote, type MessageQuoteFactory, type MessageQuoteProps } from './MessageQuote';
@@ -37,6 +43,12 @@ export type MessageStylesNames =
   | 'body'
   | 'meta'
   | 'retry'
+  | 'deleted'
+  | 'actions'
+  | 'action'
+  | 'editor'
+  | 'editorInput'
+  | 'editorButtons'
   | 'quote'
   | 'quoteAuthor'
   | 'quoteText'
@@ -74,6 +86,8 @@ export type {
   MessageReactionsFactory,
   MessageQuoteProps,
   MessageQuoteFactory,
+  MessageActionsProps,
+  MessageActionsFactory,
 };
 
 export interface MessageProps
@@ -98,6 +112,18 @@ export interface MessageProps
 
   /** Called with the `id` of the quoted message when the quote of a reply is pressed, for example to scroll to it with `scrollToMessageRef` of `MessageList` */
   onQuoteClick?: (messageId: string) => void;
+
+  /** Called with the message when the user presses Reply in the action bar; set `replyTo` of `Composer` here */
+  onReply?: (message: ChatMessage) => void;
+
+  /** Called with the message and its new text when the user saves an edit; adds Edit to the menu of own messages. Set the text and `edited` on the message here */
+  onEdit?: (message: ChatMessage, text: string) => void;
+
+  /** Called with the message when the user presses Delete in the menu of own messages; set `deleted` on the message or remove it here */
+  onDelete?: (message: ChatMessage) => void;
+
+  /** Shows Copy in the action bar of a message with text */
+  withCopyButton?: boolean;
 
   /** `id` of the current user: their reactions are marked and read as "You" */
   currentUserId?: string;
@@ -132,7 +158,7 @@ export interface MessageProps
   /** Text, for translation */
   labels?: Partial<MessageLabels>;
 
-  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages) */
+  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions`, `Message.Actions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages) */
   children?: React.ReactNode;
 }
 
@@ -153,6 +179,7 @@ export type MessageFactory = Factory<{
     Meta: typeof MessageMeta;
     Reactions: typeof MessageReactions;
     Quote: typeof MessageQuote;
+    Actions: typeof MessageActions;
   };
 }>;
 
@@ -182,6 +209,32 @@ const varsResolver = createVarsResolver<MessageFactory>(
   }
 );
 
+function getMessageMods({ message, own, continued, editing }: MessageContextValue) {
+  return {
+    own,
+    continued,
+    editing,
+    role: message.role,
+    status: message.status,
+    deleted: message.deleted,
+    'emoji-only': !message.deleted && !editing && isEmojiOnlyMessage(message),
+  };
+}
+
+function DefaultParts({ withAuthor }: { withAuthor: boolean }) {
+  return (
+    <>
+      {withAuthor && <MessageAvatar />}
+      {withAuthor && <MessageAuthor />}
+      <MessageQuote />
+      <MessageBody />
+      <MessageReactions />
+      <MessageActions />
+      <MessageMeta />
+    </>
+  );
+}
+
 /** One message: an avatar, the author, the parts of the body and the time */
 export const Message = factory<MessageFactory>((_props) => {
   const props = useProps('Message', defaultProps, _props);
@@ -201,6 +254,10 @@ export const Message = factory<MessageFactory>((_props) => {
     renderPart,
     onRetry,
     onQuoteClick,
+    onReply,
+    onEdit,
+    onDelete,
+    withCopyButton,
     currentUserId,
     onReact,
     quickReactions,
@@ -230,32 +287,19 @@ export const Message = factory<MessageFactory>((_props) => {
     attributes,
     varsResolver,
   });
-  const withAuthor = !continued && !(own && variant === 'bubble');
-  const [only] = message.parts;
-  const emojiOnly = message.parts.length === 1 && only.type === 'text' && isEmojiOnly(only.text);
+  const editing = useEditing();
+  const context = { ...props, ...editing, own, getStyles, labels: { ...defaultLabels, ...labels } };
 
   return (
-    <MessageProvider value={{ ...props, own, getStyles, labels: { ...defaultLabels, ...labels } }}>
+    <MessageProvider value={context}>
       <Box
         ref={ref}
         variant={variant}
-        mod={[
-          { own, continued, role: message.role, status: message.status, 'emoji-only': emojiOnly },
-          mod,
-        ]}
+        mod={[getMessageMods(context), mod]}
         {...getStyles('root')}
         {...others}
       >
-        {children ?? (
-          <>
-            {withAuthor && <MessageAvatar />}
-            {withAuthor && <MessageAuthor />}
-            <MessageQuote />
-            <MessageBody />
-            <MessageReactions />
-            <MessageMeta />
-          </>
-        )}
+        {children ?? <DefaultParts withAuthor={!continued && !(own && variant === 'bubble')} />}
       </Box>
     </MessageProvider>
   );
@@ -270,6 +314,7 @@ Message.Body = MessageBody;
 Message.Meta = MessageMeta;
 Message.Reactions = MessageReactions;
 Message.Quote = MessageQuote;
+Message.Actions = MessageActions;
 
 export namespace Message {
   export type Props = MessageProps;
@@ -278,6 +323,11 @@ export namespace Message {
   export type CssVariables = MessageCssVariables;
   export type Labels = MessageLabels;
   export type Variant = MessageVariant;
+
+  export namespace Actions {
+    export type Props = MessageActionsProps;
+    export type Factory = MessageActionsFactory;
+  }
 
   export namespace Avatar {
     export type Props = MessageAvatarProps;

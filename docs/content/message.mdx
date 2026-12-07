@@ -48,7 +48,7 @@ always underlined, so they never depend on color alone; style them with the `lin
 ## Compound parts
 
 Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Quote`,
-`Message.Body`, `Message.Reactions` and `Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
+`Message.Body`, `Message.Reactions`, `Message.Actions` and `Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
 order, leave one out or add your own content. Each part reads the message from context and
 takes children to replace what it shows.
 
@@ -85,11 +85,12 @@ emoji with its count; hover or focus shows who reacted. The reactions of `curren
 marked with a thicker edge and a bold count as well as a tint, are pressed for screen readers
 and read as "You".
 
-With `onReact` each reaction is a toggle button, and a react button opens `quickReactions`. Your
-app owns the data: `onReact(message, emoji)` is where it adds the current user to that reaction
-or removes them. Pass `emojiData` and the quick reactions end with a "More emoji" button that
-opens [EmojiPickerPopover](https://mantine.dev/x/emoji/) from `@mantine/emoji`, a peer
-dependency, so import its styles once. The data comes through its adapters, as in Mantine's docs:
+With `onReact` each reaction is a toggle button, and the [action bar](#actions) gets a react
+button that opens `quickReactions`. Your app owns the data: `onReact(message, emoji)` is where it
+adds the current user to that reaction or removes them. Pass `emojiData` and the quick reactions
+end with a "More emoji" button that opens
+[EmojiPickerPopover](https://mantine.dev/x/emoji/) from `@mantine/emoji`, a peer dependency, so
+import its styles once. The data comes through its adapters, as in Mantine's docs:
 `emojiMartAdapter(data)` with `@emoji-mart/data`, or `emojibaseAdapter`.
 
 ```tsx
@@ -99,6 +100,27 @@ import "@mantine/emoji/styles.css";
 <Demo data={demos.messageReactions} />
 
 `Message.Reactions` is the compound part: place it yourself when you pass children to `Message`.
+
+## Actions
+
+An action bar shows over the top edge of a message while the pointer is on it or the keyboard is
+in it; on touch screens it is a row of the message. It holds what you pass:
+
+- `onReply`: Reply. Set `replyTo` of [Composer](/composer#reply-bar) there.
+- `onReact`: the react button, see [Reactions](#reactions).
+- `withCopyButton`: Copy, which copies the text parts and turns into a check mark for a moment.
+- `onEdit` and `onDelete`: a "More actions" menu with Edit and Delete, on own messages only.
+
+Edit happens in place, as in iMessage and Slack: the body becomes a text box, Enter or Save calls
+`onEdit(message, text)`, Escape or Cancel leaves the message as it was, and focus returns to the
+menu button. Set the new text and `edited: true` on the message and "Edited" shows next to the
+time. `onDelete` does not ask first; show your own confirmation there if you want one. A message
+with `deleted: true` shows "Message deleted" in place of its parts, quote and reactions, and has
+no actions.
+
+<Demo data={demos.messageActions} />
+
+`Message.Actions` is the compound part.
 
 ## Without the time
 

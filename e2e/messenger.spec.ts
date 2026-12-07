@@ -486,7 +486,9 @@ test('reacts to a message with a quick reaction, the emoji picker and the keyboa
   await expect(thumb).toBeHidden();
 
   const target = page.locator('[data-message-id]', { hasText: 'Morning! Here is the updated' });
+  await expect(target.locator('.mantine-Message-actions')).toHaveCSS('opacity', '0');
   await target.hover();
+  await expect(target.locator('.mantine-Message-actions')).toHaveCSS('opacity', '1');
   await target.getByRole('button', { name: 'Add reaction' }).click();
   await page.getByRole('button', { name: '❤️' }).click();
   const heart = target.getByRole('button', { name: '❤️ 1: You' });
@@ -548,4 +550,99 @@ test('the quote of a reply scrolls to the original message, which flashes and ta
   await expect(original).toHaveAttribute('data-highlighted', 'true');
   await expect(original).not.toHaveAttribute('data-highlighted');
   await expect(page.locator('.mantine-MessageList-jump')).toBeVisible();
+});
+
+test('replies to a message from its action bar, with the keyboard', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const log = page.getByRole('log');
+  const target = log.locator('[data-message-id]', { hasText: 'Perfect, see you at 10' });
+  const composer = page.getByRole('textbox', { name: 'Message' });
+
+  await target.getByRole('button', { name: 'Reply' }).focus();
+  await expect(target.locator('.mantine-Message-actions')).toHaveCSS('opacity', '1');
+  await page.keyboard.press('Enter');
+  await expect(composer).toBeFocused();
+  await expect(page.getByRole('status').filter({ hasText: 'Replying to' })).toHaveText(
+    'Replying to Maya ChenPerfect, see you at 10'
+  );
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('Replying to')).toBeHidden();
+  await expect(composer).toBeFocused();
+
+  await target.hover();
+  await target.getByRole('button', { name: 'Reply' }).click();
+  await composer.fill('On my way');
+  await composer.press('Enter');
+  await expect(page.getByText('Replying to')).toBeHidden();
+  const sent = log.locator('[data-message-id]', { hasText: 'On my way' });
+  await expect(
+    sent.getByRole('button', { name: /In reply to.*Maya Chen.*Perfect, see you at 10/ })
+  ).toBeVisible();
+});
+
+test('copies, edits and deletes an own message; others have no menu', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const log = page.getByRole('log');
+  const own = log.locator('[data-message-id]', { hasText: 'Looks great. Want to walk through' });
+  const theirs = log.locator('[data-message-id]', { hasText: 'Perfect, see you at 10' });
+  await expect(theirs.getByRole('button', { name: 'More actions' })).toHaveCount(0);
+
+  // Only Chromium lets a test read the clipboard
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await own.hover();
+    await own.getByRole('button', { name: 'Copy' }).click();
+    await expect(own.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'Looks great. Want to walk through it at 10?'
+    );
+  }
+
+  await own.getByRole('button', { name: 'More actions' }).focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  const editor = page.getByRole('textbox', { name: 'Edit message' });
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue('Looks great. Want to walk through it at 10?');
+  await editor.fill('Looks great. Walk through it at 11?');
+  await page.keyboard.press('Enter');
+  const edited = log.locator('[data-message-id]', { hasText: 'Walk through it at 11?' });
+  await expect(edited.getByText('Edited')).toBeVisible();
+  await expect(edited.getByRole('button', { name: 'More actions' })).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  await editor.fill('Never mind');
+  await page.keyboard.press('Escape');
+  await expect(editor).toBeHidden();
+  await expect(edited).toBeVisible();
+
+  await edited.hover();
+  await edited.getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await expect(log.getByText('Message deleted')).toBeVisible();
+  await expect(log.getByText('Walk through it at 11?')).toBeHidden();
+  await expect(log.getByText('Edited')).toBeHidden();
+});
+
+test('on a touch screen the action bar is a row of the message', async ({ browser }) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 740 },
+  });
+  const page = await context.newPage();
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Maya Chen/ }).click();
+  const bar = page
+    .locator('[data-message-id]', { hasText: 'Perfect, see you at 10' })
+    .locator('.mantine-Message-actions');
+  await expect(bar).toHaveCSS('opacity', '1');
+  await expect(bar).toHaveCSS('position', 'static');
+  await context.close();
 });

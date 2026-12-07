@@ -13,6 +13,7 @@ export default function Page() {
         'MessageAuthor',
         'MessageBody',
         'MessageReactions',
+        'MessageActions',
         'MessageMeta',
       ]}
       componentsStyles={['Message']}

@@ -79,7 +79,7 @@ describe('Message reactions', () => {
     const { container } = render(
       <Message {...props} message={{ ...message, reactions: [] }} onReact={onReact} />
     );
-    expect(row(container)).toHaveAttribute('data-empty', 'true');
+    expect(row(container)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Add reaction' }));
     expect(screen.queryByRole('button', { name: 'More emoji' })).not.toBeInTheDocument();
     await userEvent.click(await screen.findByRole('button', { name: '❤️' }));

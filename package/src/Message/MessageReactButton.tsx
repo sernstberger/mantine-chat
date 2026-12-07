@@ -2,27 +2,7 @@ import { ActionIcon, Popover } from '@mantine/core';
 import { EmojiPickerPopover } from '@mantine/emoji';
 import React, { useState } from 'react';
 import { useMessageContext } from './Message.context';
-
-function icon(path: string) {
-  return function Icon() {
-    return (
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-        <path
-          d={path}
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  };
-}
-
-const ReactIcon = icon(
-  'M12 21a9 9 0 1 1 8.5-12M8.5 14.5a4 4 0 0 0 7 0M9 9.5v.01M15 9.5v.01M19 3v6M16 6h6'
-);
-const PlusIcon = icon('M12 5v14M5 12h14');
+import { PlusIcon, ReactIcon } from './Message.icons';
 
 /** The button that opens the quick reactions, with the emoji picker behind "More emoji" */
 export function MessageReactButton() {

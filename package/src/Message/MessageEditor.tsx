@@ -1,0 +1,72 @@
+import { Button, Textarea } from '@mantine/core';
+import { useDidUpdate } from '@mantine/hooks';
+import React, { useRef, useState } from 'react';
+import { getMessageText } from '../utils/message';
+import { isSubmitKey } from '../utils/keys';
+import { useMessageContext } from './Message.context';
+
+/** Whether the text is edited in place, and the "More actions" button that gets focus back after */
+export function useEditing() {
+  const [editing, setEditing] = useState(false);
+  const moreRef = useRef<HTMLButtonElement>(null);
+
+  useDidUpdate(() => {
+    if (!editing) {
+      moreRef.current!.focus();
+    }
+  }, [editing]);
+
+  return { editing, setEditing, moreRef };
+}
+
+/** The text of the message in a text box, in place of its parts: Enter saves, Escape cancels */
+export function MessageEditor() {
+  const { getStyles, unstyled, labels, message, onEdit, setEditing } = useMessageContext();
+  const original = getMessageText(message);
+  const [text, setText] = useState(original);
+  const trimmed = text.trim();
+
+  const close = () => setEditing(false);
+
+  const save = () => {
+    if (trimmed && trimmed !== original) {
+      onEdit!(message, trimmed);
+    }
+
+    close();
+  };
+
+  return (
+    <div {...getStyles('editor')}>
+      <Textarea
+        autosize
+        minRows={1}
+        autoFocus
+        unstyled={unstyled}
+        aria-label={labels.editInput}
+        value={text}
+        onChange={(event) => setText(event.currentTarget.value)}
+        onFocus={({ currentTarget }) => currentTarget.setSelectionRange(text.length, text.length)}
+        onKeyDown={(event) => {
+          if (isSubmitKey(event)) {
+            event.preventDefault();
+            save();
+          }
+
+          if (event.key === 'Escape') {
+            close();
+          }
+        }}
+        {...getStyles('editorInput')}
+      />
+      <div {...getStyles('editorButtons')}>
+        <Button size="compact-xs" variant="default" unstyled={unstyled} onClick={close}>
+          {labels.cancel}
+        </Button>
+        <Button size="compact-xs" unstyled={unstyled} disabled={!trimmed} onClick={save}>
+          {labels.save}
+        </Button>
+      </div>
+    </div>
+  );
+}

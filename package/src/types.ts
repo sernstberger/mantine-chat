@@ -98,6 +98,12 @@ export interface ChatMessage {
   status?: ChatMessageStatus;
   parts: ChatMessagePart[];
 
+  /** The text was changed after it was sent: "Edited" shows next to the time */
+  edited?: boolean;
+
+  /** The message was deleted: "Message deleted" shows in place of its parts, quote and reactions */
+  deleted?: boolean;
+
   /** The message this one answers, shown as a quote above the body */
   replyTo?: ChatReply;
 

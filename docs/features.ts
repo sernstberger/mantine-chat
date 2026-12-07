@@ -95,8 +95,16 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'small'
       ),
       feature(
-        'Pinned rows and sections',
-        'Headings such as Pinned, Channels and Direct messages, with rows sorted into them.',
+        'Pinned conversations',
+        'Rows you pin stay at the top of the list.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Sections',
+        'Headings such as Channels and Direct messages, with rows sorted into them.',
         'none',
         'no',
         'yes',
@@ -163,6 +171,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
   {
     title: 'Messages and content',
     features: [
+      feature(
+        'Copy link to a message',
+        'An action that copies a link that opens the message.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
       feature(
         'Bubble and row',
         'A message is a bubble, with your own on the right, or a full-width row.',
@@ -246,7 +262,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Edited label',
         'The word "edited" after a message that was changed.',
-        'none',
+        'built',
         'yes',
         'yes',
         'small'
@@ -317,8 +333,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Message actions',
-        'Buttons that show on hover or focus, with a menu for the rest.',
-        'none',
+        'Reply, React and Copy buttons that show on hover or focus, with a menu for Edit and Delete.',
+        'built',
         'partly',
         'yes',
         'medium'
@@ -326,7 +342,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Copy message',
         'An action that copies the text of a message.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
@@ -334,7 +350,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Edit message',
         'An action that lets the author change a message they sent.',
-        'none',
+        'built',
         'no',
         'yes',
         'medium'
@@ -342,15 +358,31 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Delete message',
         'An action that removes a message and leaves "Message deleted" in its place.',
-        'none',
+        'built',
         'no',
         'no',
         'small'
       ),
       feature(
-        'Forward, pin and save',
-        'Actions that send a message elsewhere, pin it to the conversation or save it for later.',
-        'none',
+        'Forward',
+        'Send a message on to another conversation.',
+        'built',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Pin to the conversation',
+        'Keep a message at the top of the conversation.',
+        'built',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Save for later',
+        'Keep a message in a list of your own.',
+        'built',
         'no',
         'no',
         'medium'
@@ -542,8 +574,16 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'small'
       ),
       feature(
-        'Paste and drop files',
-        'Paste a picture into the text box or drop files on the window to attach them.',
+        'Paste files',
+        'Paste a picture or file into the text box to attach it.',
+        'built',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Drop files',
+        'Drop files anywhere on the window to attach them.',
         'built',
         'no',
         'no',
@@ -622,18 +662,34 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'large'
       ),
       feature(
-        'Voice input',
-        'Record a voice message, or dictate text into the box.',
+        'Voice messages',
+        'Hold a button to record a message and send it as audio.',
         'none',
         'no',
         'no',
-        'large'
+        'medium'
+      ),
+      feature(
+        'Dictation',
+        'Speak into the text box and the words appear as text.',
+        'none',
+        'no',
+        'no',
+        'small'
       ),
     ],
   },
   {
     title: 'Status and presence',
     features: [
+      feature(
+        'Sending state',
+        'A message waiting for the server shows dimmed until it is confirmed.',
+        'none',
+        'yes',
+        'partly',
+        'small'
+      ),
       feature(
         'Message status',
         'Sending, Delivered, Read, Not delivered or Stopped, in words after the time.',
@@ -695,6 +751,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
   {
     title: 'Scrolling and history',
     features: [
+      feature(
+        'Keep the scroll position',
+        'Opening a conversation again lands where you left it.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
       feature(
         'Stay at the newest message',
         'The list follows new messages, also while an answer is written.',
@@ -981,8 +1045,15 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'no'
       ),
       feature(
-        'Unread and muted in words',
-        'Screen readers hear "3 unread" and "Muted" after the row.',
+        'Unread in words',
+        'Screen readers hear "3 unread" after the row.',
+        'built',
+        'partly',
+        'yes'
+      ),
+      feature(
+        'Muted in words',
+        'Screen readers hear "Muted" after the row.',
         'built',
         'partly',
         'yes'
@@ -1045,12 +1116,13 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'yes'
       ),
       feature(
-        'Color and radius',
-        'Props for the color and the corner radius, with text that keeps its contrast.',
+        'Color',
+        'A prop for the color, with text that keeps its contrast.',
         'built',
         'partly',
         'yes'
       ),
+      feature('Radius', 'A prop for the corner radius.', 'built', 'partly', 'yes'),
       feature(
         'Labels',
         'Every word people see or hear comes from a labels prop, for translation.',
@@ -1058,9 +1130,10 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'yes',
         'yes'
       ),
+      feature('Locale', 'Dates, times and file sizes follow a locale.', 'built', 'partly', 'yes'),
       feature(
-        'Locale and time zone',
-        'Dates, times and file sizes follow a locale. Days start in the time zone you set.',
+        'Time zone',
+        'Days start and times show in the time zone you set.',
         'built',
         'partly',
         'yes'
@@ -1115,4 +1188,8 @@ export const USES_MANTINE: Record<string, string> = {
   'Code blocks': 'CodeHighlight from @mantine/code-highlight',
   Markdown: 'Typography',
   'Attach files': 'Dropzone from @mantine/dropzone',
+  'Swipe to reply': 'useDrag from @mantine/hooks',
+  'Voice messages': "the browser's MediaRecorder (no Mantine hook); plays with the audio player",
+  Dictation:
+    "the browser's SpeechRecognition (no Mantine hook); phone keyboards already have a mic",
 };

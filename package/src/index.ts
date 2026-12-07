@@ -38,6 +38,8 @@ export type {
   MessageReactionsFactory,
   MessageQuoteProps,
   MessageQuoteFactory,
+  MessageActionsProps,
+  MessageActionsFactory,
 } from './Message/Message';
 
 export { Composer } from './Composer/Composer';
