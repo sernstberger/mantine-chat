@@ -142,22 +142,6 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'no',
         'small'
       ),
-      feature(
-        'App layout',
-        'The list, the messages and a side panel in one frame. On a small screen it shows one pane at a time.',
-        'none',
-        'yes',
-        'yes',
-        'medium'
-      ),
-      feature(
-        'Chat widget',
-        'A floating button that opens a small chat window, as support chat does.',
-        'none',
-        'partly',
-        'no',
-        'medium'
-      ),
     ],
   },
   {
@@ -540,14 +524,6 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'partly',
         'no',
         'medium'
-      ),
-      feature(
-        'Modes',
-        'A switch above the box, for example Reply and Internal note. The choice goes out with the message.',
-        'none',
-        'no',
-        'yes',
-        'small'
       ),
       feature(
         'Suggestions',

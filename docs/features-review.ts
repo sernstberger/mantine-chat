@@ -9,17 +9,8 @@ export const SUGGESTED_REMOVALS: ReviewItem[] = [
     reason: 'The app keeps its own state, and there is no provider.',
   },
   {
-    name: 'App layout, Chat widget',
-    reason:
-      'Examples in the docs built on AppShell and Affix, not components, as Mantine does with its own chat layout.',
-  },
-  {
     name: 'Thread panel, Thread summary, Also send to the conversation',
     reason: 'Threads are out of scope.',
-  },
-  {
-    name: 'Modes',
-    reason: 'A help desk feature from the earlier work queue demos.',
   },
   {
     name: 'Forward, pin and save; Answer versions; Model picker; Search in a conversation',
