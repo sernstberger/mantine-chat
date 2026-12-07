@@ -1,6 +1,7 @@
 import { Box, createVarsResolver, factory, getRadius, useProps, useStyles } from '@mantine/core';
 import React from 'react';
 import { readableFilled } from '../utils/colors';
+import { isViewableFile } from '../utils/media';
 import { isEmojiOnlyMessage } from '../utils/message';
 import { classes } from './Message.classes';
 import { type MessageContextValue, MessageProvider } from './Message.context';
@@ -26,6 +27,7 @@ const defaultProps = {
   variant: 'bubble',
   withTime: true,
   locale: 'en',
+  isViewable: isViewableFile,
 } satisfies Partial<MessageProps>;
 
 const varsResolver = createVarsResolver<MessageFactory>(
@@ -101,6 +103,7 @@ export const Message = factory<MessageFactory>((_props) => {
     onDelete,
     withCopyButton,
     onMediaClick,
+    isViewable,
     currentUserId,
     onReact,
     quickReactions,

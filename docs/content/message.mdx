@@ -139,6 +139,34 @@ import { Audio } from "@gfazioli/mantine-audio";
 />
 ```
 
+## PDFs
+
+Any other file is a link that opens in a new tab. With `onMediaClick`, a file your app can show
+becomes a button instead, named "Open file", the file name and its size (`labels.openFile`),
+with a download link next to it (`labels.downloadFile`), so the download never depends on the viewer.
+`isViewable(part)` says which files those are: by default images, videos and PDF files
+(`mediaType: 'application/pdf'`). A file it turns down stays a link, an image too.
+
+```tsx
+<Message
+  message={message}
+  onMediaClick={openViewer}
+  isViewable={(part) => part.mediaType === "application/pdf" || part.name.endsWith(".md")}
+/>
+```
+
+`Message` renders no PDF. In the example a PDF file is a
+[custom slide](https://mantine.dev/x/lightbox/#custom-slides) of Lightbox, next to the images of
+the conversation, drawn with [react-pdf](https://github.com/wojtekmaj/react-pdf) (pdf.js): the
+pages scroll one under the other at the width of the slide, with zoom and a download link.
+react-pdf is not a dependency of `mantine-chat`; your app installs the viewer it wants.
+
+```bash
+yarn add react-pdf
+```
+
+<Demo data={demos.messagePdf} />
+
 ## Emoji-only messages
 
 A message whose only part is text of one to three emoji shows them large and without a bubble,

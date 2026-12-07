@@ -15,5 +15,6 @@ export {
   messageImages,
   messageMedia,
 } from './Message.demo';
+export { messagePdf } from './Message.demo.pdf';
 export { composer, composerAttachments, composerReply } from './Composer.demo';
 export * from './MessageAssistant.demo';

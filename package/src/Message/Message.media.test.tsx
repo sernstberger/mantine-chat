@@ -23,6 +23,13 @@ const video: ChatFilePart = {
   url: '/clip.mp4',
   mediaType: 'video/mp4',
 };
+const pdf: ChatFilePart = {
+  type: 'file',
+  name: 'plan.pdf',
+  url: '/plan.pdf',
+  mediaType: 'application/pdf',
+  size: 2048,
+};
 const withParts = (...parts: ChatMessage['parts']): ChatMessage => ({
   id: '1',
   role: 'assistant',
@@ -87,6 +94,75 @@ describe('Message media', () => {
     render(<Message {...props} message={withParts(file)} onMediaClick={() => {}} />);
     expect(screen.getByRole('link', { name: 'plan.pdf' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('keeps a PDF file a link without onMediaClick', () => {
+    render(<Message {...props} message={withParts(pdf)} />);
+    expect(screen.getByRole('link', { name: 'plan.pdf 2 kB' })).toHaveAttribute(
+      'href',
+      '/plan.pdf'
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('shows a PDF file as a button that calls onMediaClick and keeps focus, with a download link', async () => {
+    const onMediaClick = jest.fn();
+    const message = withParts(pdf);
+    const { container } = render(
+      <Message {...props} message={message} onMediaClick={onMediaClick} />
+    );
+    const button = screen.getByRole('button', { name: 'Open file plan.pdf 2 kB' });
+    expect(button).toHaveClass('mantine-Message-file');
+    expect(button.parentElement).toHaveClass('mantine-Message-fileWrapper');
+
+    fireEvent.click(button);
+    expect(onMediaClick).toHaveBeenCalledTimes(1);
+    expect(onMediaClick).toHaveBeenCalledWith(pdf, message);
+    expect(button).toHaveFocus();
+
+    const download = screen.getByRole('link', { name: 'Download plan.pdf' });
+    expect(download).toHaveClass('mantine-Message-fileDownload');
+    expect(download).toHaveAttribute('href', '/plan.pdf');
+    expect(download).toHaveAttribute('download', 'plan.pdf');
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it('takes the labels of the file button and its download link from labels', () => {
+    render(
+      <Message
+        {...props}
+        message={withParts(pdf)}
+        onMediaClick={() => {}}
+        labels={{
+          openFile: (name) => `${name} öffnen`,
+          downloadFile: (name) => `${name} herunterladen`,
+        }}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'plan.pdf öffnen 2 kB' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'plan.pdf herunterladen' })).toBeInTheDocument();
+  });
+
+  it('lets isViewable decide which files onMediaClick shows', () => {
+    const sheet = { ...pdf, name: 'costs.csv', url: '/costs.csv', mediaType: 'text/csv' };
+    const onMediaClick = jest.fn();
+    const message = withParts(image, video, pdf, sheet);
+    render(
+      <Message
+        {...props}
+        message={message}
+        onMediaClick={onMediaClick}
+        isViewable={(part) => part.mediaType === 'text/csv'}
+      />
+    );
+    expect(screen.getByRole('link', { name: 'chart.png' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'plan.pdf 2 kB' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open file costs.csv 2 kB' }));
+    expect(onMediaClick).toHaveBeenCalledWith(sheet, message);
   });
 
   it('plays an audio file inline with the native player, labeled with its name', () => {
