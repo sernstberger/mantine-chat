@@ -110,3 +110,43 @@ export function Streaming() {
     </div>
   );
 }
+
+export function DefaultMessages() {
+  return (
+    <div style={{ padding: 40, maxWidth: 560 }}>
+      <MessageList h={400} messages={page(61, 80)} timeZone="UTC" />
+    </div>
+  );
+}
+
+export function TopSection() {
+  return (
+    <div style={{ padding: 40, maxWidth: 560 }}>
+      <MessageList
+        h={400}
+        messages={page(71, 80)}
+        timeZone="UTC"
+        topSection={<p style={{ margin: 0 }}>This is the start of the conversation.</p>}
+      />
+    </div>
+  );
+}
+
+export function EmptySection() {
+  return (
+    <div style={{ padding: 40, maxWidth: 560 }}>
+      <MessageList
+        h={400}
+        messages={[]}
+        emptySection={
+          <>
+            <b>How can I help?</b>
+            <Button variant="default" size="xs">
+              Plan a launch
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}

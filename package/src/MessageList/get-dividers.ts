@@ -33,3 +33,18 @@ export function getDividers(
     return divider;
   });
 }
+
+/** The current user wrote the message: by `currentUserId`, or by `role: 'user'` without it */
+export const isOwnMessage = (message: ChatMessage, currentUserId?: string) =>
+  currentUserId === undefined ? message.role === 'user' : message.author?.id === currentUserId;
+
+/** The message goes on where the one before stopped: the same author and role, and no divider between */
+export const isContinued = (
+  message: ChatMessage,
+  previous: ChatMessage | undefined,
+  afterDivider: boolean
+) =>
+  !afterDivider &&
+  previous !== undefined &&
+  previous.role === message.role &&
+  previous.author?.id === message.author?.id;

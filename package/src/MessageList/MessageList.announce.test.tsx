@@ -75,6 +75,21 @@ describe('MessageList announcements', () => {
     expect(said().textContent).toBe('');
   });
 
+  it('says only the messages that shouldAnnounce lets through', () => {
+    const shouldAnnounce = (message: ChatMessage) => !message.id.startsWith('c');
+    const { rerender } = setup({ shouldAnnounce });
+    rerender(list([...start, note('c')], { shouldAnnounce }));
+    expect(said().textContent).toBe('');
+
+    rerender(list([...start, note('c'), note('d')], { shouldAnnounce }));
+    expect(said()).toHaveTextContent('Maya Chen: note d');
+
+    rerender(
+      list([...start, note('c'), note('d'), note('c2'), note('e'), note('f')], { shouldAnnounce })
+    );
+    expect(said()).toHaveTextContent('2 new messages');
+  });
+
   it('takes the words from labels', () => {
     const labels = { newMessage: (author?: string, text?: string) => `${text} von ${author}` };
     const { rerender } = setup({ labels });
