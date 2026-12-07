@@ -124,6 +124,8 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
       '--message-radius': 'Corner radius of bubbles, from `radius`',
       '--message-own-bg': 'Background of own bubbles, from `color`',
       '--message-own-color': 'Text color of own bubbles, from `color` and `autoContrast`',
+      '--message-actions-space':
+        'Room kept free beside a bubble for the action bar on hover devices; set it with `vars` when the bar has more or fewer buttons',
     },
   },
   modifiers: [

@@ -23,6 +23,7 @@ module.exports = {
     '!package/src/apps/**',
     '!package/src/**/*.d.ts',
     '!package/src/types.ts',
+    '!package/src/**/*.types.ts',
   ],
   setupFilesAfterEnv: ['./jsdom.mocks.cjs', './jest-console.cjs'],
   moduleNameMapper: {
