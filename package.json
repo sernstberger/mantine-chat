@@ -43,6 +43,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@axe-core/playwright": "^4.14.1",
     "@mantine-tests/core": "^2.0.0",
     "@mantine/code-highlight": "9.9.0",
     "@mantine/core": "9.9.0",

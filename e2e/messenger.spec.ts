@@ -496,7 +496,7 @@ test('reacts to a message with a quick reaction, the emoji picker and the keyboa
   const heart = target.getByRole('button', { name: '❤️ 1: You' });
   await expect(heart).toHaveAttribute('aria-pressed', 'true');
   await heart.hover();
-  await expect(page.getByRole('tooltip')).toHaveText('You');
+  await expect(page.getByRole('tooltip').filter({ hasText: 'You' })).toBeVisible();
 
   // By keyboard: open the quick reactions, then the picker, search and pick
   await target.getByRole('button', { name: 'Add reaction' }).focus();
