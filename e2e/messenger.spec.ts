@@ -8,7 +8,7 @@ test('opens a conversation, sends a message and stays at the newest one', async 
   const composer = page.getByRole('textbox', { name: 'Message' });
   await expect(composer).toBeFocused();
 
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   await composer.fill('On my way');
   await composer.press('Enter');
   await expect(composer).toHaveValue('');
@@ -38,7 +38,7 @@ test('a group shows each sender above their run of messages, and the sender in i
   await row.click();
   await expect(row).not.toHaveAccessibleName(/unread/);
 
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   // Lena wrote five messages in four runs; the "New messages" line splits the last run in two
   const names = log.locator('.mantine-Message-author');
   await expect(names.filter({ hasText: 'Lena Vogel' })).toHaveCount(5);
@@ -53,7 +53,7 @@ test('a group shows each sender above their run of messages, and the sender in i
 test('opens a long conversation at its newest message', async ({ page }) => {
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: /Sam Rivera/ }).click();
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   await expect(log.locator('[data-message-id]')).toHaveCount(100);
   await expect(log.getByText('Anytime. See you in Golden!')).toBeInViewport({ ratio: 1 });
   await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
@@ -110,7 +110,7 @@ test('shows "Jump to latest" only after the reader scrolls up, not when the wind
   await openStory(page, 'apps-messenger--messenger');
   // On a narrow window the thread is its own screen: open it
   await page.getByRole('button', { name: /Maya Chen/ }).click();
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const jump = page.getByRole('button', { name: 'Jump to latest' });
   // The button renders in the same commit as the state that the resize would change
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
@@ -166,7 +166,7 @@ test('writes a new message to two people, which becomes a group conversation whe
   await composer.fill('Tacos?');
   await composer.press('Enter');
   await expect(page.getByRole('heading', { name: 'Lena, Jonas' })).toBeVisible();
-  await expect(page.getByRole('log').getByText('Tacos?')).toBeVisible();
+  await expect(page.getByRole('feed').getByText('Tacos?')).toBeVisible();
   await expect(rows(page)).toHaveCount(6);
   await expect(rows(page).first()).toHaveAccessibleName(/Lena, Jonas/);
   await expect(rows(page).first()).toContainText('You: Tacos?');
@@ -180,7 +180,7 @@ test('people who already have a conversation show its history, and the message g
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: 'New message' }).click();
   await addPerson(page, 'Omar Haddad');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   await expect(log.getByText('Thanks for the review!')).toBeVisible();
 
   // Removing the person with Backspace empties the thread again
@@ -207,7 +207,7 @@ test('the people of a group find the group', async ({ page }) => {
   for (const name of ['Omar Haddad', 'Priya Nair', 'Lena Vogel', 'Jonas Berg']) {
     await addPerson(page, name);
   }
-  await expect(page.getByRole('log').getByText('New mockups are in the folder')).toBeVisible();
+  await expect(page.getByRole('feed').getByText('New mockups are in the folder')).toBeVisible();
 });
 
 test('Escape closes the list of people first, then drops the new message; so do Cancel and another conversation', async ({
@@ -252,7 +252,7 @@ test('on a phone a new message fills the screen, with Cancel', async ({ page }) 
   await composer.fill('Hi Lena');
   await composer.press('Enter');
   await expect(page.getByRole('heading', { name: 'Lena Vogel' })).toBeVisible();
-  await expect(page.getByRole('log').getByText('Hi Lena')).toBeInViewport();
+  await expect(page.getByRole('feed').getByText('Hi Lena')).toBeInViewport();
 });
 
 // A 1x1 PNG
@@ -291,7 +291,7 @@ test('attaches picked files as chips, removes one and sends the rest without tex
   await page.keyboard.press('Enter');
   await expect(chips).toHaveCount(0);
 
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   await expect(log.getByRole('link', { name: 'notes.txt 9 bytes' })).toHaveAttribute(
     'href',
     /^blob:/
@@ -359,7 +359,7 @@ test('shows a time line before each burst of messages instead of a time under ev
   page,
 }) => {
   await openStory(page, 'apps-messenger--messenger');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const dividers = log.locator('.mantine-MessageList-divider');
   await expect(dividers).toHaveText(['Nov 12 4:20 PM', 'Nov 13 9:40 AM']);
 
@@ -391,7 +391,7 @@ test('a web address in a message is a link that opens in a new tab and wraps on 
   await page.setViewportSize({ width: 360, height: 700 });
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: /Maya Chen/ }).click();
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const link = page.getByRole('link', { name: /^https:\/\/example\.com\/launch\/checklist/ });
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -406,7 +406,8 @@ test('a web address in a message is a link that opens in a new tab and wraps on 
 test('a line marks the first unread message of a conversation', async ({ page }) => {
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: /Design team/ }).click();
-  const line = page.getByRole('separator', { name: 'New messages' });
+  const line = page.locator('.mantine-MessageList-unread');
+  await expect(line).toHaveText('New messages');
   await expect(line).toBeVisible();
   // Three unread: the line sits above the third message from the end
   await expect(line.locator('xpath=following-sibling::*[@data-message-id]')).toHaveCount(3);
@@ -453,7 +454,7 @@ test('shows who is typing before their reply arrives, and counts a reply to a cl
   page,
 }) => {
   await openStory(page, 'apps-messenger--messenger', { reducedMotion: true });
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const composer = page.getByRole('textbox', { name: 'Message' });
   await composer.fill('Are we still on for 10?');
   await composer.press('Enter');
@@ -472,7 +473,7 @@ test('shows who is typing before their reply arrives, and counts a reply to a cl
   await page.getByRole('button', { name: /Priya Nair/ }).click();
   await expect(maya).toHaveAccessibleName(/1 unread/);
   await maya.click();
-  await expect(page.getByRole('separator', { name: 'New messages' })).toBeVisible();
+  await expect(page.locator('.mantine-MessageList-unread')).toBeVisible();
 });
 
 test('reacts to a message with a quick reaction, the emoji picker and the keyboard', async ({
@@ -513,7 +514,7 @@ test('reacts to a message with a quick reaction, the emoji picker and the keyboa
 test('a message of only a few emoji shows them large, without a bubble', async ({ page }) => {
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: /Design team/ }).click();
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const body = (text: string) =>
     log.locator('[data-message-id]', { hasText: text }).locator('.mantine-Message-body');
   const fontSize = (text: string) =>
@@ -536,7 +537,7 @@ test('the quote of a reply scrolls to the original message, which flashes and ta
   await page.setViewportSize({ width: 1280, height: 420 });
   await openStory(page, 'apps-messenger--messenger', { reducedMotion: true });
   await page.getByRole('button', { name: /Design team/ }).click();
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   // The reply quotes the same words, so take the first of the two
   const original = log
     .locator('[data-message-id]', { hasText: 'Quick poll: does the new header' })
@@ -555,7 +556,7 @@ test('the quote of a reply scrolls to the original message, which flashes and ta
 
 test('replies to a message from its action bar, with the keyboard', async ({ page }) => {
   await openStory(page, 'apps-messenger--messenger');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const target = log.locator('[data-message-id]', { hasText: 'Perfect, see you at 10' });
   const composer = page.getByRole('textbox', { name: 'Message' });
 
@@ -588,7 +589,7 @@ test('copies, edits and deletes an own message; others have no menu', async ({
   browserName,
 }) => {
   await openStory(page, 'apps-messenger--messenger');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const own = log.locator('[data-message-id]', { hasText: 'Looks great. Want to walk through' });
   const theirs = log.locator('[data-message-id]', { hasText: 'Perfect, see you at 10' });
   await expect(theirs.getByRole('button', { name: 'More actions' })).toHaveCount(0);
@@ -614,8 +615,9 @@ test('copies, edits and deletes an own message; others have no menu', async ({
   await page.keyboard.press('Enter');
   const edited = log.locator('[data-message-id]', { hasText: 'Walk through it at 11?' });
   await expect(edited.getByText('Edited')).toBeVisible();
-  await expect(edited.getByRole('button', { name: 'More actions' })).toBeFocused();
+  await expect(edited).toBeFocused();
 
+  await edited.getByRole('button', { name: 'More actions' }).focus();
   await page.keyboard.press('Enter');
   await page.getByRole('menuitem', { name: 'Edit' }).click();
   await editor.fill('Never mind');
@@ -627,6 +629,7 @@ test('copies, edits and deletes an own message; others have no menu', async ({
   await edited.getByRole('button', { name: 'More actions' }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
   await expect(log.getByText('Message deleted')).toBeVisible();
+  await expect(log.locator('[data-message-id]', { hasText: 'Message deleted' })).toBeFocused();
   await expect(log.getByText('Walk through it at 11?')).toBeHidden();
   await expect(log.getByText('Edited')).toBeHidden();
 });
@@ -653,7 +656,7 @@ test('opens a thread beside the conversation, replies in it and also sends to th
 }) => {
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: /Design team/ }).click();
-  const log = page.getByRole('log', { name: 'Messages' });
+  const log = page.getByRole('feed', { name: 'Messages' });
   const panel = page.getByRole('complementary', { name: 'Thread' });
   const summary = log.getByRole('button', { name: /^3 replies Last reply/ });
   await expect(panel).toBeHidden();
@@ -663,7 +666,7 @@ test('opens a thread beside the conversation, replies in it and also sends to th
   await expect(panel).toBeVisible();
   await expect(panel.getByText('Quick poll: does the new header')).toBeVisible();
   await expect(panel.getByText('3 replies')).toBeVisible();
-  const replies = panel.getByRole('log', { name: 'Replies' });
+  const replies = panel.getByRole('feed', { name: 'Replies' });
   await expect(replies.getByText('Trying that now.')).toBeVisible();
   const box = panel.getByRole('textbox', { name: 'Reply in thread' });
   await expect(box).toBeFocused();
@@ -704,7 +707,7 @@ test('on a phone the thread covers the screen', async ({ page }) => {
   const box = await panel.boundingBox();
   expect(Math.round(box!.width)).toBe(390);
   await panel.getByRole('button', { name: 'Close thread' }).click();
-  await expect(page.getByRole('log', { name: 'Messages' })).toBeVisible();
+  await expect(page.getByRole('feed', { name: 'Messages' })).toBeVisible();
 });
 
 test('marks a conversation as unread and as read from the menu of its row', async ({ page }) => {

@@ -6,13 +6,12 @@ import { PlusIcon, ReactIcon } from './Message.icons';
 
 /** The button that opens the quick reactions, with the emoji picker behind "More emoji" */
 export function MessageReactButton() {
-  const { getStyles, unstyled, labels, message, onReact, quickReactions, emojiData } =
-    useMessageContext();
+  const { getStyles, unstyled, labels, react, quickReactions, emojiData } = useMessageContext();
   const [opened, setOpened] = useState(false);
 
   const pick = (emoji: string) => {
     setOpened(false);
-    onReact!(message, emoji);
+    react(emoji);
   };
 
   return (

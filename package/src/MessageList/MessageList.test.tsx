@@ -66,17 +66,17 @@ describe('MessageList', () => {
       />,
       { wrapper: MantineProvider }
     );
-    expect(screen.getByRole('log')).toBeInTheDocument();
+    expect(screen.getByRole('feed')).toBeInTheDocument();
   });
 
-  it('renders every message in a log, wrapped with its id, and passes its neighbors', () => {
+  it('renders every message in a feed, wrapped with its id, and passes its neighbors', () => {
     const renderMessage = jest.fn((message: Note) => message.text);
     renderList({ renderMessage });
     expect(screen.getByText('note c').closest('[data-message-id]')).toHaveAttribute(
       'data-message-id',
       'c'
     );
-    expect(screen.getByRole('log')).toHaveTextContent('note bnote c');
+    expect(screen.getByRole('feed')).toHaveTextContent('note bnote c');
     expect(renderMessage).toHaveBeenCalledWith(messages[1], {
       index: 1,
       previous: messages[0],
@@ -92,9 +92,10 @@ describe('MessageList', () => {
   it('shows a "New messages" line above the first unread message, after its date divider', () => {
     const renderMessage = jest.fn(renderText);
     const { container, rerender } = renderList({ unreadFrom: 'c', renderMessage });
-    const line = screen.getByRole('separator', { name: 'New messages' });
+    const line = screen.getByText('New messages').parentElement!;
     expect(line).toHaveClass('mantine-MessageList-unread');
     expect(line.nextElementSibling).toHaveAttribute('data-message-id', 'c');
+    expect(line.nextElementSibling!.getAttribute('aria-labelledby')).toContain(line.id);
     expect(renderMessage).toHaveBeenCalledWith(
       messages[2],
       expect.objectContaining({ afterDivider: true })
@@ -108,7 +109,7 @@ describe('MessageList', () => {
         labels={{ unreadLine: 'Unread' }}
       />
     );
-    const unread = screen.getByRole('separator', { name: 'Unread' });
+    const unread = screen.getByText('Unread').parentElement!;
     expect(unread.previousElementSibling).toHaveClass('mantine-MessageList-divider');
     expect(unread.nextElementSibling).toHaveAttribute('data-message-id', 'b');
 
@@ -121,7 +122,8 @@ describe('MessageList', () => {
   it('says who is typing under the newest message, in a status that is announced when it changes', () => {
     const people = ['Maya Chen', 'Omar Haddad', 'Priya Nair'].map((name) => ({ id: name, name }));
     const { container, rerender } = renderList();
-    const status = screen.getByRole('status');
+    const status = container.querySelector<HTMLElement>('.mantine-MessageList-typing')!;
+    expect(status).toHaveAttribute('role', 'status');
     const list = (typing: typeof people, props: Partial<MessageListProps<Note>> = {}) =>
       rerender(
         <MessageList<Note>
@@ -133,7 +135,7 @@ describe('MessageList', () => {
       );
     expect(status).toBeEmptyDOMElement();
     expect(status).toHaveClass('mantine-MessageList-typing');
-    expect(screen.getByRole('log')).not.toContainElement(status);
+    expect(screen.getByRole('feed')).not.toContainElement(status);
 
     list(people.slice(0, 1));
     expect(status).toHaveTextContent('Maya is typing…');
@@ -258,7 +260,7 @@ describe('MessageList', () => {
     ];
     const { container } = renderList({ messages: broken, timeZone: 'UTC', withTimeDividers: true });
     expect(container.querySelectorAll('.mantine-MessageList-divider')).toHaveLength(1);
-    expect(screen.getByRole('log')).toHaveTextContent(/^note aNov 15, 2025 9:00 AMnote b/);
+    expect(screen.getByRole('feed')).toHaveTextContent(/^note aNov 15, 2025 9:00 AMnote b/);
   });
 
   it('shows messages whose createdAt is not a date, in the day of the message above', () => {
@@ -270,7 +272,7 @@ describe('MessageList', () => {
     ];
     const renderMessage = jest.fn(renderText);
     const { container } = renderList({ messages: broken, renderMessage, timeZone: 'UTC' });
-    expect(screen.getByRole('log')).toHaveTextContent('note aNovember 15, 2025note bnote bnote c');
+    expect(screen.getByRole('feed')).toHaveTextContent('note aNovember 15, 2025note bnote bnote c');
     expect(container.querySelectorAll('.mantine-MessageList-divider')).toHaveLength(1);
     expect(renderMessage).toHaveBeenCalledWith(
       broken[2],
@@ -278,33 +280,33 @@ describe('MessageList', () => {
     );
   });
 
-  it('names the log, from labels or aria-label', () => {
+  it('names the feed, from labels or aria-label', () => {
     const { rerender } = renderList();
-    expect(screen.getByRole('log', { name: 'Messages' })).toBeInTheDocument();
+    expect(screen.getByRole('feed', { name: 'Messages' })).toBeInTheDocument();
     rerender(
-      <MessageList<Note> messages={messages} renderMessage={renderText} labels={{ log: 'Chat' }} />
+      <MessageList<Note> messages={messages} renderMessage={renderText} labels={{ list: 'Chat' }} />
     );
-    expect(screen.getByRole('log', { name: 'Chat' })).toBeInTheDocument();
+    expect(screen.getByRole('feed', { name: 'Chat' })).toBeInTheDocument();
     rerender(
       <MessageList<Note> messages={messages} renderMessage={renderText} aria-label="Thread" />
     );
-    expect(screen.getByRole('log', { name: 'Thread' })).toBeInTheDocument();
+    expect(screen.getByRole('feed', { name: 'Thread' })).toBeInTheDocument();
   });
 
   it('shows a labeled loader and is aria-busy while older messages load', () => {
     const { rerender } = renderList({ loadingOlder: true });
     expect(screen.getByRole('progressbar', { name: 'Loading older messages' })).toBeInTheDocument();
-    expect(screen.getByRole('log')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('feed')).toHaveAttribute('aria-busy', 'true');
     rerender(<MessageList<Note> messages={messages} renderMessage={renderText} />);
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(screen.getByRole('log')).not.toHaveAttribute('aria-busy');
+    expect(screen.getByRole('feed')).not.toHaveAttribute('aria-busy');
   });
 
   it('is aria-busy in the commit that prepends older messages', () => {
     const busy: (string | null)[] = [];
     const Probe = ({ id }: { id: string }) => {
       React.useLayoutEffect(() => {
-        busy.push(screen.getByRole('log').getAttribute('aria-busy'));
+        busy.push(screen.getByRole('feed').getAttribute('aria-busy'));
       });
       return id;
     };
@@ -315,12 +317,13 @@ describe('MessageList', () => {
       <MessageList<Note> messages={[note('z', 13), ...messages]} renderMessage={renderMessage} />
     );
     expect(busy).toContain('true');
-    expect(screen.getByRole('log')).not.toHaveAttribute('aria-busy');
+    expect(screen.getByRole('feed')).not.toHaveAttribute('aria-busy');
   });
 
-  it('is aria-busy while the last message streams, so the answer is read once', () => {
+  it('is not a live region: a streaming answer is not read token by token', () => {
     renderList({ messages: [...messages, note('d', 15, { status: 'streaming' })] });
-    expect(screen.getByRole('log')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('feed')).not.toHaveAttribute('aria-busy');
+    expect(screen.getByRole('feed')).not.toHaveAttribute('aria-live');
   });
 
   it('renders a message again only when it or its neighbors changed, with a stable renderMessage', () => {

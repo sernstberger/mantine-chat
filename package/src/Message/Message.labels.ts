@@ -29,7 +29,7 @@ export interface MessageLabels {
   /** Shown next to the time of a message with `edited` */
   edited: string;
 
-  /** Shown in place of a message with `deleted` */
+  /** Shown in place of a message with `deleted`, and said by screen readers when the user deletes one */
   deleted: string;
 
   /** Accessible labels of the buttons in the action bar; `copy` and `copied` are also the copy button of a code block in markdown */
@@ -63,11 +63,18 @@ export interface MessageLabels {
   /** Accessible label of the button that opens the emoji picker, next to the quick reactions */
   moreEmoji: string;
 
-  /** The current user in the list of who reacted */
+  /** The current user: in the list of who reacted, and as the author of own messages for screen readers */
   you: string;
 
   /** Accessible label of one reaction; `people` is the list of who reacted, for example "Maya Chen and You" */
   reaction: (emoji: string, count: number, people: string) => string;
+
+  /** Said by screen readers when the current user adds a reaction, and when they take it back */
+  reactionAdded: (emoji: string) => string;
+  reactionRemoved: (emoji: string) => string;
+
+  /** Said by screen readers when an answer that was streaming is complete */
+  answerDone: string;
 
   /** Accessible label of an image, a button with `onMediaClick`; `name` is the name of the file */
   openImage: (name: string) => string;
@@ -113,6 +120,9 @@ export const defaultLabels: MessageLabels = {
   moreEmoji: 'More emoji',
   you: 'You',
   reaction: (emoji, count, people) => `${emoji} ${count}: ${people}`,
+  reactionAdded: (emoji) => `You reacted with ${emoji}`,
+  reactionRemoved: (emoji) => `You removed ${emoji}`,
+  answerDone: 'Answer finished',
   openImage: (name) => `Open image ${name}`,
   audio: (name) => `Audio: ${name}`,
   video: (name) => `Video: ${name}`,

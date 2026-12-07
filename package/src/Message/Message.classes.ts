@@ -12,6 +12,7 @@ export const classes = {
     'avatar',
     'author',
     'meta',
+    'state',
     'body',
     'deleted',
     'editor',

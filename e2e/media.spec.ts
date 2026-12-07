@@ -28,7 +28,7 @@ for (const theme of ['light', 'dark'] as const) {
     page,
   }) => {
     await openDesignTeam(page, theme);
-    const log = page.getByRole('log');
+    const log = page.getByRole('feed');
     await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
 
     const image = log.getByRole('button', { name: 'Open image home-dark-header.svg' });
@@ -100,7 +100,7 @@ for (const theme of ['light', 'dark'] as const) {
     page,
   }) => {
     await openDesignTeam(page, theme);
-    const video = page.getByRole('log').locator('video');
+    const video = page.getByRole('feed').locator('video');
     await expect(video).toHaveAccessibleName('Video: logo-in-both-themes.mp4');
     await expect(video).toHaveJSProperty('controls', true);
     await expect(video).toHaveAttribute('preload', 'metadata');
@@ -120,7 +120,7 @@ for (const theme of ['light', 'dark'] as const) {
 
 test('opening a playing video in the viewer pauses the one in the message', async ({ page }) => {
   await openDesignTeam(page);
-  const video = page.getByRole('log').locator('video');
+  const video = page.getByRole('feed').locator('video');
   await video.evaluate((element: HTMLVideoElement) => {
     element.muted = true;
     return element.play();
@@ -134,7 +134,7 @@ test('a voice message plays with the waveform player that renderPart puts in', a
   await openStory(page, 'apps-messenger--messenger', { theme: 'dark' });
   const voice = page.getByRole('group', { name: 'Voice message: voice-message.mp3' });
   await expect(voice).toBeVisible();
-  await expect(page.getByRole('log').locator('audio[controls]')).toHaveCount(0);
+  await expect(page.getByRole('feed').locator('audio[controls]')).toHaveCount(0);
   await voice.getByRole('button', { name: 'Play' }).click();
   await expect(voice.getByRole('button', { name: 'Pause' })).toBeVisible();
   await voice.getByRole('button', { name: 'Pause' }).click();

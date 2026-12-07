@@ -30,7 +30,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
     null,
     _props
   );
-  const { message, getStyles, unstyled, labels, onQuoteClick } = useMessageContext();
+  const { message, getStyles, unstyled, labels, onQuoteClick, ids } = useMessageContext();
   const { replyTo } = message;
 
   if (!replyTo || message.deleted) {
@@ -38,14 +38,17 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   }
 
   const [firstLine] = replyTo.text.trim().split('\n');
-  const button = onQuoteClick && {
-    component: UnstyledButton,
-    unstyled,
-    onClick: () => onQuoteClick(replyTo.id),
+  const root = {
+    id: ids.quote,
+    ...(onQuoteClick && {
+      component: UnstyledButton,
+      unstyled,
+      onClick: () => onQuoteClick(replyTo.id),
+    }),
   };
 
   return (
-    <Box {...button} {...getStyles('quote', { className, style, classNames, styles })} {...others}>
+    <Box {...root} {...getStyles('quote', { className, style, classNames, styles })} {...others}>
       <VisuallyHidden>{labels.inReplyTo}</VisuallyHidden>
       {replyTo.author && <span {...getStyles('quoteAuthor')}>{replyTo.author.name}</span>}
       <bdi {...getStyles('quoteText')}>{firstLine}</bdi>

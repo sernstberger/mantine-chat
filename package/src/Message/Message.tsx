@@ -16,6 +16,7 @@ import { MessageMeta } from './MessageMeta';
 import { MessageQuote } from './MessageQuote';
 import { MessageReactions } from './MessageReactions';
 import { MessageThread } from './MessageThread';
+import { useMessageFeedback } from './use-message-feedback';
 
 export type * from './Message.types';
 
@@ -128,8 +129,11 @@ export const Message = factory<MessageFactory>((_props) => {
     attributes,
     varsResolver,
   });
-  const editing = useEditing();
-  const context = { ...props, ...editing, own, getStyles, labels: { ...defaultLabels, ...labels } };
+  const allLabels = { ...defaultLabels, ...labels };
+  const feedback = useMessageFeedback({ ...props, own, labels: allLabels });
+  const { article, who, region, ...spoken } = feedback;
+  const editing = useEditing(feedback.focusItem);
+  const context = { ...props, ...editing, ...spoken, own, getStyles, labels: allLabels };
 
   return (
     <MessageProvider value={context}>
@@ -137,11 +141,14 @@ export const Message = factory<MessageFactory>((_props) => {
         ref={ref}
         variant={variant}
         mod={[getMessageMods(context), mod]}
+        {...article}
         {...getStyles('root')}
         {...others}
       >
+        {who}
         {children ?? <DefaultParts withAuthor={!continued && !(own && variant === 'bubble')} />}
         <MessageAnswerError />
+        {region}
       </Box>
     </MessageProvider>
   );

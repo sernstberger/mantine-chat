@@ -3,14 +3,14 @@ import { expect, openStory, scrollMetrics, scrollTo, test } from './support/stor
 
 test('opens at the newest message', async ({ page }) => {
   await openStory(page, 'messagelist--usage');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   await expect(log.getByText('Message 80 of 80')).toBeInViewport({ ratio: 1 });
   await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
 });
 
 test('keeps the view steady when older messages load above', async ({ page }) => {
   await openStory(page, 'messagelist--load-older');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const oldest = log.getByText('Message 41 of 80', { exact: true });
   await expect(log.getByText('Message 80 of 80')).toBeInViewport();
 
@@ -29,11 +29,9 @@ test('follows an answer as it streams, until the reader scrolls up, and jumps ba
   page,
 }) => {
   await openStory(page, 'messagelist--streaming');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const addText = page.getByRole('button', { name: 'Add text' });
   await page.getByRole('button', { name: 'Start answer' }).click();
-  await expect(log).toHaveAttribute('aria-busy', 'true');
-
   for (let index = 0; index < 4; index += 1) {
     await addText.click();
     await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
@@ -59,7 +57,7 @@ test('lets the reader move up a little while an answer streams, without pulling 
   page,
 }) => {
   await openStory(page, 'messagelist--streaming');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const addText = page.getByRole('button', { name: 'Add text' });
   await page.getByRole('button', { name: 'Start answer' }).click();
   await addText.click();
@@ -80,7 +78,7 @@ test('lets the reader move up a little while an answer streams, without pulling 
 
 test('jumps to the latest message when the button is pressed near its edge', async ({ page }) => {
   await openStory(page, 'messagelist--usage');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   await log.hover();
   await page.mouse.wheel(0, -400);
   const jump = page.getByRole('button', { name: 'Jump to latest' });
@@ -91,7 +89,7 @@ test('jumps to the latest message when the button is pressed near its edge', asy
 
 test('counts the messages that arrive while the reader is scrolled up', async ({ page }) => {
   await openStory(page, 'messagelist--streaming');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   await scrollTo(log, 0);
   const jump = page.locator('.mantine-MessageList-jump');
   await expect(jump).toHaveText('Jump to latest');

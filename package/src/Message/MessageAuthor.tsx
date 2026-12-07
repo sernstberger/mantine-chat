@@ -31,7 +31,11 @@ export const MessageAuthor = factory<MessageAuthorFactory>((_props) => {
   const ctx = useMessageContext();
 
   return (
-    <Box {...ctx.getStyles('author', { className, style, classNames, styles })} {...others}>
+    <Box
+      id={ctx.ids.author}
+      {...ctx.getStyles('author', { className, style, classNames, styles })}
+      {...others}
+    >
       {children ?? ctx.message.author?.name}
     </Box>
   );

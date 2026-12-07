@@ -65,7 +65,10 @@ function MoreMenu({ canEdit }: { canEdit: boolean }) {
           <Menu.Item
             color="red"
             leftSection={<TrashIcon />}
-            onClick={() => ctx.onDelete!(ctx.message)}
+            onClick={() => {
+              ctx.onDelete!(ctx.message);
+              ctx.announce(labels.deleted);
+            }}
           >
             {labels.delete}
           </Menu.Item>
@@ -123,7 +126,10 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
               {...button}
               aria-label={copied ? labels.copied : labels.copy}
               mod={{ copied }}
-              onClick={copy}
+              onClick={() => {
+                copy();
+                ctx.announce(labels.copied);
+              }}
             >
               {copied ? <CheckIcon /> : <CopyIcon />}
             </ActionIcon>

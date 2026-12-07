@@ -4,7 +4,7 @@ test('streams reasoning, a tool step and the answer as markdown, and stays at th
   page,
 }) => {
   await openStory(page, 'apps-assistant--assistant');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const composer = page.getByRole('textbox', { name: 'Ask the assistant' });
   await composer.fill('How do style props work?');
   await composer.press('Enter');
@@ -40,7 +40,7 @@ test('never shows half-written markdown as raw symbols while the answer streams'
       const prose = answer.cloneNode(true) as HTMLElement;
       prose.querySelectorAll('pre, code').forEach((node) => node.remove());
       seen.add(prose.textContent);
-    }).observe(document.querySelector('[role="log"]')!, {
+    }).observe(document.querySelector('[role="feed"]')!, {
       subtree: true,
       childList: true,
       characterData: true,
@@ -65,7 +65,7 @@ test('stops an answer', async ({ page }) => {
   await composer.press('Enter');
   await expect(page.getByText('Thinking')).toBeVisible();
   await page.getByRole('button', { name: 'Stop' }).click();
-  await expect(page.getByText('Stopped')).toBeVisible();
+  await expect(page.getByRole('feed').getByText('Stopped')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
   await expect(page.getByText('Thinking')).toBeHidden();
 });
@@ -74,7 +74,7 @@ test('retries a failed answer, then regenerates the last answer with a new one',
   page,
 }) => {
   await openStory(page, 'apps-assistant--assistant');
-  const log = page.getByRole('log');
+  const log = page.getByRole('feed');
   const failed = log.getByRole('alert');
   await expect(failed).toContainText('Something went wrong');
   await expect(log.getByRole('button', { name: 'Regenerate' })).toBeHidden();

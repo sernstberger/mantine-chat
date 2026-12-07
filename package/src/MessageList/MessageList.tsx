@@ -26,8 +26,8 @@ export type MessageListStylesNames =
   | 'jump';
 
 export interface MessageListLabels {
-  /** Accessible name of the log, unless `aria-label` is set */
-  log: string;
+  /** Accessible name of the feed of messages, unless `aria-label` is set */
+  list: string;
 
   /** Accessible label of the loader shown while older messages load */
   loadingOlder: string;
@@ -35,7 +35,10 @@ export interface MessageListLabels {
   /** Button shown while the reader is away from the newest message */
   jumpToLatest: string;
 
-  /** The same button once messages arrived since the reader left the newest one, for example "3 new messages" */
+  /** Said by screen readers when a message of someone else arrives; `author` is their name */
+  newMessage: (author: string | undefined, text: string) => string;
+
+  /** The same button once messages arrived since the reader left the newest one, for example "3 new messages"; also said when several messages arrive at once */
   newMessages: (count: number) => string;
 
   /** Line above the first unread message, see `unreadFrom` */
@@ -134,9 +137,10 @@ const defaultProps = {
 } satisfies Partial<MessageListProps>;
 
 const defaultLabels: MessageListLabels = {
-  log: 'Messages',
+  list: 'Messages',
   loadingOlder: 'Loading older messages',
   jumpToLatest: 'Jump to latest',
+  newMessage: (author, text) => (author ? `${author}: ${text}` : text),
   newMessages: (count) => `${count} new ${count === 1 ? 'message' : 'messages'}`,
   unreadLine: 'New messages',
   typing: (users) => {

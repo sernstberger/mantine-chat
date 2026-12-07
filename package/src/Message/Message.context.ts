@@ -14,6 +14,18 @@ export interface MessageContextValue extends Omit<MessageProps, 'labels'> {
   editing: boolean;
   setEditing: (editing: boolean) => void;
 
+  /** `id`s of the parts that name the message for screen readers */
+  ids: Record<
+    'who' | 'author' | 'time' | 'body' | 'state' | 'alert' | 'reactions' | 'quote' | 'thread',
+    string
+  >;
+
+  /** Says a text in the polite live region of the list, or of the message outside a list */
+  announce: (text: string) => void;
+
+  /** Calls `onReact` and says whether the reaction was added or removed */
+  react: (emoji: string) => void;
+
   /** The "More actions" button, which gets focus back when editing ends */
   moreRef: React.RefObject<HTMLButtonElement | null>;
 }

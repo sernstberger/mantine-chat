@@ -5,14 +5,17 @@ import { getMessageText } from '../utils/message';
 import { isSubmitKey } from '../utils/keys';
 import { useMessageContext } from './Message.context';
 
-/** Whether the text is edited in place, and the "More actions" button that gets focus back after */
-export function useEditing() {
+/**
+ * Whether the text is edited in place. When editing ends focus goes to the message in a
+ * `MessageList`, and to the "More actions" button that started it outside one
+ */
+export function useEditing(focusItem?: () => void) {
   const [editing, setEditing] = useState(false);
   const moreRef = useRef<HTMLButtonElement>(null);
 
   useDidUpdate(() => {
     if (!editing) {
-      moreRef.current!.focus();
+      (focusItem ?? (() => moreRef.current!.focus()))();
     }
   }, [editing]);
 

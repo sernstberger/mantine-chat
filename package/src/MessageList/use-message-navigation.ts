@@ -1,0 +1,142 @@
+import React, { useCallback, useEffect, useRef } from 'react';
+
+const ITEM = '[data-message-id]';
+const CONTROLS =
+  'a[href], button, input, select, textarea, summary, audio[controls], video[controls], [contenteditable], [tabindex]';
+
+const getItems = (viewport: HTMLElement) =>
+  Array.from(viewport.querySelectorAll<HTMLElement>(ITEM));
+
+/** Anything that can take focus inside a message, whatever the app renders there: buttons, links, players, text boxes */
+const getControls = (item: HTMLElement) =>
+  Array.from(item.querySelectorAll<HTMLElement>(CONTROLS)).filter(
+    (control) => !control.matches(':disabled')
+  );
+
+/** Focuses the first of `controls` that takes focus: a hidden one does not */
+function focusFirst(controls: HTMLElement[]) {
+  return controls.some((control) => {
+    control.focus();
+    return document.activeElement === control;
+  });
+}
+
+/** The message a page away from `from`, and at least the next one */
+function pageFrom(items: HTMLElement[], from: number, direction: 1 | -1, page: number) {
+  const start = items[from].offsetTop;
+  let index = from;
+
+  while (items[index + direction]) {
+    index += direction;
+
+    if (Math.abs(items[index].offsetTop - start) >= page) {
+      break;
+    }
+  }
+
+  return index;
+}
+
+const MOVES: Record<string, (items: HTMLElement[], from: number, page: number) => number> = {
+  ArrowUp: (_items, from) => from - 1,
+  ArrowDown: (_items, from) => from + 1,
+  Home: () => 0,
+  End: (items) => items.length - 1,
+  PageUp: (items, from, page) => pageFrom(items, from, -1, page),
+  PageDown: (items, from, page) => pageFrom(items, from, 1, page),
+};
+
+/** Keys on a message: arrows, Home, End and the page keys move to another one; Enter and F2 go to its first control */
+function onItemKey(event: React.KeyboardEvent, viewport: HTMLElement, item: HTMLElement) {
+  const move = MOVES[event.key];
+
+  if (move) {
+    const items = getItems(viewport);
+    event.preventDefault();
+    items[move(items, items.indexOf(item), viewport.clientHeight)]?.focus();
+  } else if (event.key === 'Enter' || event.key === 'F2') {
+    if (focusFirst(getControls(item))) {
+      event.preventDefault();
+    }
+  }
+}
+
+/** Keys on a control of a message: Tab and Shift+Tab go around its controls, Escape goes back to the message */
+function onControlKey(event: React.KeyboardEvent, item: HTMLElement, control: HTMLElement) {
+  if (event.key === 'Escape') {
+    item.focus();
+  } else if (event.key === 'Tab') {
+    const controls = getControls(item);
+    const from = controls.indexOf(control);
+    const order = [...controls.slice(from + 1), ...controls.slice(0, from)];
+    event.preventDefault();
+    focusFirst(event.shiftKey ? order.reverse() : order);
+  }
+}
+
+/**
+ * Keyboard model of a message list, with Toolbar's way of keeping one tab stop: the tab stop is
+ * the message that had focus last, the newest one at first, and the controls inside messages
+ * are out of the tab order. A control that goes away while it has focus gives focus to its message,
+ * or to the nearest one when the message is gone too
+ */
+export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement | null>) {
+  const active = useRef<{ id?: string; index: number; owns: boolean }>({ index: -1, owns: false });
+
+  const sync = useCallback(() => {
+    const items = getItems(viewportRef.current!);
+    const { id, index, owns } = active.current;
+    const stop =
+      items.find((item) => item.dataset.messageId === id) ??
+      items[Math.min(index, items.length - 1)] ??
+      items.at(-1);
+
+    items.forEach((item) => {
+      item.setAttribute('tabindex', item === stop ? '0' : '-1');
+      getControls(item).forEach((control) => control.setAttribute('tabindex', '-1'));
+    });
+
+    if (owns && document.activeElement === document.body) {
+      stop?.focus();
+    }
+  }, [viewportRef]);
+
+  useEffect(() => {
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(viewportRef.current!, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [sync, viewportRef]);
+
+  const onFocus = (event: React.FocusEvent<HTMLElement>) => {
+    const viewport = viewportRef.current!;
+    const item = viewport.contains(event.target) ? event.target.closest<HTMLElement>(ITEM) : null;
+    active.current.owns = true;
+
+    if (item) {
+      active.current.id = item.dataset.messageId;
+      active.current.index = getItems(viewport).indexOf(item);
+      sync();
+    }
+  };
+
+  const onBlur = () => {
+    active.current.owns = false;
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    const viewport = viewportRef.current!;
+    const target = event.target as HTMLElement;
+    const item = viewport.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+
+    if (item === target) {
+      onItemKey(event, viewport, item);
+    } else if (item) {
+      onControlKey(event, item, target);
+    }
+  };
+
+  const focusLast = () => getItems(viewportRef.current!).at(-1)?.focus({ preventScroll: true });
+
+  return { onFocus, onBlur, onKeyDown, focusLast };
+}

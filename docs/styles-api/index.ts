@@ -76,6 +76,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     avatar: '`Message.Avatar`',
     author: '`Message.Author`',
     body: '`Message.Body`: the bubble in the bubble variant',
+    state: 'Whether the message was edited and its status in words, inside `meta`',
     meta: '`Message.Meta`: time and status',
     retry:
       'Retry button after the status of a message that was not delivered, and in the alert of a failed answer',

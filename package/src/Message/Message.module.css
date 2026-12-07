@@ -205,6 +205,12 @@
   }
 }
 
+.state {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+
 /* Kept for screen readers when the time is not shown */
 .meta[data-hidden] {
   position: absolute;

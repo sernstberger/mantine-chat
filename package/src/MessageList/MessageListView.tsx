@@ -1,32 +1,20 @@
-import { Box, Button, Center, Divider, GetStylesApi, Loader, ScrollArea } from '@mantine/core';
+import { Box, Button, Center, GetStylesApi, Loader, ScrollArea } from '@mantine/core';
 import { assignRef, useCallbackRef } from '@mantine/hooks';
-import React, { memo, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
-import { formatDay, formatDayTime } from '../utils/format';
-import { getDividers } from './get-dividers';
-import type {
-  MessageListFactory,
-  MessageListItemContext,
-  MessageListLabels,
-  MessageListProps,
-} from './MessageList';
+import { getMessageText } from '../utils/message';
+import { useAnnouncer } from '../utils/use-announcer';
+import type { MessageListFactory, MessageListLabels, MessageListProps } from './MessageList';
+import { Items } from './MessageListItems';
 import { useMessageList, useScrollToMessage } from './use-message-list';
+import { useMessageNavigation } from './use-message-navigation';
 
-interface MessageListViewProps extends Omit<MessageListProps, 'labels'> {
+export interface MessageListViewProps extends Omit<MessageListProps, 'labels'> {
   getStyles: GetStylesApi<MessageListFactory>;
   labels: MessageListLabels;
   timeDividerGap: number;
   autoScroll: boolean;
 }
-
-interface ItemProps extends MessageListItemContext {
-  message: ChatMessage;
-  renderMessage: MessageListProps['renderMessage'];
-}
-
-const Item = memo(function Item({ message, renderMessage, ...context }: ItemProps) {
-  return renderMessage(message, context);
-});
 
 function ArrowDownIcon() {
   return (
@@ -42,55 +30,7 @@ function ArrowDownIcon() {
   );
 }
 
-function Items(props: MessageListViewProps & { highlighted: string | null }) {
-  const { messages, renderMessage, unreadFrom, withTimeDividers, getStyles, unstyled } = props;
-  const dividers = getDividers(messages, props);
-  const formatDivider = withTimeDividers ? formatDayTime : formatDay;
-
-  return messages.map((message, index) => {
-    const unread = message.id === unreadFrom;
-
-    return (
-      <React.Fragment key={message.id}>
-        {dividers[index] && (
-          <Divider
-            label={formatDivider(message.createdAt, props)}
-            labelPosition="center"
-            unstyled={unstyled}
-            {...getStyles('divider')}
-          />
-        )}
-        {unread && (
-          <Divider
-            label={props.labels.unreadLine}
-            labelPosition="center"
-            color="var(--mantine-primary-color-filled)"
-            aria-label={props.labels.unreadLine}
-            unstyled={unstyled}
-            {...getStyles('unread')}
-          />
-        )}
-        <Box
-          data-message-id={message.id}
-          tabIndex={-1}
-          mod={{ highlighted: message.id === props.highlighted }}
-          {...getStyles('item')}
-        >
-          <Item
-            message={message}
-            renderMessage={renderMessage}
-            index={index}
-            previous={messages[index - 1]}
-            next={messages[index + 1]}
-            afterDivider={dividers[index] || unread}
-          />
-        </Box>
-      </React.Fragment>
-    );
-  });
-}
-
-/** Outside the log and always there, so the words are announced once when they change and not with each new message */
+/** Always there, so the words are announced once when they change */
 function Typing({ typing = [], labels, getStyles, unstyled }: MessageListViewProps) {
   const active = typing.length > 0;
 
@@ -113,20 +53,89 @@ function Typing({ typing = [], labels, getStyles, unstyled }: MessageListViewPro
   );
 }
 
-/** The scroll area, the log and the jump button of `MessageList` */
+type PartProps = Pick<MessageListViewProps, 'getStyles' | 'labels' | 'unstyled'>;
+
+/** Outside the feed, which holds only messages */
+function OlderLoader({ getStyles, labels, unstyled }: PartProps) {
+  return (
+    <Center unstyled={unstyled} {...getStyles('loader')}>
+      <Loader size="sm" unstyled={unstyled} role="progressbar" aria-label={labels.loadingOlder} />
+    </Center>
+  );
+}
+
+interface JumpProps extends PartProps {
+  /** How many messages arrived since the reader left the newest one */
+  arrived: number;
+  onClick: () => void;
+}
+
+function Jump({ arrived, onClick, getStyles, labels, unstyled }: JumpProps) {
+  return (
+    <Button
+      size="compact-sm"
+      variant="default"
+      radius="xl"
+      leftSection={<ArrowDownIcon />}
+      unstyled={unstyled}
+      onClick={onClick}
+      {...getStyles('jump')}
+    >
+      {arrived > 0 ? labels.newMessages(arrived) : labels.jumpToLatest}
+    </Button>
+  );
+}
+
+interface Arrival {
+  messages: ChatMessage[];
+  isOwn: (message: ChatMessage) => boolean;
+  labels: MessageListLabels;
+
+  /** The reader is on the messages and at the newest one: they read it there */
+  reading: () => boolean;
+  announce: (text: string) => void;
+}
+
+/** Says the messages of other people that arrive after the newest one, unless the reader is on them */
+function useArrivalAnnouncement(arrival: Arrival) {
+  const lastId = arrival.messages.at(-1)?.id;
+  const previous = useRef(lastId);
+  const latest = useRef(arrival);
+  latest.current = arrival;
+
+  useEffect(() => {
+    const { messages, isOwn, labels, reading, announce } = latest.current;
+    const from = messages.findIndex((message) => message.id === previous.current);
+    const arrived = messages
+      .slice(from + 1)
+      .filter((message) => !isOwn(message) && message.status !== 'streaming');
+    previous.current = lastId;
+
+    if (from !== -1 && arrived.length > 0 && !reading()) {
+      const text = getMessageText(arrived[0]);
+      announce(
+        arrived.length === 1 && text
+          ? labels.newMessage(arrived[0].author?.name, text)
+          : labels.newMessages(arrived.length)
+      );
+    }
+  }, [lastId]);
+}
+
+/** The scroll area, the feed and the jump button of `MessageList` */
 export function MessageListView(props: MessageListViewProps) {
   const { messages, currentUserId, loadingOlder, onFollowChange, labels, getStyles, unstyled } =
     props;
   // Set while the reader is away from the newest message, with the newest one when they left
   const [away, setAway] = useState<{ lastId?: string } | null>(null);
   const last = messages.at(-1);
+  const isOwn = (message: ChatMessage) =>
+    currentUserId === undefined ? message.role === 'user' : message.author?.id === currentUserId;
   const list = useMessageList({
     ...props,
     firstId: messages[0]?.id,
     lastId: last?.id,
-    lastIsOwn:
-      !!last &&
-      (currentUserId === undefined ? last.role === 'user' : last.author?.id === currentUserId),
+    lastIsOwn: !!last && isOwn(last),
     onFollowChange: (following) => {
       setAway(following ? null : { lastId: last?.id });
       onFollowChange?.(following);
@@ -138,6 +147,15 @@ export function MessageListView(props: MessageListViewProps) {
     useCallbackRef(list.onScrollPositionChange)
   );
   assignRef(props.scrollToMessageRef, scrollToMessage);
+  const navigation = useMessageNavigation(viewportRef);
+  const { announce, region } = useAnnouncer();
+  useArrivalAnnouncement({
+    messages,
+    isOwn,
+    labels,
+    announce,
+    reading: () => !away && viewportRef.current!.contains(document.activeElement),
+  });
   const arrived =
     messages.length - 1 - messages.findIndex((message) => message.id === away?.lastId);
 
@@ -145,48 +163,35 @@ export function MessageListView(props: MessageListViewProps) {
     <>
       <ScrollArea
         viewportRef={viewportRef}
-        // Focusable, so the keyboard can scroll the messages
-        viewportProps={{ tabIndex: 0 }}
         onScrollPositionChange={list.onScrollPositionChange}
         unstyled={unstyled}
         {...getStyles('scrollArea')}
       >
         <Box
-          role="log"
-          aria-label={props['aria-label'] ?? labels.log}
-          aria-busy={list.busy || last?.status === 'streaming' || undefined}
+          role="feed"
+          aria-label={props['aria-label'] ?? labels.list}
+          aria-busy={list.busy || undefined}
+          onFocus={navigation.onFocus}
+          onBlur={navigation.onBlur}
+          onKeyDown={navigation.onKeyDown}
           {...getStyles('list')}
         >
-          {loadingOlder && (
-            <Center unstyled={unstyled} {...getStyles('loader')}>
-              <Loader
-                size="sm"
-                unstyled={unstyled}
-                role="progressbar"
-                aria-label={labels.loadingOlder}
-              />
-            </Center>
-          )}
-          <Items {...props} highlighted={highlighted} />
+          <Items {...props} highlighted={highlighted} announce={announce} />
         </Box>
         <Typing {...props} />
+        {region}
       </ScrollArea>
+      {loadingOlder && <OlderLoader {...props} />}
       {away && (
-        <Button
-          size="compact-sm"
-          variant="default"
-          radius="xl"
-          leftSection={<ArrowDownIcon />}
-          unstyled={unstyled}
+        <Jump
+          {...props}
+          arrived={arrived}
           onClick={() => {
             scrollToBottom();
-            // The button unmounts; focus goes to the messages instead of the page
-            viewportRef.current!.focus({ preventScroll: true });
+            // The button unmounts; focus goes to the newest message instead of the page
+            navigation.focusLast();
           }}
-          {...getStyles('jump')}
-        >
-          {arrived > 0 ? labels.newMessages(arrived) : labels.jumpToLatest}
-        </Button>
+        />
       )}
     </>
   );

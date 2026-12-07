@@ -40,14 +40,17 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
   }
 
   const time = thread.lastReplyAt === undefined ? '' : formatShort(thread.lastReplyAt, ctx);
-  const button = onOpenThread && {
-    component: UnstyledButton,
-    unstyled,
-    onClick: () => onOpenThread(message),
+  const root = {
+    id: ctx.ids.thread,
+    ...(onOpenThread && {
+      component: UnstyledButton,
+      unstyled,
+      onClick: () => onOpenThread(message),
+    }),
   };
 
   return (
-    <Box {...button} {...getStyles('thread', { className, style, classNames, styles })} {...others}>
+    <Box {...root} {...getStyles('thread', { className, style, classNames, styles })} {...others}>
       {thread.participants && (
         <Avatar.Group aria-hidden unstyled={unstyled} {...getStyles('threadAvatars')}>
           {thread.participants.map((user) => (

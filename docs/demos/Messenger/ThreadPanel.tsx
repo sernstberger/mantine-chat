@@ -67,7 +67,7 @@ export function ThreadPanel({ parent, replies, conversation, onSend, onClose }: 
         renderMessage={renderReply}
         currentUserId={me.id}
         timeZone={DEMO_TIME_ZONE}
-        labels={{ log: 'Replies' }}
+        labels={{ list: 'Replies' }}
       />
       <div className={classes.composer}>
         <Composer

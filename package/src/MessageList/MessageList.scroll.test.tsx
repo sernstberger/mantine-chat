@@ -361,7 +361,7 @@ describe('MessageList scrolling', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Jump to latest' }));
     expect(onFollowChange).toHaveBeenLastCalledWith(true);
     expect(screen.queryByRole('button', { name: 'Jump to latest' })).not.toBeInTheDocument();
-    expect(viewport).toHaveFocus();
+    expect(viewport.querySelector('[data-message-id="c"]')).toHaveFocus();
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: 'smooth' });
     expect(viewport.scrollTop).toBe(800);
   });

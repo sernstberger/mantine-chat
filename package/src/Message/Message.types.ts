@@ -29,6 +29,7 @@ export type MessageStylesNames =
   | 'author'
   | 'body'
   | 'meta'
+  | 'state'
   | 'retry'
   | 'answerError'
   | 'deleted'

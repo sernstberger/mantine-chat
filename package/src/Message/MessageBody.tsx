@@ -56,6 +56,7 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
 
   return (
     <Box
+      id={ctx.ids.body}
       title={ctx.withTime ? undefined : formatTime(createdAt, ctx) || undefined}
       {...ctx.getStyles('body', { className, style, classNames, styles })}
       {...others}

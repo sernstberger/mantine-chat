@@ -12,6 +12,7 @@ import {
 import React from 'react';
 import type { ChatReaction } from '../types';
 import { classes } from './Message.classes';
+import { getReactionPeople } from './Message.words';
 import { useMessageContext } from './Message.context';
 
 export interface MessageReactionsProps
@@ -25,12 +26,10 @@ export type MessageReactionsFactory = Factory<{
 }>;
 
 function Reaction({ emoji, users }: ChatReaction) {
-  const { getStyles, unstyled, labels, locale, message, currentUserId, onReact } =
-    useMessageContext();
+  const ctx = useMessageContext();
+  const { getStyles, unstyled, labels, currentUserId, onReact } = ctx;
   const mine = users.some((user) => user.id === currentUserId);
-  const people = new Intl.ListFormat(locale, { type: 'conjunction' }).format(
-    users.map((user) => (user.id === currentUserId ? labels.you : user.name))
-  );
+  const people = getReactionPeople({ emoji, users }, ctx);
   const shared = {
     'aria-label': labels.reaction(emoji, users.length, people),
     mod: { active: mine },
@@ -49,7 +48,7 @@ function Reaction({ emoji, users }: ChatReaction) {
         <UnstyledButton
           aria-pressed={mine}
           unstyled={unstyled}
-          onClick={() => onReact(message, emoji)}
+          onClick={() => ctx.react(emoji)}
           {...shared}
         >
           {content}
@@ -78,7 +77,11 @@ export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
   }
 
   return (
-    <Box {...ctx.getStyles('reactions', { className, style, classNames, styles })} {...others}>
+    <Box
+      id={ctx.ids.reactions}
+      {...ctx.getStyles('reactions', { className, style, classNames, styles })}
+      {...others}
+    >
       {reactions.map((reaction) => (
         <Reaction key={reaction.emoji} {...reaction} />
       ))}
