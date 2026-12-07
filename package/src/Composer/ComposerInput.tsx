@@ -27,6 +27,8 @@ export function ComposerInput(props: ComposerInputProps) {
       variant="unstyled"
       unstyled={unstyled}
       disabled={disabled}
+      // While Escape cancels the reply, a Modal around the composer leaves it alone, as with Select
+      data-mantine-stop-propagation={props.replyTo ? true : undefined}
       value={props.text}
       onChange={(event) => {
         props.onText(event.currentTarget.value);
@@ -47,6 +49,8 @@ export function ComposerInput(props: ComposerInputProps) {
         }
 
         if (event.key === 'Escape' && props.replyTo) {
+          // The key ends here: a dialog around the chat stays open
+          event.stopPropagation();
           props.onCancelReply();
         }
 
