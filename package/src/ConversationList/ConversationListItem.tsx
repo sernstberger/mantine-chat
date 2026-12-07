@@ -54,6 +54,9 @@ export interface ConversationListItemProps extends Pick<
   tabStop: boolean;
   onSelect: (id: string) => void;
   onFocus: (id: string) => void;
+
+  /** `id` of the row whose menu closed since the list last rendered */
+  menuClosed: React.RefObject<string | null>;
   getStyles: GetStylesApi<ConversationListFactory>;
   labels: ConversationListLabels;
 }
@@ -262,7 +265,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
     >
       {item}
       {menu && (
-        <ConversationListMenu {...props} titleId={titleId}>
+        <ConversationListMenu {...props} id={conversation.id} titleId={titleId}>
           {menu}
         </ConversationListMenu>
       )}

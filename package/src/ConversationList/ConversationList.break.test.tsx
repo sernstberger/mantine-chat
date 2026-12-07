@@ -1,6 +1,7 @@
-import { MantineProvider } from '@mantine/core';
+import { MantineProvider, Menu } from '@mantine/core';
 import { act, render, screen } from '@testing-library/react';
-import React from 'react';
+import { render as renderWithTheme, userEvent } from '@mantine-tests/core';
+import React, { useState } from 'react';
 import type { ChatConversation } from '../types';
 import { ConversationList, ConversationListProps } from './ConversationList';
 
@@ -22,5 +23,34 @@ describe('ConversationList break-it', () => {
 
     rerender(<ConversationList conversations={sections} />);
     expect(screen.getByRole('button', { name: /Omar Haddad/ })).toHaveFocus();
+  });
+
+  it('keeps focus on the menu button of a row that its menu moves to another section', async () => {
+    const onClose = jest.fn();
+    function Pinning() {
+      const [pinned, setPinned] = useState(['maya']);
+      const rows = [maya, team, omar];
+      return (
+        <ConversationList
+          conversations={[
+            { group: 'Pinned', items: rows.filter((row) => pinned.includes(row.id)) },
+            { group: 'Messages', items: rows.filter((row) => !pinned.includes(row.id)) },
+          ]}
+          menuProps={{ onClose }}
+          renderMenu={({ id }) => (
+            <Menu.Item onClick={() => setPinned((current) => [...current, id])}>Pin</Menu.Item>
+          )}
+        />
+      );
+    }
+    renderWithTheme(<Pinning />);
+    const menuOf = (title: string) =>
+      screen.getAllByRole('button', { name: 'More actions', description: title })[0];
+
+    await userEvent.click(menuOf('Omar Haddad'));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Pin' }));
+    expect(screen.getByRole('group', { name: 'Pinned' })).toContainElement(menuOf('Omar Haddad'));
+    expect(menuOf('Omar Haddad')).toHaveFocus();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

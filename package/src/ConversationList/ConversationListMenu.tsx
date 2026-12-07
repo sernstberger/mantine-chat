@@ -6,7 +6,7 @@ import {
   Menu,
   MenuProps,
 } from '@mantine/core';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { IconTooltip } from '../utils/IconTooltip';
 
 import type { ConversationListFactory, ConversationListLabels } from './ConversationList';
@@ -22,6 +22,12 @@ function DotsIcon() {
 }
 
 interface ConversationListMenuProps {
+  /** `id` of the conversation of the row */
+  id: string;
+
+  /** `id` of the row whose menu closed since the list last rendered */
+  menuClosed: React.RefObject<string | null>;
+
   /** `id` of the title of the row, which describes the button */
   titleId: string;
   tabStop: boolean;
@@ -48,13 +54,30 @@ function Control({ titleId, 'aria-describedby': _tooltipId, ...others }: Control
 
 /** The menu button of one row of `ConversationList`, a tab stop after its row */
 export function ConversationListMenu(props: ConversationListMenuProps) {
-  const { titleId, tabStop, getStyles, unstyled, labels, menuProps, children } = props;
+  const { id, menuClosed, titleId, tabStop, getStyles, unstyled, labels, menuProps } = props;
+  const control = useRef<HTMLButtonElement>(null);
+
+  // Its menu moved the row, as Pin does to another section: the menu button is new, and focus comes back to it
+  useEffect(() => {
+    if (menuClosed.current === id && document.activeElement === document.body) {
+      control.current!.focus();
+    }
+  }, [menuClosed, id]);
 
   return (
-    <Menu position="bottom-end" unstyled={unstyled} {...menuProps}>
+    <Menu
+      position="bottom-end"
+      unstyled={unstyled}
+      {...menuProps}
+      onClose={() => {
+        menuClosed.current = id;
+        menuProps?.onClose?.();
+      }}
+    >
       <IconTooltip label={labels.menu} unstyled={unstyled}>
         <Menu.Target>
           <Control
+            ref={control}
             titleId={titleId}
             aria-label={labels.menu}
             tabIndex={tabStop ? 0 : -1}
@@ -63,7 +86,7 @@ export function ConversationListMenu(props: ConversationListMenuProps) {
           />
         </Menu.Target>
       </IconTooltip>
-      <Menu.Dropdown>{children}</Menu.Dropdown>
+      <Menu.Dropdown>{props.children}</Menu.Dropdown>
     </Menu>
   );
 }
