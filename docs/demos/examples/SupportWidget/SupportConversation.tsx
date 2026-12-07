@@ -152,7 +152,7 @@ export function SupportConversation(props: SupportConversationProps) {
           <EmojiPickerPopover
             data={emojiData}
             onEmojiSelect={({ emoji }) => setText((current) => `${current}${emoji}`)}
-            popoverProps={{ position: 'top-end' }}
+            popoverProps={{ position: 'top-end', onExitTransitionEnd: toComposer }}
           >
             <ActionIcon size="lg" variant="subtle" color="gray" radius="lg" aria-label={TEXT.emoji}>
               <IconMoodSmile size={20} />
