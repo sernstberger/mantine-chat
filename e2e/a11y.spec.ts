@@ -50,20 +50,32 @@ for (const theme of THEMES) {
       }
       await page.getByRole('button', { name: /Maya Chen/ }).click();
       const own = feed.locator('[data-message-id]', { hasText: 'Looks great. Want to walk' });
-      await own.hover();
-      await own.getByRole('button', { name: 'More actions' }).click();
+      // On a phone the menu opens on a long press; its button is for the keyboard
+      const openMenu = async () => {
+        await own.hover();
+        await own.getByRole('button', { name: 'More actions' }).focus();
+        await page.keyboard.press('Enter');
+      };
+      await openMenu();
       await expect(page.getByRole('menu')).toHaveCSS('opacity', '1');
       await expectNoAxeViolations(page, 'the menu of a message');
       await page.keyboard.press('Escape');
       await expect(page.getByRole('menu')).toHaveCount(0);
 
-      await own.getByRole('button', { name: 'Add reaction' }).click();
-      await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
-      await expectNoAxeViolations(page, 'the quick reactions');
-      await page.keyboard.press('Escape');
-      await expect(page.getByRole('dialog')).toHaveCount(0);
+      // On a phone the actions are one menu, checked above with the quick reactions in it
+      if (device === 'phone') {
+        await openMenu();
+        await page.getByRole('menuitem', { name: 'Reply' }).click();
+        await expect(page.getByRole('menu')).toHaveCount(0);
+      } else {
+        await own.getByRole('button', { name: 'Add reaction' }).click();
+        await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
+        await expectNoAxeViolations(page, 'the quick reactions');
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await own.getByRole('button', { name: 'Reply' }).click();
+      }
 
-      await own.getByRole('button', { name: 'Reply' }).click();
       await expect(page.getByRole('button', { name: 'Cancel reply' })).toBeVisible();
       await expectNoAxeViolations(page, 'the reply bar');
       await page.getByRole('button', { name: 'Cancel reply' }).click();

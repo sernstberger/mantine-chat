@@ -91,6 +91,12 @@ test('the whole Messenger works without a mouse', async ({ page, consoleErrors }
   await page.keyboard.press('Enter');
   await pressUntilFocused(page, page.getByRole('menuitem', { name: 'Delete' }), 'ArrowDown');
   await page.keyboard.press('Enter');
+  // Delete asks first: Cancel has focus, Delete is one Tab on
+  await expect(page.getByRole('dialog', { name: 'Delete message?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Delete' })).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(message(page, 'Message deleted')).toBeFocused();
 
   // An image opens in the viewer, and Escape brings focus back to it

@@ -32,7 +32,7 @@ export function MessageDeleteConfirm() {
     >
       <Text size="sm">{labels.deleteDescription}</Text>
       <Group justify="flex-end" gap="xs" mt="lg">
-        <Button variant="default" unstyled={unstyled} onClick={ctx.cancelDelete}>
+        <Button variant="default" unstyled={unstyled} data-autofocus onClick={ctx.cancelDelete}>
           {labels.cancel}
         </Button>
         {deleteScopes.map((scope) => (

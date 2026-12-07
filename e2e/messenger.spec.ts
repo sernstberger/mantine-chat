@@ -639,7 +639,9 @@ test('copies, edits and deletes an own message; others have no menu', async ({
   await expect(log.getByText('Edited')).toBeHidden();
 });
 
-test('on a touch screen the action bar is a row of the message', async ({ browser }) => {
+test('on a touch screen a long press opens the actions of a message as one menu', async ({
+  browser,
+}) => {
   const context = await browser.newContext({
     hasTouch: true,
     isMobile: true,
@@ -648,11 +650,24 @@ test('on a touch screen the action bar is a row of the message', async ({ browse
   const page = await context.newPage();
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: /Maya Chen/ }).click();
-  const bar = page
-    .locator('[data-message-id]', { hasText: 'Perfect, see you at 10' })
-    .locator('.mantine-Message-actions');
-  await expect(bar).toHaveCSS('opacity', '1');
-  await expect(bar).toHaveCSS('position', 'static');
+  const message = page.locator('[data-message-id]', { hasText: 'Perfect, see you at 10' });
+  const bar = message.locator('.mantine-Message-actions');
+  await expect(bar).toHaveAttribute('data-display', 'menu');
+  await expect(bar).toHaveCSS('opacity', '0');
+  await expect(bar).toHaveCSS('position', 'absolute');
+
+  const box = (await message.locator('.mantine-Message-body').boundingBox())!;
+  const touch = await context.newCDPSession(page);
+  const touchPoints = [{ x: box.x + 20, y: box.y + 10 }];
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+  await expect(page.getByRole('menu')).toBeVisible();
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(page.getByRole('menuitem', { name: 'Reply' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: '👍' })).toBeVisible();
+
+  await page.getByRole('menuitem', { name: 'Reply' }).click();
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Cancel reply' })).toBeVisible();
   await context.close();
 });
 

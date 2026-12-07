@@ -1,4 +1,5 @@
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { waitFor } from '@testing-library/react';
 import React from 'react';
 import { MessageList } from '../MessageList/MessageList';
 import type { ChatMessage } from '../types';
@@ -28,6 +29,7 @@ describe('Message delete', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Delete message?' });
     expect(dialog).toHaveTextContent('This cannot be undone.');
+    await waitFor(() => expect(button('Cancel')).toHaveFocus());
     expect(onDelete).not.toHaveBeenCalled();
 
     await userEvent.click(button('Delete'));
