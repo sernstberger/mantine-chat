@@ -1,6 +1,6 @@
 import type { ChatFilePart } from '../types';
 
-const KINDS = ['image'] as const;
+const KINDS = ['image', 'audio', 'video'] as const;
 
 export type ChatMediaKind = (typeof KINDS)[number];
 

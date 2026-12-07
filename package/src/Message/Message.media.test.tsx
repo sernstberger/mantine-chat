@@ -1,5 +1,6 @@
 import { render, screen, tests } from '@mantine-tests/core';
 import { fireEvent } from '@testing-library/react';
+import { axe } from 'jest-axe';
 import React from 'react';
 import type { ChatFilePart, ChatMessage } from '../types';
 import { Message, MessageProps } from './Message';
@@ -9,6 +10,18 @@ const image: ChatFilePart = {
   name: 'chart.png',
   url: '/chart.png',
   mediaType: 'image/png',
+};
+const audio: ChatFilePart = {
+  type: 'file',
+  name: 'voice.mp3',
+  url: '/voice.mp3',
+  mediaType: 'audio/mpeg',
+};
+const video: ChatFilePart = {
+  type: 'file',
+  name: 'clip.mp4',
+  url: '/clip.mp4',
+  mediaType: 'video/mp4',
 };
 const withParts = (...parts: ChatMessage['parts']): ChatMessage => ({
   id: '1',
@@ -21,6 +34,15 @@ const props: MessageProps = { message: withParts(image), timeZone: 'UTC' };
 
 describe('Message media', () => {
   tests.axe([<Message {...props} />, <Message {...props} onMediaClick={() => {}} />]);
+
+  it('has no accessibility violations with players', async () => {
+    const { container } = render(
+      <Message {...props} message={withParts(audio, video)} onMediaClick={() => {}} />
+    );
+    // axe waits for media to load before it checks, and jsdom loads none
+    const result = await axe(container, { preload: false, rules: { region: { enabled: false } } });
+    expect(result.violations).toEqual([]);
+  });
 
   it('shows an image as a link that opens it in a new tab, without onMediaClick', () => {
     render(<Message {...props} />);
@@ -65,5 +87,105 @@ describe('Message media', () => {
     render(<Message {...props} message={withParts(file)} onMediaClick={() => {}} />);
     expect(screen.getByRole('link', { name: 'plan.pdf' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('plays an audio file inline with the native player, labeled with its name', () => {
+    const { container } = render(<Message {...props} message={withParts(audio)} />);
+    const player = container.querySelector('audio')!;
+    expect(player).toHaveClass('mantine-Message-audio');
+    expect(player).toHaveAttribute('src', '/voice.mp3');
+    expect(player).toHaveAttribute('controls');
+    expect(player).toHaveAttribute('preload', 'metadata');
+    expect(player).toHaveAccessibleName('Audio: voice.mp3');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('plays a video file inline with the native player, labeled with its name', () => {
+    const { container } = render(<Message {...props} message={withParts(video)} />);
+    const player = container.querySelector('video')!;
+    expect(player).toHaveClass('mantine-Message-video');
+    expect(player.parentElement).toHaveClass('mantine-Message-videoWrapper');
+    expect(player).toHaveAttribute('src', '/clip.mp4');
+    expect(player).toHaveAttribute('controls');
+    expect(player).toHaveAttribute('preload', 'metadata');
+    expect(player).toHaveAttribute('playsinline');
+    expect(player).toHaveAccessibleName('Video: clip.mp4');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('adds a button to a video that pauses it and calls onMediaClick, and keeps focus', () => {
+    const pause = jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const onMediaClick = jest.fn();
+    const message = withParts(video);
+    render(<Message {...props} message={message} onMediaClick={onMediaClick} />);
+    const button = screen.getByRole('button', { name: 'Open video clip.mp4' });
+    expect(button).toHaveClass('mantine-Message-videoOpen');
+
+    fireEvent.click(button);
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(onMediaClick).toHaveBeenCalledWith(video, message);
+    expect(button).toHaveFocus();
+    pause.mockRestore();
+  });
+
+  it('gives the players the text tracks of the file, for example captions', () => {
+    const track = { src: '/clip.en.vtt', kind: 'captions', srcLang: 'en', label: 'English' };
+    const { container } = render(
+      <Message
+        {...props}
+        message={withParts({ ...audio, tracks: [track] }, { ...video, tracks: [track] })}
+      />
+    );
+
+    for (const player of ['audio', 'video']) {
+      const element = container.querySelector(`${player} > track`)!;
+      expect(element).toHaveAttribute('src', '/clip.en.vtt');
+      expect(element).toHaveAttribute('kind', 'captions');
+      expect(element).toHaveAttribute('srclang', 'en');
+      expect(element).toHaveAttribute('label', 'English');
+    }
+
+    expect(container.querySelectorAll('track')).toHaveLength(2);
+  });
+
+  it('adds no button to an audio file with onMediaClick', () => {
+    render(<Message {...props} message={withParts(audio)} onMediaClick={() => {}} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('takes the labels of the players and of the video button from labels', () => {
+    const { container } = render(
+      <Message
+        {...props}
+        message={withParts(audio, video)}
+        onMediaClick={() => {}}
+        labels={{
+          audio: (name) => `Ton: ${name}`,
+          video: (name) => `Film: ${name}`,
+          openVideo: (name) => `Film ${name} öffnen`,
+        }}
+      />
+    );
+    expect(container.querySelector('audio')).toHaveAccessibleName('Ton: voice.mp3');
+    expect(container.querySelector('video')).toHaveAccessibleName('Film: clip.mp4');
+    expect(screen.getByRole('button', { name: 'Film clip.mp4 öffnen' })).toBeInTheDocument();
+  });
+
+  it('lets renderPart swap the player of an audio file', () => {
+    const { container } = render(
+      <Message
+        {...props}
+        message={withParts(audio, video)}
+        renderPart={(part) =>
+          part.type === 'file' && part.mediaType?.startsWith('audio/') ? (
+            <button type="button">Play {part.name}</button>
+          ) : undefined
+        }
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Play voice.mp3' })).toBeInTheDocument();
+    expect(container.querySelector('audio')).not.toBeInTheDocument();
+    expect(container.querySelector('video')).toBeInTheDocument();
   });
 });

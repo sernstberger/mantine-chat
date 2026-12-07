@@ -9,9 +9,11 @@ const file = (mediaType?: string): ChatFilePart => ({
 });
 
 describe('mediaKind', () => {
-  it('reads image from the media type', () => {
+  it('reads image, audio or video from the media type', () => {
     expect(mediaKind(file('image/png'))).toBe('image');
     expect(mediaKind(file('image/svg+xml'))).toBe('image');
+    expect(mediaKind(file('audio/mpeg'))).toBe('audio');
+    expect(mediaKind(file('video/mp4'))).toBe('video');
   });
 
   it('is undefined for other files, and for a file without a media type', () => {

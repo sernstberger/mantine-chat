@@ -18,17 +18,37 @@ export interface ChatTextPart {
   text: string;
 }
 
-/** A file sent with a message, shown as a link, or as the picture when `mediaType` is an image */
+/** A WebVTT text track of an audio or video file, for example its captions; a `<track>` of the player */
+export interface ChatFileTrack {
+  src: string;
+
+  /** `'captions'`, `'subtitles'`, `'descriptions'`, `'chapters'` or `'metadata'` @default 'subtitles' */
+  kind?: string;
+
+  /** Language of the track, for example `'en'` */
+  srcLang?: string;
+
+  /** Name of the track in the menu of the player */
+  label?: string;
+
+  /** The track is on unless the user picks another */
+  default?: boolean;
+}
+
+/** A file sent with a message, shown as a link, or as the picture or a player when `mediaType` is an image, audio or video */
 export interface ChatFilePart {
   type: 'file';
   name: string;
   url: string;
 
-  /** MIME type, for example `'application/pdf'` */
+  /** MIME type, for example `'application/pdf'`; `image/*`, `audio/*` and `video/*` show the picture or a player */
   mediaType?: string;
 
   /** Size in bytes */
   size?: number;
+
+  /** Captions and other text tracks of an audio or video file */
+  tracks?: ChatFileTrack[];
 }
 
 /** What an assistant thought before it answered, shown collapsed */
