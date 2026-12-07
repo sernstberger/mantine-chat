@@ -108,8 +108,8 @@ describe('Composer.Send', () => {
     expect(getRenderError(<Composer.Send />)).toEqual(
       new Error('Composer component was not found in the tree')
     );
-    expect(Composer.Send.displayName).toBe('ComposerSend');
-    expect(Composer.Attach.displayName).toBe('ComposerAttach');
+    expect(Composer.Send.displayName).toBe('mantine-chat/ComposerSend');
+    expect(Composer.Attach.displayName).toBe('mantine-chat/ComposerAttach');
   });
 });
 

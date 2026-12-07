@@ -69,7 +69,7 @@ describe('ConversationList', () => {
     size: true,
     classes: true,
     refType: HTMLDivElement,
-    displayName: 'ConversationList',
+    displayName: 'mantine-chat/ConversationList',
     stylesApiSelectors: [
       'root',
       'search',

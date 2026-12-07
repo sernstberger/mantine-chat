@@ -46,7 +46,7 @@ describe('Message', () => {
     size: true,
     classes: true,
     refType: HTMLDivElement,
-    displayName: 'Message',
+    displayName: 'mantine-chat/Message',
     stylesApiSelectors: [
       'root',
       'avatar',

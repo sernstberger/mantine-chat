@@ -1,0 +1,1037 @@
+import { ExamplesList } from './components/ExamplesList/ExamplesList';
+import { InstallScript } from './components/InstallScript/InstallScript';
+import * as demos from './demos';
+
+## Installation
+
+<InstallScript packages="mantine-chat @mantine/dropzone @mantine/emoji @mantine/code-highlight" />
+
+Import the styles once, after Mantine's:
+
+```tsx
+import "@mantine/core/styles.css";
+import "@mantine/dropzone/styles.css";
+import "@mantine/emoji/styles.css";
+import "@mantine/code-highlight/styles.css";
+import "mantine-chat/styles.css";
+```
+
+## Getting started
+
+Four components and their types, for chat between people and chat with an AI assistant:
+
+- [ConversationList](#conversationlist): the list of conversations to pick from
+- [MessageList](#messagelist): a scrolling list that stays at the newest message
+- [Message](#message): one message, as a bubble or a row
+- [Composer](#composer): the text box with Send and Stop
+
+Your app keeps the state. The package has no data store, no transport and no markdown engine:
+you pass arrays of messages in and get callbacks out, and [markdown](#markdown) renders
+with the engine you pass.
+
+A minimal chat is a `MessageList` and a `Composer` over one array of messages:
+
+```tsx
+import { useState } from "react";
+import { ChatMessage, Composer, Message, MessageList } from "mantine-chat";
+
+const renderMessage = (message: ChatMessage) => <Message message={message} />;
+
+function Chat() {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+
+  return (
+    <>
+      <MessageList h={400} messages={messages} renderMessage={renderMessage} />
+      <Composer
+        onSend={({ text }) =>
+          setMessages((current) => [
+            ...current,
+            {
+              id: crypto.randomUUID(),
+              role: "user",
+              createdAt: new Date(),
+              parts: [{ type: "text", text }],
+            },
+          ])
+        }
+      />
+    </>
+  );
+}
+```
+
+### Types
+
+A `ChatMessage` has an `id`, a `role` (`'user'`, `'assistant'` or `'system'`), an optional
+`author` (`ChatUser`), `createdAt`, an optional `status` and `parts`. A part is text, a file,
+reasoning or a tool step:
+
+```tsx
+import type { ChatMessage } from "mantine-chat";
+
+const message: ChatMessage = {
+  id: "1",
+  role: "assistant",
+  author: { id: "assistant", name: "Assistant" },
+  createdAt: "2026-11-13T09:40:05Z",
+  status: "sent",
+  parts: [
+    { type: "reasoning", text: "Check the docs first.", state: "done" },
+    { type: "tool", name: "search_docs", title: "Search docs", state: "done" },
+    { type: "text", text: "Set the fullWidth prop." },
+    { type: "file", name: "example.tsx", url: "/example.tsx", size: 1200 },
+  ],
+};
+```
+
+`ChatConversation` is one row of `ConversationList`: `id`, `title`, `avatar`, `preview`,
+`lastMessageAt`, `unreadCount` and `muted`.
+
+## ConversationList
+
+`ConversationList` shows `conversations` in the order you give them. Each row has an avatar, the
+title, one line of `preview`, the time of `lastMessageAt`, the unread count and an icon when the
+conversation is muted. Selection works like a Mantine input: `value` and `onChange`, or
+`defaultValue`.
+
+The list has no search of its own. Put a search box in `searchSection` and filter the array
+yourself. `searchSection` takes any content, so a button that starts a new conversation goes next
+to the search box. Your app adds the new conversation to the array and sets `value` to open it,
+as the [Messenger demo](/demos/messenger) does:
+
+<Demo data={demos.conversationList} />
+
+Switch the avatars and the second line off and on:
+
+<Demo data={demos.conversationListConfigurator} />
+
+### Group conversations
+
+A conversation with two or more `participants` and no `avatar` of its own shows the avatars of
+the first two participants. The `preview` is your text, so a group can name the sender:
+`preview: 'Omar: New mockups are in the folder'`.
+
+### Draft preview
+
+A conversation with a `draft` shows it in place of the `preview`, after the word "Draft:"
+(`labels.draft`), so the reader sees where they left something unsent. Your app keeps the text:
+see [Composer drafts](#drafts).
+
+### Presence
+
+Set `presence` on a conversation to show a presence badge on its avatar: `'available'`, `'away'`,
+`'busy'` and the other values of Mantine's [Persona](https://mantine.dev/core/persona/), which
+renders the avatar. Screen readers hear the status after the row; change the words with
+`labels.presence`, for example `{ available: 'Online' }`. A group avatar shows no presence.
+
+### Sections
+
+`conversations` takes groups as well as conversations, in the shape of the `data` of Mantine's
+[Select](https://mantine.dev/core/select/#group-options): `{ group: 'Pinned', items: [...] }`. Each
+group shows its heading above its rows. Conversations and groups can be mixed, and a group with no
+`items` is left out, so a search that filters the items needs no extra code. The list stays one tab
+stop, and the arrow keys run from one group into the next:
+
+<Demo data={demos.conversationListSections} />
+
+Which conversation goes where is up to your app: a "Pinned" group is the conversations it keeps as
+pinned, as the row menu of the [Messenger demo](/demos/messenger) does. Groups do not collapse.
+
+### One-line rows
+
+`withAvatar={false}` leaves out the avatars, and `withPreview={false}` the second line: the preview
+or draft, and the time. Together they make the one-line rows of a chat history, here with sections
+by day and a row menu:
+
+<Demo data={demos.conversationListHistory} />
+
+A conversation with a `leftSection` shows it in place of its avatar, with or without
+`withAvatar`: an icon for a channel, a small `Avatar` for a person.
+
+### Custom rows
+
+`renderConversation` gets a conversation and `{ selected }`, and returns the content of its row,
+as `renderOption` of Mantine's `Select` does for an option. The list keeps the button of the row,
+with its keyboard, `aria-current`, its `data-*` attributes and its menu. The words screen readers
+hear for the row are then yours: the list no longer adds "3 unread" or "Muted". Channels and direct
+messages, where a bold name and a count mark what is unread:
+
+<Demo data={demos.conversationListChannels} />
+
+### Row menu
+
+`renderMenu` gets a conversation and returns the content of its menu: `Menu.Item`, `Menu.Label`
+and `Menu.Divider` of Mantine's [Menu](https://mantine.dev/core/menu/). The row then has a menu
+button, which shows while the pointer or the keyboard focus is on the row, and all the time on
+touch screens. Return nothing for a row that has no actions. `menuProps` go to the `Menu`, and
+`labels.menu` names the button.
+
+Your app keeps the state, so "Mark as unread" is a menu item that sets `unreadCount` to 1. As in
+iOS Messages, the [Messenger demo](/demos/messenger) keeps a conversation open when it is marked
+as unread, and reads it when its row is opened again:
+
+<Demo data={demos.conversationListMenu} />
+
+### ConversationList keyboard and screen readers
+
+The list is one tab stop. Arrow up and down, Home and End move between rows, and Enter or Space
+opens the focused one. With [sections](#sections), each group is named by its heading, and a
+heading is never a stop. With `renderMenu`, Tab moves from the focused row to its menu button, and
+once more leaves the list: the arrow keys never land on a menu button. Screen readers hear the
+button as "More actions" with the title of the conversation as its description. The open row has `aria-current="true"`, a tint and an edge, so it never
+depends on color alone. Screen readers hear "3 unread" and "Muted" after the row; change the
+words with `labels`.
+
+## MessageList
+
+`MessageList` takes `messages`, oldest first. It is a Mantine `ScrollArea`, so give it a height
+or let it fill a flex column.
+
+Without `renderMessage` each message is a [Message](#message) that is `own` when the current
+user wrote it and `continued` when it follows a message of the same author. `messageProps` are
+passed to every one of them, and `currentUserId`, `locale` and `timeZone` of the list reach them
+too:
+
+```tsx
+const messageProps = { variant: 'row', onReply: setReplyTo } as const;
+
+<MessageList messages={messages} currentUserId={me.id} messageProps={messageProps} />
+```
+
+Set `renderMessage` to render a message yourself. Its second argument has `own`, `continued`,
+`afterDivider`, `previous`, `next` and `index`:
+
+```tsx
+<MessageList
+  messages={messages}
+  currentUserId={me.id}
+  renderMessage={(message, { own, continued }) => (
+    <Message message={message} own={own} continued={continued} currentUserId={me.id} />
+  )}
+/>
+```
+
+It opens at the newest message and stays there while the reader is at the bottom, also while an
+answer streams in. When the reader scrolls up it stops following and shows a "Jump to latest"
+button. The reader's own messages always scroll into view: set `currentUserId`, or leave it out
+and messages with `role: 'user'` count.
+
+Scroll to the top of this example to load older messages. `onLoadOlder` is called when the top
+comes near while `hasOlder` is set, and the view stays where it is when they arrive:
+
+<Demo data={demos.messageList} />
+
+### Top section
+
+`topSection` is content above the first message that scrolls with the messages: the start of a
+channel, "This is the start of your conversation with Maya", or the first message of a thread.
+It is inside the scroll area and outside the feed, so the arrow keys move between messages only
+and Tab reaches the controls in it:
+
+<Demo data={demos.messageListTopSection} />
+
+### Empty section
+
+`emptySection` shows in place of the messages while `messages` is empty, in the middle of the
+list: a greeting, suggestions to start with, or a note that nobody has written yet. Set it once
+your app knows the conversation is empty, not while it loads. The root has `data-empty` while
+there are no messages:
+
+<Demo data={demos.messageListEmptySection} />
+
+### Thread panel
+
+A thread is a second `MessageList` with a `Composer` of its own, in a container your app picks:
+`AppShell.Aside`, a `Drawer`, or a page on a phone. Put the first message and the reply count in
+`topSection`, so they scroll away with the replies, and a checkbox in `bottomSection` of the
+`Composer` for "Also send to the conversation". [Message](#thread-summary) shows the summary
+that opens it, and the [Messenger demo](/demos/messenger) has the whole flow:
+
+<Demo data={demos.messageListThread} />
+
+### Unread line and new messages
+
+Set `unreadFrom` to the `id` of the first unread message and a "New messages" line sits above
+it. Your app decides when a message counts as read and when the line goes away, for example when
+the reader leaves the conversation.
+
+While the reader is scrolled up, the "Jump to latest" button counts the messages that arrived
+since they left the newest one: "3 new messages". Scroll up in this example and receive a few.
+Both texts come from `labels` (`unreadLine`, `newMessages`):
+
+<Demo data={demos.messageListUnread} />
+
+### Typing indicator
+
+Pass the people who are typing as `typing` and a line shows under the newest message: "Maya is
+typing…", "Maya and Omar are typing…" or "Several people are typing…" (`labels.typing` gets the
+users). Your app gets the signal from its server and clears the array when it stops.
+
+The line is a `role="status"` region that is always in the page, outside the feed: screen readers
+hear it once when it changes, not with every message. The dots are Mantine's `Loader`, hidden
+from screen readers, and they stand still when the reader prefers reduced motion:
+
+<Demo data={demos.messageListTyping} />
+
+### Scroll to a message
+
+`scrollToMessageRef` gets a function that takes the `id` of a message: the list scrolls it to
+the middle, flashes it for a moment and moves focus to it, so a screen reader reads it and the
+keyboard continues from there. It does nothing for a message that is not in `messages`; load it
+first. With reduced motion the scroll is instant and the flash is a still tint. This is how the
+quote of a [reply](#replies) jumps to the original:
+
+```tsx
+const scrollToMessage = useRef<(messageId: string) => void>(null);
+
+<MessageList
+  messages={messages}
+  scrollToMessageRef={scrollToMessage}
+  renderMessage={(message) => (
+    <Message message={message} onQuoteClick={(id) => scrollToMessage.current?.(id)} />
+  )}
+/>
+```
+
+### Date dividers
+
+A divider with the date sits before the first message of each day: "Today", "Yesterday", a
+weekday within a week and the date before that. `locale` and `timeZone` set the words and where
+days start; `withDateDividers={false}` turns them off.
+
+### Time dividers
+
+With `withTimeDividers` the dividers also say the time, and one more sits before each burst of
+messages: the first message, and each one that comes more than an hour after the one before.
+They read "Today 9:41 AM", "Yesterday 4:20 PM", "Wed 9:40 AM" within a week and "Nov 3 9:40 AM"
+before that. `timeDividerGap` sets the gap in milliseconds. This is how iMessage shows times, and
+it lets each `Message` drop its own time with `withTime={false}`:
+
+```tsx
+<MessageList
+  messages={messages}
+  withTimeDividers
+  renderMessage={(message, { previous, afterDivider }) => (
+    <Message
+      message={message}
+      withTime={false}
+      continued={!afterDivider && previous?.author?.id === message.author?.id}
+    />
+  )}
+/>
+```
+
+`renderMessage` gets `afterDivider: true` for a message that has a divider above it.
+
+Turn the time dividers on and off:
+
+<Demo data={demos.messageListConfigurator} />
+
+### MessageList keyboard and screen readers
+
+The list is one tab stop: the message the reader was on last, the newest one at first. Arrow Up
+and Down, Home, End, Page Up and Page Down move between messages. Enter or F2 moves into a
+message, Tab and Shift+Tab go around whatever it holds that takes focus (links, images,
+reactions, the action bar, your own controls), and Escape goes back to the message. When a
+control goes away while it has focus, its message gets the focus, so focus is never lost to the
+page.
+
+The messages sit in an element with `role="feed"`, named by `labels.list` or `aria-label`, and
+each message is an `article` with its position in the list. A message reads as one item: who
+wrote it, the time, what it says, then whether it was edited, its status, its reactions, the
+message it answers and its thread. The feed is `aria-busy` while older messages load.
+
+A feed is not a live region, so the list says what matters itself, politely and once: a message
+from someone else that arrives while the reader is elsewhere or scrolled away
+(`labels.newMessage`, or `labels.newMessages` for several at once), and what `Message` reports:
+copied, a reaction added or removed, a message deleted, a send that failed and an answer that
+finished. It does not say the reader's own messages, messages that arrive while they read at the
+newest message, or the words of an answer while it streams.
+
+### Fast chats
+
+In a livestream or a busy channel, a message every second would keep a screen reader talking.
+`shouldAnnounce` decides for each arriving message whether it is said: return `false` for all of
+them, or `true` only for the ones that matter to the reader. The messages still show, and the
+"Jump to latest" button still counts them:
+
+```tsx
+<MessageList
+  messages={messages}
+  shouldAnnounce={(message) => mentions(message, me)}
+/>
+```
+
+### Keep renderMessage stable
+
+Each message is memoized on its own data and its neighbors. Define `renderMessage` outside the
+component, or wrap it in `useCallback`, and only the messages that change render again.
+
+## Message
+
+`Message` shows one `ChatMessage`. The `bubble` variant puts own messages on the right in a
+filled bubble; the `row` variant shows every message as a full-width row with the avatar on the
+left. `own` is `message.role === 'user'` unless you set it, which is what a chat between people
+does: `own={message.author?.id === currentUserId}`.
+
+<Demo data={demos.messageVariants} />
+
+`color` and `radius` style own bubbles. Change the props to see what they do:
+
+<Demo data={demos.messageConfigurator} />
+
+In a run of messages by one author, set `continued` on every message after the first: it drops
+the avatar and the author and keeps the body lined up with the message above. `MessageList`
+passes `previous` and `afterDivider` to `renderMessage` for this:
+
+```tsx
+const renderMessage = (message: ChatMessage, { previous, afterDivider }: MessageListItemContext) => (
+  <Message
+    message={message}
+    own={message.author?.id === currentUserId}
+    continued={!afterDivider && previous?.author?.id === message.author?.id}
+  />
+);
+```
+
+### Parts
+
+The body renders `message.parts` in order: text as it is, a file as a link, a picture or a
+player, reasoning collapsed under a summary and a tool step as its title and state. To render a part yourself, return it
+from `renderPart`; return `undefined` to keep the default.
+
+<Demo data={demos.messageParts} />
+
+### Your own parts
+
+A part whose `type` starts with `data-` is yours: `{ type: 'data-quick-replies', data }`. It
+shows nothing by default, and neither does a type this version does not know; `renderPart` gets
+it and renders it. That is how quick replies, a rating, an email form or a card go inside a
+message. `ChatDataPart<'quick-replies', { options: string[] }>` is the type of yours.
+
+<Demo data={demos.messageDataParts} />
+
+### Markdown
+
+Text parts render as markdown once your app passes an adapter, the way `@mantine/code-highlight`
+takes a highlighter. The package ships no markdown engine: `createReactMarkdownAdapter` wraps
+[react-markdown](https://github.com/remarkjs/react-markdown), which you install and pass in with
+the plugins you want. Put `MarkdownAdapterProvider` around your messages; without it, text shows
+as it is.
+
+<InstallScript packages="react-markdown remark-gfm" />
+
+<Demo data={demos.messageMarkdown} />
+
+The output is styled by Mantine `Typography`. Inline code is a `Code`, and a fenced code block is
+a `CodeHighlight` with its copy button, so import `@mantine/code-highlight/styles.css` once. Code
+is colored when your app has a `CodeHighlightAdapterProvider`, as the
+[CodeHighlight docs](https://mantine.dev/x/code-highlight/) describe for shiki and highlight.js;
+without one it shows plain.
+
+- Raw HTML in a message stays text. Never add `rehype-raw` to the plugins.
+- Links open in a new tab with `rel="noopener noreferrer"`, are always underlined and wrap, as
+  links in plain text do. Bare addresses become links with `remark-gfm`.
+- Text is rendered block by block, so a streaming answer parses only its last block again. If a
+  plugin changes where blocks end, pass `splitBlocks: false`.
+- Selectors: `markdown`, `code`, `codeBlock` and `link`. The copy button takes its words from the
+  `copy` and `copied` labels.
+
+For another engine, write the adapter yourself: an object with
+`render(markdown, renderers)`, which returns elements and uses `renderers.a`, `renderers.code`
+and `renderers.pre` for links, inline code and code blocks.
+
+### Markdown while streaming
+
+While `message.status` is `'streaming'`, the end of the last text part is completed before it is
+parsed, so half-written markdown never shows as raw symbols: an open `**` or backtick is closed,
+a table shows from its first cell, an open code fence is a code block as soon as it has code, and
+a marker with nothing after it yet (a `#`, a `-`, a fence) waits for its text. Send a prompt in
+the [Assistant demo](/demos/assistant) to see it.
+
+### Images
+
+A file part whose `mediaType` is an image shows as the picture, in a link that opens it in a
+new tab. With `onMediaClick` the picture is a button instead, labeled "Open image" and the file
+name (`labels.openImage`), and your app decides what opens: `onMediaClick(part, message)` gets
+the file part that was pressed.
+
+`Message` ships no viewer. Mantine has one: [Lightbox](https://mantine.dev/x/lightbox/) from
+`@mantine/lightbox`, with zoom, thumbnails, swipe and its own `labels`. It is not a peer
+dependency of `mantine-chat`; install it in your app, import its styles once, mount
+`Lightbox.Provider` and open it from `onMediaClick` with the images and videos of the whole conversation,
+so the arrows step through all of them. The pressed image keeps focus, and Lightbox returns
+focus to it when it closes.
+
+```bash
+yarn add @mantine/lightbox embla-carousel embla-carousel-react
+```
+
+```tsx
+import "@mantine/lightbox/styles.css";
+```
+
+<Demo data={demos.messageImages} />
+
+### Audio and video
+
+A file part whose `mediaType` is audio or video plays in the message with the player of the
+browser: `<audio controls>` and `<video controls preload="metadata">`, sized to fit the bubble
+and labeled with the file name (`labels.audio`, `labels.video`). The players follow the color
+scheme. Text tracks of the file, for example captions, go in `tracks` of the part.
+
+<Demo data={demos.messageMedia} />
+
+With `onMediaClick` a video gets a button in its corner (`labels.openVideo`) that pauses it and
+calls `onMediaClick`, so it opens in the same viewer as the images: Lightbox takes it as a
+`{ type: 'video' }` slide, as `mediaSlides` in the example above does.
+
+To use another player, return it from `renderPart`. The [Messenger demo](/demos/messenger)
+shows a voice message with a waveform this way, with the community package
+[@gfazioli/mantine-audio](https://gfazioli.github.io/mantine-audio/). It is not a dependency of
+`mantine-chat`; your app installs the player it wants:
+
+```tsx
+import "@gfazioli/mantine-audio/styles.css";
+import { Audio } from "@gfazioli/mantine-audio";
+
+<Message
+  message={message}
+  renderPart={(part) =>
+    part.type === "file" && part.mediaType?.startsWith("audio/") ? (
+      <Audio
+        src={part.url}
+        controls={false}
+        variant="minimal"
+        size="sm"
+        role="group"
+        aria-label={`Voice message: ${part.name}`}
+      >
+        <Audio.Controls>
+          <Audio.PlayButton />
+          <Audio.Waveform height={32} />
+          <Audio.TimeDisplay />
+        </Audio.Controls>
+      </Audio>
+    ) : undefined
+  }
+/>
+```
+
+### PDFs
+
+Any other file is a link that opens in a new tab. With `onMediaClick`, a file your app can show
+becomes a button instead, named "Open file", the file name and its size (`labels.openFile`),
+with a download link next to it (`labels.downloadFile`), so the download never depends on the viewer.
+`isViewable(part)` says which files those are: by default images, videos and PDF files
+(`mediaType: 'application/pdf'`). A file it turns down stays a link, an image too.
+
+```tsx
+<Message
+  message={message}
+  onMediaClick={openViewer}
+  isViewable={(part) => part.mediaType === "application/pdf" || part.name.endsWith(".md")}
+/>
+```
+
+`Message` renders no PDF. In the example a PDF file is a
+[custom slide](https://mantine.dev/x/lightbox/#custom-slides) of Lightbox, next to the images of
+the conversation, drawn with [react-pdf](https://github.com/wojtekmaj/react-pdf) (pdf.js): the
+pages scroll one under the other at the width of the slide, with zoom and a download link.
+react-pdf is not a dependency of `mantine-chat`; your app installs the viewer it wants.
+
+```bash
+yarn add react-pdf
+```
+
+<Demo data={demos.messagePdf} />
+
+### Emoji-only messages
+
+A message whose only part is text of one to three emoji shows them large and without a bubble,
+as iMessage does; four or more, or emoji next to words or a file, stay a normal message. The
+root gets `data-emoji-only`, and the size is the theme's `h1`.
+
+### Links
+
+Web addresses in a text part (`https://`, `http://` and `www.`) become links that open in a new
+tab with `rel="noopener noreferrer"`. The punctuation of the sentence stays out of the link, an
+address between backticks stays text, and a long address wraps inside the bubble. Links are
+always underlined, so they never depend on color alone; style them with the `link` selector.
+
+### Mentions
+
+`renderText` renders the words of a text part between its links, so the links stay as they are.
+Use it to mark @mentions or other tokens in plain text; markdown has its own renderers.
+
+<Demo data={demos.messageMentions} />
+
+### Compound parts
+
+Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Quote`,
+`Message.Body`, `Message.Reactions`, `Message.Thread`, `Message.Actions` and `Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
+order, leave one out or add your own content. Each part reads the message from context and
+takes children to replace what it shows.
+
+<Demo data={demos.messageCompound} />
+
+`Message.Body` holds `Message.Parts`, the parts of the message, and `Message.Meta` holds
+`Message.Time` and `Message.Status`. Use them to put the time and the status inside the bubble,
+as phone messengers do; they take the color of the bubble's text there.
+
+<Demo data={demos.messageInsideBubble} />
+
+### Avatar and author
+
+The avatar and the author show on every message except own bubbles and `continued` ones. Set
+`withAuthor` to decide yourself: `withAuthor={false}` on assistant answers gives a plain answer
+with no name above it. Screen readers still hear who wrote the message.
+
+<Demo data={demos.messageWithAuthor} />
+
+### Bubble tails
+
+`continued` marks a message that follows one by the same author, and `lastInGroup` marks the
+last one of such a run with `data-last-in-group`. Style that one to draw a tail or a different
+corner. In a `MessageList`, `renderMessage` gets `previous` and `next` to work both out.
+
+<Demo data={demos.messageTails} />
+
+### Selected messages
+
+`selected` marks a message your app has picked, for example in a mode that forwards or deletes
+several at once. The root gets `data-selected`: a tint and an edge on the start side, so it does
+not depend on color alone, and screen readers hear "Selected" before the message. Your app owns
+the selection and what picks a message.
+
+<Demo data={demos.messageSelected} />
+
+### Status
+
+`Message.Meta` shows the time and, in words, the status: Sending, Delivered, Read, Not delivered
+or Stopped. `sent` and `streaming` show nothing; an answer that is streaming with no parts yet
+shows a loader. Change every word with `labels`.
+
+Words are the default because they need no learned convention. With `withStatusIcons` the status
+is an icon instead: a clock while sending, one tick when sent, two when delivered, two bold ticks
+when read and an alert when not delivered. The shapes differ, so read and delivered are never
+told apart by color alone, and the word stays as the accessible name and the tooltip of the icon.
+`Message.Status` takes `icons` to swap any of them; a status without an icon stays in words. The
+[demo above](#compound-parts) uses them.
+
+### Failed send
+
+A message with `status: 'error'` says "Not delivered". Pass `onRetry` and a Retry button sits
+next to it; it is called with the message, and your app sends it again and sets the status. The
+status is words and a button, so a failure never depends on color alone:
+
+<Demo data={demos.messageRetry} />
+
+### Replies
+
+A message with `replyTo` (`{ id, author, text }` of the message it answers) shows a quote above
+its body: the author and the first line. With `onQuoteClick` the quote is a button that gets the
+`id` of the quoted message; pass it to `scrollToMessageRef` of
+[MessageList](#scroll-to-a-message) and the list scrolls to the original, flashes
+it and moves focus to it. `Message.Quote` is the compound part.
+
+<Demo data={demos.messageQuote} />
+
+Set `replyTo.image` to the url of a picture and the quote shows it small before the text. Say
+what it is in `text`, for example "Photo": the picture itself has no words.
+
+<Demo data={demos.messageQuoteImage} />
+
+### Thread summary
+
+A message with `thread` (`{ count, lastReplyAt, participants }`) shows a summary under it: small
+avatars of the people you pass as the last repliers, "12 replies" and when the last one came.
+With `onOpenThread` the summary is a button that gets the message. The package has no thread
+panel of its own: the [Messenger demo](/demos/messenger) builds one from `AppShell.Aside`,
+`Message`, `MessageList` and a `Composer` whose `bottomSection` holds "Also send to the
+conversation". `Message.Thread` is the compound part.
+
+<Demo data={demos.messageThread} />
+
+`thread.unread` marks replies the current user has not read: a number shows "2 new" and `true`
+shows "New replies", with a dot and bold words as well as the color. The summary gets
+`data-unread`.
+
+<Demo data={demos.messageThreadUnread} />
+
+### Reactions
+
+`message.reactions` is a list of `{ emoji, users }`. Each one shows under the message as the
+emoji with its count; hover or focus shows who reacted. The reactions of `currentUserId` are
+marked with a thicker edge and a bold count as well as a tint, are pressed for screen readers
+and read as "You".
+
+With `onReact` each reaction is a toggle button, and the [action bar](#actions) gets a react
+button that opens `quickReactions`. Your app owns the data: `onReact(message, emoji)` is where it
+adds the current user to that reaction or removes them. Pass `emojiData` and the quick reactions
+end with a "More emoji" button that opens
+[EmojiPickerPopover](https://mantine.dev/x/emoji/) from `@mantine/emoji`, a peer dependency, so
+import its styles once. The data comes through its adapters, as in Mantine's docs:
+`emojiMartAdapter(data)` with `@emoji-mart/data`, or `emojibaseAdapter`.
+
+```tsx
+import "@mantine/emoji/styles.css";
+```
+
+<Demo data={demos.messageReactions} />
+
+`Message.Reactions` is the compound part: place it yourself when you pass children to `Message`.
+
+With `withAddReactionButton` the row of reactions ends with a button that opens the quick
+reactions, as in Slack and Discord. It shows only on messages that already have a reaction.
+
+<Demo data={demos.messageAddReaction} />
+
+### Actions
+
+An action bar shows beside a message while the pointer is on it, or the keyboard is on it or in
+it: on the
+free side of a bubble, centered on it, and at the top right of a row. Room for it is kept free,
+so it never covers the name, the quote, the reactions or another message; set
+`--message-actions-space` on the root to change how much. It holds what you pass:
+
+- `onReply`: Reply. Set `replyTo` of [Composer](#reply-bar) there.
+- `onReact`: the react button, see [Reactions](#reactions).
+- Copy, which copies the text parts and turns into a check mark for a moment. It shows on every
+  message with text; turn it off with `withCopyButton={false}`.
+- `onRegenerate`: Regenerate, on assistant answers, see [AI answer actions](#ai-answer-actions).
+- `onEdit` and `onDelete`: a "More actions" menu with Edit and Delete, on own messages. `canEdit`
+  and `canDelete` decide for which messages instead, for example so that a moderator deletes the
+  messages of others.
+
+Edit happens in place, as in iMessage and Slack: the body becomes a text box, Enter or Save calls
+`onEdit(message, text)`, Escape or Cancel leaves the message as it was, and focus returns to the
+menu button. Set the new text and `edited: true` on the message and "Edited" shows next to the
+time. A message with `deleted: true` shows "Message deleted" in place of its parts, quote and
+reactions, and has no actions.
+
+<Demo data={demos.messageActions} />
+
+### Your own actions
+
+`Message.Actions` is the compound part, and it takes children: the actions in your order.
+`Message.Action` is one of your own, an icon button named by its `label`, which is also its
+tooltip. The built-in ones are parts too: `Message.ReplyAction`, `Message.ReactAction`,
+`Message.CopyAction`, `Message.EditAction`, `Message.DeleteAction`, `Message.RegenerateAction` and
+`Message.MoreAction`. Each shows only where it applies, so the same children work for every
+message.
+
+`renderMenu(message)` fills the "More actions" menu, with Edit and Delete by default; a message
+it returns nothing for has no menu. Inside a menu every action is an item with its label, so
+`Message.Action` and the built-in ones work there as they are.
+
+<Demo data={demos.messageCustomActions} />
+
+### Delete confirmation
+
+Delete asks first: a dialog with Cancel and Delete, built on Mantine's `Modal`, whose words come
+from `labels` (`deleteTitle`, `deleteDescription`, `delete`, `cancel`) and whose props come from
+`deleteModalProps`. `onDelete(message, scope)` is called after Delete is pressed. When the dialog
+closes, focus goes back to the message in a `MessageList`, and to the menu button outside one.
+
+- `deleteScopes(message)` returns who the message can be deleted for, for example
+  `['me', 'everyone']`. With more than one the dialog has a button for each, "Delete for me" and
+  "Delete for everyone", and `onDelete` gets the one picked.
+- `withDeleteConfirm={false}` deletes at once, and so does holding Shift while pressing Delete.
+- `onDeleteRequest(message)` replaces the dialog: show your own confirmation, or delete at once
+  and offer Undo, as the second message below does.
+
+<Demo data={demos.messageDeleteConfirm} />
+
+### Touch screens
+
+Where nothing hovers, `(hover: none)`, the actions are one menu instead of a bar: a long press
+on the message opens it, and so does its context menu. Every action is an item, and the quick
+reactions are a row at its top. The "More actions" button stays in the page for the keyboard and
+shows when it has focus. An assistant answer keeps its row of buttons.
+
+`actionsDisplay` decides: `'auto'` is the default, `'menu'` gives the menu everywhere, and
+`'bar'` keeps the bar, as a row of the message on touch screens. `actionsRef` gets `open`,
+`close` and `toggle`, to show the actions from code, for example after a double tap.
+
+<Demo data={demos.messageLongPress} />
+
+### AI answer actions
+
+Under an assistant answer (`message.role === 'assistant'`) the [action bar](#actions) is a row
+below the answer, as in ChatGPT and Claude, instead of floating over its top edge. Copy shows once
+the answer is written, and you pass `onRegenerate` for the last answer only: a Regenerate button
+joins the bar, and that bar stays in view without hover. `MessageList` tells `renderMessage`
+which message is last:
+
+```tsx
+const renderMessage = (message: ChatMessage, { next }: MessageListItemContext) => (
+  <Message
+    message={message}
+    onRetry={answerAgain}
+    onRegenerate={next ? undefined : answerAgain}
+  />
+);
+```
+
+An answer with `status: 'error'` shows an alert under it, with an icon, the `answerError` label
+and, with `onRetry`, a Retry button; it takes the place of the "Not delivered" status of a
+message a person sent. Regenerate does not show on an answer that failed or still streams: Stop
+is on the `Composer`.
+
+<Demo data={demos.messageAnswerActions} />
+
+The words come from `labels` (`copy`, `copied`, `regenerate`, `answerError`, `retry`), and the
+alert has the `answerError` selector.
+
+### Answer versions
+
+The package keeps no versions of an answer: your app does. Arrows that step between them are two
+`Message.Action` buttons and the count, in the children of `Message.Actions`.
+
+<Demo data={demos.messageVersions} />
+
+### Reasoning and tool steps
+
+A reasoning part with a `duration` in seconds says how long it took, "Thought for 12s"; change
+the words with `labels.reasoningDuration`. A tool part with an `input` or an `output` opens to
+show them, text as it is and anything else as JSON.
+
+<Demo data={demos.messageReasoning} />
+
+### Without the time
+
+A chat between people does not need a time under every bubble. With `withTime={false}` the time
+is not shown: it becomes the `title` of the body, so it shows on hover, and it stays in the page
+for screen readers. A message with a status still shows it, followed by the time: "Read 9:44 AM".
+Use it with `withTimeDividers` of `MessageList`, which says when each burst of messages started,
+as the [Messenger demo](/demos/messenger) does.
+
+## Composer
+
+`Composer` is a `Textarea` that grows with its text, up to `maxRows`. Enter sends and Shift+Enter
+starts a new line. `onSend` gets `{ text, files }` with the trimmed text, and the box is emptied;
+an empty message is never sent. The text is controlled with `value` and `onChange`, or
+uncontrolled with `defaultValue`.
+
+While `streaming` is set the send button becomes a Stop button that calls `onStop`.
+`leftSection` and `rightSection` hold your own controls beside the text box, and `bottomSection`
+a row under it, for example a checkbox that belongs to the message:
+
+<Demo data={demos.composer} />
+
+`placeholder` replaces `labels.input` as the hint in the box, and `disabled` turns the whole composer off:
+
+<Demo data={demos.composerConfigurator} />
+
+### Send button
+
+The send button is also a part, `Composer.Send`. Set `withSendButton={false}` to leave it out of
+its place after the text box, and put `Composer.Send` in any section. It is the same button there:
+disabled while there is nothing to send, Stop while `streaming`, labeled by `labels.send` and
+`labels.stop`. Its children replace the icon.
+
+`Composer.Attach` and `withAttachButton={false}` do the same for the attach button of
+`withAttachments`; pasting and dropping files work as before. Here both sit in a row under the
+text box, with a model picker between them:
+
+<Demo data={demos.composerBottomRow} />
+
+To show another button while the box is empty, as messengers do with a microphone, control the
+text with `value` and render `Composer.Send` only when there is some. Enter sends either way:
+
+<Demo data={demos.composerVoice} />
+
+`Composer` has no other parts. The sections place your own controls, and these two parts move the
+buttons that `Composer` owns. `Composer.Send` and `Composer.Attach` work only inside a `Composer`.
+
+### Drafts
+
+To keep unsent text with each conversation, control the text with `value` and `onChange` and the
+attached files with `files` and `onFilesChange`, and store both under the `id` of the open
+conversation. Sending calls `onChange('')` and `onFilesChange([])`, so the draft empties itself.
+Set `draft` on the conversation to show it in its `ConversationList` row, as the
+[Messenger demo](/demos/messenger) does:
+
+```tsx
+const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+<Composer
+  value={drafts[conversationId] ?? ''}
+  onChange={(text) => setDrafts((current) => ({ ...current, [conversationId]: text }))}
+  onSend={send}
+/>
+```
+
+### Reply bar
+
+Set `replyTo` to the message that is being answered (`{ id, author, text }`) and a header above the
+text box says "Replying to Maya Chen", with the first line of that message under it. Focus moves to the
+box, and screen readers hear the bar when it appears. The close button and Escape call
+`onCancelReply`. `onSend` gets the same `replyTo`, to put on the new message; set it back to
+`null` there:
+
+<Demo data={demos.composerReply} />
+
+### Attachments
+
+Set `withAttachments` to add an attach button that opens the file picker. Files pasted into the
+text box and files dropped anywhere on the window are attached too. Attached files show as chips
+above the text, each with its name, its size and a remove button, and a message with files and no
+text can be sent. `onSend` gets them as `files`. Uploading is your app's job: `Composer` never
+sends a file anywhere.
+
+Dropping uses [Dropzone.FullScreen](https://mantine.dev/x/dropzone/) from `@mantine/dropzone`,
+so import its styles once. `dropzoneProps` are passed down to it, for example
+`dropzoneProps={{ active: false }}` to turn dropping off:
+
+```tsx
+import "@mantine/dropzone/styles.css";
+```
+
+`accept`, `maxSize`, `maxFiles` and `onReject` work as they do on `Dropzone`, except that
+`maxFiles` counts every file attached to the message, not the files of one drop. A file that
+breaks a limit is not attached, and an error under the chips says why until the files change.
+The demo takes up to three images or PDF files of 5 MB each:
+
+<Demo data={demos.composerAttachments} />
+
+### Camera and photos on phones
+
+On a touch screen, where the main pointer is a finger (`pointer: coarse`), the attach button opens
+a menu instead of the file picker: "Take photo" opens the camera on the back of the phone, "Photo
+library" picks pictures and videos, and "Files" opens the file picker. On a desktop it stays one
+button. The entries follow `accept`: without an image type there is no "Take photo", and without
+image and video types the button opens the file picker as on a desktop. A photo goes through
+`maxSize` and `maxFiles` as any other file. Change the words with `labels.takePhoto`,
+`labels.photoLibrary` and `labels.chooseFiles`.
+
+To show a sent file, add a `file` part to the message. `Message` shows it as a link, or as the
+picture when its `mediaType` is an image, as the [Messenger demo](/demos/messenger) does:
+
+```tsx
+const parts = files.map((file) => ({
+  type: "file",
+  name: file.name,
+  size: file.size,
+  mediaType: file.type,
+  url: uploadedUrl(file),
+}));
+```
+
+### Composer accessibility
+
+The composer is a group named by `labels.composer` (or `aria-label`), so a screen reader says
+where the reader is. The text box is labeled by `labels.input`, and the buttons by `labels.send`, `labels.stop` and
+`labels.attach`, wherever `Composer.Send` and `Composer.Attach` are placed. A button of your own
+that takes the place of Send needs its own `aria-label`. Send and Stop differ by icon and label, not only by color. Enter does not send
+while an input method editor is composing a character.
+
+The attached files are a list named by `labels.files`, and each remove button is named after its
+file by `labels.removeFile`. Adding or removing a file moves focus to the text box, so Enter sends. Errors are announced
+as an alert, and their text comes from `labels.rejectType`, `labels.rejectSize` and
+`labels.rejectCount`.
+
+Icon-only buttons show a tooltip with their label on hover and on keyboard focus, and are at
+least 44px on a touch screen.
+
+## Theming
+
+The four components are Mantine components: they follow the color scheme, the primary color and
+the radius of your theme, and take `className`, `style` and the style props.
+
+### Labels
+
+Every word a component shows or says comes from its `labels` prop, so an app can translate or
+change it. Pass only the ones you change; the rest keep their defaults. Some labels are functions,
+for example `removeFile` of `Composer`, which gets the name of the file:
+
+```tsx
+<Composer
+  labels={{
+    input: 'Write a message',
+    send: 'Send message',
+    removeFile: (name) => `Remove ${name}`,
+  }}
+/>
+```
+
+### Styles API
+
+Each component supports Mantine's [Styles API](https://mantine.dev/styles/styles-api/):
+`classNames`, `styles`, `vars`, `attributes` and `unstyled`. The Styles API tab lists the
+selectors, the CSS variables and the `data-*` attributes of all four. Compound parts such as
+`Message.Body` share the selectors of their component:
+
+```tsx
+<Message
+  message={message}
+  classNames={{ body: classes.bubble, author: classes.author }}
+  vars={() => ({ root: { '--message-actions-space': '120px' } })}
+/>
+```
+
+### App-wide settings
+
+There is no chat provider. Settings for the whole app are default props in the theme, set with
+`Component.extend` as for any [Mantine component](https://mantine.dev/theming/default-props/):
+the variant, the radius, `locale` and `timeZone`, `labels`, `quickReactions`, `classNames` and
+`styles`.
+
+```tsx
+import { createTheme, MantineProvider } from '@mantine/core';
+import { Composer, ConversationList, Message, MessageList } from 'mantine-chat';
+
+const theme = createTheme({
+  components: {
+    Message: Message.extend({
+      defaultProps: {
+        variant: 'row',
+        radius: 'md',
+        timeZone: 'America/Denver',
+        withStatusIcons: true,
+        labels: { reply: 'Answer' },
+      },
+    }),
+    MessageList: MessageList.extend({ defaultProps: { timeZone: 'America/Denver' } }),
+    ConversationList: ConversationList.extend({ defaultProps: { timeZone: 'America/Denver' } }),
+    Composer: Composer.extend({
+      defaultProps: { radius: 'md' },
+      classNames: { root: classes.composer },
+    }),
+  },
+});
+
+function App() {
+  return <MantineProvider theme={theme}>{/* Your chat */}</MantineProvider>;
+}
+```
+
+A `labels` prop on one component replaces the `labels` of the theme as a whole, as any prop
+replaces its default; labels that neither sets keep the built-in words. The one provider in the
+package is `MarkdownAdapterProvider`, which carries the [markdown](#markdown) engine.
+
+## Accessibility
+
+The components are built for the keyboard and for screen readers: each list is one tab stop with
+arrow keys inside, a message reads as one item, new messages and results of actions are
+announced politely, text meets WCAG AA contrast in both color schemes, and touch targets are
+44px. [Accessibility](https://github.com/sernstberger/mantine-chat/blob/main/docs/a11y.md) lists
+every key and what a screen reader user hears for a row, a message and the composer.
+
+## Examples
+
+Full-screen example apps, built only from `mantine-chat` and Mantine, each with its source in
+`docs/demos`:
+
+<ExamplesList slugs={props.exampleSlugs} />
+
+Two of them are built with Mantine `AppShell`:
+
+- [Messenger](/demos/messenger): `ConversationList` in the navbar and the thread in the main
+  area. On a phone they are two screens, as in iOS Messages: the list first, then the thread
+  with a back arrow, and the browser's Back button returns to the list too. A thread opens
+  beside the conversation in `AppShell.Aside`, full screen on a phone
+- [Assistant](/demos/assistant): an AI chat with simulated streaming, reasoning, a tool step and
+  a Stop button

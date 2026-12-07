@@ -2,6 +2,7 @@ import { CodeHighlight } from '@mantine/code-highlight';
 import { Anchor, Code, Image, Title } from '@mantine/core';
 import { Demo } from '@mantinex/demo';
 import cx from 'clsx';
+import Link from 'next/link';
 import type { MDXComponents } from 'mdx/types';
 import React from 'react';
 import { MdxInfo } from '../MdxInfo/MdxInfo';
@@ -62,6 +63,10 @@ export function MdxLi(props: React.ComponentPropsWithoutRef<'li'>) {
 }
 
 export function MdxLink({ href, ...others }: React.ComponentPropsWithoutRef<'a'>) {
+  if (href?.startsWith('/')) {
+    return <Anchor component={Link} className={classes.link} href={href} {...others} />;
+  }
+
   return <Anchor className={classes.link} href={href} {...others} />;
 }
 

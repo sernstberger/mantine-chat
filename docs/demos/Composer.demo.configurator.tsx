@@ -1,0 +1,27 @@
+import { MantineDemo } from '@mantinex/demo';
+import { Composer } from 'mantine-chat';
+import React from 'react';
+
+const code = `
+import { Composer } from 'mantine-chat';
+
+function Demo() {
+  return <Composer{{props}} onSend={({ text }) => send(text)} />;
+}
+`;
+
+function Wrapper(props: any) {
+  return <Composer {...props} />;
+}
+
+export const composerConfigurator: MantineDemo = {
+  type: 'configurator',
+  component: Wrapper,
+  code,
+  controls: [
+    { type: 'string', prop: 'placeholder', initialValue: 'Message', libraryValue: 'Message' },
+    { type: 'size', prop: 'radius', initialValue: 'xl', libraryValue: 'xl' },
+    { type: 'boolean', prop: 'disabled', initialValue: false, libraryValue: false },
+    { type: 'boolean', prop: 'streaming', initialValue: false, libraryValue: false },
+  ],
+};
