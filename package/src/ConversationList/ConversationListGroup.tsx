@@ -20,18 +20,21 @@ const isCollapsible = (group: ChatConversationGroup) => group.collapsed !== unde
 const shownItems = (group: ChatConversationGroup, selected: string | null) =>
   group.collapsed ? group.items.filter((item) => item.id === selected) : group.items;
 
-/** What the heading button of the group at `index` is called among the `id`s of the rows */
-const headingKey = (index: number) => `\0group-${index}`;
+/** What the heading button of a group is called among the `id`s of the rows, and its `key`: its place among the groups, so rows added or removed around the groups keep them mounted */
+const headingKey = (conversations: Entry[], item: ChatConversationGroup) =>
+  `\0group-${conversations.filter(isGroup).indexOf(item)}`;
 
 /** What takes focus in the list, in order: the `id`s of the rows that show and the headings that are buttons */
 export const focusKeys = (conversations: Entry[], selected: string | null) =>
-  conversations.flatMap((item, index) => {
+  conversations.flatMap((item) => {
     if (!isGroup(item)) {
       return [item.id];
     }
 
     const rows = shownItems(item, selected).map((row) => row.id);
-    return isCollapsible(item) && item.items.length > 0 ? [headingKey(index), ...rows] : rows;
+    return isCollapsible(item) && item.items.length > 0
+      ? [headingKey(conversations, item), ...rows]
+      : rows;
   });
 
 function ChevronIcon(props: React.ComponentProps<'svg'>) {
@@ -117,14 +120,14 @@ export function ConversationListGroups(props: ConversationListGroupsProps) {
     />
   );
 
-  return conversations.map((item, index) =>
+  return conversations.map((item) =>
     isGroup(item)
       ? item.items.length > 0 && (
           <ConversationListGroup
-            key={index}
+            key={headingKey(conversations, item)}
             group={item}
-            tabStop={headingKey(index) === tabStop}
-            onFocus={() => props.onFocus(headingKey(index))}
+            tabStop={headingKey(conversations, item) === tabStop}
+            onFocus={() => props.onFocus(headingKey(conversations, item))}
             getStyles={getStyles}
             unstyled={unstyled}
           >
