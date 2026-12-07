@@ -1,6 +1,7 @@
 import { IconArrowBackUp } from '@tabler/icons-react';
 import { Message, type MessageProps } from 'mantine-chat';
 import React from 'react';
+import { me } from '../../data';
 import type { PhoneMessage } from './phone-messages-data';
 import { text } from './phone-messages-text';
 
@@ -55,7 +56,7 @@ export function PhoneBubble({
     >
       {named && !continued && <Message.Author />}
       {named && lastInGroup && <Message.Avatar />}
-      <Message.Quote />
+      <Message.Quote mod={{ own: message.replyTo?.author?.id === me.id }} />
       <Message.Body>
         <Message.Parts />
         <Message.Reactions />

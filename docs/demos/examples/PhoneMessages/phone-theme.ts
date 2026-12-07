@@ -17,6 +17,8 @@ export const phoneTheme = createTheme({
         quickReactions: ['❤️', '👍', '👎', '😂', '‼️', '❓'],
         deleteScopes: () => ['me'],
         canDelete: () => true,
+        // The dialog is a sheet with two buttons: Cancel closes it
+        deleteModalProps: { withCloseButton: false },
         labels: text.messageLabels,
       },
       classNames: {

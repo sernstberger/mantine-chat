@@ -64,7 +64,7 @@
 
 /* The time of a group: centered words, without the lines of the divider */
 .time {
-  padding-block: var(--mantine-spacing-sm) rem(4px);
+  padding-block: rem(10px) 0;
   font-size: var(--mantine-font-size-xs);
 
   & > :where([data-position])::before,
@@ -88,11 +88,11 @@
 
   /* A new group stands off from the one before; a tapback needs the room it rises into */
   &:where(:not([data-continued])) {
-    margin-block-start: rem(8px);
+    margin-block-start: rem(6px);
   }
 
   &:where(:has(.tapbacks)) {
-    margin-block-start: rem(18px);
+    margin-block-start: rem(16px);
   }
 
   /* In a group the avatar sits beside the last bubble of a run, so every bubble keeps its place */
@@ -153,21 +153,70 @@
   :where([data-editing], [data-deleted]) > & {
     border: 1px dashed var(--mantine-color-default-border);
   }
+
+  /* Large emoji stand as close to their neighbors as a bubble does */
+  :where([data-emoji-only]) > & {
+    line-height: 1.1;
+  }
 }
 
-/* The message that is answered: a faded bubble above the answer */
+/* The message that is answered: a smaller, faded copy of its bubble on the side of who wrote it */
 .quote {
-  max-width: 100%;
-  margin-block-end: rem(2px);
-  padding: rem(4px) rem(10px);
-  border: 1px solid var(--mantine-color-default-border);
+  --quote-line: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+
+  position: relative;
+  justify-self: start;
+  max-width: var(--message-bubble-max);
+  margin-block-end: rem(8px);
+  padding: rem(5px) rem(11px);
+  border: 0;
   border-radius: var(--message-radius);
+  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
   font-size: var(--mantine-font-size-sm);
   color: var(--mantine-color-dimmed);
+
+  &:where([data-own]) {
+    justify-self: end;
+    background-color: var(--mantine-primary-color-light);
+  }
+
+  /* The connector: a thin line from the quote down to the answer, bent toward it when it is on the other side */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: rem(16px);
+    width: rem(10px);
+    height: rem(8px);
+    border: 0 solid var(--quote-line);
+    border-inline-start-width: rem(2px);
+  }
+
+  &:where([data-own])::after {
+    inset-inline: auto rem(16px);
+    border-inline-width: 0 rem(2px);
+  }
+
+  :where([data-own]) > &:where(:not([data-own]))::after {
+    inset-inline: auto rem(8px);
+    border-block-end-width: rem(2px);
+    border-end-start-radius: rem(8px);
+  }
+
+  :where(:not([data-own])) > &:where([data-own])::after {
+    inset-inline: rem(8px) auto;
+    border-block-end-width: rem(2px);
+    border-end-end-radius: rem(8px);
+  }
 }
 
+/* Between two people the side says who wrote it; a group names them */
 .quoteAuthor {
   font-size: var(--mantine-font-size-xs);
+
+  :where(.message:not([data-group])) & {
+    display: none;
+  }
 }
 
 /* Tapbacks: small badges on the corner of the bubble that faces the other person */

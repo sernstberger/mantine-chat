@@ -92,6 +92,13 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
     }
   }, [listOpen]);
 
+  // The person a new message goes to is picked: the text box is enabled by now
+  useDidUpdate(() => {
+    if (!addressing) {
+      input.current?.focus();
+    }
+  }, [addressing]);
+
   const conversation = conversations.find((item) => item.id === active)!;
   const messages = threads[active];
   const group = !!conversation.members;
