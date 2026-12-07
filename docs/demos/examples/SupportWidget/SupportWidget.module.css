@@ -1,0 +1,120 @@
+.page {
+  min-height: 100dvh;
+}
+
+.demoHeader {
+  height: rem(60px);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background-color: var(--mantine-color-body);
+}
+
+.site {
+  /* White text on the filled shade of some colors is below 4.5:1 in light, so the brand surfaces use shade 8 */
+  --support-brand: light-dark(var(--mantine-primary-color-8), var(--mantine-primary-color-filled));
+
+  min-height: calc(100dvh - rem(60px));
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+  color: var(--mantine-color-text);
+}
+
+.heroTitle {
+  font-size: clamp(rem(32px), 6vw, rem(52px));
+  line-height: 1.1;
+}
+
+.launcher {
+  background-color: var(--support-brand);
+  color: var(--mantine-primary-color-contrast);
+  box-shadow: var(--mantine-shadow-lg);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: rem(380px);
+  height: min(rem(600px), calc(100dvh - rem(108px)));
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+
+  /* A phone gets the whole screen: below the theme's xs breakpoint */
+  @media (max-width: 36em) {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.header {
+  flex-shrink: 0;
+  padding: var(--mantine-spacing-sm);
+  background-color: var(--support-brand);
+  color: var(--mantine-primary-color-contrast);
+
+  &:where([data-home]) {
+    padding: var(--mantine-spacing-md) var(--mantine-spacing-md) var(--mantine-spacing-lg);
+  }
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+
+.headerButton {
+  background-color: transparent;
+  color: inherit;
+
+  @mixin hover {
+    background-color: alpha(var(--mantine-color-white), 0.2);
+  }
+
+  &:focus-visible {
+    outline-color: var(--mantine-primary-color-contrast);
+  }
+}
+
+.home,
+.messages {
+  flex: 1;
+  min-height: 0;
+}
+
+.composer {
+  flex-shrink: 0;
+  margin: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+}
+
+/* A notice such as "Sam joined the conversation": a centered line instead of a bubble */
+.event {
+  display: flex;
+  justify-content: center;
+}
+
+.eventBody {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  text-align: center;
+}
+
+/* Suggested replies sit under the bubble, on the reader's side */
+.quickReplies {
+  grid-column: 1 / -1;
+  justify-self: end;
+  margin-top: var(--mantine-spacing-xs);
+}
+
+.email {
+  min-width: rem(230px);
+}
+
+.saved {
+  flex-shrink: 0;
+  margin-top: rem(1px);
+}
