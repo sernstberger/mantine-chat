@@ -77,7 +77,9 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
   // Back from a conversation on a phone: focus goes to its row, not to the page
   useDidUpdate(() => {
     if (listOpen) {
-      navbar.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
+      // A search can hide the open row: the search box takes focus then
+      const row = navbar.current?.querySelector<HTMLElement>('[aria-current="true"]');
+      (row ?? navbar.current?.querySelector('input'))?.focus();
     } else {
       // Only now is the thread on screen: focus in the press that opened it found it hidden
       input.current?.focus();

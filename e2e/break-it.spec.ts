@@ -163,3 +163,15 @@ test('Material: a smart reply picked from the keyboard is sent and leaves focus 
   await expect(page.getByRole('feed').getByText(said!, { exact: true }).last()).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Text message' })).toBeFocused();
 });
+
+test('Phone: on a phone, Cancel of a new message while a search hides every row puts focus in the search box', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStory(page, 'apps-phonemessages--phone-messages');
+  const search = page.getByRole('textbox', { name: 'Search' });
+  await search.fill('zzzz');
+  await page.getByRole('button', { name: 'New message' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(search).toBeFocused();
+});
