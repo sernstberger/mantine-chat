@@ -96,8 +96,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Pinned conversations',
-        'Rows you pin stay at the top of the list.',
-        'none',
+        'Rows you pin stay at the top of the list. The Messenger demo keeps them in a Pinned section, with Pin and Unpin in the row menu.',
+        'built',
         'no',
         'yes',
         'small'
@@ -105,7 +105,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Sections',
         'Headings such as Channels and Direct messages, with rows sorted into them.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
@@ -113,7 +113,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Compact rows',
         'A denser row without the avatar, the preview or the time.',
-        'none',
+        'built',
         'yes',
         'partly',
         'small'

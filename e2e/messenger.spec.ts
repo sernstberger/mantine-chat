@@ -168,9 +168,10 @@ test('writes a new message to two people, which becomes a group conversation whe
   await expect(page.getByRole('heading', { name: 'Lena, Jonas' })).toBeVisible();
   await expect(page.getByRole('feed').getByText('Tacos?')).toBeVisible();
   await expect(rows(page)).toHaveCount(6);
-  await expect(rows(page).first()).toHaveAccessibleName(/Lena, Jonas/);
-  await expect(rows(page).first()).toContainText('You: Tacos?');
-  await expect(rows(page).first()).toHaveAttribute('aria-current', 'true');
+  const newest = page.getByRole('group', { name: 'Messages' }).getByRole('button').first();
+  await expect(newest).toHaveAccessibleName(/Lena, Jonas/);
+  await expect(newest).toContainText('You: Tacos?');
+  await expect(newest).toHaveAttribute('aria-current', 'true');
   await expect(composer).toBeFocused();
 });
 
@@ -837,4 +838,22 @@ test.describe('on a touch screen', () => {
     });
     await expect(chips).toHaveText([/photo\.jpg/, /clip\.mp4/, /plan\.pdf/]);
   });
+});
+
+test('pinned conversations sit under their own heading, and a row is pinned from its menu', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const pinned = page.getByRole('group', { name: 'Pinned' });
+  await expect(pinned.locator('[data-conversation-list-item]')).toHaveCount(1);
+  await expect(pinned.getByRole('button', { name: /Maya Chen/ })).toBeVisible();
+
+  await page.getByRole('button', { name: /Sam Rivera/ }).hover();
+  await menuOf(page, /Sam Rivera/).click();
+  await page.getByRole('menuitem', { name: 'Pin' }).click();
+  await expect(pinned.locator('[data-conversation-list-item]')).toHaveCount(2);
+
+  await page.getByRole('button', { name: /Maya Chen/ }).focus();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('button', { name: /Priya Nair/ })).toBeFocused();
 });

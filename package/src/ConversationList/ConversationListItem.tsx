@@ -36,9 +36,17 @@ function MutedIcon() {
   );
 }
 
-interface ConversationListItemProps extends Pick<
+export interface ConversationListItemProps extends Pick<
   ConversationListProps,
-  'unstyled' | 'color' | 'locale' | 'timeZone' | 'renderMenu' | 'menuProps'
+  | 'unstyled'
+  | 'color'
+  | 'locale'
+  | 'timeZone'
+  | 'renderMenu'
+  | 'menuProps'
+  | 'renderConversation'
+  | 'withAvatar'
+  | 'withPreview'
 > {
   conversation: ChatConversation;
   active: boolean;
@@ -125,23 +133,85 @@ function ItemStatus({ conversation, getStyles, unstyled, labels, color }: Status
   );
 }
 
-/** One row of `ConversationList` */
-export function ConversationListItem(props: ConversationListItemProps) {
-  const { conversation, active, tabStop, onSelect, getStyles, unstyled, labels } = props;
+/** What stands before the title: the `leftSection` of the conversation, else its avatar */
+function ItemLeftSection(props: ConversationListItemProps) {
+  const { conversation, getStyles, withAvatar } = props;
+
+  if (conversation.leftSection) {
+    return <span {...getStyles('leftSection')}>{conversation.leftSection}</span>;
+  }
+
+  return withAvatar ? <ItemAvatar {...props} /> : null;
+}
+
+function ItemPreview(props: ConversationListItemProps) {
+  const { conversation, getStyles, unstyled, labels } = props;
   const { draft } = conversation;
-  const unread = conversation.unreadCount ?? 0;
   const time =
     conversation.lastMessageAt !== undefined && formatShort(conversation.lastMessageAt, props);
-  const group = !conversation.avatar && (conversation.participants ?? []).length > 1;
+
+  return (
+    <>
+      {time && <span {...getStyles('time')}>{time}</span>}
+      <Text component="span" truncate unstyled={unstyled} {...getStyles('preview')}>
+        {draft && <span {...getStyles('draft')}>{labels.draft} </span>}
+        {draft || conversation.preview}
+      </Text>
+    </>
+  );
+}
+
+/** The row as the list draws it, when `renderConversation` is not set */
+function ItemContent(props: ConversationListItemProps & { titleId: string }) {
+  const { conversation, getStyles, unstyled, withPreview, titleId } = props;
+
+  return (
+    <>
+      <ItemLeftSection {...props} />
+      <span {...getStyles('body')}>
+        <Text component="span" id={titleId} truncate unstyled={unstyled} {...getStyles('title')}>
+          {conversation.title}
+        </Text>
+        {withPreview && <ItemPreview {...props} />}
+        <ItemStatus {...props} />
+      </span>
+    </>
+  );
+}
+
+const hasGroupAvatar = ({
+  conversation,
+  renderConversation,
+  withAvatar,
+}: ConversationListItemProps) =>
+  !renderConversation &&
+  !!withAvatar &&
+  !conversation.leftSection &&
+  !conversation.avatar &&
+  (conversation.participants ?? []).length > 1;
+
+/** One row of `ConversationList` */
+export function ConversationListItem(props: ConversationListItemProps) {
+  const { conversation, active, tabStop, onSelect, getStyles, unstyled, renderConversation } =
+    props;
+  const unread = conversation.unreadCount ?? 0;
   const titleId = useId();
   const menu = props.renderMenu?.(conversation);
 
   const item = (
     <UnstyledButton
+      id={renderConversation ? titleId : undefined}
       data-conversation-list-item
       aria-current={active ? 'true' : undefined}
       tabIndex={tabStop ? 0 : -1}
-      mod={{ active, group, unread: unread > 0, muted: conversation.muted, draft: !!draft }}
+      mod={{
+        active,
+        group: hasGroupAvatar(props),
+        unread: unread > 0,
+        muted: conversation.muted,
+        draft: !!conversation.draft,
+        compact: !renderConversation && !props.withPreview,
+      }}
       unstyled={unstyled}
       onClick={() => onSelect(conversation.id)}
       onKeyDown={createScopedKeydownHandler({
@@ -153,18 +223,11 @@ export function ConversationListItem(props: ConversationListItemProps) {
       })}
       {...getStyles('item')}
     >
-      <ItemAvatar {...props} />
-      <span {...getStyles('body')}>
-        <Text component="span" id={titleId} truncate unstyled={unstyled} {...getStyles('title')}>
-          {conversation.title}
-        </Text>
-        {time && <span {...getStyles('time')}>{time}</span>}
-        <Text component="span" truncate unstyled={unstyled} {...getStyles('preview')}>
-          {draft && <span {...getStyles('draft')}>{labels.draft} </span>}
-          {draft || conversation.preview}
-        </Text>
-        <ItemStatus {...props} />
-      </span>
+      {renderConversation ? (
+        renderConversation(conversation, { selected: active })
+      ) : (
+        <ItemContent {...props} titleId={titleId} />
+      )}
     </UnstyledButton>
   );
 

@@ -154,6 +154,9 @@ export interface ChatConversation {
   /** Image url; without it the row shows the first two `participants` of a group, or initials of the title */
   avatar?: string;
 
+  /** Content before the title in place of the avatar, for example the icon of a channel */
+  leftSection?: React.ReactNode;
+
   /** Who is in the conversation; two or more make it a group */
   participants?: ChatUser[];
 
@@ -168,4 +171,11 @@ export interface ChatConversation {
 
   /** Presence badge on the avatar, for example `'available'`; any presence of Mantine's `Persona`. A group avatar shows none */
   presence?: PersonaPresenceValue;
+}
+
+/** Conversations under one heading of a conversation list, the shape of a group in the `data` of Mantine's `Select` */
+export interface ChatConversationGroup {
+  /** Heading of the group, for example "Pinned" */
+  group: React.ReactNode;
+  items: ChatConversation[];
 }

@@ -17,17 +17,20 @@ import {
 } from '@mantine/core';
 import { useFocusWithin, useUncontrolled } from '@mantine/hooks';
 import React, { useState } from 'react';
-import type { ChatConversation } from '../types';
+import type { ChatConversation, ChatConversationGroup } from '../types';
 import classes from './ConversationList.module.css';
-import { ConversationListItem } from './ConversationListItem';
+import { ConversationListGroups, isGroup } from './ConversationListGroup';
 
 export type ConversationListStylesNames =
   | 'root'
   | 'search'
   | 'list'
+  | 'group'
+  | 'groupLabel'
   | 'row'
   | 'item'
   | 'menuControl'
+  | 'leftSection'
   | 'avatar'
   | 'body'
   | 'title'
@@ -61,13 +64,18 @@ export interface ConversationListLabels {
   presence: PersonaPresenceLabels;
 }
 
+export interface ConversationListItemContext {
+  /** The conversation is the open one */
+  selected: boolean;
+}
+
 export interface ConversationListProps
   extends
     BoxProps,
     StylesApiProps<ConversationListFactory>,
     ElementProps<'div', 'onChange' | 'defaultValue'> {
-  /** Conversations to show, in this order; filter and sort them yourself */
-  conversations: ChatConversation[];
+  /** Conversations to show, in this order; filter and sort them yourself. `{ group, items }` puts conversations under a heading */
+  conversations: (ChatConversation | ChatConversationGroup)[];
 
   /** `id` of the open conversation, controlled */
   value?: string | null;
@@ -83,6 +91,18 @@ export interface ConversationListProps
 
   /** Content of the menu of a row, for example `Menu.Item` components; rows it returns nothing for have no menu button */
   renderMenu?: (conversation: ChatConversation) => React.ReactNode;
+
+  /** Content of a row in place of the avatar, title, preview and status. The list keeps the button of the row, its keyboard, its `data-*` attributes and its menu */
+  renderConversation?: (
+    conversation: ChatConversation,
+    context: ConversationListItemContext
+  ) => React.ReactNode;
+
+  /** Avatar in each row; a conversation with a `leftSection` shows that in either case @default true */
+  withAvatar?: boolean;
+
+  /** Second line of each row: the preview or draft, and the time. Without it rows are one line with the title, the muted icon and the unread count @default true */
+  withPreview?: boolean;
 
   /** Props passed down to the `Menu` of each row */
   menuProps?: Partial<MenuProps>;
@@ -119,6 +139,8 @@ export type ConversationListFactory = Factory<{
 
 const defaultProps = {
   locale: 'en',
+  withAvatar: true,
+  withPreview: true,
 } satisfies Partial<ConversationListProps>;
 
 const defaultLabels: ConversationListLabels = {
@@ -143,13 +165,12 @@ const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radiu
   },
 }));
 
-type Selection = Pick<
-  ConversationListProps,
-  'conversations' | 'value' | 'defaultValue' | 'onChange'
->;
+interface Selection extends Pick<ConversationListProps, 'value' | 'defaultValue' | 'onChange'> {
+  rows: ChatConversation[];
+}
 
 /** The open conversation, and the one tab stop: the row that has focus, else the open one, else the first */
-function useSelection({ conversations, value, defaultValue, onChange }: Selection) {
+function useSelection({ rows, value, defaultValue, onChange }: Selection) {
   const [selected, setSelected] = useUncontrolled<string | null>({
     value,
     defaultValue,
@@ -158,7 +179,7 @@ function useSelection({ conversations, value, defaultValue, onChange }: Selectio
   });
   const [focused, setFocused] = useState<string | null>(null);
   const { ref: listRef } = useFocusWithin<HTMLDivElement>({ onBlur: () => setFocused(null) });
-  const ids = conversations.map((item) => item.id);
+  const ids = rows.map((item) => item.id);
   const tabStop = [focused, selected].find((id) => id !== null && ids.includes(id)) ?? ids[0];
 
   return { selected, setSelected, listRef, tabStop, setFocused };
@@ -183,6 +204,9 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
     searchSection,
     renderMenu,
     menuProps,
+    renderConversation,
+    withAvatar,
+    withPreview,
     color,
     radius,
     locale,
@@ -205,22 +229,9 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
     varsResolver,
   });
 
-  const { selected, setSelected, listRef, tabStop, setFocused } = useSelection(props);
+  const rows = conversations.flatMap((item) => (isGroup(item) ? item.items : [item]));
+  const { selected, setSelected, listRef, tabStop, setFocused } = useSelection({ ...props, rows });
   const allLabels = { ...defaultLabels, ...labels };
-
-  const items = conversations.map((conversation) => (
-    <ConversationListItem
-      {...props}
-      key={conversation.id}
-      conversation={conversation}
-      active={conversation.id === selected}
-      tabStop={conversation.id === tabStop}
-      onSelect={setSelected}
-      onFocus={setFocused}
-      getStyles={getStyles}
-      labels={allLabels}
-    />
-  ));
 
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>
@@ -232,8 +243,16 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
         data-conversation-list
         {...getStyles('list')}
       >
-        {items}
-        {conversations.length === 0 && (
+        <ConversationListGroups
+          {...props}
+          selected={selected}
+          tabStop={tabStop}
+          onSelect={setSelected}
+          onFocus={setFocused}
+          getStyles={getStyles}
+          labels={allLabels}
+        />
+        {rows.length === 0 && (
           <Text size="sm" unstyled={unstyled} {...getStyles('empty')}>
             {allLabels.empty}
           </Text>
@@ -253,4 +272,5 @@ export namespace ConversationList {
   export type Factory = ConversationListFactory;
   export type CssVariables = ConversationListCssVariables;
   export type Labels = ConversationListLabels;
+  export type ItemContext = ConversationListItemContext;
 }
