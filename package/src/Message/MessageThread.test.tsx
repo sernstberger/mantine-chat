@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from '@mantine-tests/core';
+import { render, screen } from '@mantine-tests/core';
 import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';

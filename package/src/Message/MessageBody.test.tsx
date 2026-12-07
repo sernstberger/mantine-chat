@@ -1,7 +1,7 @@
 import { render, screen, userEvent } from '@mantine-tests/core';
 import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
-import { testMessage, testProps } from '../../../test-utils/message';
+import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
 
 describe('mantine-chat/MessageBody', () => {

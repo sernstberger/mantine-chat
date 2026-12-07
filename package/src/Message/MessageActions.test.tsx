@@ -2,7 +2,7 @@ import { render, screen, userEvent } from '@mantine-tests/core';
 import { DirectionProvider } from '@mantine/core';
 import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
-import { testMessage, testProps } from '../../../test-utils/message';
+import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
 
 const handlers = { onReply: () => {}, onReact: () => {}, withCopyButton: true };
