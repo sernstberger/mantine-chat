@@ -206,9 +206,11 @@ test('a thread opens beside the channel, and its unread replies are read', async
   await expect(summary).toContainText('4 replies');
   await expect(feedOf(page).getByText('The API has it')).toHaveCount(0);
 
-  await panel.getByRole('checkbox', { name: 'Also send to #launch' }).check();
+  // Enter on the checkbox sends, as it submits a form
   await panel.getByRole('textbox').fill('No new field needed.');
-  await panel.getByRole('button', { name: 'Send' }).click();
+  await panel.getByRole('checkbox', { name: 'Also send to #launch' }).focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
   await expect(replies.getByText('No new field needed.')).toBeVisible();
   const broadcast = message(page, 'No new field needed.');
   await expect(broadcast.locator('.mantine-Message-quote')).toContainText('Status banner');
