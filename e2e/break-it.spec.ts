@@ -129,3 +129,24 @@ for (const { story, nav, chatName } of [
     await expect(page.getByRole('dialog', { name: 'Delete chat?' })).toBeHidden();
   });
 }
+
+test('Material: a chat started from Start chat puts focus in its text box, and Escape gives it back to Start chat', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-materialmessages--material-messages');
+  const startChat = page.getByRole('button', { name: 'Start chat' });
+  await startChat.click();
+  await page.getByRole('combobox', { name: 'To' }).fill('Pri');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Priya Nair' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Text message' })).toBeFocused();
+
+  await startChat.click();
+  await expect(page.getByRole('combobox', { name: 'To' })).toBeFocused();
+  // The first Escape closes the list of names, the second the dialog
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(startChat).toBeFocused();
+});
