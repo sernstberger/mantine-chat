@@ -23,7 +23,7 @@ import type {
   ConversationListLabels,
   ConversationListProps,
 } from './ConversationList';
-import { ConversationListMenu } from './ConversationListMenu';
+import { ConversationListMenu, ITEM, type MenuFocus } from './ConversationListMenu';
 
 const MutedIcon = createIcon(
   'M9 17H4l2-3V10a6 6 0 0 1 .8-3M9.5 4.6A6 6 0 0 1 18 10v4l.7 1M14 20a2 2 0 0 1-4 0M3 3l18 18',
@@ -48,8 +48,7 @@ export interface ConversationListItemProps extends Pick<
   onSelect: (id: string) => void;
   onFocus: (id: string) => void;
 
-  /** `id` of the row whose menu closed since the list last rendered */
-  menuClosed: React.RefObject<string | null>;
+  menuFocus: MenuFocus;
   getStyles: GetStylesApi<ConversationListFactory>;
   labels: ConversationListLabels;
 }
@@ -205,7 +204,6 @@ const hasGroupAvatar = ({
   !conversation.avatar &&
   (conversation.participants ?? []).length > 1;
 
-const ITEM = '[data-conversation-list-item]';
 const MENU = '[data-conversation-list-menu]';
 
 /** The arrow keys, Home and End of the list: between its rows and the headings that are buttons */

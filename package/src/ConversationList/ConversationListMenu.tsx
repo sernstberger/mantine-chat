@@ -14,23 +14,43 @@ import type { ConversationListFactory, ConversationListLabels } from './Conversa
 
 const DotsIcon = createIcon('M5 12v.01M12 12v.01M19 12v.01', { strokeWidth: 4 });
 
-/** `id` of the row whose menu closed since the list last rendered: a row its menu moved is a new button */
-export function useMenuClosed() {
-  const menuClosed = useRef<string | null>(null);
+export const ITEM = '[data-conversation-list-item]';
+
+export interface MenuFocus {
+  /** `id` of the row whose menu closed since the list last rendered: a row its menu moved is a new button */
+  closed: React.RefObject<string | null>;
+
+  /** `id` of the row whose menu had an item chosen, until focus comes back to the list: a row that item removed gives focus to the row in its place */
+  chosen: React.RefObject<string | null>;
+}
+
+/** Where focus goes after a menu of the list: `keys` are what takes focus in the list, in order */
+export function useMenuFocus(keys: string[]) {
+  const closed = useRef<string | null>(null);
+  const chosen = useRef<string | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const shown = useRef(keys);
 
   useEffect(() => {
-    menuClosed.current = null;
+    closed.current = null;
+    const index = chosen.current === null ? -1 : shown.current.indexOf(chosen.current);
+    shown.current = keys;
+
+    if (index !== -1 && !keys.includes(chosen.current!)) {
+      chosen.current = null;
+      const items = list.current!.querySelectorAll<HTMLElement>(ITEM);
+      items[Math.min(index, items.length - 1)]?.focus();
+    }
   });
 
-  return menuClosed;
+  return { menuFocus: { closed, chosen }, list };
 }
 
 interface ConversationListMenuProps {
   /** `id` of the conversation of the row */
   id: string;
 
-  /** `id` of the row whose menu closed since the list last rendered */
-  menuClosed: React.RefObject<string | null>;
+  menuFocus: MenuFocus;
 
   /** `id` of the title of the row, which describes the button */
   titleId: string;
@@ -57,15 +77,16 @@ function Control({ titleId, 'aria-describedby': _tooltipId, ...others }: Control
 
 /** The menu button of one row of `ConversationList`: out of the tab order, an arrow key away from its row */
 export function ConversationListMenu(props: ConversationListMenuProps) {
-  const { id, menuClosed, titleId, getStyles, unstyled, labels, menuProps } = props;
+  const { id, menuFocus, titleId, getStyles, unstyled, labels, menuProps } = props;
   const control = useRef<HTMLButtonElement>(null);
+  const dropdown = useRef<HTMLDivElement>(null);
 
   // Its menu moved the row, as Pin does to another section: the menu button is new, and focus comes back to it
   useEffect(() => {
-    if (menuClosed.current === id && document.activeElement === document.body) {
+    if (menuFocus.closed.current === id && document.activeElement === document.body) {
       control.current!.focus();
     }
-  }, [menuClosed, id]);
+  }, [menuFocus.closed, id]);
 
   return (
     <Menu
@@ -73,7 +94,12 @@ export function ConversationListMenu(props: ConversationListMenuProps) {
       unstyled={unstyled}
       {...menuProps}
       onClose={() => {
-        menuClosed.current = id;
+        // Focus is back on the button before an item opens a dialog, which returns focus to what had it
+        const active = document.activeElement;
+        if (active === document.body || dropdown.current?.contains(active)) {
+          control.current!.focus();
+        }
+        menuFocus.closed.current = id;
         menuProps?.onClose?.();
       }}
     >
@@ -90,7 +116,16 @@ export function ConversationListMenu(props: ConversationListMenuProps) {
           />
         </Menu.Target>
       </IconTooltip>
-      <Menu.Dropdown>{props.children}</Menu.Dropdown>
+      <Menu.Dropdown
+        ref={dropdown}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest('[data-menu-item]')) {
+            menuFocus.chosen.current = id;
+          }
+        }}
+      >
+        {props.children}
+      </Menu.Dropdown>
     </Menu>
   );
 }

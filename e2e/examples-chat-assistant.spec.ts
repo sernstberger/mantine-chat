@@ -320,6 +320,52 @@ test('files from the "+" menu are attached as chips and sent with the prompt', a
   await page.getByRole('button', { name: 'Stop' }).click();
 });
 
+test('closing Share, Rename or Delete from the menu of a chat gives focus back to its menu button, and Delete of the last chat to the one before it', async ({
+  page,
+}) => {
+  await openStory(page, STORY);
+  const rows = sidebar(page).locator('[data-conversation-list-item]');
+  const menu = sidebar(page).getByRole('button', { name: 'Chat actions' }).nth(5);
+  await expect(rows.nth(5)).toHaveAccessibleName(/^Knots for a camping tarp/);
+
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Share' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Copy link' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Share' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Tarp knots');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu).toBeFocused();
+
+  await expect(rows).toHaveCount(6);
+  const before = await rows.nth(4).innerText();
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(chat(page, 'Tarp knots')).toHaveCount(0);
+  await expect(rows.nth(4)).toBeFocused();
+  await expect(rows.nth(4)).toHaveText(before);
+});
+
 test('voice mode opens a dialog, and focus comes back to its button', async ({ page }) => {
   await openStory(page, STORY);
   await voice(page).focus();
