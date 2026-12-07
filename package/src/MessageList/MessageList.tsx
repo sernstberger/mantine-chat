@@ -92,6 +92,9 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   /** People who are typing now: "Maya is typing…" shows under the newest message */
   typing?: ChatUser[];
 
+  /** Gets a function that scrolls to the message with an `id`, flashes it and moves focus to it; it does nothing for a message that is not in `messages` */
+  scrollToMessageRef?: React.Ref<(messageId: string) => void>;
+
   /** Keep the newest message in view while the reader is at the bottom @default true */
   autoScroll?: boolean;
 
@@ -173,6 +176,7 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     onFollowChange,
     unreadFrom,
     typing,
+    scrollToMessageRef,
     labels,
     'aria-label': ariaLabel,
     ...others

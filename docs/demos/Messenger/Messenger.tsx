@@ -72,6 +72,7 @@ export function Messenger({ headerSection }: MessengerProps) {
   // Unsent text and files of each conversation, kept while another one is open
   const [drafts, setDrafts] = useState<Record<string, { text: string; files: File[] }>>({});
   const input = useRef<HTMLTextAreaElement>(null);
+  const scrollToMessage = useRef<(messageId: string) => void>(null);
   // The row of each conversation follows its last message
   const list = conversations.map((item) => {
     const last = threads[item.id].at(-1)!;
@@ -176,6 +177,7 @@ export function Messenger({ headerSection }: MessengerProps) {
             DELIVERY_MS
           );
         }}
+        onQuoteClick={(id) => scrollToMessage.current?.(id)}
         currentUserId={me.id}
         emojiData={emojiData}
         onReact={({ id, reactions }, emoji) =>
@@ -394,6 +396,7 @@ export function Messenger({ headerSection }: MessengerProps) {
             timeZone={DEMO_TIME_ZONE}
             withTimeDividers
             unreadFrom={unreadFrom}
+            scrollToMessageRef={scrollToMessage}
             typing={typist && typingIn.includes(typist.id) ? [typist] : []}
           />
         ) : (

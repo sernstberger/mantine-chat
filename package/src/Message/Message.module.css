@@ -31,6 +31,7 @@
 }
 
 .author,
+.quote,
 .body,
 .reactions,
 .meta {
@@ -98,6 +99,36 @@
     font-weight: 600;
     color: var(--mantine-color-error);
   }
+}
+
+.quote {
+  display: flex;
+  gap: rem(4px);
+  max-width: min(85%, rem(640px));
+  padding-inline-start: var(--mantine-spacing-xs);
+  border-inline-start: rem(3px) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xs);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  text-align: start;
+
+  &:where(button) {
+    @mixin hover {
+      border-inline-start-color: var(--mantine-primary-color-filled);
+      color: var(--mantine-color-text);
+    }
+  }
+}
+
+.quoteAuthor {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.quoteText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .reactions {

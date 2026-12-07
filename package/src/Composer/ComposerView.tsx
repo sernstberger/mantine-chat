@@ -1,11 +1,12 @@
-import { ActionIcon, GetStylesApi, Textarea } from '@mantine/core';
+import { GetStylesApi, Textarea } from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
 import React from 'react';
 import type { ComposerFactory, ComposerProps } from './Composer';
-import { SendIcon, StopIcon } from './Composer.icons';
 import type { ComposerLabels } from './Composer.labels';
 import { ComposerAttach } from './ComposerAttach';
 import { ComposerFiles } from './ComposerFiles';
+import { ComposerReply } from './ComposerReply';
+import { ComposerSend } from './ComposerSend';
 import { useComposer } from './use-composer';
 
 export interface ComposerViewProps extends Omit<ComposerProps, 'labels'> {
@@ -15,14 +16,18 @@ export interface ComposerViewProps extends Omit<ComposerProps, 'labels'> {
 
 /** What is inside the root of `Composer`: the files, the text box and the buttons */
 export function ComposerView(props: ComposerViewProps) {
-  const { getStyles, labels, unstyled, disabled, streaming, textareaProps, withAttachments } =
-    props;
+  const { getStyles, labels, unstyled, disabled, textareaProps, withAttachments } = props;
   const composer = useComposer(props);
   const inputRef = useMergedRef(composer.inputRef, props.inputRef);
-  const radius = 'var(--composer-radius, var(--mantine-radius-xl))';
+
+  const cancelReply = () => {
+    props.onCancelReply?.();
+    composer.inputRef.current!.focus();
+  };
 
   return (
     <>
+      {props.replyTo && <ComposerReply {...props} replyTo={props.replyTo} onCancel={cancelReply} />}
       <ComposerFiles {...props} {...composer} onRemove={composer.removeFile} />
       {withAttachments && <ComposerAttach {...props} onFiles={composer.addFiles} />}
       {props.leftSection && (
@@ -63,6 +68,10 @@ export function ComposerView(props: ComposerViewProps) {
             composer.send();
           }
 
+          if (event.key === 'Escape' && props.replyTo) {
+            cancelReply();
+          }
+
           textareaProps?.onKeyDown?.(event);
         }}
         {...getStyles('input', {
@@ -75,19 +84,12 @@ export function ComposerView(props: ComposerViewProps) {
           {props.rightSection}
         </div>
       )}
-      <ActionIcon
-        size="lg"
-        color={props.color}
-        radius={radius}
-        unstyled={unstyled}
-        aria-label={streaming ? labels.stop : labels.send}
-        disabled={!streaming && !composer.canSend}
-        onClick={streaming ? composer.stop : composer.send}
-        mod={{ streaming }}
-        {...getStyles('send')}
-      >
-        {streaming ? <StopIcon /> : <SendIcon />}
-      </ActionIcon>
+      <ComposerSend
+        {...props}
+        canSend={composer.canSend}
+        onSend={composer.send}
+        onStop={composer.stop}
+      />
     </>
   );
 }

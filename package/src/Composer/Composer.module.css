@@ -43,6 +43,43 @@
   flex-shrink: 0;
 }
 
+.reply {
+  display: flex;
+  align-items: center;
+  flex-basis: 100%;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+  margin: rem(2px) rem(2px) 0;
+  padding: rem(4px) rem(4px) rem(4px) var(--mantine-spacing-sm);
+  border-inline-start: rem(3px) solid var(--composer-color, var(--mantine-primary-color-filled));
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-default-hover);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.replyAuthor {
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+
+  & > :where(b) {
+    font-weight: 600;
+    color: var(--mantine-color-text);
+  }
+}
+
+.replyText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mantine-color-dimmed);
+}
+
+.replyCancel {
+  flex-shrink: 0;
+}
+
 .files {
   display: flex;
   flex-wrap: wrap;

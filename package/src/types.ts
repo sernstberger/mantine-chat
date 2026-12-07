@@ -62,6 +62,16 @@ export interface ChatReaction {
   users: ChatUser[];
 }
 
+/** The message that another one answers: what the quote above the answer shows */
+export interface ChatReply {
+  /** `id` of the message that is answered */
+  id: string;
+  author?: ChatUser;
+
+  /** Text of the message; the quote shows its first line */
+  text: string;
+}
+
 /** One piece of a message; parts render in order */
 export type ChatMessagePart = ChatTextPart | ChatFilePart | ChatReasoningPart | ChatToolPart;
 
@@ -87,6 +97,9 @@ export interface ChatMessage {
   createdAt: ChatDate;
   status?: ChatMessageStatus;
   parts: ChatMessagePart[];
+
+  /** The message this one answers, shown as a quote above the body */
+  replyTo?: ChatReply;
 
   /** Reactions under the message; your app adds and removes users in `onReact` of `Message` */
   reactions?: ChatReaction[];

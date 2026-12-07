@@ -8,6 +8,12 @@ export interface ComposerLabels {
   /** Accessible label of the stop button, shown while `streaming` */
   stop: string;
 
+  /** Before the name of the author in the reply bar, see `replyTo` */
+  replyingTo: string;
+
+  /** Accessible label of the button that cancels the reply */
+  cancelReply: string;
+
   /** Accessible label of the attach button */
   attach: string;
 
@@ -34,6 +40,8 @@ export const defaultLabels: ComposerLabels = {
   input: 'Message',
   send: 'Send',
   stop: 'Stop',
+  replyingTo: 'Replying to',
+  cancelReply: 'Cancel reply',
   attach: 'Attach files',
   files: 'Attached files',
   removeFile: (name) => `Remove ${name}`,

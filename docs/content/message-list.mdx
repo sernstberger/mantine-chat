@@ -39,6 +39,26 @@ from screen readers, and they stand still when the reader prefers reduced motion
 
 <Demo data={demos.messageListTyping} />
 
+## Scroll to a message
+
+`scrollToMessageRef` gets a function that takes the `id` of a message: the list scrolls it to
+the middle, flashes it for a moment and moves focus to it, so a screen reader reads it and the
+keyboard continues from there. It does nothing for a message that is not in `messages`; load it
+first. With reduced motion the scroll is instant and the flash is a still tint. This is how the
+quote of a [reply](/message#replies) jumps to the original:
+
+```tsx
+const scrollToMessage = useRef<(messageId: string) => void>(null);
+
+<MessageList
+  messages={messages}
+  scrollToMessageRef={scrollToMessage}
+  renderMessage={(message) => (
+    <Message message={message} onQuoteClick={(id) => scrollToMessage.current?.(id)} />
+  )}
+/>
+```
+
 ## Date dividers
 
 A divider with the date sits before the first message of each day: "Today", "Yesterday", a

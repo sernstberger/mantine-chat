@@ -1,0 +1,57 @@
+import {
+  Box,
+  BoxProps,
+  CompoundStylesApiProps,
+  ElementProps,
+  factory,
+  Factory,
+  UnstyledButton,
+  useProps,
+  VisuallyHidden,
+} from '@mantine/core';
+import React from 'react';
+import classes from './Message.module.css';
+import { useMessageContext } from './Message.context';
+
+export interface MessageQuoteProps
+  extends BoxProps, CompoundStylesApiProps<MessageQuoteFactory>, ElementProps<'div'> {}
+
+export type MessageQuoteFactory = Factory<{
+  props: MessageQuoteProps;
+  ref: HTMLDivElement;
+  stylesNames: 'quote';
+  compound: true;
+}>;
+
+/** The message that this one answers: its author and first line. A button when `onQuoteClick` is set */
+export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
+  const { classNames, className, style, styles, vars, ...others } = useProps(
+    'MessageQuote',
+    null,
+    _props
+  );
+  const { message, getStyles, unstyled, labels, onQuoteClick } = useMessageContext();
+  const { replyTo } = message;
+
+  if (!replyTo) {
+    return null;
+  }
+
+  const [firstLine] = replyTo.text.trim().split('\n');
+  const button = onQuoteClick && {
+    component: UnstyledButton,
+    unstyled,
+    onClick: () => onQuoteClick(replyTo.id),
+  };
+
+  return (
+    <Box {...button} {...getStyles('quote', { className, style, classNames, styles })} {...others}>
+      <VisuallyHidden>{labels.inReplyTo}</VisuallyHidden>
+      {replyTo.author && <span {...getStyles('quoteAuthor')}>{replyTo.author.name}</span>}
+      <bdi {...getStyles('quoteText')}>{firstLine}</bdi>
+    </Box>
+  );
+});
+
+MessageQuote.displayName = 'MessageQuote';
+MessageQuote.classes = classes;

@@ -52,7 +52,14 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
     jump: 'Jump to latest button',
   },
   vars: {},
-  modifiers: [{ modifier: 'data-active', selector: 'typing', condition: 'Someone is typing' }],
+  modifiers: [
+    { modifier: 'data-active', selector: 'typing', condition: 'Someone is typing' },
+    {
+      modifier: 'data-highlighted',
+      selector: 'item',
+      condition: 'The message was scrolled to with `scrollToMessageRef`, for a moment',
+    },
+  ],
 };
 
 export const MessageStylesApi: StylesApiData<MessageFactory> = {
@@ -63,6 +70,9 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     body: '`Message.Body`: the bubble in the bubble variant',
     meta: '`Message.Meta`: time and status',
     retry: 'Retry button after the status of a message that was not delivered',
+    quote: '`Message.Quote`: the message that is answered, a button with `onQuoteClick`',
+    quoteAuthor: 'Author in the quote',
+    quoteText: 'First line of the quoted message',
     reactions: '`Message.Reactions`: the row of reactions and the react button',
     reaction: 'One reaction: the emoji and its count',
     reactionCount: 'Count of a reaction',
@@ -122,6 +132,10 @@ export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
     input: 'The `Textarea`',
     send: 'Send and stop button',
     attach: 'Attach button, with `withAttachments`',
+    reply: 'Bar above the text box that says which message is answered',
+    replyAuthor: '"Replying to" and the name of the author',
+    replyText: 'First line of the message that is answered',
+    replyCancel: 'Button that cancels the reply',
     files: 'List of attached files',
     file: 'One attached file',
     fileName: 'Name of an attached file',

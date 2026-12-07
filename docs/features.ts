@@ -371,7 +371,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Reply with a quote',
         'A reply shows a short quote of the message it answers above it.',
-        'none',
+        'built',
         'no',
         'yes',
         'medium'
@@ -379,7 +379,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Jump to the quoted message',
         'Click the quote to scroll to the original, which flashes for a moment.',
-        'none',
+        'built',
         'no',
         'yes',
         'medium'
@@ -387,7 +387,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Reply bar in the composer',
         'A bar above the text box that says who you answer. Escape cancels it.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
@@ -779,7 +779,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Jump to a message',
         'Your app can scroll to any message, which flashes and takes focus.',
-        'none',
+        'built',
         'no',
         'yes',
         'medium'

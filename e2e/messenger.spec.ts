@@ -526,3 +526,26 @@ test('a message of only a few emoji shows them large, without a bubble', async (
   expect(await fontSize('👍👍👍👍')).toBe(await fontSize('New mockups'));
   await expect(body('👍👍👍👍')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
+
+test('the quote of a reply scrolls to the original message, which flashes and takes focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 420 });
+  await openStory(page, 'apps-messenger--messenger', { reducedMotion: true });
+  await page.getByRole('button', { name: /Design team/ }).click();
+  const log = page.getByRole('log');
+  // The reply quotes the same words, so take the first of the two
+  const original = log
+    .locator('[data-message-id]', { hasText: 'Quick poll: does the new header' })
+    .first();
+  await expect(original).not.toBeInViewport();
+
+  const quote = log.getByRole('button', { name: /In reply to.*Lena Vogel.*Quick poll/ });
+  await quote.focus();
+  await page.keyboard.press('Enter');
+  await expect(original).toBeInViewport({ ratio: 1 });
+  await expect(original).toBeFocused();
+  await expect(original).toHaveAttribute('data-highlighted', 'true');
+  await expect(original).not.toHaveAttribute('data-highlighted');
+  await expect(page.locator('.mantine-MessageList-jump')).toBeVisible();
+});

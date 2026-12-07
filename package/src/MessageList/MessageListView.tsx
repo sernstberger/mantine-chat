@@ -1,4 +1,5 @@
 import { Box, Button, Center, Divider, GetStylesApi, Loader, ScrollArea } from '@mantine/core';
+import { assignRef, useCallbackRef } from '@mantine/hooks';
 import React, { memo, useState } from 'react';
 import type { ChatMessage } from '../types';
 import { formatDay, formatDayTime } from '../utils/format';
@@ -9,7 +10,7 @@ import type {
   MessageListLabels,
   MessageListProps,
 } from './MessageList';
-import { useMessageList } from './use-message-list';
+import { useMessageList, useScrollToMessage } from './use-message-list';
 
 interface MessageListViewProps extends Omit<MessageListProps, 'labels'> {
   getStyles: GetStylesApi<MessageListFactory>;
@@ -41,7 +42,7 @@ function ArrowDownIcon() {
   );
 }
 
-function Items(props: MessageListViewProps) {
+function Items(props: MessageListViewProps & { highlighted: string | null }) {
   const { messages, renderMessage, unreadFrom, withTimeDividers, getStyles, unstyled } = props;
   const dividers = getDividers(messages, props);
   const formatDivider = withTimeDividers ? formatDayTime : formatDay;
@@ -69,7 +70,12 @@ function Items(props: MessageListViewProps) {
             {...getStyles('unread')}
           />
         )}
-        <Box data-message-id={message.id} {...getStyles('item')}>
+        <Box
+          data-message-id={message.id}
+          tabIndex={-1}
+          mod={{ highlighted: message.id === props.highlighted }}
+          {...getStyles('item')}
+        >
           <Item
             message={message}
             renderMessage={renderMessage}
@@ -114,7 +120,7 @@ export function MessageListView(props: MessageListViewProps) {
   // Set while the reader is away from the newest message, with the newest one when they left
   const [away, setAway] = useState<{ lastId?: string } | null>(null);
   const last = messages.at(-1);
-  const { viewportRef, onScrollPositionChange, scrollToBottom, busy } = useMessageList({
+  const list = useMessageList({
     ...props,
     firstId: messages[0]?.id,
     lastId: last?.id,
@@ -126,6 +132,12 @@ export function MessageListView(props: MessageListViewProps) {
       onFollowChange?.(following);
     },
   });
+  const { viewportRef, scrollToBottom } = list;
+  const { highlighted, scrollToMessage } = useScrollToMessage(
+    viewportRef,
+    useCallbackRef(list.onScrollPositionChange)
+  );
+  assignRef(props.scrollToMessageRef, scrollToMessage);
   const arrived =
     messages.length - 1 - messages.findIndex((message) => message.id === away?.lastId);
 
@@ -135,14 +147,14 @@ export function MessageListView(props: MessageListViewProps) {
         viewportRef={viewportRef}
         // Focusable, so the keyboard can scroll the messages
         viewportProps={{ tabIndex: 0 }}
-        onScrollPositionChange={onScrollPositionChange}
+        onScrollPositionChange={list.onScrollPositionChange}
         unstyled={unstyled}
         {...getStyles('scrollArea')}
       >
         <Box
           role="log"
           aria-label={props['aria-label'] ?? labels.log}
-          aria-busy={busy || last?.status === 'streaming' || undefined}
+          aria-busy={list.busy || last?.status === 'streaming' || undefined}
           {...getStyles('list')}
         >
           {loadingOlder && (
@@ -155,7 +167,7 @@ export function MessageListView(props: MessageListViewProps) {
               />
             </Center>
           )}
-          <Items {...props} />
+          <Items {...props} highlighted={highlighted} />
         </Box>
         <Typing {...props} />
       </ScrollArea>

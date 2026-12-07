@@ -47,8 +47,8 @@ always underlined, so they never depend on color alone; style them with the `lin
 
 ## Compound parts
 
-Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Body`,
-`Message.Reactions` and `Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
+Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Quote`,
+`Message.Body`, `Message.Reactions` and `Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
 order, leave one out or add your own content. Each part reads the message from context and
 takes children to replace what it shows.
 
@@ -67,6 +67,16 @@ next to it; it is called with the message, and your app sends it again and sets 
 status is words and a button, so a failure never depends on color alone:
 
 <Demo data={demos.messageRetry} />
+
+## Replies
+
+A message with `replyTo` (`{ id, author, text }` of the message it answers) shows a quote above
+its body: the author and the first line. With `onQuoteClick` the quote is a button that gets the
+`id` of the quoted message; pass it to `scrollToMessageRef` of
+[MessageList](/message-list#scroll-to-a-message) and the list scrolls to the original, flashes
+it and moves focus to it. `Message.Quote` is the compound part.
+
+<Demo data={demos.messageQuote} />
 
 ## Reactions
 

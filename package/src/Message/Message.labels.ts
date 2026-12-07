@@ -23,6 +23,9 @@ export interface MessageLabels {
   /** Button after the `error` status, with `onRetry` */
   retry: string;
 
+  /** Read by screen readers before the quote of the message that is answered */
+  inReplyTo: string;
+
   /** Accessible label of the button that opens the quick reactions */
   react: string;
 
@@ -49,6 +52,7 @@ export const defaultLabels: MessageLabels = {
   error: 'Not delivered',
   cancelled: 'Stopped',
   retry: 'Retry',
+  inReplyTo: 'In reply to',
   react: 'Add reaction',
   moreEmoji: 'More emoji',
   you: 'You',

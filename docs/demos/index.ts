@@ -7,4 +7,4 @@ export {
   messageRetry,
   messageReactions,
 } from './Message.demo';
-export { composer, composerAttachments } from './Composer.demo';
+export { composer, composerAttachments, composerReply } from './Composer.demo';

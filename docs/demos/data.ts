@@ -89,6 +89,20 @@ const text = (
   ...extra,
 });
 
+const poll = text(
+  lena,
+  '2026-11-12T14:02:00Z',
+  'Quick poll: does the new header feel too dark to anyone?'
+);
+const question = text(priya, '2026-11-13T08:02:00Z', 'Are we still going with the darker header?');
+
+/** What a quote shows of the message that is answered */
+export const replyTo = ({ id, author, parts }: ChatMessage) => ({
+  id,
+  author,
+  text: parts.find((part) => part.type === 'text')?.text ?? '',
+});
+
 export const threads: Record<string, ChatMessage[]> = {
   maya: [
     text(maya, '2026-11-12T16:20:00Z', 'Did you get a chance to look at the launch plan?'),
@@ -112,7 +126,7 @@ export const threads: Record<string, ChatMessage[]> = {
     }),
   ],
   design: [
-    text(lena, '2026-11-12T14:02:00Z', 'Quick poll: does the new header feel too dark to anyone?'),
+    poll,
     text(jonas, '2026-11-12T14:05:00Z', 'A bit, on my laptop. Fine on my phone.'),
     text(priya, '2026-11-12T14:06:00Z', 'Same here.'),
     text(priya, '2026-11-12T14:06:30Z', 'The logo gets lost in the corner.'),
@@ -132,8 +146,10 @@ export const threads: Record<string, ChatMessage[]> = {
       ],
     }),
     text(me, '2026-11-12T14:20:00Z', 'Works for me.', { status: 'read' }),
-    text(priya, '2026-11-13T08:02:00Z', 'Are we still going with the darker header?'),
-    text(omar, '2026-11-13T08:10:00Z', 'Yes, it tested better on phones.'),
+    question,
+    text(omar, '2026-11-13T08:10:00Z', 'Yes, it tested better on phones.', {
+      replyTo: replyTo(question),
+    }),
     text(lena, '2026-11-13T08:12:00Z', 'Logo fix is done, by the way.'),
     text(lena, '2026-11-13T08:12:30Z', 'It now passes contrast in both themes.', {
       parts: [
@@ -142,7 +158,9 @@ export const threads: Record<string, ChatMessage[]> = {
       ],
     }),
     text(jonas, '2026-11-13T08:14:00Z', '🎉 👏'),
-    text(omar, '2026-11-13T08:15:00Z', 'New mockups are in the folder'),
+    text(omar, '2026-11-13T08:15:00Z', 'New mockups are in the folder', {
+      replyTo: replyTo(poll),
+    }),
   ],
   omar: [
     text(me, '2026-11-12T16:55:00Z', 'Left a few comments on your pull request.', {

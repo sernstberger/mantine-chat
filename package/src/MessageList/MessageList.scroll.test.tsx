@@ -386,7 +386,30 @@ describe('MessageList scrolling', () => {
     expect(screen.getByRole('button')).toHaveTextContent('Jump to latest');
   });
 
-  it('scrolls to the bottom on request without animating when the user prefers reduced motion', () => {
+  it('scrolls to a message by id through scrollToMessageRef, focuses it and flashes it briefly', () => {
+    jest.useFakeTimers();
+    const scrollIntoView = jest.spyOn(Element.prototype, 'scrollIntoView');
+    const scrollToMessageRef = React.createRef<(messageId: string) => void>();
+    const { viewport } = setup({ scrollToMessageRef });
+    const target = viewport.querySelector<HTMLElement>('[data-message-id="b"]')!;
+
+    act(() => scrollToMessageRef.current!('missing'));
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    act(() => scrollToMessageRef.current!('b'));
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(target);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'smooth' });
+    expect(target).toHaveFocus();
+    expect(target).toHaveAttribute('data-highlighted', 'true');
+    expect(viewport.querySelector('[data-message-id="c"]')).not.toHaveAttribute('data-highlighted');
+
+    act(() => jest.advanceTimersByTime(2000));
+    expect(target).not.toHaveAttribute('data-highlighted');
+    jest.useRealTimers();
+  });
+
+  it('scrolls to the bottom and to a message without animating when the user prefers reduced motion', () => {
     jest.spyOn(window, 'matchMedia').mockImplementation(
       (query) =>
         ({
@@ -396,10 +419,15 @@ describe('MessageList scrolling', () => {
           removeEventListener: jest.fn(),
         }) as any
     );
-    const { userScrollsTo } = setup({ labels: { jumpToLatest: 'Newest' } });
+    const scrollIntoView = jest.spyOn(Element.prototype, 'scrollIntoView');
+    const scrollToMessageRef = React.createRef<(messageId: string) => void>();
+    const { userScrollsTo } = setup({ labels: { jumpToLatest: 'Newest' }, scrollToMessageRef });
     userScrollsTo(300);
     fireEvent.click(screen.getByRole('button', { name: 'Newest' }));
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: 'auto' });
+
+    act(() => scrollToMessageRef.current!('b'));
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' });
   });
 
   describe('asking for older items without a scroll', () => {

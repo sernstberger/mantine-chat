@@ -15,6 +15,7 @@ import {
 } from '@mantine/core';
 import type { DropzoneFullScreenProps, DropzoneProps, FileRejection } from '@mantine/dropzone';
 import React from 'react';
+import type { ChatReply } from '../types';
 import { ComposerLabels, defaultLabels } from './Composer.labels';
 import classes from './Composer.module.css';
 import { ComposerView } from './ComposerView';
@@ -27,6 +28,10 @@ export type ComposerStylesNames =
   | 'input'
   | 'send'
   | 'attach'
+  | 'reply'
+  | 'replyAuthor'
+  | 'replyText'
+  | 'replyCancel'
   | 'files'
   | 'file'
   | 'fileName'
@@ -42,6 +47,9 @@ export interface ComposerSendPayload {
 
   /** The attached files; empty without `withAttachments` */
   files: File[];
+
+  /** The message that is answered, from the `replyTo` prop */
+  replyTo?: ChatReply;
 }
 
 export interface ComposerProps
@@ -60,6 +68,12 @@ export interface ComposerProps
 
   /** Called with the trimmed text and the attached files when the user presses Enter or the send button; both are emptied */
   onSend?: (payload: ComposerSendPayload) => void;
+
+  /** The message that is being answered: shows a bar above the text box with its author and first line, and goes to `onSend` */
+  replyTo?: ChatReply | null;
+
+  /** Called when the user cancels the reply with the close button or Escape; set `replyTo` to `null` here and after `onSend` */
+  onCancelReply?: () => void;
 
   /** Attached files, controlled; for example to keep them with a draft */
   files?: File[];
@@ -169,6 +183,8 @@ export const Composer = factory<ComposerFactory>((_props) => {
     defaultValue,
     onChange,
     onSend,
+    replyTo,
+    onCancelReply,
     files,
     defaultFiles,
     onFilesChange,

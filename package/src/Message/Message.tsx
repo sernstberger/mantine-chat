@@ -23,6 +23,7 @@ import { MessageAuthor, type MessageAuthorFactory, type MessageAuthorProps } fro
 import { MessageAvatar, type MessageAvatarFactory, type MessageAvatarProps } from './MessageAvatar';
 import { MessageBody, type MessageBodyFactory, type MessageBodyProps } from './MessageBody';
 import { MessageMeta, type MessageMetaFactory, type MessageMetaProps } from './MessageMeta';
+import { MessageQuote, type MessageQuoteFactory, type MessageQuoteProps } from './MessageQuote';
 import {
   MessageReactions,
   type MessageReactionsFactory,
@@ -36,6 +37,9 @@ export type MessageStylesNames =
   | 'body'
   | 'meta'
   | 'retry'
+  | 'quote'
+  | 'quoteAuthor'
+  | 'quoteText'
   | 'reactions'
   | 'reaction'
   | 'reactionCount'
@@ -68,6 +72,8 @@ export type {
   MessageMetaFactory,
   MessageReactionsProps,
   MessageReactionsFactory,
+  MessageQuoteProps,
+  MessageQuoteFactory,
 };
 
 export interface MessageProps
@@ -89,6 +95,9 @@ export interface MessageProps
 
   /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'` */
   onRetry?: (message: ChatMessage) => void;
+
+  /** Called with the `id` of the quoted message when the quote of a reply is pressed, for example to scroll to it with `scrollToMessageRef` of `MessageList` */
+  onQuoteClick?: (messageId: string) => void;
 
   /** `id` of the current user: their reactions are marked and read as "You" */
   currentUserId?: string;
@@ -123,7 +132,7 @@ export interface MessageProps
   /** Text, for translation */
   labels?: Partial<MessageLabels>;
 
-  /** `Message.Avatar`, `Message.Author`, `Message.Body`, `Message.Reactions` and `Message.Meta` in your own order; all five by default (no avatar or author on own bubbles and `continued` messages) */
+  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages) */
   children?: React.ReactNode;
 }
 
@@ -143,6 +152,7 @@ export type MessageFactory = Factory<{
     Body: typeof MessageBody;
     Meta: typeof MessageMeta;
     Reactions: typeof MessageReactions;
+    Quote: typeof MessageQuote;
   };
 }>;
 
@@ -190,6 +200,7 @@ export const Message = factory<MessageFactory>((_props) => {
     continued,
     renderPart,
     onRetry,
+    onQuoteClick,
     currentUserId,
     onReact,
     quickReactions,
@@ -239,6 +250,7 @@ export const Message = factory<MessageFactory>((_props) => {
           <>
             {withAuthor && <MessageAvatar />}
             {withAuthor && <MessageAuthor />}
+            <MessageQuote />
             <MessageBody />
             <MessageReactions />
             <MessageMeta />
@@ -257,6 +269,7 @@ Message.Author = MessageAuthor;
 Message.Body = MessageBody;
 Message.Meta = MessageMeta;
 Message.Reactions = MessageReactions;
+Message.Quote = MessageQuote;
 
 export namespace Message {
   export type Props = MessageProps;
@@ -284,6 +297,11 @@ export namespace Message {
   export namespace Meta {
     export type Props = MessageMetaProps;
     export type Factory = MessageMetaFactory;
+  }
+
+  export namespace Quote {
+    export type Props = MessageQuoteProps;
+    export type Factory = MessageQuoteFactory;
   }
 
   export namespace Reactions {

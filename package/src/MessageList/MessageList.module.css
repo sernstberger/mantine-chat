@@ -61,9 +61,31 @@
   pointer-events: none;
 }
 
+@keyframes flash {
+  from {
+    background-color: var(--mantine-primary-color-light);
+  }
+}
+
 .item {
   display: flex;
   flex-direction: column;
+  border-radius: var(--mantine-radius-md);
+
+  /* The message a quote was pressed for: it has focus, so the outline marks it as well as the tint */
+  &:where([data-highlighted]) {
+    animation: flash 1.5s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      background-color: var(--mantine-primary-color-light);
+    }
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--mantine-primary-color-filled);
+    outline-offset: rem(2px);
+  }
 }
 
 .jump {
