@@ -1,4 +1,4 @@
-import { Button, Stack } from '@mantine/core';
+import { Button, Stack, Switch } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
 import { ChatMessage, Message, MessageList } from 'mantine-chat';
 import React, { useState } from 'react';
@@ -95,7 +95,7 @@ export const messageList: MantineDemo = {
 
 const unreadCode = `
 import { useState } from 'react';
-import { Button, Stack } from '@mantine/core';
+import { Button, Stack, Switch } from '@mantine/core';
 import { ChatMessage, Message, MessageList } from 'mantine-chat';
 import { initialMessages } from './data';
 
@@ -160,4 +160,67 @@ export const messageListUnread: MantineDemo = {
   type: 'code',
   component: UnreadDemo,
   code: unreadCode,
+};
+
+const typingCode = `
+import { useState } from 'react';
+import { Stack, Switch } from '@mantine/core';
+import { ChatMessage, Message, MessageList } from 'mantine-chat';
+import { messages } from './data';
+
+const maya = { id: 'maya', name: 'Maya Chen' };
+const omar = { id: 'omar', name: 'Omar Haddad' };
+const renderMessage = (message: ChatMessage) => <Message message={message} />;
+
+function Demo() {
+  const [mayaTyping, setMayaTyping] = useState(true);
+  const [omarTyping, setOmarTyping] = useState(false);
+  const typing = [...(mayaTyping ? [maya] : []), ...(omarTyping ? [omar] : [])];
+
+  return (
+    <Stack>
+      <MessageList h={240} messages={messages} renderMessage={renderMessage} typing={typing} />
+      <Switch label="Maya is typing" checked={mayaTyping} onChange={(event) => setMayaTyping(event.currentTarget.checked)} />
+      <Switch label="Omar is typing" checked={omarTyping} onChange={(event) => setOmarTyping(event.currentTarget.checked)} />
+    </Stack>
+  );
+}
+`;
+
+const maya = { id: 'maya', name: 'Maya Chen' };
+const omar = { id: 'omar', name: 'Omar Haddad' };
+const few = page(6);
+
+function TypingDemo() {
+  const [mayaTyping, setMayaTyping] = useState(true);
+  const [omarTyping, setOmarTyping] = useState(false);
+  const typing = [...(mayaTyping ? [maya] : []), ...(omarTyping ? [omar] : [])];
+
+  return (
+    <Stack>
+      <MessageList
+        h={240}
+        messages={few}
+        renderMessage={renderMessage}
+        timeZone={DEMO_TIME_ZONE}
+        typing={typing}
+      />
+      <Switch
+        label="Maya is typing"
+        checked={mayaTyping}
+        onChange={(event) => setMayaTyping(event.currentTarget.checked)}
+      />
+      <Switch
+        label="Omar is typing"
+        checked={omarTyping}
+        onChange={(event) => setOmarTyping(event.currentTarget.checked)}
+      />
+    </Stack>
+  );
+}
+
+export const messageListTyping: MantineDemo = {
+  type: 'code',
+  component: TypingDemo,
+  code: typingCode,
 };

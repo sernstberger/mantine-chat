@@ -44,6 +44,9 @@ interface MessengerProps {
 const DRAFT = 'draft';
 
 const DELIVERY_MS = 900;
+const TYPING_AFTER_MS = 700;
+const REPLY_AFTER_MS = 2600;
+const REPLIES = ['Sounds good!', 'Got it, thanks.', 'Let me check and get back to you.'];
 
 export function Messenger({ headerSection }: MessengerProps) {
   const { listOpen, showThread, showList } = useListScreen();
@@ -54,7 +57,12 @@ export function Messenger({ headerSection }: MessengerProps) {
   // People picked in the To field while a new message is written; `null` when none is
   const [to, setTo] = useState<string[] | null>(null);
   const [toSearch, setToSearch] = useState('');
-  const [read, setRead] = useState([active]);
+  const [unread, setUnread] = useState<Record<string, number>>(() =>
+    Object.fromEntries(initialConversations.map((item) => [item.id, item.unreadCount ?? 0]))
+  );
+  // Conversations whose other person is typing a reply
+  const [typingIn, setTypingIn] = useState<string[]>([]);
+  const open = useRef<string | undefined>(undefined);
   // `id` of the first message that was unread when the conversation was opened
   const [unreadFrom, setUnreadFrom] = useState<string>();
   // Unsent text and files of each conversation, kept while another one is open
@@ -78,7 +86,7 @@ export function Messenger({ headerSection }: MessengerProps) {
       draft: unsent?.text || unsent?.files[0]?.name,
       preview: `${sender}${body}`,
       lastMessageAt: last.createdAt,
-      unreadCount: read.includes(item.id) ? 0 : item.unreadCount,
+      unreadCount: item.id === active && !to ? 0 : unread[item.id],
     };
   });
   const recipients = contacts.filter((person) => to?.includes(person.id));
@@ -117,6 +125,36 @@ export function Messenger({ headerSection }: MessengerProps) {
       ),
     }));
   const conversationId = conversation?.id;
+  open.current = conversationId;
+  const typist = contacts.find((person) => person.id === conversationId);
+
+  // In a real app the typing signal and the reply come from the server
+  const simulateReply = (id: string) => {
+    const person = contacts.find((item) => item.id === id);
+
+    if (!person) {
+      return;
+    }
+
+    setTimeout(() => setTypingIn((current) => [...current, id]), TYPING_AFTER_MS);
+    setTimeout(() => {
+      setTypingIn((current) => current.filter((item) => item !== id));
+      setThreads((current) => ({
+        ...current,
+        [id]: [
+          ...current[id],
+          {
+            id: `reply-${current[id].length}`,
+            role: 'user',
+            author: person,
+            createdAt: new Date(),
+            parts: [{ type: 'text', text: REPLIES[current[id].length % REPLIES.length] }],
+          },
+        ],
+      }));
+      setUnread((current) => ({ ...current, [id]: open.current === id ? 0 : current[id] + 1 }));
+    }, REPLY_AFTER_MS);
+  };
 
   const renderMessage = useCallback(
     (message: ChatMessage, { previous, afterDivider }: MessageListItemContext) => (
@@ -138,11 +176,11 @@ export function Messenger({ headerSection }: MessengerProps) {
 
   const select = (id: string) => {
     if (id !== DRAFT) {
-      const unread = list.find((item) => item.id === id)?.unreadCount ?? 0;
+      const count = unread[id] ?? 0;
       setTo(null);
       setActive(id);
-      setUnreadFrom(unread > 0 ? threads[id].at(-unread)?.id : undefined);
-      setRead((current) => [...current, id]);
+      setUnreadFrom(count > 0 ? threads[id].at(-count)?.id : undefined);
+      setUnread((current) => ({ ...current, [id]: 0 }));
     }
 
     showThread();
@@ -198,6 +236,7 @@ export function Messenger({ headerSection }: MessengerProps) {
       ],
     }));
     select(target.id);
+    simulateReply(target.id);
   };
 
   return (
@@ -343,6 +382,7 @@ export function Messenger({ headerSection }: MessengerProps) {
             timeZone={DEMO_TIME_ZONE}
             withTimeDividers
             unreadFrom={unreadFrom}
+            typing={typist && typingIn.includes(typist.id) ? [typist] : []}
           />
         ) : (
           <Stack className={classes.messages} align="center" justify="center" gap={4} p="md">

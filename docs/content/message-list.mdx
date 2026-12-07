@@ -27,6 +27,18 @@ Both texts come from `labels` (`unreadLine`, `newMessages`):
 
 <Demo data={demos.messageListUnread} />
 
+## Typing indicator
+
+Pass the people who are typing as `typing` and a line shows under the newest message: "Maya is
+typing…", "Maya and Omar are typing…" or "Several people are typing…" (`labels.typing` gets the
+users). Your app gets the signal from its server and clears the array when it stops.
+
+The line is a `role="status"` region that is always in the page, outside the log: screen readers
+hear it once when it changes, not with every message. The dots are Mantine's `Loader`, hidden
+from screen readers, and they stand still when the reader prefers reduced motion:
+
+<Demo data={demos.messageListTyping} />
+
 ## Date dividers
 
 A divider with the date sits before the first message of each day: "Today", "Yesterday", a

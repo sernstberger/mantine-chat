@@ -32,6 +32,28 @@
   }
 }
 
+.typing {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding-inline: var(--mantine-spacing-md);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+
+  &:where([data-active]) {
+    margin-top: calc(var(--mantine-spacing-xs) * -1);
+    padding-bottom: var(--mantine-spacing-md);
+  }
+}
+
+.typingDots {
+  @media (prefers-reduced-motion: reduce) {
+    & > * {
+      animation: none;
+    }
+  }
+}
+
 .loader {
   position: absolute;
   inset: rem(4px) 0 auto;

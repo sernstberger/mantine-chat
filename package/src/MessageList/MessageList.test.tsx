@@ -118,6 +118,42 @@ describe('MessageList', () => {
     expect(container.querySelector('.mantine-MessageList-unread')).not.toBeInTheDocument();
   });
 
+  it('says who is typing under the newest message, in a status that is announced when it changes', () => {
+    const people = ['Maya Chen', 'Omar Haddad', 'Priya Nair'].map((name) => ({ id: name, name }));
+    const { container, rerender } = renderList();
+    const status = screen.getByRole('status');
+    const list = (typing: typeof people, props: Partial<MessageListProps<Note>> = {}) =>
+      rerender(
+        <MessageList<Note>
+          messages={messages}
+          renderMessage={renderText}
+          typing={typing}
+          {...props}
+        />
+      );
+    expect(status).toBeEmptyDOMElement();
+    expect(status).toHaveClass('mantine-MessageList-typing');
+    expect(screen.getByRole('log')).not.toContainElement(status);
+
+    list(people.slice(0, 1));
+    expect(status).toHaveTextContent('Maya is typing…');
+    expect(status).toHaveAttribute('data-active', 'true');
+    expect(container.querySelector('.mantine-MessageList-typingDots')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+    list(people.slice(0, 2));
+    expect(status).toHaveTextContent('Maya and Omar are typing…');
+    list(people);
+    expect(status).toHaveTextContent('Several people are typing…');
+    list(people, { labels: { typing: (users) => `${users.length} schreiben` } });
+    expect(status).toHaveTextContent('3 schreiben');
+
+    list([]);
+    expect(status).toBeEmptyDOMElement();
+    expect(status).not.toHaveAttribute('data-active');
+  });
+
   it('adds a divider for each new day in the time zone, unless turned off', () => {
     const { container, rerender } = renderList({ timeZone: 'UTC' });
     const dividers = () =>

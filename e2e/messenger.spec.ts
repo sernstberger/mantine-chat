@@ -447,3 +447,29 @@ test('a message that was not delivered can be sent again', async ({ page }) => {
   await expect(failed.getByText('Delivered')).toBeVisible();
   await expect(failed.getByRole('button', { name: 'Retry' })).toBeHidden();
 });
+
+test('shows who is typing before their reply arrives, and counts a reply to a closed conversation as unread', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger', { reducedMotion: true });
+  const log = page.getByRole('log');
+  const composer = page.getByRole('textbox', { name: 'Message' });
+  await composer.fill('Are we still on for 10?');
+  await composer.press('Enter');
+
+  const typing = page.getByRole('status').filter({ hasText: 'Maya is typing…' });
+  await expect(typing).toBeInViewport({ ratio: 0.95 });
+  const dot = typing.locator('.mantine-MessageList-typingDots > *').first();
+  await expect(dot).toHaveCSS('animation-name', 'none');
+  await expect(log.locator('[data-message-id]').last()).not.toContainText('Are we still on');
+  await expect(typing).toBeHidden();
+  await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
+
+  await composer.fill('Great');
+  await composer.press('Enter');
+  const maya = page.getByRole('button', { name: /Maya Chen/ });
+  await page.getByRole('button', { name: /Priya Nair/ }).click();
+  await expect(maya).toHaveAccessibleName(/1 unread/);
+  await maya.click();
+  await expect(page.getByRole('separator', { name: 'New messages' })).toBeVisible();
+});

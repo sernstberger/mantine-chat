@@ -645,7 +645,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Typing indicator',
         'A line such as "Maya is typing" under the newest message.',
-        'none',
+        'built',
         'yes',
         'partly',
         'small'

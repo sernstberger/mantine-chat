@@ -45,11 +45,14 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
     list: 'The log that holds the messages',
     divider: 'Date or time divider',
     unread: 'Line above the first unread message',
+    typing: 'Status under the newest message that says who is typing',
+    typingDots: 'Animated dots before the names of who is typing',
     loader: 'Loader shown while older messages load',
     item: 'Wrapper of one message',
     jump: 'Jump to latest button',
   },
   vars: {},
+  modifiers: [{ modifier: 'data-active', selector: 'typing', condition: 'Someone is typing' }],
 };
 
 export const MessageStylesApi: StylesApiData<MessageFactory> = {

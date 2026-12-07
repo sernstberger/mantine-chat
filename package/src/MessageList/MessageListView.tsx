@@ -84,6 +84,29 @@ function Items(props: MessageListViewProps) {
   });
 }
 
+/** Outside the log and always there, so the words are announced once when they change and not with each new message */
+function Typing({ typing = [], labels, getStyles, unstyled }: MessageListViewProps) {
+  const active = typing.length > 0;
+
+  return (
+    <Box role="status" mod={{ active }} {...getStyles('typing')}>
+      {active && (
+        <>
+          <Loader
+            type="dots"
+            size="xs"
+            color="gray"
+            aria-hidden
+            unstyled={unstyled}
+            {...getStyles('typingDots')}
+          />
+          {labels.typing(typing)}
+        </>
+      )}
+    </Box>
+  );
+}
+
 /** The scroll area, the log and the jump button of `MessageList` */
 export function MessageListView(props: MessageListViewProps) {
   const { messages, currentUserId, loadingOlder, onFollowChange, labels, getStyles, unstyled } =
@@ -134,6 +157,7 @@ export function MessageListView(props: MessageListViewProps) {
           )}
           <Items {...props} />
         </Box>
+        <Typing {...props} />
       </ScrollArea>
       {away && (
         <Button
