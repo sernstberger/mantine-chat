@@ -15,12 +15,12 @@ import {
   useStyles,
   type PersonaPresenceLabels,
 } from '@mantine/core';
-import { useFocusWithin, useUncontrolled } from '@mantine/hooks';
+import { useFocusWithin, useMergedRef, useUncontrolled } from '@mantine/hooks';
 import React, { useState } from 'react';
 import type { ChatConversation, ChatConversationGroup } from '../types';
 import classes from './ConversationList.module.css';
 import { ConversationListGroups, focusKeys, isGroup } from './ConversationListGroup';
-import { useMenuClosed } from './ConversationListMenu';
+import { useMenuFocus } from './ConversationListMenu';
 
 export type ConversationListStylesNames =
   | 'root'
@@ -194,7 +194,7 @@ function useSelection({ conversations, value, defaultValue, onChange }: Selectio
   const keys = focusKeys(conversations, selected);
   const tabStop = [focused, selected].find((key) => key !== null && keys.includes(key)) ?? keys[0];
 
-  return { selected, setSelected, listRef, tabStop, setFocused };
+  return { selected, setSelected, listRef, tabStop, setFocused, keys };
 }
 
 /** The list of conversations to pick from */
@@ -242,15 +242,15 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
   });
 
   const rows = conversations.flatMap((item) => (isGroup(item) ? item.items : [item]));
-  const { selected, setSelected, listRef, tabStop, setFocused } = useSelection(props);
-  const menuClosed = useMenuClosed();
+  const { selected, setSelected, listRef, tabStop, setFocused, keys } = useSelection(props);
+  const { menuFocus, list } = useMenuFocus(keys);
   const allLabels = { ...defaultLabels, ...labels };
 
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>
       {topSection && <div {...getStyles('topSection')}>{topSection}</div>}
       <div
-        ref={listRef}
+        ref={useMergedRef(listRef, list)}
         role="group"
         aria-label={allLabels.list}
         data-conversation-list
@@ -261,8 +261,11 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
           selected={selected}
           tabStop={tabStop}
           onSelect={setSelected}
-          onFocus={setFocused}
-          menuClosed={menuClosed}
+          onFocus={(key) => {
+            menuFocus.chosen.current = null;
+            setFocused(key);
+          }}
+          menuFocus={menuFocus}
           getStyles={getStyles}
           labels={allLabels}
         />

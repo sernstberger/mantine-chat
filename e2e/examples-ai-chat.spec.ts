@@ -183,6 +183,45 @@ test('the history: a chat is renamed and deleted from its menu, and the sidebar 
   await expect(page.getByRole('button', { name: 'Close sidebar' })).toBeFocused();
 });
 
+test('closing Rename or Delete from the menu of a chat gives focus back to its menu button, and Delete to the chat in its place', async ({
+  page,
+}) => {
+  await openStory(page, STORY);
+  const rows = history(page).locator('[data-conversation-list-item]');
+  const menu = history(page).getByRole('button', { name: 'Chat actions' }).nth(3);
+  await expect(rows.nth(3)).toHaveAccessibleName(/^Weekend in the mountains/);
+
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Rename' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Name' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Mountain weekend');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu).toBeFocused();
+
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu).toBeFocused();
+
+  const next = await rows.nth(4).innerText();
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(history(page).getByRole('button', { name: 'Mountain weekend' })).toHaveCount(0);
+  await expect(rows.nth(3)).toBeFocused();
+  await expect(rows.nth(3)).toHaveText(next);
+});
+
 test('the keyboard reaches everything in order, and the model menu picks a model', async ({
   page,
 }) => {
