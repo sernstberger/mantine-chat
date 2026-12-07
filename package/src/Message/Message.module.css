@@ -5,6 +5,9 @@
   --message-actions-space: rem(128px);
   --message-bubble-max: min(85%, rem(640px));
 
+  /* What the row leaves for a bubble beside the action bar; apart from the max, so setting the max keeps the room */
+  --message-bubble-room: 100%;
+
   /* Mantine's dimmed, error and primary text colors are below 4.5:1 on these surfaces */
   --message-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
   --message-error: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-4));
@@ -37,14 +40,15 @@
   }
 
   &:where([data-variant='bubble']) {
-    grid-template-columns: var(--message-gutter) fit-content(var(--message-bubble-max)) minmax(
-        0,
-        1fr
-      );
+    grid-template-columns:
+      var(--message-gutter) fit-content(min(var(--message-bubble-max), var(--message-bubble-room)))
+      minmax(0, 1fr);
   }
 
   &:where([data-variant='bubble'][data-own]) {
-    grid-template-columns: minmax(0, 1fr) fit-content(var(--message-bubble-max)) auto;
+    grid-template-columns:
+      minmax(0, 1fr) fit-content(min(var(--message-bubble-max), var(--message-bubble-room)))
+      auto;
     justify-items: end;
   }
 
@@ -69,9 +73,7 @@
           [data-actions-position='floating']
         ):has(> [data-display]:not(:empty))
     ) {
-      --message-bubble-max: min(
-        85%,
-        rem(640px),
+      --message-bubble-room: calc(
         100% - var(--message-avatar-size) - var(--mantine-spacing-sm) - var(--message-actions-space)
       );
     }
