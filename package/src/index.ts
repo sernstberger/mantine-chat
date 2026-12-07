@@ -17,7 +17,9 @@ export type {
   MessageListStylesNames,
   MessageListLabels,
   MessageListItemContext,
+  MessageListTypingPosition,
   MessageListTypingProps,
+  MessageListTypingLabels,
   MessageListTypingFactory,
   MessageListTypingStylesNames,
 } from './MessageList/MessageList';

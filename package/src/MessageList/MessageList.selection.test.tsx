@@ -198,7 +198,12 @@ describe('MessageList.Typing', () => {
 
     rerender(<MessageList.Typing typing={people} />);
     expect(status).toHaveTextContent('Maya and Omar are typing…');
-    rerender(<MessageList.Typing typing={people} label={(users) => `${users.length} schreiben`} />);
+    rerender(
+      <MessageList.Typing
+        typing={people}
+        labels={{ typing: (users) => `${users.length} schreiben` }}
+      />
+    );
     expect(status).toHaveTextContent('2 schreiben');
   });
 

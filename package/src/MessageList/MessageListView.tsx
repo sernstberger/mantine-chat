@@ -4,7 +4,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
 import { getMessageText } from '../utils/message';
 import { useAnnouncer } from '../utils/use-announcer';
-import type { MessageListFactory, MessageListLabels, MessageListProps } from './MessageList';
+import type {
+  MessageListFactory,
+  MessageListLabels,
+  MessageListProps,
+  MessageListTypingPosition,
+} from './MessageList';
 import { isOwnMessage, isOwnSince } from './get-dividers';
 import { MessageListAnnounceProvider } from './MessageList.context';
 import { Items } from './MessageListItems';
@@ -17,7 +22,7 @@ export interface MessageListViewProps extends Omit<MessageListProps, 'labels'> {
   labels: MessageListLabels;
   timeDividerGap: number;
   autoScroll: boolean;
-  typingPosition: 'inside' | 'below';
+  typingPosition: MessageListTypingPosition;
 }
 
 function ArrowDownIcon() {

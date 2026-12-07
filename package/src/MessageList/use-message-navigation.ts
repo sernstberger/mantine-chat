@@ -1,3 +1,4 @@
+import { useMutationObserverTarget } from '@mantine/hooks';
 import React, { useCallback, useEffect, useRef } from 'react';
 
 const ITEM = '[data-message-id]';
@@ -96,33 +97,90 @@ interface Active {
   owns: boolean;
 }
 
-/** Marks the tab stop and takes the controls out of the tab order; gives the stop focus when the page has it and the list had it */
-function syncTabStop(viewport: HTMLElement, { id, index, owns }: Active) {
-  const items = getItems(viewport);
-  const stop =
-    items.find((item) => item.dataset.messageId === id) ??
-    items[Math.min(index, items.length - 1)] ??
-    items.at(-1);
+/** Takes the controls of a message out of the tab order */
+function syncControls(item: HTMLElement) {
+  getControls(item).forEach((control) => {
+    control.setAttribute('tabindex', '-1');
 
-  items.forEach((item) => {
-    item.setAttribute('tabindex', item === stop ? '0' : '-1');
-    getControls(item).forEach((control) => {
-      control.setAttribute('tabindex', '-1');
-
-      // Escape on a control goes back to its message: a Modal or Drawer around the list stays open for it
-      if (!inDialogOf(item, control)) {
-        control.setAttribute('data-mantine-stop-propagation', 'true');
-      }
-    });
+    // Escape on a control goes back to its message: a Modal or Drawer around the list stays open for it
+    if (!inDialogOf(item, control)) {
+      control.setAttribute('data-mantine-stop-propagation', 'true');
+    }
   });
+}
 
+/** Gives the tab stop focus when the page has it and the list had it: a control went away with it */
+function refocus(stop: HTMLElement | null | undefined, { owns }: Active) {
   if (owns && document.activeElement === document.body) {
     stop?.focus();
   }
 }
 
+/** Marks the tab stop and takes the controls out of the tab order */
+function syncTabStop(viewport: HTMLElement, active: Active) {
+  const items = getItems(viewport);
+  const stop =
+    items.find((item) => item.dataset.messageId === active.id) ??
+    items[Math.min(active.index, items.length - 1)] ??
+    items.at(-1);
+
+  items.forEach((item) => {
+    item.setAttribute('tabindex', item === stop ? '0' : '-1');
+    syncControls(item);
+  });
+
+  refocus(stop, active);
+}
+
 const itemOf = (viewport: HTMLElement, target: HTMLElement) =>
   viewport.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+
+/** The messages whose content changed, or `null` when something changed around them: messages came or went, and the tab stop may move */
+function changedItems(viewport: HTMLElement, records: MutationRecord[]) {
+  const items = records.map((record) => itemOf(viewport, record.target as HTMLElement));
+  return items.every((item) => item !== null) ? new Set(items) : null;
+}
+
+/**
+ * Keeps the tab stop and the controls in step with what the app renders. A change inside messages,
+ * as each chunk of a streaming answer, syncs those messages only; all of it once a frame
+ */
+function useTabStopSync(viewportRef: React.RefObject<HTMLDivElement | null>, active: Active) {
+  const sync = useCallback(() => syncTabStop(viewportRef.current!, active), [viewportRef, active]);
+  const frame = useRef(0);
+  const changed = useRef<Set<HTMLElement> | null>(new Set());
+
+  const flush = () => {
+    const viewport = viewportRef.current!;
+    const items = changed.current;
+    frame.current = 0;
+    changed.current = new Set();
+
+    if (items) {
+      items.forEach(syncControls);
+      refocus(viewport.querySelector<HTMLElement>(`${ITEM}[tabindex="0"]`), active);
+    } else {
+      sync();
+    }
+  };
+
+  useMutationObserverTarget(
+    (records) => {
+      const items = changedItems(viewportRef.current!, records);
+      changed.current = items && changed.current ? new Set([...changed.current, ...items]) : null;
+      frame.current ||= requestAnimationFrame(flush);
+    },
+    { childList: true, subtree: true },
+    () => viewportRef.current!
+  );
+
+  useEffect(() => {
+    sync();
+    return () => cancelAnimationFrame(frame.current);
+  }, [sync]);
+
+  return sync;
+}
 
 /** The message of the control that Escape was pressed on */
 function escapedFrom(viewport: HTMLElement, event: React.KeyboardEvent) {
@@ -142,24 +200,17 @@ export function useMessageNavigation(
   viewportRef: React.RefObject<HTMLDivElement | null>,
   toggle: Toggle
 ) {
-  const active = useRef<Active>({ index: -1, owns: false });
-  const sync = useCallback(() => syncTabStop(viewportRef.current!, active.current), [viewportRef]);
-
-  useEffect(() => {
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(viewportRef.current!, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, [sync, viewportRef]);
+  const active = useRef<Active>({ index: -1, owns: false }).current;
+  const sync = useTabStopSync(viewportRef, active);
 
   const onFocus = (event: React.FocusEvent<HTMLElement>) => {
     const viewport = viewportRef.current!;
     const item = itemOf(viewport, event.target);
-    active.current.owns = true;
+    active.owns = true;
 
     if (item) {
-      active.current.id = item.dataset.messageId;
-      active.current.index = getItems(viewport).indexOf(item);
+      active.id = item.dataset.messageId;
+      active.index = getItems(viewport).indexOf(item);
       sync();
     }
   };
@@ -167,11 +218,11 @@ export function useMessageNavigation(
   const onBlur = (event: React.FocusEvent<HTMLElement>) => {
     const viewport = viewportRef.current!;
     const newest = getItems(viewport).at(-1)!.dataset.messageId;
-    active.current.owns = false;
+    active.owns = false;
 
     // The reader leaves from the newest message: the tab stop goes on to the ones that arrive
-    if (!viewport.contains(event.relatedTarget) && newest === active.current.id) {
-      active.current = { index: -1, owns: false };
+    if (!viewport.contains(event.relatedTarget) && newest === active.id) {
+      Object.assign(active, { id: undefined, index: -1 });
     }
   };
 

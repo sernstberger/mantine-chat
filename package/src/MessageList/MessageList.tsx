@@ -19,6 +19,7 @@ import type * as TypingTypes from './MessageListTyping';
 
 export type {
   MessageListTypingProps,
+  MessageListTypingLabels,
   MessageListTypingFactory,
   MessageListTypingStylesNames,
 } from './MessageListTyping';
@@ -38,7 +39,10 @@ export type MessageListStylesNames =
   | 'item'
   | 'jump';
 
-export interface MessageListLabels {
+/** Where the `typing` line of `MessageList` shows */
+export type MessageListTypingPosition = 'inside' | 'below';
+
+export interface MessageListLabels extends TypingTypes.MessageListTypingLabels {
   /** Accessible name of the feed of messages, unless `aria-label` is set */
   list: string;
 
@@ -56,9 +60,6 @@ export interface MessageListLabels {
 
   /** Line above the first unread message, see `unreadFrom` */
   unreadLine: string;
-
-  /** Who is typing, see `typing`: for example "Maya is typing…" */
-  typing: (users: ChatUser[]) => string;
 }
 
 export interface MessageListItemContext<T extends ChatMessage = ChatMessage> {
@@ -136,7 +137,7 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   typing?: ChatUser[];
 
   /** Where `typing` shows: `'inside'` the scroll area, after the newest message, or `'below'` it, in a line of its own that is always there, next to a composer under the list. For anywhere else, leave `typing` out and render `MessageList.Typing` @default 'inside' */
-  typingPosition?: 'inside' | 'below';
+  typingPosition?: MessageListTypingPosition;
 
   /** `id`s of the messages that are picked in a multi-select mode of your app: each is `selected`, and the root has `data-selecting` while any is */
   selectedIds?: string[];
@@ -289,10 +290,13 @@ export namespace MessageList {
   export type StylesNames = MessageListStylesNames;
   export type Factory = MessageListFactory;
   export type Labels = MessageListLabels;
+  export type ItemContext<T extends ChatMessage = ChatMessage> = MessageListItemContext<T>;
+  export type TypingPosition = MessageListTypingPosition;
 
   export namespace Typing {
     export type Props = TypingTypes.MessageListTypingProps;
     export type Factory = TypingTypes.MessageListTypingFactory;
     export type StylesNames = TypingTypes.MessageListTypingStylesNames;
+    export type Labels = TypingTypes.MessageListTypingLabels;
   }
 }

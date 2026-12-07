@@ -421,7 +421,8 @@ them visually to show the dots alone, as a bubble.
 
 For any other place, leave `typing` out of the list and render `MessageList.Typing` where the
 line belongs, for example under the composer. It is the same status line, always there, with
-its own Styles API (`root`, `dots`, `label`) and a `label` function for the words:
+its own Styles API (`root`, `dots`, `label`) and `labels.typing` for the words, the same key
+as in `labels` of the list:
 
 ```tsx
 <MessageList messages={messages} />

@@ -15,13 +15,18 @@ import classes from './MessageList.module.css';
 
 export type MessageListTypingStylesNames = 'root' | 'dots' | 'label';
 
+export interface MessageListTypingLabels {
+  /** Who is typing: for example "Maya is typing…" */
+  typing: (users: ChatUser[]) => string;
+}
+
 export interface MessageListTypingProps
   extends BoxProps, StylesApiProps<MessageListTypingFactory>, ElementProps<'div'> {
   /** People who are typing now; the line stays, empty, while nobody is */
   typing: ChatUser[];
 
-  /** Words of the line, for translation: for example "Maya is typing…" */
-  label?: (users: ChatUser[]) => string;
+  /** Text, for translation */
+  labels?: Partial<MessageListTypingLabels>;
 }
 
 export type MessageListTypingFactory = Factory<{
@@ -84,7 +89,7 @@ export const MessageListTyping = factory<MessageListTypingFactory>((_props) => {
     vars,
     attributes,
     typing,
-    label,
+    labels,
     mod,
     ...others
   } = props;
@@ -111,7 +116,7 @@ export const MessageListTyping = factory<MessageListTypingFactory>((_props) => {
     >
       <TypingContent
         typing={typing}
-        label={label ?? defaultTypingLabel}
+        label={labels?.typing ?? defaultTypingLabel}
         unstyled={unstyled}
         dotsProps={getStyles('dots')}
         labelProps={getStyles('label')}
