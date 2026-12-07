@@ -46,6 +46,13 @@ describe('format', () => {
     expect(formatShort('2026-11-17T09:00:00Z', settings)).toBe('Nov 17');
   });
 
+  it('gives no text, and no day, for a value that is not a date', () => {
+    expect(formatTime('not a date', settings)).toBe('');
+    expect(formatDay('not a date', settings)).toBe('');
+    expect(formatShort('not a date', settings)).toBe('');
+    expect(dayNumber('not a date', 'UTC')).toBeNaN();
+  });
+
   it('formats file sizes', () => {
     expect(formatBytes(512, 'en')).toBe('512 bytes');
     expect(formatBytes(1536, 'en')).toBe('1.5 kB');

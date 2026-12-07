@@ -1,6 +1,6 @@
 import { render, screen, tests, userEvent } from '@mantine-tests/core';
 import { fireEvent, within } from '@testing-library/react';
-import React from 'react';
+import React, { useState } from 'react';
 import { Composer, ComposerProps, ComposerStylesNames } from './Composer';
 import { itHasStaticVarsResolver } from '../../../test-utils/it-has-static-vars-resolver';
 import { itSupportsAttributes } from '../../../test-utils/it-supports-attributes';
@@ -34,6 +34,9 @@ describe('Composer', () => {
     component: Composer,
     props: defaultProps,
     styleProps: true,
+    mod: true,
+    withProps: true,
+    id: true,
     extend: true,
     variant: true,
     size: true,
@@ -74,6 +77,14 @@ describe('Composer', () => {
     render(<Composer onSend={onSend} defaultValue="に" />);
     fireEvent.keyDown(box(), { key: 'Enter', isComposing: true });
     expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it('does not send on the Enter that ends a composition in Safari, which reports it as key code 229', () => {
+    const onSend = jest.fn();
+    render(<Composer onSend={onSend} defaultValue="に" />);
+    fireEvent.keyDown(box(), { key: 'Enter', keyCode: 229 });
+    expect(onSend).not.toHaveBeenCalled();
+    expect(box()).toHaveValue('に');
   });
 
   it('sends with the button, which is disabled for empty or blank text', async () => {
@@ -121,11 +132,37 @@ describe('Composer', () => {
     expect(onStop).toHaveBeenCalledTimes(1);
   });
 
+  it('moves focus to the box when the stop button is pressed, so it is not left on a disabled send button', async () => {
+    function Stoppable() {
+      const [streaming, setStreaming] = useState(true);
+      return <Composer streaming={streaming} onStop={() => setStreaming(false)} />;
+    }
+
+    render(<Stoppable />);
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    expect(box()).toHaveFocus();
+  });
+
+  it('works without onStop', async () => {
+    render(<Composer streaming />);
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(box()).toHaveFocus();
+  });
+
   it('disables the box and the button', () => {
     const { container } = render(<Composer disabled defaultValue="Hi" />);
     expect(box()).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
     expect(getRoot(container)).toHaveAttribute('data-disabled', 'true');
+  });
+
+  it('keeps its own data attributes next to the ones from mod', () => {
+    const { container } = render(<Composer disabled mod={{ pinned: true }} />);
+    expect(getRoot(container)).toHaveAttribute('data-disabled', 'true');
+    expect(getRoot(container)).toHaveAttribute('data-pinned', 'true');
   });
 
   it('renders the sections around the box, only when set', () => {

@@ -45,7 +45,8 @@ function firstItemInView(viewport: HTMLElement) {
  * Viewport behaviour of a message list. Opens at the newest message; follows new messages, and the
  * newest one as it grows, while the reader is at the bottom or when they wrote them; keeps the view
  * steady when older messages are prepended; asks for older messages while the top is in view. Only
- * the reader moving up ends following: growing content, a resize or the list's own scrolls never do.
+ * the reader moving up ends following, by any distance: growing content, a resize or the list's own
+ * scrolls never do.
  */
 export function useMessageList({
   autoScroll,
@@ -106,11 +107,11 @@ export function useMessageList({
   const [prependingOlder, setPrependingOlder] = useState(false);
 
   if (ids.first !== firstId || ids.last !== lastId) {
-    const prepending = ids.first !== undefined && firstId !== ids.first && lastId === ids.last;
+    const firstChanged = ids.first !== undefined && firstId !== ids.first;
     setIds({ first: firstId, last: lastId });
-    setPrependingOlder(prepending);
+    setPrependingOlder(firstChanged && lastId === ids.last);
     // Read before the commit that adds the older messages, so the message in view stays where it is
-    prependAnchor.current = prepending ? firstItemInView(viewportRef.current!) : null;
+    prependAnchor.current = firstChanged ? firstItemInView(viewportRef.current!) : null;
   }
 
   useEffect(() => {
@@ -138,8 +139,11 @@ export function useMessageList({
       return;
     }
 
+    // The old first message is still there when a new message arrives together with the older ones
     const prepended =
-      before.first !== undefined && firstId !== before.first && lastId === before.last;
+      before.first !== undefined &&
+      firstId !== before.first &&
+      (lastId === before.last || !!findItem(viewport, before.first));
 
     if (prepended) {
       const anchor = prependAnchor.current;
@@ -147,14 +151,17 @@ export function useMessageList({
       viewport.scrollTop += element
         ? topIn(viewport, element) - anchor.top
         : viewport.scrollHeight - before.height;
-      return;
+
+      if (lastId === before.last) {
+        return;
+      }
     }
 
     if (!autoScroll) {
       return;
     }
 
-    const fresh = firstId !== before.first;
+    const fresh = firstId !== before.first && !prepended;
 
     if (fresh || atBottom.current || lastIsOwn) {
       setFollowing(true);
@@ -208,12 +215,15 @@ export function useMessageList({
     const movedUp = scrollTop < lastScrollTop.current;
     lastScrollTop.current = scrollTop;
 
+    const fromBottom = viewport.scrollHeight - scrollTop - viewport.clientHeight;
+
     // Content that grows or a viewport that shrinks also leaves the bottom, without the reader
-    // moving: those keep following, and the list scrolls back down
-    if (viewport.scrollHeight - scrollTop - viewport.clientHeight <= AT_BOTTOM_THRESHOLD_PX) {
-      setFollowing(true);
-    } else if (movedUp) {
+    // moving: those keep following, and the list scrolls back down. Content that shrinks moves
+    // the view up to the new bottom, which is not the reader either
+    if (movedUp && fromBottom > 1) {
       setFollowing(false);
+    } else if (fromBottom <= AT_BOTTOM_THRESHOLD_PX) {
+      setFollowing(true);
     }
 
     maybeLoadOlder(false);

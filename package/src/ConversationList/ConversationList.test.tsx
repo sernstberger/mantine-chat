@@ -46,6 +46,9 @@ describe('ConversationList', () => {
     component: ConversationList,
     props: defaultProps,
     styleProps: true,
+    mod: true,
+    withProps: true,
+    id: true,
     extend: true,
     variant: true,
     size: true,
@@ -85,6 +88,17 @@ describe('ConversationList', () => {
     expect(row(/Omar Haddad/)).toHaveAccessibleName(expect.stringMatching(/Muted.*120 unread/));
     expect(row(/Omar Haddad/)).toHaveTextContent('99+');
     expect(screen.getByRole('group', { name: 'Conversations' })).toBeInTheDocument();
+  });
+
+  it('names a row by its title, not by the initials in its avatar', () => {
+    render(<ConversationList {...defaultProps} />);
+    expect(row(/Maya Chen/)).toHaveAccessibleName(expect.stringMatching(/^Maya Chen/));
+
+    const participants = ['Omar Haddad', 'Priya Nair'].map((name) => ({ id: name, name }));
+    render(
+      <ConversationList conversations={[{ id: 'group', title: 'Launch crew', participants }]} />
+    );
+    expect(row(/Launch crew/)).toHaveAccessibleName('Launch crew');
   });
 
   it('shows the first two participants of a group as its avatar, unless it has an image', () => {
@@ -186,17 +200,29 @@ describe('ConversationList', () => {
     expect(row(/Maya Chen/)).toHaveTextContent('13. Nov');
   });
 
+  it('shows a conversation whose lastMessageAt is not a date, without a time', () => {
+    const { container } = render(
+      <ConversationList conversations={[{ ...conversations[0], lastMessageAt: 'not a date' }]} />
+    );
+    expect(row(/Maya Chen/)).toHaveTextContent('Maya ChenSee you at 10');
+    expect(container.querySelector('.mantine-ConversationList-time')).not.toBeInTheDocument();
+  });
+
   it('sets the radius and active color variables', () => {
     const { container, rerender } = render(<ConversationList {...defaultProps} />);
     const root = () => container.querySelector<HTMLElement>('.mantine-ConversationList-root')!;
     expect(root().style.getPropertyValue('--conversation-list-radius')).toBe('');
     expect(root().style.getPropertyValue('--conversation-list-active-bg')).toBe('');
+    expect(root().style.getPropertyValue('--conversation-list-active-border')).toBe('');
     rerender(<ConversationList {...defaultProps} radius="xs" color="teal" />);
     expect(root().style.getPropertyValue('--conversation-list-radius')).toBe(
       'var(--mantine-radius-xs)'
     );
     expect(root().style.getPropertyValue('--conversation-list-active-bg')).toBe(
       'var(--mantine-color-teal-light)'
+    );
+    expect(root().style.getPropertyValue('--conversation-list-active-border')).toBe(
+      'var(--mantine-color-teal-filled)'
     );
   });
 

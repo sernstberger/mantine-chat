@@ -199,7 +199,15 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     },
   });
   const allLabels = { ...defaultLabels, ...labels };
-  const days = withDateDividers ? messages.map((item) => dayNumber(item.createdAt, timeZone)) : [];
+  const days: (number | undefined)[] = [];
+
+  if (withDateDividers) {
+    messages.forEach((item, index) => {
+      const day = dayNumber(item.createdAt, timeZone);
+      // A message whose createdAt is not a date stays with the day above it
+      days.push(Number.isNaN(day) ? days[index - 1] : day);
+    });
+  }
 
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>

@@ -38,6 +38,7 @@
 .jump {
   position: absolute;
   inset-block-end: var(--mantine-spacing-sm);
+  /* Centered without transform: the pressed state of Button sets its own transform */
   inset-inline: 0;
   width: fit-content;
   margin-inline: auto;

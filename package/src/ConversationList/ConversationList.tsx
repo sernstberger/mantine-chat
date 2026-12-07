@@ -89,7 +89,10 @@ export interface ConversationListProps
 }
 
 export type ConversationListCssVariables = {
-  root: '--conversation-list-radius' | '--conversation-list-active-bg';
+  root:
+    | '--conversation-list-radius'
+    | '--conversation-list-active-bg'
+    | '--conversation-list-active-border';
 };
 
 export type ConversationListFactory = Factory<{
@@ -115,6 +118,9 @@ const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radiu
     '--conversation-list-radius': radius === undefined ? undefined : getRadius(radius),
     '--conversation-list-active-bg': color
       ? theme.variantColorResolver({ color, theme, variant: 'light' }).background
+      : undefined,
+    '--conversation-list-active-border': color
+      ? theme.variantColorResolver({ color, theme, variant: 'filled' }).background
       : undefined,
   },
 }));
@@ -187,6 +193,9 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
   const items = conversations.map((conversation) => {
     const active = conversation.id === selected;
     const unread = conversation.unreadCount ?? 0;
+    const time =
+      conversation.lastMessageAt !== undefined &&
+      formatShort(conversation.lastMessageAt, { locale, timeZone });
     const people = conversation.participants ?? [];
     const group = !conversation.avatar && people.length > 1;
 
@@ -208,7 +217,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
         {...getStyles('item')}
       >
         {group ? (
-          <Avatar.Group unstyled={unstyled} {...getStyles('avatar')}>
+          <Avatar.Group aria-hidden unstyled={unstyled} {...getStyles('avatar')}>
             {people.slice(0, 2).map((person) => (
               <Avatar key={person.id} src={person.avatar} alt="" size={24} unstyled={unstyled}>
                 {person.name.charAt(0)}
@@ -220,6 +229,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
             src={conversation.avatar}
             name={conversation.title}
             alt=""
+            aria-hidden
             unstyled={unstyled}
             {...getStyles('avatar')}
           />
@@ -228,11 +238,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
           <Text component="span" truncate unstyled={unstyled} {...getStyles('title')}>
             {conversation.title}
           </Text>
-          {conversation.lastMessageAt !== undefined && (
-            <span {...getStyles('time')}>
-              {formatShort(conversation.lastMessageAt, { locale, timeZone })}
-            </span>
-          )}
+          {time && <span {...getStyles('time')}>{time}</span>}
           <Text component="span" truncate unstyled={unstyled} {...getStyles('preview')}>
             {conversation.preview}
           </Text>

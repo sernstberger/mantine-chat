@@ -253,6 +253,31 @@ describe('MessageList scrolling', () => {
     expect(viewport.scrollTop).toBe(300);
   });
 
+  it('stops following as soon as the reader moves up, however little, so a growing answer never pulls them back', () => {
+    const { rerender, userScrollsTo, viewport } = setup();
+    userScrollsTo(800);
+    userScrollsTo(770);
+    height = 1300;
+    rerender([...start]);
+    expect(viewport.scrollTop).toBe(770);
+    expect(screen.getByRole('button', { name: 'Jump to latest' })).toBeInTheDocument();
+
+    userScrollsTo(1050);
+    height = 1600;
+    rerender([...start]);
+    expect(viewport.scrollTop).toBe(1600);
+  });
+
+  it('keeps the view steady when older items and a new one arrive together', () => {
+    const { rerender, userScrollsTo, viewport } = setup();
+    userScrollsTo(50);
+    scrollTo.mockClear();
+    height = 1600;
+    rerender([item('older'), ...start, item('d')]);
+    expect(viewport.scrollTop).toBe(650);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
   it('does not follow growth with autoScroll off', () => {
     const { rerender, userScrollsTo, viewport } = setup({ autoScroll: false });
     userScrollsTo(800);

@@ -226,6 +226,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
     inputRef,
     textareaProps,
     labels,
+    mod,
     ...others
   } = props;
 
@@ -286,8 +287,14 @@ export const Composer = factory<ComposerFactory>((_props) => {
     }
   };
 
+  const stop = () => {
+    onStop?.();
+    // Stopping with an empty box disables the button, which would drop focus; move it to the box
+    ownInputRef.current!.focus();
+  };
+
   return (
-    <Box ref={ref} mod={{ disabled }} {...getStyles('root')} {...others}>
+    <Box ref={ref} mod={[{ disabled }, mod]} {...getStyles('root')} {...others}>
       {files.length > 0 && (
         <div role="list" aria-label={allLabels.files} {...getStyles('files')}>
           {files.map((file, index) => (
@@ -383,7 +390,10 @@ export const Composer = factory<ComposerFactory>((_props) => {
           textareaProps?.onPaste?.(event);
         }}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+          // Safari ends a composition before the keydown of its Enter, and marks it only with 229
+          const composing = event.nativeEvent.isComposing || event.keyCode === 229;
+
+          if (event.key === 'Enter' && !event.shiftKey && !composing) {
             event.preventDefault();
             send();
           }
@@ -407,7 +417,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
         unstyled={unstyled}
         aria-label={streaming ? allLabels.stop : allLabels.send}
         disabled={!streaming && !canSend}
-        onClick={streaming ? onStop : send}
+        onClick={streaming ? stop : send}
         mod={{ streaming }}
         {...getStyles('send')}
       >

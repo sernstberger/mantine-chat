@@ -3,6 +3,9 @@
 A Mantine 9 extension: chat UI for people-to-people chat and AI assistant chat. Local only: never
 push, publish or add CI without Steve's go.
 
+The aim is that Mantine could merge it, in part or in full: wherever Mantine core or an official
+extension already does something, do it the same way (see the `mantine-lib-harness` skill, step 0).
+
 ## Scope
 
 Exactly four components and their types. Anything else needs Steve's go first.

@@ -38,6 +38,9 @@ describe('Message', () => {
     component: Message,
     props: defaultProps,
     styleProps: true,
+    mod: true,
+    withProps: true,
+    id: true,
     extend: true,
     variant: true,
     size: true,
@@ -173,6 +176,32 @@ describe('Message', () => {
     expect(screen.getByText('search_docs')).toBeInTheDocument();
   });
 
+  it('shows nothing for a part of a type it does not know, instead of a failed tool step', () => {
+    const unknown = {
+      type: 'source-url',
+      url: 'https://example.com',
+    } as unknown as ChatMessage['parts'][number];
+    const { container } = render(
+      <Message {...defaultProps} message={withParts(unknown, { type: 'text', text: 'Hi' })} />
+    );
+    expect(container.querySelector('.mantine-Message-tool')).not.toBeInTheDocument();
+    expect(container.querySelector('.mantine-Message-body')).toHaveTextContent(/^Hi$/);
+  });
+
+  it('isolates text and reasoning, so their direction comes from what was written and not from the page', () => {
+    render(
+      <Message
+        {...defaultProps}
+        message={withParts(
+          { type: 'reasoning', text: 'فكر', state: 'streaming' },
+          { type: 'text', text: 'مرحبا' }
+        )}
+      />
+    );
+    expect(screen.getByText('مرحبا').tagName).toBe('BDI');
+    expect(screen.getByText('فكر').tagName).toBe('BDI');
+  });
+
   it('renders a part with renderPart, and keeps the default when it returns undefined', () => {
     render(
       <Message
@@ -224,6 +253,12 @@ describe('Message', () => {
   it('formats the time in the locale and time zone', () => {
     render(<Message message={message} locale="de" timeZone="Europe/Berlin" />);
     expect(screen.getByText('10:41')).toBeInTheDocument();
+  });
+
+  it('shows a message whose createdAt is not a date, without a time', () => {
+    render(<Message {...defaultProps} message={{ ...message, createdAt: 'not a date' }} />);
+    expect(screen.getByText('Hello there')).toBeInTheDocument();
+    expect(screen.queryByRole('time')).not.toBeInTheDocument();
   });
 
   it('renders its parts as children in any order, each with its own children', () => {

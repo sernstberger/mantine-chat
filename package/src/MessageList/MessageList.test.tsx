@@ -36,6 +36,9 @@ describe('MessageList', () => {
     component: MessageList,
     props: { messages, renderMessage: (message: ChatMessage) => message.id },
     styleProps: true,
+    mod: true,
+    withProps: true,
+    id: true,
     extend: true,
     variant: true,
     size: true,
@@ -115,6 +118,23 @@ describe('MessageList', () => {
     );
     expect(renderMessage).toHaveBeenCalledWith(
       messages[1],
+      expect.objectContaining({ newDay: false })
+    );
+  });
+
+  it('shows messages whose createdAt is not a date, in the day of the message above', () => {
+    const broken = [
+      { ...messages[0], createdAt: 'not a date' },
+      messages[1],
+      { ...messages[1], id: 'broken', createdAt: 'not a date' },
+      messages[2],
+    ];
+    const renderMessage = jest.fn(renderText);
+    const { container } = renderList({ messages: broken, renderMessage, timeZone: 'UTC' });
+    expect(screen.getByRole('log')).toHaveTextContent('note aNovember 15, 2025note bnote bnote c');
+    expect(container.querySelectorAll('.mantine-MessageList-divider')).toHaveLength(1);
+    expect(renderMessage).toHaveBeenCalledWith(
+      broken[2],
       expect.objectContaining({ newDay: false })
     );
   });

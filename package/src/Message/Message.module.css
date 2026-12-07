@@ -42,6 +42,7 @@
 }
 
 .author {
+  overflow-wrap: anywhere;
   font-weight: 600;
 
   :where([data-variant='bubble']) & {
@@ -134,6 +135,12 @@
   padding-inline-start: var(--mantine-spacing-sm);
   border-inline-start: 2px solid var(--mantine-color-default-border);
   color: var(--mantine-color-dimmed);
+
+  /* Dimmed text and the default border are unreadable on the filled bubble */
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+    color: inherit;
+  }
 }
 
 .reasoningLabel {
@@ -166,6 +173,10 @@
   &:where([data-state='error']) {
     border-color: var(--mantine-color-error);
   }
+
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+  }
 }
 
 .toolTitle {
@@ -179,4 +190,9 @@
   flex-shrink: 0;
   font-size: var(--mantine-font-size-xs);
   color: var(--mantine-color-dimmed);
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+    opacity: 0.75;
+  }
 }

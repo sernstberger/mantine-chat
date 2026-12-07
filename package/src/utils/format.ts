@@ -24,8 +24,15 @@ function getDateTimeFormat(locale: string | undefined, options: Intl.DateTimeFor
 
 export const toDate = (value: ChatDate) => (value instanceof Date ? value : new Date(value));
 
-/** Days since 1970 of the calendar day `value` falls on in `timeZone` */
+/** Intl throws on a value that is not a date, such as a string a server sent in another format */
+const isDate = (value: ChatDate) => !Number.isNaN(toDate(value).getTime());
+
+/** Days since 1970 of the calendar day `value` falls on in `timeZone`; `NaN` when it is not a date */
 export function dayNumber(value: ChatDate, timeZone?: string) {
+  if (!isDate(value)) {
+    return NaN;
+  }
+
   const parts = getDateTimeFormat('en-US', {
     year: 'numeric',
     month: 'numeric',
@@ -43,15 +50,23 @@ function daysBefore(date: Date, timeZone?: string) {
   return { daysAgo: today - day, sameYear: yearOf(today) === yearOf(day) };
 }
 
-/** 9:41 AM */
+/** 9:41 AM; nothing when `value` is not a date */
 export function formatTime(value: ChatDate, { locale, timeZone }: DateSettings) {
+  if (!isDate(value)) {
+    return '';
+  }
+
   return getDateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone }).format(
     toDate(value)
   );
 }
 
-/** Today, Yesterday, Monday, November 3 or November 3, 2025 */
+/** Today, Yesterday, Monday, November 3 or November 3, 2025; nothing when `value` is not a date */
 export function formatDay(value: ChatDate, { locale, timeZone }: DateSettings) {
+  if (!isDate(value)) {
+    return '';
+  }
+
   const date = toDate(value);
   const { daysAgo, sameYear } = daysBefore(date, timeZone);
 
@@ -72,8 +87,12 @@ export function formatDay(value: ChatDate, { locale, timeZone }: DateSettings) {
   }).format(date);
 }
 
-/** 9:41 AM today, Mon within a week, Nov 3 before that */
+/** 9:41 AM today, Mon within a week, Nov 3 before that; nothing when `value` is not a date */
 export function formatShort(value: ChatDate, settings: DateSettings) {
+  if (!isDate(value)) {
+    return '';
+  }
+
   const { locale, timeZone } = settings;
   const date = toDate(value);
   const { daysAgo } = daysBefore(date, timeZone);
