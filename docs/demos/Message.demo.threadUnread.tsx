@@ -16,7 +16,7 @@ const message: ChatMessage = {
 };
 
 function Demo() {
-  return <Message message={message} own={false} onOpenThread={() => {}} />;
+  return <Message message={message} own={false} onThreadOpen={() => {}} />;
 }
 `;
 
@@ -31,7 +31,7 @@ const message: ChatMessage = {
 
 function Demo() {
   return (
-    <Message timeZone={DEMO_TIME_ZONE} message={message} own={false} onOpenThread={() => {}} />
+    <Message timeZone={DEMO_TIME_ZONE} message={message} own={false} onThreadOpen={() => {}} />
   );
 }
 

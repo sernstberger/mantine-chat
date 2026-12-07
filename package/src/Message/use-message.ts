@@ -160,7 +160,7 @@ export function getRootProps(props: ResolvedProps) {
     onRetry,
     onRegenerate,
     onQuoteClick,
-    onOpenThread,
+    onThreadOpen,
     onReply,
     onEdit,
     onDelete,

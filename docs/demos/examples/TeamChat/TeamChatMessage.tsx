@@ -33,7 +33,7 @@ export function TeamChatMessage({ message, continued, actions, inThread }: TeamC
       onReact={actions.react}
       onEdit={actions.edit}
       onDelete={actions.remove}
-      onOpenThread={inThread ? undefined : actions.openThread}
+      onThreadOpen={inThread ? undefined : actions.openThread}
       renderMenu={() => (
         <>
           <Message.Action label={text.copyLink} onClick={() => actions.copyLink(message)}>

@@ -144,7 +144,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     editorInput: 'Text box of the editor',
     editorButtons: 'Cancel and Save of the editor',
     deleteButtons: 'Buttons of the delete dialog: they stack when they do not fit in a row',
-    thread: '`Message.Thread`: the summary of the thread, a button with `onOpenThread`',
+    thread: '`Message.Thread`: the summary of the thread, a button with `onThreadOpen`',
     threadAvatars: 'Avatars of the last repliers in the thread summary',
     threadCount: 'Number of replies in the thread summary',
     threadTime: 'Time of the last reply in the thread summary',

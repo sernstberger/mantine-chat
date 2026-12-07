@@ -1010,7 +1010,7 @@ style the two sides apart, as messengers that put the quote on the side of its a
 
 A message with `thread` (`{ count, lastReplyAt, participants }`) shows a summary under it: small
 avatars of the people you pass as the last repliers, "12 replies" and when the last one came.
-With `onOpenThread` the summary is a button that gets the message. The package has no thread
+With `onThreadOpen` the summary is a button that gets the message. The package has no thread
 panel of its own: the [Messenger demo](/demos/messenger) builds one from `AppShell.Aside`,
 `Message`, `MessageList` and a `Composer` whose `bottomSection` holds "Also send to the
 conversation". `Message.Thread` is the compound part.
