@@ -1,0 +1,119 @@
+/* Beside the body, on its free side: centered on a bubble, at the top of a row */
+.actions {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  align-self: start;
+  gap: rem(2px);
+  margin-inline-start: var(--mantine-spacing-xs);
+  opacity: 0;
+  pointer-events: none;
+
+  /* Children that all render nothing leave no bar */
+  &:empty {
+    display: none;
+  }
+
+  :where([data-variant='bubble']) & {
+    align-self: center;
+  }
+
+  :where([data-variant='bubble'][data-own]) & {
+    grid-column: 1;
+    margin-inline: 0 var(--mantine-spacing-xs);
+  }
+
+  :where([data-actions-display]):hover > &,
+  /* The message of a list has focus: the keyboard user sees what Enter leads to */
+  :focus-visible > :where([data-actions-display]) > &,
+  &:focus-within,
+  &:has([aria-expanded='true']),
+  &[data-opened] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (hover: none) {
+    /* No hover on touch screens: with actionsDisplay="bar", and under an answer, the bar is a row of the message */
+    :where([data-actions-display='bar'], [data-role='assistant']) > &:where([data-display='bar']) {
+      grid-column: 2 / -1;
+      margin-inline: 0;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    :where([data-variant='bubble'][data-own][data-actions-display='bar']) > & {
+      grid-column: 1 / 3;
+    }
+
+    /* The menu opens on a long press: its button takes no room, and shows for the keyboard only */
+    &:where([data-display='menu']) {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      margin: 0;
+    }
+
+    :where([data-variant='bubble'][data-own]) > &:where([data-display='menu']) {
+      inset-inline: 0 auto;
+    }
+  }
+
+  /* Under an assistant answer the bar is a row below it, as in ChatGPT and Claude */
+  :where([data-role='assistant']:not([data-actions-position])) & {
+    grid-column: 2 / -1;
+    order: 1;
+    margin-inline: rem(-6px) 0;
+  }
+
+  /* actionsPosition="bottom": a row under the body, at the end of an own bubble */
+  :where([data-actions-position='bottom']) > &:where([data-display='bar']) {
+    grid-column: 2 / -1;
+    align-self: start;
+    margin-inline: rem(-6px) 0;
+  }
+
+  :where([data-actions-position='bottom'][data-variant='bubble'][data-own])
+    > &:where([data-display='bar']) {
+    grid-column: 1 / 3;
+    margin-inline: 0 rem(-6px);
+  }
+
+  /* actionsPosition="floating": a toolbar over the top corner at the end, where a pointer hovers */
+  @media (hover: hover) {
+    :where([data-actions-position='floating']) > &:where([data-display='bar']) {
+      position: absolute;
+      inset-block-start: rem(-18px);
+      inset-inline-end: var(--mantine-spacing-md);
+      z-index: 1;
+      margin: 0;
+      padding: rem(2px);
+      border: 1px solid var(--mantine-color-default-border);
+      border-radius: var(--mantine-radius-md);
+      background-color: var(--mantine-color-body);
+      box-shadow: var(--mantine-shadow-xs);
+    }
+  }
+
+  /* Pinned, as the bar of the last answer, which has Regenerate: it stays in view */
+  &[data-pinned] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* 44px to touch, where a finger is the pointer */
+button.action,
+button.react {
+  @media (pointer: coarse) {
+    width: rem(44px);
+    height: rem(44px);
+  }
+}
+
+/* Pressed, as a thumbs up is: a tint and an edge, so it does not depend on color alone */
+.action[aria-pressed='true'] {
+  background-color: var(--mantine-color-default-hover);
+  box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
+  color: var(--mantine-color-text);
+}

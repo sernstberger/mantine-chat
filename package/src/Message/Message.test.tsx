@@ -327,14 +327,15 @@ describe('Message', () => {
     expect(container.querySelector('.mantine-Message-body')).toHaveAttribute('title', '9:41 AM');
   });
 
-  it('without the time, still shows a status with its time, status first', () => {
+  it('without the time, still shows a status, and the time only for screen readers', () => {
     const read = { ...message, status: 'read' } as const;
     const { container, rerender } = render(
       <Message {...defaultProps} message={read} withTime={false} />
     );
     const meta = () => container.querySelector('.mantine-Message-meta')!;
     expect(meta()).not.toHaveAttribute('data-hidden');
-    expect(meta().textContent).toBe('Read9:41 AM');
+    expect(meta().textContent).toBe('9:41 AMRead');
+    expect(container.querySelector('.mantine-Message-time')).toHaveAttribute('data-hidden', 'true');
     rerender(<Message {...defaultProps} message={read} />);
     expect(meta().textContent).toBe('9:41 AMRead');
     expect(container.querySelector('.mantine-Message-body')).not.toHaveAttribute('title');

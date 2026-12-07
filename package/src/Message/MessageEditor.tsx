@@ -59,6 +59,8 @@ export function MessageEditor() {
           }
 
           if (event.key === 'Escape') {
+            // The key ends here: a dialog around the chat stays open
+            event.stopPropagation();
             close();
           }
         }}

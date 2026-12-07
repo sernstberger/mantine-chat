@@ -14,7 +14,7 @@ import type { ChatMessageStatus } from '../types';
 import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 import { STATUS_ICONS } from './Message.icons';
-import { getStatusLabel } from './Message.words';
+import { getStatusLabel, getStatusWord } from './Message.words';
 
 export type MessageStatusIcons = Partial<Record<ChatMessageStatus, React.ReactNode>>;
 
@@ -45,10 +45,10 @@ export const MessageStatus = factory<MessageStatusFactory>((_props) => {
   const { labels, unstyled, getStyles } = ctx;
   const { status, deleted, edited } = ctx.message;
   const iconsOn = withIcons ?? ctx.withStatusIcons;
-  const label = getStatusLabel(ctx.message, iconsOn);
-  const word = label && labels[label];
+  const label = getStatusLabel(ctx.message, { ...ctx, withStatusIcons: iconsOn });
+  const word = label && getStatusWord(label, ctx.message, ctx);
   const icon = iconsOn && label && { ...STATUS_ICONS, ...icons }[status!];
-  const wasEdited = edited && !deleted;
+  const wasEdited = edited && !deleted && ctx.editedPosition !== 'text';
 
   if (!wasEdited && !label) {
     return null;

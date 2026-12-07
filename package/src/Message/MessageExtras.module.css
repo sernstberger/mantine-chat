@@ -40,6 +40,50 @@ button.reactionAdd {
   }
 }
 
+.tool {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: rem(6px);
+  max-width: 100%;
+  padding: rem(4px) var(--mantine-spacing-xs);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+
+  & > :where(svg, span:first-child) {
+    flex-shrink: 0;
+  }
+
+  &:where([data-state='error']) {
+    border-color: var(--mantine-color-error);
+  }
+
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+  }
+}
+
+.toolTitle {
+  min-width: 0;
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+
+  /* The name of the tool, as in the code; a title is plain words */
+  &:where([data-code]) {
+    font-family: var(--mantine-font-family-monospace);
+  }
+}
+
+.toolState {
+  flex-shrink: 0;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--message-dimmed);
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
 .toolDetails {
   align-self: flex-start;
   max-width: 100%;

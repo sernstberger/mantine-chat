@@ -108,7 +108,7 @@ export interface ChatReply {
   id: string;
   author?: ChatUser;
 
-  /** Text of the message; the quote shows its first line */
+  /** Text of the message; the quote shows its first line, or more with `lineClamp` of `Message.Quote` */
   text: string;
 
   /** Url of a picture of the message, shown small before the text; say what it is in `text`, for example "Photo" */
@@ -154,6 +154,9 @@ export interface ChatMessage {
   author?: ChatUser;
   createdAt: ChatDate;
   status?: ChatMessageStatus;
+
+  /** When the message was read: the `read` status says "Read 3:30 PM" */
+  readAt?: ChatDate;
   parts: ChatMessagePart[];
 
   /** The thread of replies to this message, shown as a summary under it */

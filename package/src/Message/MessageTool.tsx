@@ -25,7 +25,9 @@ export function ToolPart({ part }: { part: ChatToolPart }) {
   const line = (
     <>
       {TOOL_ICONS[part.state] ?? <Loader size={14} unstyled={unstyled} aria-hidden />}
-      <span {...getStyles('toolTitle')}>{part.title ?? part.name}</span>
+      <Box component="span" mod={{ code: part.title === undefined }} {...getStyles('toolTitle')}>
+        {part.title ?? part.name}
+      </Box>
       <span {...getStyles('toolState')}>{labels[TOOL_LABELS[part.state]]}</span>
       {expands && <ChevronIcon />}
     </>

@@ -9,7 +9,7 @@ const SCOPE_LABELS = {
   everyone: 'deleteForEveryone',
 } satisfies Record<MessageDeleteScope, keyof MessageLabels>;
 
-/** The dialog that asks before a message is deleted: one button for each scope, or a plain Delete for one */
+/** The dialog that asks before a message is deleted: one button for each scope, or one that deletes for a single scope */
 export function MessageDeleteConfirm() {
   const ctx = useMessageContext();
   const { labels, unstyled, deleteScopes } = ctx;
@@ -27,6 +27,7 @@ export function MessageDeleteConfirm() {
       centered
       // Focus goes back to the message, or to the button of the menu that is closed by now
       returnFocus={false}
+      closeButtonProps={{ 'aria-label': labels.close }}
       unstyled={unstyled}
       {...ctx.deleteModalProps}
     >
@@ -43,7 +44,7 @@ export function MessageDeleteConfirm() {
             unstyled={unstyled}
             onClick={() => ctx.confirmDelete(scope)}
           >
-            {deleteScopes.length === 1 ? labels.delete : labels[SCOPE_LABELS[scope]]}
+            {deleteScopes.length === 1 ? labels.deleteConfirm : labels[SCOPE_LABELS[scope]]}
           </Button>
         ))}
       </Group>

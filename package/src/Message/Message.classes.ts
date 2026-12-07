@@ -1,17 +1,15 @@
 import layout from './Message.module.css';
+import bar from './MessageActions.module.css';
 import extras from './MessageExtras.module.css';
 import parts from './MessageParts.module.css';
 
 const pick = <T extends string>(module: Record<string, string>, names: readonly T[]) =>
   Object.fromEntries(names.map((name) => [name, module[name]])) as Record<T, string>;
 
-/** The classes of `Message` and its parts: the layout in one stylesheet, what goes inside in another, and the optional pieces in a third */
+/** The classes of `Message` and its parts: the layout in one stylesheet, the action bar in another, what goes inside in a third, and the optional pieces in a fourth */
 export const classes = {
   ...pick(layout, [
     'root',
-    'actions',
-    'action',
-    'react',
     'avatar',
     'author',
     'meta',
@@ -21,9 +19,12 @@ export const classes = {
     'statusIcon',
     'body',
     'deleted',
+    'edited',
+    'bottomSection',
     'editor',
     'editorButtons',
   ] as const),
+  ...pick(bar, ['actions', 'action', 'react'] as const),
   ...pick(parts, [
     'quote',
     'quoteAuthor',
@@ -52,9 +53,6 @@ export const classes = {
     'reasoning',
     'reasoningLabel',
     'reasoningText',
-    'tool',
-    'toolTitle',
-    'toolState',
     'markdown',
     'codeBlock',
   ] as const),
@@ -62,6 +60,9 @@ export const classes = {
     'quoteImage',
     'reactionAdd',
     'threadUnread',
+    'tool',
+    'toolTitle',
+    'toolState',
     'toolDetails',
     'toolResult',
     'toolResultLabel',

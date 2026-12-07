@@ -23,6 +23,9 @@ export interface MessageContextValue extends Omit<
   labels: MessageLabels;
   own: boolean;
   withAuthor: boolean;
+
+  /** The avatar shows: with the author, or on the last message of a run with `avatarPosition="bottom"` */
+  withAvatar: boolean;
   quickReactions: string[];
   isViewable: (part: ChatFilePart) => boolean;
 

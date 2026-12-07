@@ -22,9 +22,9 @@ export type MessageTimeFactory = Factory<{
   compound: true;
 }>;
 
-/** When the message was sent, 9:41 AM, or its children; nothing for a date that cannot be read */
+/** When the message was sent, 9:41 AM, or its children; nothing for a date that cannot be read. Without `withTime` it stays in the page for screen readers only */
 export const MessageTime = factory<MessageTimeFactory>((_props) => {
-  const { classNames, className, style, styles, vars, children, ...others } = useProps(
+  const { classNames, className, style, styles, vars, children, mod, ...others } = useProps(
     'MessageTime',
     null,
     _props
@@ -42,6 +42,7 @@ export const MessageTime = factory<MessageTimeFactory>((_props) => {
       component="time"
       id={ctx.ids.time}
       dateTime={toDate(createdAt).toISOString()}
+      mod={[{ hidden: !ctx.withTime }, mod]}
       {...ctx.getStyles('time', { className, style, classNames, styles })}
       {...others}
     >

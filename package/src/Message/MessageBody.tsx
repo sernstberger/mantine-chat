@@ -12,6 +12,7 @@ import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 import { formatTime } from '../utils/format';
 import { MessageParts } from './MessageParts';
+import { MessageReactions } from './MessageReactions';
 
 export interface MessageBodyProps
   extends BoxProps, CompoundStylesApiProps<MessageBodyFactory>, ElementProps<'div'> {}
@@ -23,7 +24,7 @@ export type MessageBodyFactory = Factory<{
   compound: true;
 }>;
 
-/** The bubble or row that holds `Message.Parts`, or its children */
+/** The bubble or row that holds `Message.Parts`, or its children; with `reactionsPosition="corner"` it holds `Message.Reactions` as well */
 export const MessageBody = factory<MessageBodyFactory>((_props) => {
   const { classNames, className, style, styles, vars, children, ...others } = useProps(
     'MessageBody',
@@ -39,7 +40,12 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
       {...ctx.getStyles('body', { className, style, classNames, styles })}
       {...others}
     >
-      {children ?? <MessageParts />}
+      {children ?? (
+        <>
+          <MessageParts />
+          {ctx.reactionsPosition === 'corner' && <MessageReactions />}
+        </>
+      )}
     </Box>
   );
 });

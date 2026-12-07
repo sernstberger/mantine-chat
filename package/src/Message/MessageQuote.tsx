@@ -14,7 +14,10 @@ import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 
 export interface MessageQuoteProps
-  extends BoxProps, CompoundStylesApiProps<MessageQuoteFactory>, ElementProps<'div'> {}
+  extends BoxProps, CompoundStylesApiProps<MessageQuoteFactory>, ElementProps<'div'> {
+  /** Number of lines of the quoted text that show; the first line only by default @default 1 */
+  lineClamp?: number;
+}
 
 export type MessageQuoteFactory = Factory<{
   props: MessageQuoteProps;
@@ -23,23 +26,28 @@ export type MessageQuoteFactory = Factory<{
   compound: true;
 }>;
 
-/** The message that this one answers: its author and first line. A button when `onQuoteClick` is set */
+/** The message that this one answers: its author and first line, or more lines with `lineClamp`. A button when `onQuoteClick` is set, and `data-own` when the current user wrote the quoted message */
 export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
-  const { classNames, className, style, styles, vars, ...others } = useProps(
+  const { classNames, className, style, styles, vars, lineClamp, ...others } = useProps(
     'MessageQuote',
-    null,
+    { lineClamp: 1 },
     _props
   );
-  const { message, getStyles, unstyled, labels, onQuoteClick, ids } = useMessageContext();
+  const ctx = useMessageContext();
+  const { message, getStyles, unstyled, labels, onQuoteClick, ids } = ctx;
   const { replyTo } = message;
 
   if (!replyTo || message.deleted) {
     return null;
   }
 
-  const [firstLine] = replyTo.text.trim().split('\n');
+  const text = replyTo.text.trim();
+  const clamped = lineClamp > 1;
+  const own = replyTo.author !== undefined && replyTo.author.id === ctx.currentUserId;
   const root = {
     id: ids.quote,
+    'data-own': own || undefined,
+    'data-line-clamp': clamped ? lineClamp : undefined,
     ...(onQuoteClick && {
       component: UnstyledButton,
       unstyled,
@@ -48,11 +56,20 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   };
 
   return (
-    <Box {...root} {...getStyles('quote', { className, style, classNames, styles })} {...others}>
+    <Box
+      {...root}
+      {...getStyles('quote', {
+        className,
+        style: [clamped ? { '--message-quote-line-clamp': lineClamp } : undefined, style],
+        classNames,
+        styles,
+      })}
+      {...others}
+    >
       <VisuallyHidden>{labels.inReplyTo}</VisuallyHidden>
       {replyTo.image && <img src={replyTo.image} alt="" {...getStyles('quoteImage')} />}
       {replyTo.author && <span {...getStyles('quoteAuthor')}>{replyTo.author.name}</span>}
-      <bdi {...getStyles('quoteText')}>{firstLine}</bdi>
+      <bdi {...getStyles('quoteText')}>{clamped ? text : text.split('\n')[0]}</bdi>
     </Box>
   );
 });

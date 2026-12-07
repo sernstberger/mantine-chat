@@ -31,6 +31,9 @@ export interface MessageLabels {
   error: string;
   cancelled: string;
 
+  /** The `read` status of a message with `readAt`; `time` is when it was read, 3:30 PM */
+  readAt: (time: string) => string;
+
   /** Button after the `error` status and in the alert of a failed answer, with `onRetry` */
   retry: string;
 
@@ -51,9 +54,11 @@ export interface MessageLabels {
   edit: string;
   delete: string;
 
-  /** The dialog that asks before a message is deleted: its title and text; its buttons are `cancel` and `delete`, or one for each scope of `deleteScopes` */
+  /** The dialog that asks before a message is deleted: its title and text, the accessible label of its close button, and the button that deletes; with more than one scope of `deleteScopes` there is a button for each instead */
   deleteTitle: string;
   deleteDescription: string;
+  deleteConfirm: string;
+  close: string;
   deleteForMe: string;
   deleteForEveryone: string;
 
@@ -132,6 +137,7 @@ export const defaultLabels: MessageLabels = {
   read: 'Read',
   error: 'Not delivered',
   cancelled: 'Stopped',
+  readAt: (time) => `Read ${time}`,
   retry: 'Retry',
   edited: 'Edited',
   deleted: 'Message deleted',
@@ -144,6 +150,8 @@ export const defaultLabels: MessageLabels = {
   delete: 'Delete',
   deleteTitle: 'Delete message?',
   deleteDescription: 'This cannot be undone.',
+  deleteConfirm: 'Delete',
+  close: 'Close',
   deleteForMe: 'Delete for me',
   deleteForEveryone: 'Delete for everyone',
   editInput: 'Edit message',

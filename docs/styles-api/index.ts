@@ -83,7 +83,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     author: '`Message.Author`',
     body: '`Message.Body`: the bubble in the bubble variant',
     meta: '`Message.Meta`: time and status',
-    time: '`Message.Time`: when the message was sent, a `<time>`',
+    time: '`Message.Time`: when the message was sent, a `<time>`; a child of the root with `timePosition="top"`',
     status: '`Message.Status`: the edited note, the status and Retry',
     state: 'Whether the message was edited and its status, inside `status`',
     statusIcon: 'Icon of a status, with `withStatusIcons`',
@@ -92,11 +92,15 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     answerError: 'Alert under an assistant answer that failed: an `Alert`',
     quote: '`Message.Quote`: the message that is answered, a button with `onQuoteClick`',
     quoteAuthor: 'Author in the quote',
-    quoteText: 'First line of the quoted message',
+    quoteText: 'First line of the quoted message, or more with `lineClamp` of `Message.Quote`',
     quoteImage: 'Picture of the quoted message, with `replyTo.image`',
     deleted: '"Message deleted", in the body of a message with `deleted`',
-    actions: '`Message.Actions`: the action bar beside the body, shown on hover or focus',
-    action: '`Message.Action`: a button in the action bar, the built-in ones included',
+    edited: 'The edited note in the line of the text, with `editedPosition="text"`',
+    bottomSection: 'Wrapper of `bottomSection`, under the parts of the message',
+    actions:
+      '`Message.Actions`: the action bar, shown on hover or focus; where it is comes from `actionsPosition`',
+    action:
+      '`Message.Action`: a button in the action bar, the built-in ones included; `aria-pressed="true"` gives it a tint and an edge',
     editor: 'Editor in the body while the text is edited',
     editorInput: 'Text box of the editor',
     editorButtons: 'Cancel and Save of the editor',
@@ -131,7 +135,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     reasoningLabel: 'Summary line of a reasoning part',
     reasoningText: 'Text of a reasoning part',
     tool: 'Tool part',
-    toolTitle: 'Title of a tool part',
+    toolTitle: 'Title of a tool part, or the name of the tool',
     toolState: 'State of a tool part, in words',
     toolDetails: 'A tool part that opens: a `<details>` whose summary is `tool`',
     toolResult: 'Input and output of a tool part that opens',
@@ -161,7 +165,50 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     {
       modifier: 'data-pinned',
       selector: 'actions',
-      condition: '`onRegenerate` is set: the bar shows without hover',
+      condition:
+        '`pinned` of `Message.Actions` is set, or `onRegenerate` by default: the bar shows without hover',
+    },
+    {
+      modifier: 'data-time-position',
+      selector: 'root',
+      value: 'Value of `timePosition`, when it is set',
+    },
+    {
+      modifier: 'data-actions-position',
+      selector: 'root',
+      value: 'Value of `actionsPosition`, when it is set',
+    },
+    {
+      modifier: 'data-avatar-position',
+      selector: 'root',
+      value: 'Value of `avatarPosition`, when it is set',
+    },
+    {
+      modifier: 'data-reactions-position',
+      selector: 'root',
+      value: 'Value of `reactionsPosition`, when it is set',
+    },
+    { modifier: 'data-count', selector: 'reaction', value: 'Number of people who reacted with it' },
+    {
+      modifier: 'data-own',
+      selector: 'quote',
+      condition: 'The current user wrote the quoted message',
+    },
+    {
+      modifier: 'data-line-clamp',
+      selector: 'quote',
+      value:
+        '`lineClamp` of `Message.Quote` when it is more than 1; `--message-quote-line-clamp` holds it too',
+    },
+    {
+      modifier: 'data-code',
+      selector: 'toolTitle',
+      condition: 'The tool part has no `title`: the name of the tool shows, in a monospace font',
+    },
+    {
+      modifier: 'data-hidden',
+      selector: 'time',
+      condition: '`withTime` is `false`: the time stays for screen readers',
     },
     {
       modifier: 'data-active',

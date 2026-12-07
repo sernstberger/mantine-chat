@@ -13,6 +13,7 @@ import { MessageAnswerError } from './MessageAnswerError';
 import { MessageAuthor } from './MessageAuthor';
 import { MessageAvatar } from './MessageAvatar';
 import { MessageBody } from './MessageBody';
+import { MessageDefaultParts } from './MessageDefaultParts';
 import { MessageDeleteConfirm } from './MessageDeleteConfirm';
 import { MessageMeta } from './MessageMeta';
 import { MessageParts } from './MessageParts';
@@ -56,26 +57,12 @@ const varsResolver = createVarsResolver<MessageFactory>(
   }
 );
 
-function DefaultParts({ withAuthor }: { withAuthor: boolean }) {
-  return (
-    <>
-      {withAuthor && <MessageAvatar />}
-      {withAuthor && <MessageAuthor />}
-      <MessageQuote />
-      <MessageBody />
-      <MessageActions />
-      <MessageReactions />
-      <MessageThread />
-      <MessageMeta />
-    </>
-  );
-}
-
 /** One message: an avatar, the author, the parts of the body and the time */
 export const Message = factory<MessageFactory>((_props) => {
   const props = useResolvedProps(useProps('Message', defaultProps, _props));
   const { classNames, className, style, styles, unstyled, vars, attributes } = props;
   const { ref, variant, withAuthor, children, mod, ...others } = getRootProps(props);
+  const { bottomSection } = props;
 
   const getStyles = useStyles<MessageFactory>({
     name: 'Message',
@@ -90,7 +77,10 @@ export const Message = factory<MessageFactory>((_props) => {
     attributes,
     varsResolver,
   });
-  const { context, article, who, region, pressProps } = useMessageState(props, getStyles);
+  const { context, article, who, region, pressProps, onKeyDown } = useMessageState(
+    props,
+    getStyles
+  );
 
   return (
     <MessageProvider value={context}>
@@ -102,9 +92,13 @@ export const Message = factory<MessageFactory>((_props) => {
         {...getStyles('root')}
         {...pressProps}
         {...others}
+        onKeyDown={onKeyDown}
       >
         {who}
-        {children ?? <DefaultParts withAuthor={withAuthor} />}
+        {children ?? <MessageDefaultParts />}
+        {bottomSection !== undefined && bottomSection !== null && (
+          <div {...getStyles('bottomSection')}>{bottomSection}</div>
+        )}
         <MessageAnswerError />
         <MessageDeleteConfirm />
         {region}
@@ -146,6 +140,11 @@ export namespace Message {
   export type DeleteScope = Types.MessageDeleteScope;
   export type ActionsDisplay = Types.MessageActionsDisplay;
   export type ActionsHandle = Types.MessageActionsHandle;
+  export type TimePosition = Types.MessageTimePosition;
+  export type EditedPosition = Types.MessageEditedPosition;
+  export type ActionsPosition = Types.MessageActionsPosition;
+  export type AvatarPosition = Types.MessageAvatarPosition;
+  export type ReactionsPosition = Types.MessageReactionsPosition;
 
   export namespace Actions {
     export type Props = Types.MessageActionsProps;

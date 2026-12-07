@@ -1,4 +1,5 @@
 import type { GetStylesApi } from '@mantine/core';
+import type React from 'react';
 import { useMessageListItem } from '../MessageList/MessageList.context';
 import { isEmojiOnlyMessage } from '../utils/message';
 import type { MessageContextValue } from './Message.context';
@@ -11,19 +12,26 @@ import { useMessageFeedback } from './use-message-feedback';
 
 type Defaults = 'variant' | 'quickReactions' | 'actionsDisplay' | 'isViewable';
 type WithDefaults = MessageProps & Required<Pick<MessageProps, Defaults>>;
-type ResolvedProps = WithDefaults & { own: boolean; withAuthor: boolean };
+type ResolvedProps = WithDefaults & { own: boolean; withAuthor: boolean; withAvatar: boolean };
 
 /** Props with the defaults that depend on the message and on the `MessageList` it is in */
 export function useResolvedProps(props: WithDefaults): ResolvedProps {
   const item = useMessageListItem();
   const own = props.own ?? item?.own ?? props.message.role === 'user';
-  const shown = !props.continued && !(own && props.variant === 'bubble');
+  const named = props.message.role !== 'system' && !(own && props.variant === 'bubble');
+  const withAuthor = props.withAuthor ?? (named && !props.continued);
+  // At the bottom the avatar is on the last message of a run, wherever the author is
+  const withAvatar =
+    props.avatarPosition === 'bottom'
+      ? (props.withAuthor ?? named) && Boolean(props.lastInGroup)
+      : withAuthor;
 
   return {
     ...props,
     own,
     currentUserId: props.currentUserId ?? item?.currentUserId,
-    withAuthor: props.withAuthor ?? shown,
+    withAuthor,
+    withAvatar,
   };
 }
 
@@ -35,6 +43,14 @@ export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<Me
   const editing = useEditing(feedback.focusItem);
   const actions = useMessageActions({ ...props, ...editing, ...spoken, labels });
   const { pressProps, ...menu } = useActionsMenu({ ...props, ...editing });
+  // Escape on a control of a message in a list goes back to the message and ends there, so a dialog around the chat stays open
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    props.onKeyDown?.(event);
+
+    if (event.key === 'Escape' && feedback.focusItem) {
+      event.stopPropagation();
+    }
+  };
   const context: MessageContextValue = {
     ...props,
     ...editing,
@@ -45,7 +61,7 @@ export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<Me
     labels,
   };
 
-  return { context, article, who, region, pressProps };
+  return { context, article, who, region, pressProps, onKeyDown };
 }
 
 export function getMessageMods(ctx: MessageContextValue) {
@@ -61,6 +77,10 @@ export function getMessageMods(ctx: MessageContextValue) {
     status: message.status,
     deleted: message.deleted,
     'emoji-only': !message.deleted && !editing && isEmojiOnlyMessage(message),
+    'time-position': ctx.timePosition,
+    'actions-position': ctx.actionsPosition,
+    'avatar-position': ctx.avatarPosition,
+    'reactions-position': ctx.reactionsPosition,
   };
 }
 
@@ -78,6 +98,13 @@ export function getRootProps(props: ResolvedProps) {
     own,
     continued,
     lastInGroup,
+    avatarPosition,
+    timePosition,
+    editedPosition,
+    actionsPosition,
+    reactionsPosition,
+    bottomSection,
+    withAvatar,
     selected,
     renderText,
     withAddReactionButton,
@@ -109,6 +136,7 @@ export function getRootProps(props: ResolvedProps) {
     autoContrast,
     radius,
     withTime,
+    withStatus,
     withStatusIcons,
     locale,
     timeZone,

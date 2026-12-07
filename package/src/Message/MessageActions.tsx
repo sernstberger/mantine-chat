@@ -26,6 +26,9 @@ export interface MessageActionsProps
   extends BoxProps, CompoundStylesApiProps<MessageActionsFactory>, ElementProps<'div'> {
   /** The actions in your own order: `Message.Action` for your own and the built-in ones, `Message.ReplyAction`, `.ReactAction`, `.CopyAction`, `.EditAction`, `.DeleteAction`, `.RegenerateAction` and `.MoreAction`. Reply, React, Copy, Regenerate and More by default */
   children?: React.ReactNode;
+
+  /** Keeps the bar in view instead of showing it on hover and focus; by default the bar of an answer with Regenerate is pinned */
+  pinned?: boolean;
 }
 
 export type MessageActionsFactory = Factory<{
@@ -43,7 +46,7 @@ function isEmpty(ctx: MessageContextValue) {
 
 /** The action bar, shown while the message is hovered or has focus: Reply, React, Copy, Regenerate on an assistant answer and a menu with Edit and Delete, or its children */
 export const MessageActions = factory<MessageActionsFactory>((_props) => {
-  const { classNames, className, style, styles, vars, children, mod, ...others } = useProps(
+  const { classNames, className, style, styles, vars, children, mod, pinned, ...others } = useProps(
     'MessageActions',
     null,
     _props
@@ -69,7 +72,11 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
   return (
     <Box
       mod={[
-        { pinned: hasRegenerate(ctx), display: ctx.actionsDisplay, opened: ctx.actionsOpened },
+        {
+          pinned: pinned ?? hasRegenerate(ctx),
+          display: ctx.actionsDisplay,
+          opened: ctx.actionsOpened,
+        },
         mod,
       ]}
       {...ctx.getStyles('actions', { className, style, classNames, styles })}

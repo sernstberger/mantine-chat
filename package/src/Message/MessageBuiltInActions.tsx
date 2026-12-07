@@ -29,8 +29,8 @@ export interface MessageMoreActionProps {
   children?: React.ReactNode;
 }
 
-// Not `color="red"`: Mantine's red is below 4.5:1 on a menu and on the page
-const DANGER = 'light-dark(var(--mantine-color-red-9), var(--mantine-color-red-4))';
+// Not `color="red"`: Mantine's red is below 4.5:1 on a menu and on the page, and red 4 on the hovered item of a dark menu
+const DANGER = 'light-dark(var(--mantine-color-red-9), var(--mantine-color-red-3))';
 
 /** Reply, with `onReply` */
 export function MessageReplyAction(props: MessageBuiltInActionProps) {

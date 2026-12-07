@@ -33,7 +33,7 @@ function Reaction({ emoji, users }: ChatReaction) {
   const people = getReactionPeople({ emoji, users }, ctx);
   const shared = {
     'aria-label': labels.reaction(emoji, users.length, people),
-    mod: { active: mine },
+    mod: { active: mine, count: users.length },
     ...getStyles('reaction'),
   };
   const content = (

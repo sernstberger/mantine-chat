@@ -24,7 +24,7 @@ export type MessageMetaFactory = Factory<{
   compound: true;
 }>;
 
-/** `Message.Time` and `Message.Status`, or its children; without `withTime` only a status shows, with its time after it */
+/** `Message.Time` and `Message.Status`, or its children; without `withTime`, and with `timePosition="top"`, only a status shows */
 export const MessageMeta = factory<MessageMetaFactory>((_props) => {
   const { classNames, className, style, styles, vars, children, ...others } = useProps(
     'MessageMeta',
@@ -32,8 +32,10 @@ export const MessageMeta = factory<MessageMetaFactory>((_props) => {
     _props
   );
   const ctx = useMessageContext();
-  const statusLabel = getStatusLabel(ctx.message, ctx.withStatusIcons);
-  const shown = ctx.withTime || statusLabel || ctx.message.edited || children !== undefined;
+  const statusLabel = getStatusLabel(ctx.message, ctx);
+  const timeHere = ctx.timePosition !== 'top';
+  const edited = ctx.message.edited && ctx.editedPosition !== 'text';
+  const shown = (ctx.withTime && timeHere) || statusLabel || edited || children !== undefined;
 
   return (
     <Box
@@ -43,9 +45,8 @@ export const MessageMeta = factory<MessageMetaFactory>((_props) => {
     >
       {children ?? (
         <>
-          {ctx.withTime && <MessageTime />}
+          {timeHere && <MessageTime />}
           <MessageStatus />
-          {!ctx.withTime && <MessageTime />}
         </>
       )}
     </Box>

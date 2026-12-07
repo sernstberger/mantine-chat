@@ -38,17 +38,20 @@ const DownloadIcon = icon(['M12 4v11', 'm7 11 5 5 5-5', 'M5 20h14']);
 
 type PartProps<T extends ChatMessagePart['type']> = { part: Extract<ChatMessagePart, { type: T }> };
 
-function TextPart({ part }: PartProps<'text'>) {
+function TextPart({ part, suffix }: PartProps<'text'> & { suffix?: React.ReactNode }) {
   const { getStyles, unstyled, message, renderText } = useMessageContext();
   const adapter = useMarkdownAdapter();
 
   if (adapter) {
     return (
-      <MessageMarkdown
-        text={part.text}
-        adapter={adapter}
-        streaming={isUnfinished(message) && part === message.parts.at(-1)}
-      />
+      <>
+        <MessageMarkdown
+          text={part.text}
+          adapter={adapter}
+          streaming={isUnfinished(message) && part === message.parts.at(-1)}
+        />
+        {suffix}
+      </>
     );
   }
 
@@ -65,6 +68,7 @@ function TextPart({ part }: PartProps<'text'>) {
           )
         )}
       </bdi>
+      {suffix}
     </Text>
   );
 }
@@ -144,16 +148,23 @@ function ReasoningPart({ part }: PartProps<'reasoning'>) {
   );
 }
 
-const PARTS: Record<string, React.ComponentType<{ part: any }>> = {
+const PARTS: Record<string, React.ComponentType<{ part: any; suffix?: React.ReactNode }>> = {
   text: TextPart,
   file: FilePart,
   reasoning: ReasoningPart,
   tool: ToolPart,
 };
 
+interface MessagePartProps {
+  part: ChatMessagePart;
+
+  /** Shown in the line of a text part, after its text: the edited note */
+  suffix?: React.ReactNode;
+}
+
 /** Default rendering of one part of a message */
-export function MessagePart({ part }: { part: ChatMessagePart }) {
+export function MessagePart({ part, suffix }: MessagePartProps) {
   // A data part is for `renderPart`, and data from a server can hold types this version does not know
   const Part = PARTS[part.type];
-  return Part ? <Part part={part} /> : null;
+  return Part ? <Part part={part} suffix={suffix} /> : null;
 }

@@ -1,4 +1,5 @@
 import type { ChatMessage, ChatMessageStatus, ChatReaction } from '../types';
+import { type DateSettings, formatTime } from '../utils/format';
 import { isFailedAnswer } from '../utils/message';
 import type { MessageLabels } from './Message.labels';
 
@@ -24,15 +25,36 @@ export const TOOL_LABELS = {
   error: 'toolError',
 } as const;
 
-/** A deleted message has no status, and a failed answer says so in its alert; `sent` shows only as an icon */
-export function getStatusLabel(message: ChatMessage, withIcons?: boolean) {
-  if (message.deleted || isFailedAnswer(message)) {
+interface StatusSettings {
+  /** The status shows as an icon: `sent` has one, and no word */
+  withStatusIcons?: boolean;
+
+  /** `false` hides the delivery statuses */
+  withStatus?: boolean;
+}
+
+const DELIVERY: ChatMessageStatus[] = ['sending', 'sent', 'delivered', 'read'];
+
+/** A deleted message has no status, and a failed answer says so in its alert; `sent` shows only as an icon, and without `withStatus` only a failed send and a stopped answer show */
+export function getStatusLabel(message: ChatMessage, settings: StatusSettings) {
+  const { status } = message;
+  const off = settings.withStatus === false && DELIVERY.includes(status!);
+
+  if (!status || off || message.deleted || isFailedAnswer(message)) {
     return undefined;
   }
 
-  return withIcons && message.status === 'sent'
-    ? 'sent'
-    : message.status && STATUS_LABELS[message.status];
+  return settings.withStatusIcons && status === 'sent' ? 'sent' : STATUS_LABELS[status];
+}
+
+/** The words of a status: "Read 3:30 PM" for a message with `readAt` */
+export function getStatusWord(
+  label: NonNullable<ReturnType<typeof getStatusLabel>>,
+  message: ChatMessage,
+  settings: DateSettings & { labels: MessageLabels }
+) {
+  const readAt = label === 'read' && message.readAt ? formatTime(message.readAt, settings) : '';
+  return readAt ? settings.labels.readAt(readAt) : settings.labels[label];
 }
 
 /** Who reacted, for example "Maya Chen and You" */

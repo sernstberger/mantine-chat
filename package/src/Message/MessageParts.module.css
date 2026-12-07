@@ -10,6 +10,12 @@
   }
 }
 
+/* avatarPosition="bottom": over the column of the avatar as well, so the avatar lands beside the body */
+:where([data-avatar-position='bottom']:not([data-variant='bubble'][data-own])) > .quote {
+  grid-column: 1 / -1;
+  margin-inline-start: var(--message-gutter);
+}
+
 .quote {
   display: flex;
   align-items: center;
@@ -42,6 +48,22 @@
   white-space: nowrap;
 }
 
+/* lineClamp of Message.Quote: the author above that many lines of the text */
+.quote:where([data-line-clamp]) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding-block: rem(2px);
+
+  & > .quoteText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--message-quote-line-clamp);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
 .reactions {
   display: flex;
   flex-wrap: wrap;
@@ -51,6 +73,24 @@
   :where([data-variant='bubble'][data-own]) & {
     justify-content: flex-end;
   }
+}
+
+/* reactionsPosition="corner": on the corner of the bubble that faces the other person, as tapbacks are */
+:where([data-reactions-position='corner']) > :has(> .reactions) {
+  position: relative;
+  margin-block-start: rem(14px);
+}
+
+:where([data-reactions-position='corner']) > * > .reactions {
+  position: absolute;
+  inset-block-start: rem(-16px);
+  inset-inline-end: rem(-10px);
+  flex-wrap: nowrap;
+  gap: rem(2px);
+}
+
+:where([data-reactions-position='corner'][data-variant='bubble'][data-own]) > * > .reactions {
+  inset-inline: rem(-10px) auto;
 }
 
 .reaction {
@@ -300,46 +340,6 @@ button.quickReaction {
   margin-top: rem(4px);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.tool {
-  display: flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: rem(6px);
-  max-width: 100%;
-  padding: rem(4px) var(--mantine-spacing-xs);
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-md);
-
-  & > :where(svg, span:first-child) {
-    flex-shrink: 0;
-  }
-
-  &:where([data-state='error']) {
-    border-color: var(--mantine-color-error);
-  }
-
-  :where([data-variant='bubble'][data-own]) & {
-    border-color: currentColor;
-  }
-}
-
-.toolTitle {
-  min-width: 0;
-  font-family: var(--mantine-font-family-monospace);
-  font-size: var(--mantine-font-size-xs);
-  overflow-wrap: anywhere;
-}
-
-.toolState {
-  flex-shrink: 0;
-  font-size: var(--mantine-font-size-xs);
-  color: var(--message-dimmed);
-
-  :where([data-variant='bubble'][data-own]) & {
-    color: inherit;
-  }
 }
 
 .markdown {

@@ -13,9 +13,12 @@
     var(--mantine-primary-color-light-color)
   );
 
+  /* The column of the avatar: as wide as the avatar, and kept free where a message has none */
+  --message-gutter: auto;
+
   display: grid;
   /* Avatar, body, action bar; the other parts span the body and the bar */
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: var(--message-gutter) minmax(0, 1fr) auto;
   grid-auto-flow: dense;
   justify-items: start;
   row-gap: rem(2px);
@@ -24,22 +27,43 @@
 
   position: relative;
 
-  &:where([data-continued]) {
-    padding-inline-start: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
+  &:where([data-continued], [data-avatar-position='bottom']) {
+    --message-gutter: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
   }
 
   &:where([data-variant='bubble']) {
-    grid-template-columns: auto fit-content(var(--message-bubble-max)) minmax(0, 1fr);
+    grid-template-columns: var(--message-gutter) fit-content(var(--message-bubble-max)) minmax(
+        0,
+        1fr
+      );
   }
 
   &:where([data-variant='bubble'][data-own]) {
     grid-template-columns: minmax(0, 1fr) fit-content(var(--message-bubble-max)) auto;
     justify-items: end;
-    padding-inline-start: 0;
+  }
+
+  /* timePosition="top" in a row: avatar, author, time, action bar */
+  &:where([data-variant='row'][data-time-position='top']) {
+    grid-template-columns: var(--message-gutter) auto minmax(0, 1fr) auto;
+  }
+
+  /* A notice, as "Sam joined the conversation": a centered line */
+  &:where([data-role='system']) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   @media (hover: hover) {
-    &:where([data-variant='bubble']:not([data-role='assistant']):has(> .actions:not(:empty))) {
+    /* The bar is beside the bubble: `data-display` is on `Message.Actions` only */
+    &:where(
+      [data-variant='bubble']:not(
+          [data-role='assistant'],
+          [data-actions-position='bottom'],
+          [data-actions-position='floating']
+        ):has(> [data-display]:not(:empty))
+    ) {
       --message-bubble-max: min(
         85%,
         rem(640px),
@@ -58,6 +82,12 @@
     grid-column: 3;
     margin-inline: var(--mantine-spacing-sm) 0;
   }
+
+  /* avatarPosition="bottom": beside the body, which follows it, at its lower edge */
+  :where([data-avatar-position='bottom']) > & {
+    grid-row: auto;
+    align-self: end;
+  }
 }
 
 .author,
@@ -73,6 +103,17 @@
 .author {
   overflow-wrap: anywhere;
   font-weight: 600;
+
+  /* Over the column of the avatar as well, so the avatar lands beside the body */
+  :where([data-avatar-position='bottom']:not([data-variant='bubble'][data-own])) > & {
+    grid-column: 1 / -1;
+    padding-inline-start: var(--message-gutter);
+  }
+
+  :where([data-variant='row'][data-time-position='top']) > & {
+    grid-column: 2;
+    align-self: baseline;
+  }
 
   :where([data-variant='bubble']) & {
     font-size: var(--mantine-font-size-xs);
@@ -126,6 +167,20 @@
     grid-column: 1 / 3;
   }
 
+  :where([data-variant='row'][data-time-position='top']) > & {
+    grid-column: 2 / 4;
+    align-self: baseline;
+  }
+
+  :where([data-role='system']) > & {
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    font-size: var(--mantine-font-size-xs);
+    color: var(--message-dimmed);
+    text-align: center;
+  }
+
   /* One to three emoji and nothing else: large, without the bubble */
   :where([data-emoji-only]) & {
     padding: 0;
@@ -148,6 +203,30 @@
 .deleted {
   font-style: italic;
   color: var(--message-dimmed);
+}
+
+/* editedPosition="text": the note in the line of the text, and on its own line after another part */
+.edited {
+  margin-inline-start: rem(4px);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--message-dimmed);
+  white-space: nowrap;
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+
+  .body > & {
+    margin-inline-start: 0;
+  }
+}
+
+/* Content of your own under the parts, as wide as the message */
+.bottomSection {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  min-width: 0;
+  margin-top: var(--mantine-spacing-xs);
 }
 
 .editor {
@@ -173,81 +252,6 @@
   }
 }
 
-/* Beside the body, on its free side: centered on a bubble, at the top of a row */
-.actions {
-  display: flex;
-  grid-column: 3;
-  align-items: center;
-  align-self: start;
-  gap: rem(2px);
-  margin-inline-start: var(--mantine-spacing-xs);
-  opacity: 0;
-  pointer-events: none;
-
-  /* Children that all render nothing leave no bar */
-  &:empty {
-    display: none;
-  }
-
-  :where([data-variant='bubble']) & {
-    align-self: center;
-  }
-
-  :where([data-variant='bubble'][data-own]) & {
-    grid-column: 1;
-    margin-inline: 0 var(--mantine-spacing-xs);
-  }
-
-  :where(.root):hover > &,
-  /* The message of a list has focus: the keyboard user sees what Enter leads to */
-  :focus-visible > :where(.root) > &,
-  &:focus-within,
-  &:has([aria-expanded='true']),
-  &[data-opened] {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  @media (hover: none) {
-    /* No hover on touch screens: with actionsDisplay="bar", and under an answer, the bar is a row of the message */
-    :where([data-actions-display='bar'], [data-role='assistant']) > &:where([data-display='bar']) {
-      grid-column: 2 / -1;
-      margin-inline: 0;
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    :where([data-variant='bubble'][data-own][data-actions-display='bar']) > & {
-      grid-column: 1 / 3;
-    }
-
-    /* The menu opens on a long press: its button takes no room, and shows for the keyboard only */
-    &:where([data-display='menu']) {
-      position: absolute;
-      inset-block-start: 0;
-      inset-inline-end: 0;
-      margin: 0;
-    }
-
-    :where([data-variant='bubble'][data-own]) > &:where([data-display='menu']) {
-      inset-inline: 0 auto;
-    }
-  }
-
-  /* Under an assistant answer the bar is a row below it, as in ChatGPT and Claude */
-  :where([data-role='assistant']) & {
-    grid-column: 2 / -1;
-    order: 1;
-    margin-inline: rem(-6px) 0;
-  }
-
-  /* The last answer, which has Regenerate, keeps its bar in view */
-  &[data-pinned] {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
 .meta {
   display: flex;
   align-items: center;
@@ -263,6 +267,38 @@
 
 .time {
   white-space: nowrap;
+
+  /* timePosition="top": a part of the message itself, after the author */
+  :where(.root) > & {
+    grid-column: 2 / -1;
+    font-size: var(--mantine-font-size-xs);
+    color: var(--message-dimmed);
+  }
+
+  :where([data-variant='bubble'][data-own]) > & {
+    grid-column: 1 / 3;
+  }
+
+  :where([data-variant='row']) > & {
+    grid-column: 3;
+    align-self: baseline;
+    margin-inline-start: var(--mantine-spacing-xs);
+  }
+
+  /* A continued row has it in the gutter, shown while the row is hovered or has focus */
+  :where([data-variant='row'][data-continued]) > & {
+    grid-column: 1;
+    justify-self: end;
+    margin-inline: 0 var(--mantine-spacing-sm);
+    font-size: rem(10px);
+    opacity: 0;
+  }
+
+  :where([data-continued]):hover > &,
+  :focus-visible > :where([data-continued]) > &,
+  :where([data-continued]):focus-within > & {
+    opacity: 1;
+  }
 }
 
 .status,
@@ -291,15 +327,6 @@
   }
 }
 
-/* 44px to touch, where a finger is the pointer */
-button.action,
-button.react {
-  @media (pointer: coarse) {
-    width: rem(44px);
-    height: rem(44px);
-  }
-}
-
 @media (forced-colors: active) {
   /* Forced colors paint every border: an emoji-only message stays without a bubble */
   :where([data-emoji-only]) .body {
@@ -307,8 +334,10 @@ button.react {
   }
 }
 
-/* Kept for screen readers when the time is not shown */
-.meta[data-hidden] {
+/* Kept for screen readers when the time is not shown, and under a notice */
+.meta[data-hidden],
+.time[data-hidden],
+[data-role='system'] > .meta {
   position: absolute;
   width: rem(1px);
   height: rem(1px);
