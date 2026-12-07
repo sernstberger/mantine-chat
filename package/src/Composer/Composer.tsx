@@ -32,6 +32,7 @@ export type { ComposerLabels };
 
 export type ComposerStylesNames =
   | 'root'
+  | 'field'
   | 'section'
   | 'input'
   | 'send'
@@ -61,6 +62,17 @@ export interface ComposerSendPayload {
   /** The message that is answered, from the `replyTo` prop */
   replyTo?: ChatReply;
 }
+
+export type ComposerVariant = 'default' | 'filled';
+
+/** What a section that is a function gets */
+export interface ComposerSectionState {
+  /** There is text or a file to send, and the composer is neither disabled nor streaming */
+  canSend: boolean;
+}
+
+/** Content of a section, or a function that returns it, for example to show another button in place of `Composer.Send` while there is nothing to send */
+export type ComposerSection = React.ReactNode | ((state: ComposerSectionState) => React.ReactNode);
 
 export interface ComposerProps
   extends
@@ -128,13 +140,19 @@ export interface ComposerProps
   onStop?: () => void;
 
   /** Content before the text box, for example an attach button */
-  leftSection?: React.ReactNode;
+  leftSection?: ComposerSection;
 
   /** Content between the text box and the send button */
-  rightSection?: React.ReactNode;
+  rightSection?: ComposerSection;
 
   /** Content in a row under the text box, for example a checkbox that belongs to the message. Enter on a checkbox, switch or radio in a section sends, as it submits a form */
-  bottomSection?: React.ReactNode;
+  bottomSection?: ComposerSection;
+
+  /** Content after the field, outside its border, for example a round `Composer.Send` or microphone button: the field is the box then, and the root a row of the two */
+  outsideSection?: ComposerSection;
+
+  /** Content in place of the text box, for example the timer of a voice recording; the composer keeps its text, files and reply meanwhile */
+  inputSection?: React.ReactNode;
 
   /** Placeholder of the text box; `labels.input` by default */
   placeholder?: string;
@@ -157,6 +175,9 @@ export interface ComposerProps
   /** Gets a function that puts text in the box at the caret, in place of what is selected, for example the emoji of a picker; focus stays where it is */
   insertRef?: React.Ref<(text: string) => void>;
 
+  /** Gets a function that opens the file picker of `withAttachments`, for example for an item of your own menu; the files go through `accept`, `maxSize` and `maxFiles` as any other */
+  openPickerRef?: React.Ref<() => void>;
+
   /** Props passed down to the `Textarea` */
   textareaProps?: Omit<TextareaProps, 'value' | 'defaultValue'> & DataAttributes;
 
@@ -173,6 +194,7 @@ export type ComposerFactory = Factory<{
   ref: HTMLDivElement;
   stylesNames: ComposerStylesNames;
   vars: ComposerCssVariables;
+  variant: ComposerVariant;
   staticComponents: {
     Send: typeof ComposerSend;
     Attach: typeof ComposerAttach;
@@ -230,6 +252,8 @@ export const Composer = factory<ComposerFactory>((_props) => {
     leftSection,
     rightSection,
     bottomSection,
+    outsideSection,
+    inputSection,
     placeholder,
     maxRows,
     disabled,
@@ -237,6 +261,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
     radius,
     inputRef,
     insertRef,
+    openPickerRef,
     textareaProps,
     labels,
     mod,
@@ -263,7 +288,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
       ref={ref}
       role="group"
       aria-label={allLabels.composer}
-      mod={[{ disabled }, mod]}
+      mod={[{ disabled, box: !outsideSection }, mod]}
       {...getStyles('root')}
       {...others}
     >
@@ -285,6 +310,9 @@ export namespace Composer {
   export type CssVariables = ComposerCssVariables;
   export type Labels = ComposerLabels;
   export type SendPayload = ComposerSendPayload;
+  export type Variant = ComposerVariant;
+  export type Section = ComposerSection;
+  export type SectionState = ComposerSectionState;
 
   export namespace Send {
     export type Props = SendTypes.ComposerSendProps;

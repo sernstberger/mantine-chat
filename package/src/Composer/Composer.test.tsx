@@ -44,7 +44,7 @@ describe('Composer', () => {
     classes: true,
     refType: HTMLDivElement,
     displayName: 'mantine-chat/Composer',
-    stylesApiSelectors: ['root', 'section', 'input', 'send', 'attach', 'dropzone'],
+    stylesApiSelectors: ['root', 'field', 'section', 'input', 'send', 'attach', 'dropzone'],
   });
 
   itSupportsAttributes({
@@ -181,7 +181,10 @@ describe('Composer', () => {
     );
     expect(getRoot(container).textContent).toBe('leftrightbottom');
     expect(container.querySelector('[data-position="left"]')).toHaveTextContent('left');
-    expect(getRoot(container).lastElementChild).toHaveAttribute('data-position', 'bottom');
+    expect(container.querySelector('.mantine-Composer-field')!.lastElementChild).toHaveAttribute(
+      'data-position',
+      'bottom'
+    );
     rerender(<Composer />);
     expect(container.querySelector('.mantine-Composer-section')).toBeNull();
   });

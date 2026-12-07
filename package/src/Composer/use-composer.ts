@@ -49,13 +49,17 @@ function useInsert(
 
   useIsomorphicEffect(() => {
     if (caret.current !== null) {
-      inputRef.current!.setSelectionRange(caret.current, caret.current);
+      inputRef.current?.setSelectionRange(caret.current, caret.current);
       caret.current = null;
     }
   });
 
   return (inserted: string) => {
-    const { selectionStart, selectionEnd } = inputRef.current!;
+    // No text box while an `inputSection` stands in for it: the text goes to the end
+    const { selectionStart, selectionEnd } = inputRef.current ?? {
+      selectionStart: text.length,
+      selectionEnd: text.length,
+    };
     setText(text.slice(0, selectionStart) + inserted + text.slice(selectionEnd));
     caret.current = selectionStart + inserted.length;
   };
@@ -76,7 +80,7 @@ export function useComposer(options: Options) {
   const canSend = !disabled && !streaming && (text.trim().length > 0 || files.length > 0);
 
   // Each action would leave focus on a button that goes away or is disabled; keep it in the box
-  const focusInput = () => inputRef.current!.focus();
+  const focusInput = () => inputRef.current?.focus();
 
   const addFiles = (added: File[]) => {
     const result = validateFiles(added, options, files.length);
@@ -110,7 +114,7 @@ export function useComposer(options: Options) {
   const replyId = options.replyTo?.id;
   useEffect(() => {
     if (replyId !== undefined) {
-      inputRef.current!.focus();
+      inputRef.current?.focus();
     }
   }, [replyId]);
 

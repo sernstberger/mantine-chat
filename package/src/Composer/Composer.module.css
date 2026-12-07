@@ -6,6 +6,19 @@
 
 .root {
   display: flex;
+  align-items: flex-end;
+  gap: var(--mantine-spacing-xs);
+}
+
+/* Everything but `outsideSection`: it makes no box of its own unless it is the box */
+.field {
+  display: contents;
+}
+
+/* The box: the root, or the field when an `outsideSection` stands after it */
+.root:where([data-box]),
+.field:where([data-box]) {
+  display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--mantine-spacing-xs);
@@ -22,9 +35,27 @@
     }
   }
 
+  /* The filled input of Mantine: a tint, and an edge only while it has focus */
+  &:where([data-variant='filled']) {
+    background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+
+    &:where(:not(:focus-within)) {
+      border-color: transparent;
+    }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+    }
+  }
+
   &:where([data-disabled]) {
     background-color: var(--mantine-color-disabled);
   }
+}
+
+.field:where([data-box]) {
+  flex: 1;
+  min-width: 0;
 }
 
 .input {
@@ -48,6 +79,13 @@
 
   &:where([data-position='bottom']) {
     flex-basis: 100%;
+    padding-inline: var(--mantine-spacing-xs);
+  }
+
+  /* In place of the text box, see `inputSection` */
+  &:where([data-position='input']) {
+    flex: 1;
+    min-width: 0;
     padding-inline: var(--mantine-spacing-xs);
   }
 }
