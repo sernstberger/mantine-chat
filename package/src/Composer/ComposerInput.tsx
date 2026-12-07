@@ -35,9 +35,11 @@ export function ComposerInput(props: ComposerInputProps) {
         textareaProps?.onChange?.(event);
       }}
       onPaste={(event) => {
-        if (withAttachments && event.clipboardData.files.length > 0) {
+        const { files } = event.clipboardData;
+        // Excel and Word put a picture of the copied text next to the text itself
+        if (withAttachments && files.length > 0 && !event.clipboardData.getData('text/plain')) {
           event.preventDefault();
-          props.onFiles([...event.clipboardData.files]);
+          props.onFiles([...files]);
         }
 
         textareaProps?.onPaste?.(event);

@@ -18,7 +18,11 @@ const pdf = file('plan.pdf', 'application/pdf');
 const picker = () => document.querySelector<HTMLInputElement>('input[type="file"]')!;
 const chips = () =>
   within(screen.getByRole('list', { name: 'Attached files' })).getAllByRole('listitem');
-const paste = (...files: File[]) => fireEvent.paste(box(), { clipboardData: { files } });
+const clipboard = (files: File[], text = '') => ({
+  files,
+  getData: (format: string) => (format === 'text/plain' ? text : ''),
+});
+const paste = (...files: File[]) => fireEvent.paste(box(), { clipboardData: clipboard(files) });
 const box = () => screen.getByRole('textbox', { name: 'Message' });
 const getRoot = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('.mantine-Composer-root')!;
@@ -337,8 +341,15 @@ describe('Composer', () => {
       render(<Composer withAttachments textareaProps={{ onPaste }} />);
       expect(paste(png)).toBe(false);
       expect(chips()).toHaveLength(1);
-      expect(fireEvent.paste(box(), { clipboardData: { files: [] } })).toBe(true);
+      expect(fireEvent.paste(box(), { clipboardData: clipboard([]) })).toBe(true);
       expect(onPaste).toHaveBeenCalledTimes(2);
+    });
+
+    it('pastes the text when the clipboard also holds an image, as Excel and Word put it', () => {
+      render(<Composer withAttachments />);
+      const office = clipboard([png], 'Q1\t1,200');
+      expect(fireEvent.paste(box(), { clipboardData: office })).toBe(true);
+      expect(screen.queryByRole('list', { name: 'Attached files' })).toBeNull();
     });
 
     it('attaches files dropped on the window', async () => {
