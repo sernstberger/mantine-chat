@@ -11,7 +11,7 @@ export const materialTheme = createTheme({
   components: {
     // Menus and dialogs render outside the app: the class gives them its colors
     Portal: Portal.extend({
-      defaultProps: { reuseTargetNode: false, className: classes.material },
+      defaultProps: { reuseTargetNode: false, className: `${classes.material} ${classes.portal}` },
     }),
     Message: Message.extend({
       defaultProps: {
@@ -36,6 +36,7 @@ export const materialTheme = createTheme({
     MessageList: MessageList.extend({
       defaultProps: { withTimeDividers: true },
       classNames: {
+        root: classes.messageList,
         list: classes.list,
         item: classes.item,
         divider: classes.time,

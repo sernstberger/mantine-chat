@@ -33,17 +33,15 @@
 }
 
 .shell {
-  --message-list-dimmed: var(--md-on-surface-variant);
-  --composer-dimmed: var(--md-on-surface-variant);
-  --conversation-list-dimmed: var(--md-on-surface-variant);
-  --conversation-list-active-bg: var(--md-primary-container);
-  --conversation-list-active-border: var(--md-primary);
-}
-
-.shell {
   @media (min-width: $mantine-breakpoint-sm) {
     --mantine-color-body: var(--md-surface-container);
   }
+}
+
+/* Dialogs and menus stand a tone above the surface they cover */
+.portal {
+  --mantine-color-body: var(--md-surface-container-high);
+  --mantine-color-default: var(--md-surface-container-highest);
 }
 
 .main {
@@ -104,6 +102,10 @@
 /* List screen */
 
 .conversations {
+  --conversation-list-dimmed: var(--md-on-surface-variant);
+  --conversation-list-active-bg: var(--md-primary-container);
+  --conversation-list-active-border: var(--md-primary);
+
   padding-block-end: rem(88px);
 }
 
@@ -122,6 +124,10 @@
   --conversation-list-radius: rem(28px);
 
   padding-block: rem(10px);
+
+  &:where([aria-current='true']) {
+    --conversation-list-dimmed: var(--md-on-primary-container);
+  }
 }
 
 .rowTitle {
@@ -154,6 +160,10 @@
 }
 
 /* Messages */
+
+.messageList {
+  --message-list-dimmed: var(--md-on-surface-variant);
+}
 
 .messages {
   display: flex;
@@ -197,7 +207,8 @@
   --message-bubble-max: min(80%, rem(520px));
   --message-own-bg: var(--md-primary-container);
   --message-own-color: var(--md-on-primary-container);
-  --message-dimmed: var(--md-on-surface-variant);
+  /* The package sets it per color scheme: only a value per scheme replaces it */
+  --message-dimmed: light-dark(#44464f, #c5c6d0);
   --message-small-radius: rem(4px);
 
   padding-inline: var(--mantine-spacing-md);
@@ -360,6 +371,7 @@
 /* The send button stands after the pill, not in it: the pill leaves room, and the button sits there */
 .composer {
   --composer-send-size: rem(48px);
+  --composer-dimmed: var(--md-on-surface-variant);
 
   position: relative;
   flex: 1;

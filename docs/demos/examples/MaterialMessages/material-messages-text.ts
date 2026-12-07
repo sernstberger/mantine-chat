@@ -27,9 +27,12 @@ export const text = {
   reply: 'Reply',
   selectAll: 'Select all',
   deleteTitle: (count: number) => (count === 1 ? 'Delete message?' : `Delete ${count} messages?`),
-  deleteDescription:
-    'They are deleted from this device only. The other people in the conversation still see them.',
+  deleteDescription: (count: number) =>
+    count === 1
+      ? 'It is deleted from this device only. The other people in the conversation still see it.'
+      : 'They are deleted from this device only. The other people in the conversation still see them.',
   cancel: 'Cancel',
+  close: 'Close',
   deleted: (count: number) => (count === 1 ? 'Message deleted' : `${count} messages deleted`),
   suggestions: 'Suggested replies',
   moreOptions: 'More options',

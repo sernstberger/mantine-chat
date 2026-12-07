@@ -370,6 +370,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
           opened={starting}
           onClose={() => setStarting(false)}
           title={text.newConversation}
+          closeButtonProps={{ 'aria-label': text.close }}
           radius={28}
         >
           <Select
@@ -388,11 +389,12 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
           opened={confirming}
           onClose={() => setConfirming(false)}
           title={text.deleteTitle(picked.length)}
+          withCloseButton={false}
           radius={28}
           size="sm"
           centered
         >
-          <Text size="sm">{text.deleteDescription}</Text>
+          <Text size="sm">{text.deleteDescription(picked.length)}</Text>
           <Group justify="flex-end" mt="lg" gap="xs">
             <Button variant="subtle" onClick={() => setConfirming(false)}>
               {text.cancel}

@@ -56,12 +56,11 @@ export function ConversationBar({ conversation, onBack }: ConversationBarProps) 
   );
 }
 
-interface BarActionProps {
+interface BarActionProps extends React.ComponentProps<typeof ActionIcon<'button'>> {
   label: string;
-  onClick?: () => void;
-  children: React.ReactNode;
 }
 
+/** An icon button of a bar, named by its tooltip; a menu or a popover it opens adds its own props */
 function BarAction({ label, ...others }: BarActionProps) {
   return (
     <Tooltip label={label}>
@@ -104,11 +103,9 @@ export function SelectionBar(props: SelectionBarProps) {
       {count === 1 && (
         <Popover opened={reacting} onChange={setReacting} trapFocus returnFocus position="bottom">
           <Popover.Target>
-            <span>
-              <BarAction label={text.react} onClick={() => setReacting((opened) => !opened)}>
-                <IconMoodPlus size={24} />
-              </BarAction>
-            </span>
+            <BarAction label={text.react} onClick={() => setReacting((opened) => !opened)}>
+              <IconMoodPlus size={24} />
+            </BarAction>
           </Popover.Target>
           <Popover.Dropdown p={4}>
             <Group gap={0} wrap="nowrap">
@@ -137,11 +134,9 @@ export function SelectionBar(props: SelectionBarProps) {
       </BarAction>
       <Menu position="bottom-end">
         <Menu.Target>
-          <span>
-            <BarAction label={text.more}>
-              <IconDotsVertical size={24} />
-            </BarAction>
-          </span>
+          <BarAction label={text.more}>
+            <IconDotsVertical size={24} />
+          </BarAction>
         </Menu.Target>
         <Menu.Dropdown>
           {count === 1 && (
