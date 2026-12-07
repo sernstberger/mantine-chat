@@ -12,6 +12,14 @@ Foundation first (Steve, 2026-12-07): after the approved features land, no new f
 demos and examples are built out and the library passes break-it with Bombadil, crap-audit, full
 coverage and mantine-review.
 
+Next (Steve, 2026-12-07): after the accessibility pass, a flexibility round from the example-app research
+(open action bar and menu, delete confirm with scopes, Message.Time/Status parts, custom data parts,
+long-press on touch, ConversationList sections and row render, swappable send, MessageList top/empty
+sections, thread start and unread), then example apps: iOS-like, Android-like, WhatsApp-like,
+Slack-like, Discord-like, support widget, Claude-like, ChatGPT-like (no brand names or art). No
+provider beyond MarkdownAdapterProvider: app-wide settings through theme default props. Backends are a
+docs page (AI SDK useChat, Supabase Realtime), never a dependency.
+
 
 The four components and their types, plus the ten features Steve approved on 2026-12-07 (links,
 unread line, drafts, failed send, typing indicator, reactions, replies, message actions, markdown with
