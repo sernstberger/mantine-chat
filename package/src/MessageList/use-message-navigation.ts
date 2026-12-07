@@ -75,7 +75,8 @@ function onControlKey(event: React.KeyboardEvent, item: HTMLElement, control: HT
 /**
  * Keyboard model of a message list, with Toolbar's way of keeping one tab stop: the tab stop is
  * the message that had focus last, the newest one at first, and the controls inside messages
- * are out of the tab order. A control that goes away while it has focus gives focus to its message,
+ * are out of the tab order. The tab stop stays the newest message when the reader leaves the list
+ * from it. A control that goes away while it has focus gives focus to its message,
  * or to the nearest one when the message is gone too
  */
 export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement | null>) {
@@ -91,7 +92,11 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
 
     items.forEach((item) => {
       item.setAttribute('tabindex', item === stop ? '0' : '-1');
-      getControls(item).forEach((control) => control.setAttribute('tabindex', '-1'));
+      getControls(item).forEach((control) => {
+        control.setAttribute('tabindex', '-1');
+        // Escape on a control goes back to its message: Mantine's Modal and Drawer stay open for it
+        control.setAttribute('data-mantine-stop-propagation', 'true');
+      });
     });
 
     if (owns && document.activeElement === document.body) {
@@ -106,29 +111,49 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
     return () => observer.disconnect();
   }, [sync, viewportRef]);
 
+  const itemOf = (target: HTMLElement) =>
+    viewportRef.current!.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+
+  /** The message of the control that Escape was pressed on */
+  const escapedFrom = (event: React.KeyboardEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    const item = itemOf(target);
+    return event.key === 'Escape' && item !== target ? item : null;
+  };
+
   const onFocus = (event: React.FocusEvent<HTMLElement>) => {
-    const viewport = viewportRef.current!;
-    const item = viewport.contains(event.target) ? event.target.closest<HTMLElement>(ITEM) : null;
+    const item = itemOf(event.target);
     active.current.owns = true;
 
     if (item) {
       active.current.id = item.dataset.messageId;
-      active.current.index = getItems(viewport).indexOf(item);
+      active.current.index = getItems(viewportRef.current!).indexOf(item);
       sync();
     }
   };
 
-  const onBlur = () => {
+  const onBlur = (event: React.FocusEvent<HTMLElement>) => {
+    const viewport = viewportRef.current!;
+    const newest = getItems(viewport).at(-1)!.dataset.messageId;
     active.current.owns = false;
+
+    // The reader leaves from the newest message: the tab stop goes on to the ones that arrive
+    if (!viewport.contains(event.relatedTarget) && newest === active.current.id) {
+      active.current = { index: -1, owns: false };
+    }
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    const viewport = viewportRef.current!;
     const target = event.target as HTMLElement;
-    const item = viewport.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+    const item = itemOf(target);
+
+    // Escape went back to the message in the capture phase: what is around the list does not get it
+    if (escapedFrom(event)) {
+      event.stopPropagation();
+    }
 
     if (item === target) {
-      onItemKey(event, viewport, item);
+      onItemKey(event, viewportRef.current!, item);
     } else if (item) {
       onControlKey(event, item, target);
     }
@@ -136,11 +161,12 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
 
   // While the key goes down to the control: a control may keep Escape to itself, as the target of a Tooltip does
   const onKeyDownCapture = (event: React.KeyboardEvent<HTMLElement>) => {
-    const target = event.target as HTMLElement;
-    const item = viewportRef.current!.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+    const item = escapedFrom(event);
 
-    if (event.key === 'Escape' && item && item !== target) {
+    if (item) {
       item.focus();
+      // The key is used: a native dialog around the list stays open
+      event.preventDefault();
     }
   };
 

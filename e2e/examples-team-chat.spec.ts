@@ -426,7 +426,8 @@ test('the whole example works without a mouse', async ({ page }) => {
 
   await expect(dialog).toHaveCount(0);
   await expect(newest.getByRole('button', { name: 'Share message' })).toBeFocused();
-  await enter('More actions');
+  // Focus came back into the message: Tab still goes around its controls
+  await pressUntilFocused(page, newest.getByRole('button', { name: 'More actions' }));
   await page.keyboard.press('Enter');
   await pressUntilFocused(page, page.getByRole('menuitem', { name: 'Delete' }), 'ArrowDown');
   await page.keyboard.press('Enter');
