@@ -21,7 +21,7 @@ import {
   useComputedColorScheme,
   useMantineTheme,
 } from '@mantine/core';
-import { useDidUpdate, useFocusReturn } from '@mantine/hooks';
+import { useDidUpdate } from '@mantine/hooks';
 import { IconChevronDown, IconMessageCircle } from '@tabler/icons-react';
 import React, { useMemo, useRef, useState } from 'react';
 import { NEW } from './support-widget.data';
@@ -63,7 +63,14 @@ function Widget() {
   const chat = useSupportChat((id) => seen.current.opened && seen.current.active === id);
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  useFocusReturn({ opened });
+  const launcher = useRef<HTMLButtonElement>(null);
+
+  // Not `useFocusReturn`: Safari does not focus a button that is clicked, so there is nothing to return to
+  useDidUpdate(() => {
+    if (!opened) {
+      launcher.current?.focus();
+    }
+  }, [opened]);
 
   // Between the views focus follows: to the text box of a conversation, and back to the home view
   useDidUpdate(() => {
@@ -140,6 +147,7 @@ function Widget() {
           offset={6}
         >
           <ActionIcon
+            ref={launcher}
             className={classes.launcher}
             size={56}
             radius="xl"

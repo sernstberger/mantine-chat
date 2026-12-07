@@ -105,8 +105,9 @@ export function PrivateComposer(props: PrivateComposerProps) {
     </Tooltip>
   );
 
+  // Its own key: it mounts in the place of the microphone, and `autoFocus` works on mount only
   const sendRecording = (
-    <Tooltip label={text.sendRecording}>
+    <Tooltip key="send-recording" label={text.sendRecording}>
       <ActionIcon
         autoFocus
         className={classes.round}
