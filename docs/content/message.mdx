@@ -48,7 +48,7 @@ always underlined, so they never depend on color alone; style them with the `lin
 ## Compound parts
 
 Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Quote`,
-`Message.Body`, `Message.Reactions`, `Message.Actions` and `Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
+`Message.Body`, `Message.Reactions`, `Message.Thread`, `Message.Actions` and `Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
 order, leave one out or add your own content. Each part reads the message from context and
 takes children to replace what it shows.
 
@@ -77,6 +77,17 @@ its body: the author and the first line. With `onQuoteClick` the quote is a butt
 it and moves focus to it. `Message.Quote` is the compound part.
 
 <Demo data={demos.messageQuote} />
+
+## Thread summary
+
+A message with `thread` (`{ count, lastReplyAt, participants }`) shows a summary under it: small
+avatars of the people you pass as the last repliers, "12 replies" and when the last one came.
+With `onOpenThread` the summary is a button that gets the message. The package has no thread
+panel of its own: the [Messenger demo](/demos/messenger) builds one from `AppShell.Aside`,
+`Message`, `MessageList` and a `Composer` whose `bottomSection` holds "Also send to the
+conversation". `Message.Thread` is the compound part.
+
+<Demo data={demos.messageThread} />
 
 ## Reactions
 

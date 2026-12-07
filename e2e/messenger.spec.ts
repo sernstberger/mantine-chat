@@ -646,3 +646,62 @@ test('on a touch screen the action bar is a row of the message', async ({ browse
   await expect(bar).toHaveCSS('position', 'static');
   await context.close();
 });
+
+test('opens a thread beside the conversation, replies in it and also sends to the conversation', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Design team/ }).click();
+  const log = page.getByRole('log', { name: 'Messages' });
+  const panel = page.getByRole('complementary', { name: 'Thread' });
+  const summary = log.getByRole('button', { name: /^3 replies Last reply/ });
+  await expect(panel).toBeHidden();
+
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText('Quick poll: does the new header')).toBeVisible();
+  await expect(panel.getByText('3 replies')).toBeVisible();
+  const replies = panel.getByRole('log', { name: 'Replies' });
+  await expect(replies.getByText('Trying that now.')).toBeVisible();
+  const box = panel.getByRole('textbox', { name: 'Reply in thread' });
+  await expect(box).toBeFocused();
+
+  await box.fill('White logo works for me');
+  await box.press('Enter');
+  await expect(replies.getByText('White logo works for me')).toBeVisible();
+  await expect(panel.getByText('4 replies')).toBeVisible();
+  await expect(log.getByRole('button', { name: /^4 replies/ })).toBeVisible();
+  await expect(log.getByText('White logo works for me')).toBeHidden();
+
+  await panel.getByRole('checkbox', { name: 'Also send to Design team' }).check();
+  await box.fill('Shipping it');
+  await box.press('Enter');
+  await expect(replies.getByText('Shipping it')).toBeVisible();
+  const copy = log.locator('[data-message-id]', { hasText: 'Shipping it' });
+  await expect(
+    copy.getByRole('button', { name: /In reply to.*Lena Vogel.*Quick poll/ })
+  ).toBeVisible();
+  await expect(panel.getByRole('checkbox', { name: 'Also send to Design team' })).not.toBeChecked();
+
+  await box.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(log.getByRole('button', { name: /^5 replies/ })).toBeFocused();
+
+  await log.getByRole('button', { name: /^5 replies/ }).click();
+  await panel.getByRole('button', { name: 'Close thread' }).click();
+  await expect(panel).toBeHidden();
+});
+
+test('on a phone the thread covers the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Design team/ }).click();
+  await page.getByRole('button', { name: /^3 replies/ }).click();
+  const panel = page.getByRole('complementary', { name: 'Thread' });
+  await expect(panel).toBeVisible();
+  const box = await panel.boundingBox();
+  expect(Math.round(box!.width)).toBe(390);
+  await panel.getByRole('button', { name: 'Close thread' }).click();
+  await expect(page.getByRole('log', { name: 'Messages' })).toBeVisible();
+});

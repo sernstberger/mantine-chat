@@ -79,6 +79,10 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     editor: 'Editor in the body while the text is edited',
     editorInput: 'Text box of the editor',
     editorButtons: 'Cancel and Save of the editor',
+    thread: '`Message.Thread`: the summary of the thread, a button with `onOpenThread`',
+    threadAvatars: 'Avatars of the last repliers in the thread summary',
+    threadCount: 'Number of replies in the thread summary',
+    threadTime: 'Time of the last reply in the thread summary',
     reactions: '`Message.Reactions`: the row of reactions',
     reaction: 'One reaction: the emoji and its count',
     reactionCount: 'Count of a reaction',
@@ -136,11 +140,13 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
 export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
   selectors: {
     root: 'Root element',
-    section: 'Wrapper of `leftSection` and `rightSection`',
+    section: 'Wrapper of `leftSection`, `rightSection` and `bottomSection`',
     input: 'The `Textarea`',
     send: 'Send and stop button',
     attach: 'Attach button, with `withAttachments`',
-    reply: 'Bar above the text box that says which message is answered',
+    reply: 'Header above the text box that says which message is answered',
+    replyIcon: 'Reply icon of the header, in `color`',
+    replyBody: 'The two lines of the header',
     replyAuthor: '"Replying to" and the name of the author',
     replyText: 'First line of the message that is answered',
     replyCancel: 'Button that cancels the reply',
@@ -160,7 +166,7 @@ export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
   },
   modifiers: [
     { modifier: 'data-disabled', selector: 'root', condition: '`disabled` is set' },
-    { modifier: 'data-position', selector: 'section', value: '`left` or `right`' },
+    { modifier: 'data-position', selector: 'section', value: '`left`, `right` or `bottom`' },
     { modifier: 'data-streaming', selector: 'send', condition: '`streaming` is set' },
   ],
 };

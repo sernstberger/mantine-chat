@@ -166,9 +166,12 @@ describe('Composer', () => {
   });
 
   it('renders the sections around the box, only when set', () => {
-    const { container, rerender } = render(<Composer leftSection="left" rightSection="right" />);
-    expect(getRoot(container).textContent).toBe('leftright');
+    const { container, rerender } = render(
+      <Composer leftSection="left" rightSection="right" bottomSection="bottom" />
+    );
+    expect(getRoot(container).textContent).toBe('leftrightbottom');
     expect(container.querySelector('[data-position="left"]')).toHaveTextContent('left');
+    expect(getRoot(container).lastElementChild).toHaveAttribute('data-position', 'bottom');
     rerender(<Composer />);
     expect(container.querySelector('.mantine-Composer-section')).toBeNull();
   });

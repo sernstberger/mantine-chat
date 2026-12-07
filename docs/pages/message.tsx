@@ -11,8 +11,10 @@ export default function Page() {
         'Message',
         'MessageAvatar',
         'MessageAuthor',
+        'MessageQuote',
         'MessageBody',
         'MessageReactions',
+        'MessageThread',
         'MessageActions',
         'MessageMeta',
       ]}

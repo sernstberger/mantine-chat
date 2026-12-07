@@ -73,3 +73,19 @@ export function WithAttachments() {
     </div>
   );
 }
+
+export function WithReply() {
+  return (
+    <div style={{ padding: 40, maxWidth: 480 }}>
+      <Composer
+        withAttachments
+        defaultFiles={[new File(['plan'], 'launch-plan-v2.pdf', { type: 'application/pdf' })]}
+        replyTo={{
+          id: '1',
+          author: { id: 'maya', name: 'Maya Alexandra Chen-Villanueva of the Design Systems Team' },
+          text: 'Did you get a chance to look at the launch plan, the timeline and the list of owners?',
+        }}
+      />
+    </div>
+  );
+}

@@ -44,6 +44,12 @@ export interface MessageLabels {
   save: string;
   cancel: string;
 
+  /** Number of replies in the thread summary */
+  replies: (count: number) => string;
+
+  /** When the last reply of the thread came; `time` is 9:41 AM today, Mon within a week, Nov 3 before that */
+  lastReply: (time: string) => string;
+
   /** Read by screen readers before the quote of the message that is answered */
   inReplyTo: string;
 
@@ -84,6 +90,8 @@ export const defaultLabels: MessageLabels = {
   editInput: 'Edit message',
   save: 'Save',
   cancel: 'Cancel',
+  replies: (count) => `${count} ${count === 1 ? 'reply' : 'replies'}`,
+  lastReply: (time) => `Last reply ${time}`,
   inReplyTo: 'In reply to',
   react: 'Add reaction',
   moreEmoji: 'More emoji',

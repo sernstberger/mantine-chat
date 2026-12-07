@@ -35,3 +35,17 @@ export function StopIcon() {
     </svg>
   );
 }
+
+export function ReplyIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+      <path
+        d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v4"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

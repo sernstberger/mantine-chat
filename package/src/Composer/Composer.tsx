@@ -29,6 +29,8 @@ export type ComposerStylesNames =
   | 'send'
   | 'attach'
   | 'reply'
+  | 'replyIcon'
+  | 'replyBody'
   | 'replyAuthor'
   | 'replyText'
   | 'replyCancel'
@@ -117,6 +119,9 @@ export interface ComposerProps
   /** Content between the text box and the send button */
   rightSection?: React.ReactNode;
 
+  /** Content in a row under the text box, for example a checkbox that belongs to the message */
+  bottomSection?: React.ReactNode;
+
   /** Placeholder of the text box; `labels.input` by default */
   placeholder?: string;
 
@@ -199,6 +204,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
     onStop,
     leftSection,
     rightSection,
+    bottomSection,
     placeholder,
     maxRows,
     disabled,

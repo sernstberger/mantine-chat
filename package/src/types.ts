@@ -62,6 +62,18 @@ export interface ChatReaction {
   users: ChatUser[];
 }
 
+/** The replies to a message that are kept in a thread, as the summary under the message shows them */
+export interface ChatThread {
+  /** Number of replies; the summary shows from 1 */
+  count: number;
+
+  /** When the last reply came */
+  lastReplyAt?: string | number | Date;
+
+  /** Who replied last, shown as small avatars; pass the few you want to show */
+  participants?: ChatUser[];
+}
+
 /** The message that another one answers: what the quote above the answer shows */
 export interface ChatReply {
   /** `id` of the message that is answered */
@@ -97,6 +109,9 @@ export interface ChatMessage {
   createdAt: ChatDate;
   status?: ChatMessageStatus;
   parts: ChatMessagePart[];
+
+  /** The thread of replies to this message, shown as a summary under it */
+  thread?: ChatThread;
 
   /** The text was changed after it was sent: "Edited" shows next to the time */
   edited?: boolean;

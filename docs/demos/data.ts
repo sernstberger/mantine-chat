@@ -1,4 +1,10 @@
-import type { ChatConversation, ChatMessage, ChatReaction, ChatUser } from 'mantine-chat';
+import type {
+  ChatConversation,
+  ChatMessage,
+  ChatReaction,
+  ChatThread,
+  ChatUser,
+} from 'mantine-chat';
 import { LONG_THREAD } from './long-thread';
 
 /** Fixed, so the server and the browser render the same times */
@@ -108,6 +114,25 @@ export const replyTo = ({ id, author, parts }: ChatMessage) => ({
   author,
   text: parts.find((part) => part.type === 'text')?.text ?? '',
 });
+
+/** Replies kept in a thread, by the `id` of the message they hang on */
+export const threadReplies: Record<string, ChatMessage[]> = {
+  [poll.id]: [
+    text(jonas, '2026-11-12T14:06:00Z', 'Dark is fine, but the logo gets lost on it.'),
+    text(priya, '2026-11-12T14:11:00Z', 'Same here. Could the logo go white?'),
+    text(lena, '2026-11-12T14:15:00Z', 'Trying that now.'),
+  ],
+};
+
+/** What `Message` shows under a message with a thread: the count, the last two repliers and the time of the last reply */
+export function threadSummary(replies: ChatMessage[]): ChatThread {
+  const repliers = new Map(replies.map(({ author }) => [author!.id, author!]));
+  return {
+    count: replies.length,
+    lastReplyAt: replies.at(-1)?.createdAt,
+    participants: [...repliers.values()].slice(-2),
+  };
+}
 
 export const threads: Record<string, ChatMessage[]> = {
   maya: [

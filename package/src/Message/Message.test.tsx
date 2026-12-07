@@ -426,6 +426,7 @@ describe('Message', () => {
     ['Reactions', <Message.Reactions key="part" />],
     ['Quote', <Message.Quote key="part" />],
     ['Actions', <Message.Actions key="part" />],
+    ['Thread', <Message.Thread key="part" />],
   ])('throws when Message.%s is used outside Message', (_, part) => {
     expect(getRenderError(part)).toEqual(new Error('Message component was not found in the tree'));
   });

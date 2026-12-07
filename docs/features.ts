@@ -427,7 +427,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Thread summary',
         'A line under a message such as "12 replies" with the time of the last one.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
@@ -435,7 +435,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Thread panel',
         'A thread opens beside the conversation, with the first message, the replies and its own composer.',
-        'none',
+        'built',
         'no',
         'yes',
         'large'
@@ -443,7 +443,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Also send to the conversation',
         'A checkbox that posts a thread reply to the main conversation too.',
-        'none',
+        'built',
         'no',
         'no',
         'small'

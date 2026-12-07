@@ -88,6 +88,11 @@ export function ComposerView(props: ComposerViewProps) {
         onSend={composer.send}
         onStop={composer.stop}
       />
+      {props.bottomSection && (
+        <div data-position="bottom" {...getStyles('section')}>
+          {props.bottomSection}
+        </div>
+      )}
     </>
   );
 }

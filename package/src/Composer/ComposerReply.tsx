@@ -1,6 +1,7 @@
 import { CloseButton } from '@mantine/core';
 import React from 'react';
 import type { ChatReply } from '../types';
+import { ReplyIcon } from './Composer.icons';
 import type { ComposerViewProps } from './ComposerView';
 
 interface ComposerReplyProps extends Pick<ComposerViewProps, 'getStyles' | 'labels' | 'unstyled'> {
@@ -8,7 +9,7 @@ interface ComposerReplyProps extends Pick<ComposerViewProps, 'getStyles' | 'labe
   onCancel: () => void;
 }
 
-/** The bar above the text box that says which message is being answered */
+/** The header of the composer that says which message is being answered: who wrote it, then its first line */
 export function ComposerReply(props: ComposerReplyProps) {
   const { replyTo, onCancel, getStyles, labels, unstyled } = props;
   const [firstLine] = replyTo.text.trim().split('\n');
@@ -16,10 +17,15 @@ export function ComposerReply(props: ComposerReplyProps) {
   return (
     // A status, so screen readers hear who is answered when the bar appears
     <div role="status" {...getStyles('reply')}>
-      <span {...getStyles('replyAuthor')}>
-        {labels.replyingTo} <b>{replyTo.author?.name}</b>
+      <span {...getStyles('replyIcon')}>
+        <ReplyIcon />
       </span>
-      <bdi {...getStyles('replyText')}>{firstLine}</bdi>
+      <div {...getStyles('replyBody')}>
+        <div {...getStyles('replyAuthor')}>
+          {labels.replyingTo} <b>{replyTo.author?.name}</b>
+        </div>
+        <bdi {...getStyles('replyText')}>{firstLine}</bdi>
+      </div>
       <CloseButton
         size="sm"
         radius="xl"

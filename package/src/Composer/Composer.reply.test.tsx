@@ -17,6 +17,17 @@ describe('Composer reply bar', () => {
     expect(bar).toHaveTextContent('Replying to Maya ChenAre we still on?');
     expect(bar).not.toHaveTextContent('I can move it.');
     expect(screen.getByRole('status')).toBe(bar);
+    // Two lines: who is answered, then the quote
+    expect(container.querySelector('.mantine-Composer-replyAuthor')).toHaveTextContent(
+      /^Replying to Maya Chen$/
+    );
+    expect(container.querySelector('.mantine-Composer-replyText')).toHaveTextContent(
+      /^Are we still on\?$/
+    );
+    expect(container.querySelector('.mantine-Composer-replyIcon svg')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
     expect(box()).toHaveFocus();
 
     rerender(<Composer replyTo={null} />);
@@ -44,6 +55,22 @@ describe('Composer reply bar', () => {
     rerender(<Composer onCancelReply={onCancelReply} />);
     await userEvent.keyboard('{Escape}');
     expect(onCancelReply).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the bar first, then the files, then the text box', () => {
+    const { container } = render(
+      <Composer
+        replyTo={replyTo}
+        withAttachments
+        dropzoneProps={{ withinPortal: false }}
+        defaultFiles={[new File(['x'], 'plan.pdf', { type: 'application/pdf' })]}
+      />
+    );
+    const order = ['reply', 'files', 'input'].map((name) =>
+      container.querySelector(`.mantine-Composer-${name}`)
+    );
+    expect(order[0]!.compareDocumentPosition(order[1]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(order[1]!.compareDocumentPosition(order[2]!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('sends the message that is answered with the text, and nothing extra without a reply', async () => {

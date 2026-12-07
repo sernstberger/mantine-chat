@@ -17,6 +17,7 @@ import React from 'react';
 import type { ChatMessage, ChatMessagePart } from '../types';
 import { isEmojiOnlyMessage } from '../utils/message';
 import classes from './Message.module.css';
+import { MessageThread, type MessageThreadFactory, type MessageThreadProps } from './MessageThread';
 import { type MessageContextValue, MessageProvider } from './Message.context';
 import { defaultLabels, type MessageLabels } from './Message.labels';
 import {
@@ -52,6 +53,10 @@ export type MessageStylesNames =
   | 'quote'
   | 'quoteAuthor'
   | 'quoteText'
+  | 'thread'
+  | 'threadAvatars'
+  | 'threadCount'
+  | 'threadTime'
   | 'reactions'
   | 'reaction'
   | 'reactionCount'
@@ -88,6 +93,8 @@ export type {
   MessageQuoteFactory,
   MessageActionsProps,
   MessageActionsFactory,
+  MessageThreadProps,
+  MessageThreadFactory,
 };
 
 export interface MessageProps
@@ -112,6 +119,9 @@ export interface MessageProps
 
   /** Called with the `id` of the quoted message when the quote of a reply is pressed, for example to scroll to it with `scrollToMessageRef` of `MessageList` */
   onQuoteClick?: (messageId: string) => void;
+
+  /** Called with the message when its thread summary is pressed; open the thread there */
+  onOpenThread?: (message: ChatMessage) => void;
 
   /** Called with the message when the user presses Reply in the action bar; set `replyTo` of `Composer` here */
   onReply?: (message: ChatMessage) => void;
@@ -158,7 +168,7 @@ export interface MessageProps
   /** Text, for translation */
   labels?: Partial<MessageLabels>;
 
-  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions`, `Message.Actions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages) */
+  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions`, `Message.Thread`, `Message.Actions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages) */
   children?: React.ReactNode;
 }
 
@@ -180,6 +190,7 @@ export type MessageFactory = Factory<{
     Reactions: typeof MessageReactions;
     Quote: typeof MessageQuote;
     Actions: typeof MessageActions;
+    Thread: typeof MessageThread;
   };
 }>;
 
@@ -229,6 +240,7 @@ function DefaultParts({ withAuthor }: { withAuthor: boolean }) {
       <MessageQuote />
       <MessageBody />
       <MessageReactions />
+      <MessageThread />
       <MessageActions />
       <MessageMeta />
     </>
@@ -254,6 +266,7 @@ export const Message = factory<MessageFactory>((_props) => {
     renderPart,
     onRetry,
     onQuoteClick,
+    onOpenThread,
     onReply,
     onEdit,
     onDelete,
@@ -315,6 +328,7 @@ Message.Meta = MessageMeta;
 Message.Reactions = MessageReactions;
 Message.Quote = MessageQuote;
 Message.Actions = MessageActions;
+Message.Thread = MessageThread;
 
 export namespace Message {
   export type Props = MessageProps;
@@ -352,6 +366,11 @@ export namespace Message {
   export namespace Quote {
     export type Props = MessageQuoteProps;
     export type Factory = MessageQuoteFactory;
+  }
+
+  export namespace Thread {
+    export type Props = MessageThreadProps;
+    export type Factory = MessageThreadFactory;
   }
 
   export namespace Reactions {

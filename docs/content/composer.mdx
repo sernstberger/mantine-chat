@@ -8,7 +8,8 @@ an empty message is never sent. The text is controlled with `value` and `onChang
 uncontrolled with `defaultValue`.
 
 While `streaming` is set the send button becomes a Stop button that calls `onStop`.
-`leftSection` and `rightSection` hold your own controls:
+`leftSection` and `rightSection` hold your own controls beside the text box, and `bottomSection`
+a row under it, for example a checkbox that belongs to the message:
 
 <Demo data={demos.composer} />
 
@@ -32,8 +33,8 @@ const [drafts, setDrafts] = useState<Record<string, string>>({});
 
 ## Reply bar
 
-Set `replyTo` to the message that is being answered (`{ id, author, text }`) and a bar above the
-text box says "Replying to Maya Chen" with the first line of that message. Focus moves to the
+Set `replyTo` to the message that is being answered (`{ id, author, text }`) and a header above the
+text box says "Replying to Maya Chen", with the first line of that message under it. Focus moves to the
 box, and screen readers hear the bar when it appears. The close button and Escape call
 `onCancelReply`. `onSend` gets the same `replyTo`, to put on the new message; set it back to
 `null` there:

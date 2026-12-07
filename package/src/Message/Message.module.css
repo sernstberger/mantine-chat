@@ -35,6 +35,7 @@
 .quote,
 .body,
 .reactions,
+.thread,
 .meta {
   grid-column: 2;
   min-width: 0;
@@ -99,6 +100,35 @@
     font-size: var(--mantine-h1-font-size);
     line-height: var(--mantine-h1-line-height);
   }
+}
+
+.thread {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding: rem(2px) var(--mantine-spacing-xs) rem(2px) rem(2px);
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-xs);
+  text-align: start;
+
+  &:where(button) {
+    @mixin hover {
+      background-color: var(--mantine-color-default-hover);
+    }
+  }
+}
+
+.threadCount {
+  font-weight: 600;
+  color: var(--mantine-primary-color-light-color);
+
+  :where(button) > & {
+    text-decoration: underline;
+  }
+}
+
+.threadTime {
+  color: var(--mantine-color-dimmed);
 }
 
 .deleted {

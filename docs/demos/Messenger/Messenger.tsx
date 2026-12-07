@@ -27,7 +27,7 @@ import {
   MessageList,
   MessageListItemContext,
 } from 'mantine-chat';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   contacts,
   conversations as initialConversations,
@@ -37,8 +37,11 @@ import {
   toggleReaction,
   editText,
   replyTo,
+  threadReplies,
+  threadSummary,
 } from '../data';
 import classes from './Messenger.module.css';
+import { ThreadPanel } from './ThreadPanel';
 import { useListScreen } from './use-list-screen';
 
 interface MessengerProps {
@@ -78,6 +81,8 @@ export function Messenger({ headerSection }: MessengerProps) {
   >({});
   const input = useRef<HTMLTextAreaElement>(null);
   const scrollToMessage = useRef<(messageId: string) => void>(null);
+  const [replies, setReplies] = useState(threadReplies);
+  const [threadId, setThreadId] = useState<string | null>(null);
   // The row of each conversation follows its last message
   const list = conversations.map((item) => {
     const last = threads[item.id].at(-1)!;
@@ -111,7 +116,16 @@ export function Messenger({ headerSection }: MessengerProps) {
             recipients.every((person) => item.participants!.includes(person))
         );
   const conversation = to ? existing : list.find((item) => item.id === active)!;
-  const messages = conversation ? threads[conversation.id] : [];
+  const stored = conversation ? threads[conversation.id] : [];
+  // The summary under a message follows the replies in its thread
+  const messages = useMemo(
+    () =>
+      stored.map((item) =>
+        replies[item.id] ? { ...item, thread: threadSummary(replies[item.id]) } : item
+      ),
+    [stored, replies]
+  );
+  const threadParent = messages.find((item) => item.id === threadId);
   const draftId = conversation?.id ?? DRAFT;
   const draft = drafts[draftId] ?? { text: '', files: [] };
   const setDraft = (change: Partial<typeof draft>) =>
@@ -190,6 +204,7 @@ export function Messenger({ headerSection }: MessengerProps) {
           updateMessage(conversationId!, id, { reactions: toggleReaction(reactions, emoji, me) })
         }
         withCopyButton
+        onOpenThread={({ id }) => setThreadId(id)}
         onReply={(item) => setDraft({ replyTo: replyTo(item) })}
         onEdit={(item, text) => updateMessage(conversationId!, item.id, editText(item, text))}
         // A real app may ask first; a deleted message stays in the thread as a note
@@ -266,10 +281,37 @@ export function Messenger({ headerSection }: MessengerProps) {
     simulateReply(target.id);
   };
 
+  const sendReply = ({ text }: ComposerSendPayload, alsoToConversation: boolean) => {
+    const parent = threadParent!;
+    const reply: ChatMessage = {
+      id: `${parent.id}-reply-${replies[parent.id].length}`,
+      role: 'user',
+      author: me,
+      createdAt: new Date(),
+      parts: [{ type: 'text', text }],
+    };
+    setReplies((current) => ({ ...current, [parent.id]: [...current[parent.id], reply] }));
+
+    if (alsoToConversation) {
+      setThreads((current) => ({
+        ...current,
+        [conversationId!]: [
+          ...current[conversationId!],
+          { ...reply, status: 'sent', replyTo: replyTo(parent) },
+        ],
+      }));
+    }
+  };
+
   return (
     <AppShell
       header={{ height: 60 }}
       navbar={{ width: 320, breakpoint: 'sm', collapsed: { mobile: !listOpen } }}
+      aside={{
+        width: 360,
+        breakpoint: 'sm',
+        collapsed: { mobile: !threadParent, desktop: !threadParent },
+      }}
     >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
@@ -440,6 +482,14 @@ export function Messenger({ headerSection }: MessengerProps) {
           />
         </div>
       </AppShell.Main>
+
+      <ThreadPanel
+        parent={threadParent}
+        replies={threadId ? (replies[threadId] ?? []) : []}
+        conversation={conversation?.title ?? ''}
+        onSend={sendReply}
+        onClose={() => setThreadId(null)}
+      />
     </AppShell>
   );
 }

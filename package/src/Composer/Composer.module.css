@@ -33,6 +33,11 @@
   align-items: center;
   gap: rem(4px);
   min-height: rem(34px);
+
+  &:where([data-position='bottom']) {
+    flex-basis: 100%;
+    padding-inline: var(--mantine-spacing-xs);
+  }
 }
 
 .send {
@@ -43,23 +48,43 @@
   flex-shrink: 0;
 }
 
+/* A header of the composer, not a box in it: it spans the root, and a hairline parts it from the rest */
 .reply {
+  --composer-padding: rem(4px);
+
   display: flex;
   align-items: center;
-  flex-basis: 100%;
+  flex-basis: calc(100% + 2 * var(--composer-padding));
   gap: var(--mantine-spacing-xs);
   min-width: 0;
-  margin: rem(2px) rem(2px) 0;
-  padding: rem(4px) rem(4px) rem(4px) var(--mantine-spacing-sm);
-  border-inline-start: rem(3px) solid var(--composer-color, var(--mantine-primary-color-filled));
-  border-radius: var(--mantine-radius-md);
-  background-color: var(--mantine-color-default-hover);
-  font-size: var(--mantine-font-size-xs);
+  margin: calc(-1 * var(--composer-padding)) calc(-1 * var(--composer-padding)) 0;
+  padding: var(--mantine-spacing-xs) calc(var(--composer-padding) + var(--mantine-spacing-xs));
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.replyIcon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--composer-color, var(--mantine-primary-color-filled));
+}
+
+.replyBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.replyAuthor,
+.replyText {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mantine-color-dimmed);
 }
 
 .replyAuthor {
-  flex-shrink: 0;
-  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-xs);
 
   & > :where(b) {
     font-weight: 600;
@@ -68,12 +93,8 @@
 }
 
 .replyText {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  line-height: var(--mantine-line-height-sm);
 }
 
 .replyCancel {
