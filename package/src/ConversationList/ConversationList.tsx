@@ -8,14 +8,15 @@ import {
   getRadius,
   MantineColor,
   MantineRadius,
+  MenuProps,
   StylesApiProps,
   Text,
   useProps,
   useStyles,
   type PersonaPresenceLabels,
 } from '@mantine/core';
-import { useUncontrolled } from '@mantine/hooks';
-import React from 'react';
+import { useFocusWithin, useUncontrolled } from '@mantine/hooks';
+import React, { useState } from 'react';
 import type { ChatConversation } from '../types';
 import classes from './ConversationList.module.css';
 import { ConversationListItem } from './ConversationListItem';
@@ -24,7 +25,9 @@ export type ConversationListStylesNames =
   | 'root'
   | 'search'
   | 'list'
+  | 'row'
   | 'item'
+  | 'menuControl'
   | 'avatar'
   | 'body'
   | 'title'
@@ -47,6 +50,9 @@ export interface ConversationListLabels {
 
   /** Before the unsent text of a conversation with a `draft` */
   draft: string;
+
+  /** Accessible label of the menu button of a row, see `renderMenu`; the title of the conversation is its description */
+  menu: string;
 
   /** Shown when `conversations` is empty */
   empty: string;
@@ -74,6 +80,12 @@ export interface ConversationListProps
 
   /** Content above the list, for example a `TextInput` to search with */
   searchSection?: React.ReactNode;
+
+  /** Content of the menu of a row, for example `Menu.Item` components; rows it returns nothing for have no menu button */
+  renderMenu?: (conversation: ChatConversation) => React.ReactNode;
+
+  /** Props passed down to the `Menu` of each row */
+  menuProps?: Partial<MenuProps>;
 
   /** Key of `theme.colors` or any valid CSS color of the open conversation and the unread count @default theme.primaryColor */
   color?: MantineColor;
@@ -114,6 +126,7 @@ const defaultLabels: ConversationListLabels = {
   unread: (count) => `${count} unread`,
   muted: 'Muted',
   draft: 'Draft:',
+  menu: 'More actions',
   empty: 'No conversations',
   presence: {},
 };
@@ -129,6 +142,27 @@ const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radiu
       : undefined,
   },
 }));
+
+type Selection = Pick<
+  ConversationListProps,
+  'conversations' | 'value' | 'defaultValue' | 'onChange'
+>;
+
+/** The open conversation, and the one tab stop: the row that has focus, else the open one, else the first */
+function useSelection({ conversations, value, defaultValue, onChange }: Selection) {
+  const [selected, setSelected] = useUncontrolled<string | null>({
+    value,
+    defaultValue,
+    finalValue: null,
+    onChange: (id) => onChange?.(id!),
+  });
+  const [focused, setFocused] = useState<string | null>(null);
+  const { ref: listRef } = useFocusWithin<HTMLDivElement>({ onBlur: () => setFocused(null) });
+  const ids = conversations.map((item) => item.id);
+  const tabStop = [focused, selected].find((id) => id !== null && ids.includes(id)) ?? ids[0];
+
+  return { selected, setSelected, listRef, tabStop, setFocused };
+}
 
 /** The list of conversations to pick from */
 export const ConversationList = factory<ConversationListFactory>((_props) => {
@@ -147,6 +181,8 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
     defaultValue,
     onChange,
     searchSection,
+    renderMenu,
+    menuProps,
     color,
     radius,
     locale,
@@ -169,38 +205,33 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
     varsResolver,
   });
 
-  const [selected, setSelected] = useUncontrolled<string | null>({
-    value,
-    defaultValue,
-    finalValue: null,
-    onChange: (id) => onChange?.(id!),
-  });
+  const { selected, setSelected, listRef, tabStop, setFocused } = useSelection(props);
   const allLabels = { ...defaultLabels, ...labels };
-  // One tab stop: the open conversation, or the first one
-  const tabStop = conversations.some((item) => item.id === selected)
-    ? selected
-    : conversations[0]?.id;
 
   const items = conversations.map((conversation) => (
     <ConversationListItem
+      {...props}
       key={conversation.id}
       conversation={conversation}
       active={conversation.id === selected}
       tabStop={conversation.id === tabStop}
       onSelect={setSelected}
+      onFocus={setFocused}
       getStyles={getStyles}
-      unstyled={unstyled}
-      color={color}
       labels={allLabels}
-      locale={locale}
-      timeZone={timeZone}
     />
   ));
 
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>
       {searchSection && <div {...getStyles('search')}>{searchSection}</div>}
-      <div role="group" aria-label={allLabels.list} data-conversation-list {...getStyles('list')}>
+      <div
+        ref={listRef}
+        role="group"
+        aria-label={allLabels.list}
+        data-conversation-list
+        {...getStyles('list')}
+      >
         {items}
         {conversations.length === 0 && (
           <Text size="sm" unstyled={unstyled} {...getStyles('empty')}>

@@ -33,9 +33,25 @@ Set `presence` on a conversation to show a presence badge on its avatar: `'avail
 renders the avatar. Screen readers hear the status after the row; change the words with
 `labels.presence`, for example `{ available: 'Online' }`. A group avatar shows no presence.
 
+## Row menu
+
+`renderMenu` gets a conversation and returns the content of its menu: `Menu.Item`, `Menu.Label`
+and `Menu.Divider` of Mantine's [Menu](https://mantine.dev/core/menu/). The row then has a menu
+button, which shows while the pointer or the keyboard focus is on the row, and all the time on
+touch screens. Return nothing for a row that has no actions. `menuProps` go to the `Menu`, and
+`labels.menu` names the button.
+
+Your app keeps the state, so "Mark as unread" is a menu item that sets `unreadCount` to 1. As in
+iOS Messages, the [Messenger demo](/demos/messenger) keeps a conversation open when it is marked
+as unread, and reads it when its row is opened again:
+
+<Demo data={demos.conversationListMenu} />
+
 ## Keyboard and screen readers
 
 The list is one tab stop. Arrow up and down, Home and End move between rows, and Enter or Space
-opens the focused one. The open row has `aria-current="true"`, a tint and an edge, so it never
+opens the focused one. With `renderMenu`, Tab moves from the focused row to its menu button, and
+once more leaves the list: the arrow keys never land on a menu button. Screen readers hear the
+button as "More actions" with the title of the conversation as its description. The open row has `aria-current="true"`, a tint and an edge, so it never
 depends on color alone. Screen readers hear "3 unread" and "Muted" after the row; change the
 words with `labels`.

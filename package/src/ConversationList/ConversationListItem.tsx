@@ -1,18 +1,24 @@
 import {
   Avatar,
   Badge,
+  Box,
   createScopedKeydownHandler,
   GetStylesApi,
-  MantineColor,
   Persona,
   Text,
   UnstyledButton,
   VisuallyHidden,
 } from '@mantine/core';
+import { useId } from '@mantine/hooks';
 import React from 'react';
 import type { ChatConversation } from '../types';
 import { formatShort } from '../utils/format';
-import type { ConversationListFactory, ConversationListLabels } from './ConversationList';
+import type {
+  ConversationListFactory,
+  ConversationListLabels,
+  ConversationListProps,
+} from './ConversationList';
+import { ConversationListMenu } from './ConversationListMenu';
 
 function MutedIcon() {
   return (
@@ -28,23 +34,25 @@ function MutedIcon() {
   );
 }
 
-interface ConversationListItemProps {
+interface ConversationListItemProps extends Pick<
+  ConversationListProps,
+  'unstyled' | 'color' | 'locale' | 'timeZone' | 'renderMenu' | 'menuProps'
+> {
   conversation: ChatConversation;
   active: boolean;
   tabStop: boolean;
   onSelect: (id: string) => void;
+  onFocus: (id: string) => void;
   getStyles: GetStylesApi<ConversationListFactory>;
-  unstyled: boolean | undefined;
-  color: MantineColor | undefined;
   labels: ConversationListLabels;
-  locale: string | undefined;
-  timeZone: string | undefined;
 }
 
 type PartProps = Pick<
   ConversationListItemProps,
   'conversation' | 'getStyles' | 'unstyled' | 'labels'
 >;
+
+type StatusProps = PartProps & Pick<ConversationListItemProps, 'color'>;
 
 function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
   const people = conversation.participants ?? [];
@@ -81,24 +89,57 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
   );
 }
 
+function ItemStatus({ conversation, getStyles, unstyled, labels, color }: StatusProps) {
+  const unread = conversation.unreadCount ?? 0;
+
+  return (
+    <>
+      {conversation.muted && (
+        <span {...getStyles('muted')}>
+          <MutedIcon />
+          <VisuallyHidden>{labels.muted}</VisuallyHidden>
+        </span>
+      )}
+      {unread > 0 && (
+        <>
+          <Badge
+            size="sm"
+            circle={unread < 10}
+            color={conversation.muted ? 'gray' : color}
+            aria-hidden
+            unstyled={unstyled}
+            {...getStyles('unread')}
+          >
+            {unread > 99 ? '99+' : unread}
+          </Badge>
+          <VisuallyHidden>{labels.unread(unread)}</VisuallyHidden>
+        </>
+      )}
+    </>
+  );
+}
+
 /** One row of `ConversationList` */
 export function ConversationListItem(props: ConversationListItemProps) {
-  const { conversation, active, tabStop, onSelect, getStyles, unstyled, color, labels } = props;
+  const { conversation, active, tabStop, onSelect, getStyles, unstyled, labels } = props;
   const { draft } = conversation;
   const unread = conversation.unreadCount ?? 0;
   const time =
     conversation.lastMessageAt !== undefined && formatShort(conversation.lastMessageAt, props);
   const group = !conversation.avatar && (conversation.participants ?? []).length > 1;
+  const titleId = useId();
+  const menu = props.renderMenu?.(conversation);
 
-  return (
+  const item = (
     <UnstyledButton
+      data-conversation-list-item
       aria-current={active ? 'true' : undefined}
       tabIndex={tabStop ? 0 : -1}
       mod={{ active, group, unread: unread > 0, muted: conversation.muted, draft: !!draft }}
       unstyled={unstyled}
       onClick={() => onSelect(conversation.id)}
       onKeyDown={createScopedKeydownHandler({
-        siblingSelector: 'button',
+        siblingSelector: '[data-conversation-list-item]',
         parentSelector: '[data-conversation-list]',
         orientation: 'vertical',
         loop: false,
@@ -108,7 +149,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
     >
       <ItemAvatar {...props} />
       <span {...getStyles('body')}>
-        <Text component="span" truncate unstyled={unstyled} {...getStyles('title')}>
+        <Text component="span" id={titleId} truncate unstyled={unstyled} {...getStyles('title')}>
           {conversation.title}
         </Text>
         {time && <span {...getStyles('time')}>{time}</span>}
@@ -116,28 +157,23 @@ export function ConversationListItem(props: ConversationListItemProps) {
           {draft && <span {...getStyles('draft')}>{labels.draft} </span>}
           {draft || conversation.preview}
         </Text>
-        {conversation.muted && (
-          <span {...getStyles('muted')}>
-            <MutedIcon />
-            <VisuallyHidden>{labels.muted}</VisuallyHidden>
-          </span>
-        )}
-        {unread > 0 && (
-          <>
-            <Badge
-              size="sm"
-              circle={unread < 10}
-              color={conversation.muted ? 'gray' : color}
-              aria-hidden
-              unstyled={unstyled}
-              {...getStyles('unread')}
-            >
-              {unread > 99 ? '99+' : unread}
-            </Badge>
-            <VisuallyHidden>{labels.unread(unread)}</VisuallyHidden>
-          </>
-        )}
+        <ItemStatus {...props} />
       </span>
     </UnstyledButton>
+  );
+
+  return (
+    <Box
+      mod={{ 'with-menu': !!menu }}
+      onFocus={() => props.onFocus(conversation.id)}
+      {...getStyles('row')}
+    >
+      {item}
+      {menu && (
+        <ConversationListMenu {...props} titleId={titleId}>
+          {menu}
+        </ConversationListMenu>
+      )}
+    </Box>
   );
 }

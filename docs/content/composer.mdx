@@ -64,6 +64,16 @@ The demo takes up to three images or PDF files of 5 MB each:
 
 <Demo data={demos.composerAttachments} />
 
+## Camera and photos on phones
+
+On a touch screen, where the main pointer is a finger (`pointer: coarse`), the attach button opens
+a menu instead of the file picker: "Take photo" opens the camera on the back of the phone, "Photo
+library" picks pictures and videos, and "Files" opens the file picker. On a desktop it stays one
+button. The entries follow `accept`: without an image type there is no "Take photo", and without
+image and video types the button opens the file picker as on a desktop. A photo goes through
+`maxSize` and `maxFiles` as any other file. Change the words with `labels.takePhoto`,
+`labels.photoLibrary` and `labels.chooseFiles`.
+
 To show a sent file, add a `file` part to the message. `Message` shows it as a link, or as the
 picture when its `mediaType` is an image, as the [Messenger demo](/demos/messenger) does:
 

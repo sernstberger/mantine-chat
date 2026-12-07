@@ -1,4 +1,4 @@
-import { TextInput } from '@mantine/core';
+import { Menu, TextInput } from '@mantine/core';
 import React, { useState } from 'react';
 import { conversations, DEMO_TIME_ZONE } from '../../../docs/demos/data';
 import { ConversationList } from './ConversationList';
@@ -39,6 +39,24 @@ export function WithSearch() {
             onChange={(event) => setQuery(event.currentTarget.value)}
           />
         }
+      />
+    </div>
+  );
+}
+
+export function WithMenu() {
+  return (
+    <div style={{ padding: 40, maxWidth: 360 }}>
+      <ConversationList
+        conversations={conversations}
+        defaultValue="maya"
+        timeZone={DEMO_TIME_ZONE}
+        renderMenu={() => (
+          <>
+            <Menu.Item>Mark as unread</Menu.Item>
+            <Menu.Item>Mute</Menu.Item>
+          </>
+        )}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-export { conversationList } from './ConversationList.demo';
+export { conversationList, conversationListMenu } from './ConversationList.demo';
 export { messageList, messageListUnread, messageListTyping } from './MessageList.demo';
 export {
   messageVariants,

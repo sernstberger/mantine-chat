@@ -17,6 +17,15 @@ export function acceptTokens(accept: FileLimits['accept']) {
     : Object.entries(accept).flatMap(([type, extensions]) => [type, ...extensions]);
 }
 
+/** MIME types of `accept` of the `kinds` ('image', 'video'), or all of those kinds without `accept` */
+export function mediaTokens(accept: FileLimits['accept'], kinds: string[]) {
+  const tokens = acceptTokens(accept);
+
+  return tokens.length === 0
+    ? kinds.map((kind) => `${kind}/*`)
+    : tokens.filter((token) => kinds.some((kind) => token.startsWith(`${kind}/`)));
+}
+
 function matches(file: File, token: string) {
   if (token.startsWith('.')) {
     return file.name.toLowerCase().endsWith(token.toLowerCase());

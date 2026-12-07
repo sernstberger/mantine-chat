@@ -15,8 +15,13 @@
   padding: var(--mantine-spacing-xs);
 }
 
+.row {
+  position: relative;
+}
+
 .item {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: var(--mantine-spacing-sm);
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
@@ -28,6 +33,16 @@
     background-color: var(--mantine-color-default-hover);
   }
 
+  /* The menu button lies over the row: the row keeps its hover background under the pointer there */
+  :where(.row:has(.menuControl:hover, .menuControl[data-expanded])) > & {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  /* Room for the menu button, which shows all the time on touch screens */
+  :where([data-with-menu]) > & {
+    padding-inline-end: calc(var(--mantine-spacing-sm) + rem(28px) + var(--mantine-spacing-xs));
+  }
+
   /* not :where(), so it beats the hover background above */
   &[data-active],
   &[data-active]:hover {
@@ -36,6 +51,24 @@
       --conversation-list-active-border,
       var(--mantine-primary-color-filled)
     );
+  }
+}
+
+.menuControl {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--mantine-spacing-sm);
+  margin-block: auto;
+  opacity: 0;
+
+  :where(.row):hover > &,
+  :where(.row):focus-within > &,
+  &[data-expanded] {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
   }
 }
 

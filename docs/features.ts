@@ -121,7 +121,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Row actions',
         'A menu on each row, for example rename, mute, archive and delete.',
-        'none',
+        'built',
         'partly',
         'no',
         'small'
@@ -129,7 +129,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Mark as unread',
         'A row action that marks a conversation unread again. The Messenger demo has it in the row menu.',
-        'none',
+        'built',
         'no',
         'no',
         'small'
@@ -554,7 +554,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Camera and photos on phones',
         'On a touch screen the attach button offers Take photo, Photo library and Files.',
-        'none',
+        'built',
         'no',
         'no',
         'small'

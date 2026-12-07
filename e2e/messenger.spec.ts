@@ -1,4 +1,4 @@
-import type { FileChooser, Page } from '@playwright/test';
+import { devices, type FileChooser, type Page } from '@playwright/test';
 import { expect, openStory, scrollMetrics, test } from './support/story';
 
 test('opens a conversation, sends a message and stays at the newest one', async ({ page }) => {
@@ -63,9 +63,7 @@ test('opens a long conversation at its newest message', async ({ page }) => {
 test('filters the conversations with the search box', async ({ page }) => {
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('textbox', { name: 'Search conversations' }).fill('omar');
-  await expect(page.getByRole('group', { name: 'Conversations' }).getByRole('button')).toHaveCount(
-    1
-  );
+  await expect(rows(page)).toHaveCount(1);
   await page.getByRole('textbox', { name: 'Search conversations' }).fill('nobody');
   await expect(page.getByText('No conversations match')).toBeVisible();
 });
@@ -136,7 +134,10 @@ test('shows "Jump to latest" only after the reader scrolls up, not when the wind
   await expect(jump).toBeHidden();
 });
 
-const rows = (page: Page) => page.getByRole('group', { name: 'Conversations' }).getByRole('button');
+const rows = (page: Page) =>
+  page.getByRole('group', { name: 'Conversations' }).locator('[data-conversation-list-item]');
+const menuOf = (page: Page, title: RegExp) =>
+  page.getByRole('button', { name: title }).locator('xpath=following-sibling::button');
 
 async function addPerson(page: Page, name: string) {
   await page.getByRole('combobox', { name: 'To' }).fill(name.slice(0, 3));
@@ -704,4 +705,133 @@ test('on a phone the thread covers the screen', async ({ page }) => {
   expect(Math.round(box!.width)).toBe(390);
   await panel.getByRole('button', { name: 'Close thread' }).click();
   await expect(page.getByRole('log', { name: 'Messages' })).toBeVisible();
+});
+
+test('marks a conversation as unread and as read from the menu of its row', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const sam = page.getByRole('button', { name: /Sam Rivera/ });
+  const menu = menuOf(page, /Sam Rivera/);
+  await expect(menu).toHaveAccessibleName('More actions');
+  await expect(menu).toHaveAccessibleDescription('Sam Rivera');
+  await expect(menu).toHaveCSS('opacity', '0');
+  await sam.hover();
+  await expect(menu).toHaveCSS('opacity', '1');
+
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Mark as unread' }).click();
+  await expect(sam).toHaveAccessibleName(/1 unread/);
+  await expect(sam.locator('.mantine-ConversationList-title')).toHaveCSS('font-weight', '700');
+  await expect(sam.locator('.mantine-ConversationList-unread')).toHaveText('1');
+  await expect(page.getByRole('heading', { name: 'Maya Chen' })).toBeVisible();
+
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Mark as read' }).click();
+  await expect(sam).not.toHaveAccessibleName(/unread/);
+});
+
+test('an open conversation that is marked as unread stays open, and is read when it is opened again', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const maya = page.getByRole('button', { name: /Maya Chen/ });
+  await maya.hover();
+  await menuOf(page, /Maya Chen/).click();
+  await page.getByRole('menuitem', { name: 'Mark as unread' }).click();
+  await expect(maya).toHaveAccessibleName(/1 unread/);
+  await expect(maya).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('heading', { name: 'Maya Chen' })).toBeVisible();
+
+  await maya.click();
+  await expect(maya).not.toHaveAccessibleName(/unread/);
+});
+
+test('the menu of a row is reached with Tab from the row, and the arrow keys skip it', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Maya Chen/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('button', { name: /Sam Rivera/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  const menu = menuOf(page, /Sam Rivera/);
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveCSS('opacity', '1');
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Mark as unread' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Mark as unread' }).press('Enter');
+  await expect(page.getByRole('button', { name: /Sam Rivera/ })).toHaveAccessibleName(/1 unread/);
+  await expect(menu).toBeFocused();
+});
+
+const { defaultBrowserType: _, ...phone } = devices['Pixel 7'];
+
+test.describe('on a touch screen', () => {
+  test.use(phone);
+  test.skip(({ browserName }) => browserName !== 'chromium', 'Only Chromium emulates a phone');
+
+  test('the menu buttons of the rows always show, at phone width', async ({ page }) => {
+    await openStory(page, 'apps-messenger--messenger');
+    const row = page.getByRole('button', { name: /Design team/ });
+    const menu = menuOf(page, /Design team/);
+    await expect(menu).toHaveCSS('opacity', '1');
+    const [rowBox, menuBox, badgeBox] = await Promise.all(
+      [row, menu, row.locator('.mantine-ConversationList-unread')].map((item) => item.boundingBox())
+    );
+    expect(menuBox!.x).toBeGreaterThanOrEqual(badgeBox!.x + badgeBox!.width);
+    expect(menuBox!.x + menuBox!.width).toBeLessThanOrEqual(rowBox!.x + rowBox!.width);
+
+    await menu.tap();
+    await page.getByRole('menuitem', { name: 'Mark as read' }).tap();
+    await expect(row).not.toHaveAccessibleName(/unread/);
+    await expect(page.getByRole('heading', { name: 'Design team' })).toBeHidden();
+  });
+
+  test('the attach button offers the camera, the photo library and the file picker', async ({
+    page,
+  }) => {
+    await openStory(page, 'apps-messenger--messenger');
+    await page.getByRole('button', { name: /Maya Chen/ }).tap();
+    const attach = page.getByRole('button', { name: 'Attach files' });
+    const choose = async (name: string) => {
+      await attach.tap();
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByRole('menuitem', { name }).tap();
+      return chooser;
+    };
+
+    await attach.tap();
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitem')).toHaveText(['Take photo', 'Photo library', 'Files']);
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+
+    const camera = await choose('Take photo');
+    expect(camera.isMultiple()).toBe(false);
+    expect(await camera.element().getAttribute('capture')).toBe('environment');
+    expect(await camera.element().getAttribute('accept')).toBe('image/*');
+    await camera.setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('1') });
+    const chips = page.getByRole('list', { name: 'Attached files' }).getByRole('listitem');
+    await expect(chips).toHaveText([/photo\.jpg/]);
+
+    const library = await choose('Photo library');
+    expect(library.isMultiple()).toBe(true);
+    expect(await library.element().getAttribute('accept')).toBe('image/*,video/*');
+    await library.setFiles({ name: 'clip.mp4', mimeType: 'video/mp4', buffer: Buffer.from('2') });
+    await expect(chips).toHaveText([/photo\.jpg/, /clip\.mp4/]);
+
+    const files = await choose('Files');
+    await files.setFiles({
+      name: 'plan.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('3'),
+    });
+    await expect(chips).toHaveText([/photo\.jpg/, /clip\.mp4/, /plan\.pdf/]);
+  });
 });
