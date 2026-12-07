@@ -95,8 +95,16 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'small'
       ),
       feature(
-        'Pinned rows and sections',
-        'Headings such as Pinned, Channels and Direct messages, with rows sorted into them.',
+        'Pinned conversations',
+        'Rows you pin stay at the top of the list.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Sections',
+        'Headings such as Channels and Direct messages, with rows sorted into them.',
         'none',
         'no',
         'yes',
@@ -164,6 +172,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
     title: 'Messages and content',
     features: [
       feature(
+        'Copy link to a message',
+        'An action that copies a link that opens the message.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
         'Bubble and row',
         'A message is a bubble, with your own on the right, or a full-width row.',
         'built',
@@ -218,7 +234,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Large emoji-only messages',
         'A message of one to three emoji and nothing else shows them big, without a bubble, as iMessage does.',
-        'none',
+        'built',
         'no',
         'no',
         'small'
@@ -240,7 +256,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Edited label',
         'The word "edited" after a message that was changed.',
-        'none',
+        'built',
         'yes',
         'yes',
         'small'
@@ -311,8 +327,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Message actions',
-        'Buttons that show on hover or focus, with a menu for the rest.',
-        'none',
+        'Reply, React and Copy buttons that show on hover or focus, with a menu for Edit and Delete.',
+        'built',
         'partly',
         'yes',
         'medium'
@@ -320,7 +336,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Copy message',
         'An action that copies the text of a message.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
@@ -328,7 +344,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Edit message',
         'An action that lets the author change a message they sent.',
-        'none',
+        'built',
         'no',
         'yes',
         'medium'
@@ -336,15 +352,31 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Delete message',
         'An action that removes a message and leaves "Message deleted" in its place.',
-        'none',
+        'built',
         'no',
         'no',
         'small'
       ),
       feature(
-        'Forward, pin and save',
-        'Actions that send a message elsewhere, pin it to the conversation or save it for later.',
-        'none',
+        'Forward',
+        'Send a message on to another conversation.',
+        'built',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Pin to the conversation',
+        'Keep a message at the top of the conversation.',
+        'built',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Save for later',
+        'Keep a message in a list of your own.',
+        'built',
         'no',
         'no',
         'medium'
@@ -365,7 +397,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Reply with a quote',
         'A reply shows a short quote of the message it answers above it.',
-        'none',
+        'built',
         'no',
         'yes',
         'medium'
@@ -373,7 +405,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Jump to the quoted message',
         'Click the quote to scroll to the original, which flashes for a moment.',
-        'none',
+        'built',
         'no',
         'yes',
         'medium'
@@ -381,7 +413,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Reply bar in the composer',
         'A bar above the text box that says who you answer. Escape cancels it.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
@@ -426,7 +458,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Reaction chips',
         'Emoji under a message, each with a count.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
@@ -434,15 +466,15 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Toggle a reaction',
         'Click a chip to add or remove your own reaction. Yours are marked.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
       ),
       feature(
         'React action',
-        'A button on a message that opens the emoji picker of your app.',
-        'none',
+        'A button on a message that opens the quick reactions and the emoji picker of @mantine/emoji.',
+        'built',
         'no',
         'yes',
         'small'
@@ -450,7 +482,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Quick reactions',
         'A short row of common emoji to pick from without a full picker.',
-        'none',
+        'built',
         'no',
         'no',
         'small'
@@ -458,7 +490,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Who reacted',
         'Hover or focus a chip to see the names of the people behind it.',
-        'none',
+        'built',
         'no',
         'no',
         'small'
@@ -468,6 +500,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
   {
     title: 'Composer',
     features: [
+      feature(
+        'Custom input',
+        'The composer takes another input in place of its text box, such as a rich text editor or a box with @mentions.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
       feature(
         'Text box that grows',
         'The box grows with the text up to a number of rows, then scrolls.',
@@ -528,8 +568,16 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'small'
       ),
       feature(
-        'Paste and drop files',
-        'Paste a picture into the text box or drop files on the window to attach them.',
+        'Paste files',
+        'Paste a picture or file into the text box to attach it.',
+        'built',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Drop files',
+        'Drop files anywhere on the window to attach them.',
         'built',
         'no',
         'no',
@@ -608,18 +656,34 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'large'
       ),
       feature(
-        'Voice input',
-        'Record a voice message, or dictate text into the box.',
+        'Voice messages',
+        'Hold a button to record a message and send it as audio.',
         'none',
         'no',
         'no',
-        'large'
+        'medium'
+      ),
+      feature(
+        'Dictation',
+        'Speak into the text box and the words appear as text.',
+        'none',
+        'no',
+        'no',
+        'small'
       ),
     ],
   },
   {
     title: 'Status and presence',
     features: [
+      feature(
+        'Sending state',
+        'A message waiting for the server shows dimmed until it is confirmed.',
+        'none',
+        'yes',
+        'partly',
+        'small'
+      ),
       feature(
         'Message status',
         'Sending, Delivered, Read, Not delivered or Stopped, in words after the time.',
@@ -639,7 +703,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Typing indicator',
         'A line such as "Maya is typing" under the newest message.',
-        'none',
+        'built',
         'yes',
         'partly',
         'small'
@@ -681,6 +745,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
   {
     title: 'Scrolling and history',
     features: [
+      feature(
+        'Keep the scroll position',
+        'Opening a conversation again lands where you left it.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
       feature(
         'Stay at the newest message',
         'The list follows new messages, also while an answer is written.',
@@ -765,7 +837,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Jump to a message',
         'Your app can scroll to any message, which flashes and takes focus.',
-        'none',
+        'built',
         'no',
         'yes',
         'medium'
@@ -967,8 +1039,15 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'no'
       ),
       feature(
-        'Unread and muted in words',
-        'Screen readers hear "3 unread" and "Muted" after the row.',
+        'Unread in words',
+        'Screen readers hear "3 unread" after the row.',
+        'built',
+        'partly',
+        'yes'
+      ),
+      feature(
+        'Muted in words',
+        'Screen readers hear "Muted" after the row.',
         'built',
         'partly',
         'yes'
@@ -1031,12 +1110,13 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'yes'
       ),
       feature(
-        'Color and radius',
-        'Props for the color and the corner radius, with text that keeps its contrast.',
+        'Color',
+        'A prop for the color, with text that keeps its contrast.',
         'built',
         'partly',
         'yes'
       ),
+      feature('Radius', 'A prop for the corner radius.', 'built', 'partly', 'yes'),
       feature(
         'Labels',
         'Every word people see or hear comes from a labels prop, for translation.',
@@ -1044,9 +1124,10 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'yes',
         'yes'
       ),
+      feature('Locale', 'Dates, times and file sizes follow a locale.', 'built', 'partly', 'yes'),
       feature(
-        'Locale and time zone',
-        'Dates, times and file sizes follow a locale. Days start in the time zone you set.',
+        'Time zone',
+        'Days start and times show in the time zone you set.',
         'built',
         'partly',
         'yes'
@@ -1085,3 +1166,24 @@ export const FEATURE_AREAS: FeatureArea[] = [
     ],
   },
 ];
+
+/** Features an app gets from a Mantine package or component rather than one of ours */
+export const USES_MANTINE: Record<string, string> = {
+  'Custom input': 'Mentions, and RichTextEditor from @mantine/tiptap',
+  'Text formatting': 'RichTextEditor from @mantine/tiptap, through Custom input',
+  'Slash commands': 'Mentions with a "/" trigger, through Custom input',
+  'Mention picker': 'Mentions with an "@" trigger, through Custom input',
+  'Image viewer':
+    'Lightbox from @mantine/lightbox (Embla carousel, as @mantine/carousel), with zoom, thumbnails and video slides',
+  'Search in a conversation': 'Highlight, with Jump to a message',
+  'Model picker': "Select or Menu in the composer's side section",
+  'Keyboard shortcuts': 'useHotkeys from @mantine/hooks',
+  'Emoji picker': 'EmojiPickerPopover from @mantine/emoji',
+  'Code blocks': 'CodeHighlight from @mantine/code-highlight',
+  Markdown: 'Typography',
+  'Attach files': 'Dropzone from @mantine/dropzone',
+  'Swipe to reply': 'useDrag from @mantine/hooks',
+  'Voice messages': "the browser's MediaRecorder (no Mantine hook); plays with the audio player",
+  Dictation:
+    "the browser's SpeechRecognition (no Mantine hook); phone keyboards already have a mic",
+};

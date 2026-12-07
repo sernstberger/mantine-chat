@@ -118,7 +118,7 @@ test('answer actions stay quiet until the answer is hovered or focused, and Copy
   }
   await openStory(page, 'apps-assistant--assistant');
   const answer = page.locator('.mantine-Message-root[data-role="assistant"]').first();
-  const actions = answer.locator('.mantine-Message-answerActions');
+  const actions = answer.locator('.mantine-Message-actions');
   const copy = answer.getByRole('button', { name: 'Copy', exact: true });
   await expect(actions).toHaveCSS('opacity', '0');
 

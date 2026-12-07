@@ -1,4 +1,4 @@
-import type { ChatConversation, ChatMessage, ChatUser } from 'mantine-chat';
+import type { ChatConversation, ChatMessage, ChatReaction, ChatUser } from 'mantine-chat';
 import { LONG_THREAD } from './long-thread';
 
 /** Fixed, so the server and the browser render the same times */
@@ -55,6 +55,31 @@ export const conversations: ChatConversation[] = [
   },
 ];
 
+/** Adds the user to the reaction with this emoji, or removes them: what `onReact` of `Message` does in an app */
+export function toggleReaction(
+  reactions: ChatReaction[] = [],
+  emoji: string,
+  user: ChatUser
+): ChatReaction[] {
+  const existing = reactions.find((reaction) => reaction.emoji === emoji);
+
+  if (!existing) {
+    return [...reactions, { emoji, users: [user] }];
+  }
+
+  const mine = existing.users.some((item) => item.id === user.id);
+  const users = mine
+    ? existing.users.filter((item) => item.id !== user.id)
+    : [...existing.users, user];
+  return reactions.map((reaction) => (reaction === existing ? { emoji, users } : reaction));
+}
+
+/** The change an edit makes: one text part with the new text, the files as they were, and the "Edited" note */
+export const editText = ({ parts }: ChatMessage, text: string): Partial<ChatMessage> => ({
+  parts: [{ type: 'text', text }, ...parts.filter((part) => part.type !== 'text')],
+  edited: true,
+});
+
 let count = 0;
 const text = (
   author: ChatUser,
@@ -68,6 +93,20 @@ const text = (
   createdAt,
   parts: [{ type: 'text', text: body }],
   ...extra,
+});
+
+const poll = text(
+  lena,
+  '2026-11-12T14:02:00Z',
+  'Quick poll: does the new header feel too dark to anyone?'
+);
+const question = text(priya, '2026-11-13T08:02:00Z', 'Are we still going with the darker header?');
+
+/** What a quote shows of the message that is answered */
+export const replyTo = ({ id, author, parts }: ChatMessage) => ({
+  id,
+  author,
+  text: parts.find((part) => part.type === 'text')?.text ?? '',
 });
 
 export const threads: Record<string, ChatMessage[]> = {
@@ -88,10 +127,12 @@ export const threads: Record<string, ChatMessage[]> = {
     text(me, '2026-11-13T09:44:00Z', 'Looks great. Want to walk through it at 10?', {
       status: 'read',
     }),
-    text(maya, '2026-11-13T09:48:00Z', 'Perfect, see you at 10'),
+    text(maya, '2026-11-13T09:48:00Z', 'Perfect, see you at 10', {
+      reactions: [{ emoji: '👍', users: [me] }],
+    }),
   ],
   design: [
-    text(lena, '2026-11-12T14:02:00Z', 'Quick poll: does the new header feel too dark to anyone?'),
+    poll,
     text(jonas, '2026-11-12T14:05:00Z', 'A bit, on my laptop. Fine on my phone.'),
     text(priya, '2026-11-12T14:06:00Z', 'Same here.'),
     text(priya, '2026-11-12T14:06:30Z', 'The logo gets lost in the corner.'),
@@ -104,10 +145,17 @@ export const threads: Record<string, ChatMessage[]> = {
       'Seven of eight people found the menu faster with the dark header, and nobody mentioned the logo. I would not lighten it without testing again.'
     ),
     text(jonas, '2026-11-12T14:18:00Z', 'Good to know. Then I take back my vote.'),
-    text(lena, '2026-11-12T14:19:00Z', 'OK, the header stays. I will only fix the logo contrast.'),
+    text(lena, '2026-11-12T14:19:00Z', 'OK, the header stays. I will only fix the logo contrast.', {
+      reactions: [
+        { emoji: '👍', users: [omar, jonas, me] },
+        { emoji: '🎉', users: [priya] },
+      ],
+    }),
     text(me, '2026-11-12T14:20:00Z', 'Works for me.', { status: 'read' }),
-    text(priya, '2026-11-13T08:02:00Z', 'Are we still going with the darker header?'),
-    text(omar, '2026-11-13T08:10:00Z', 'Yes, it tested better on phones.'),
+    question,
+    text(omar, '2026-11-13T08:10:00Z', 'Yes, it tested better on phones.', {
+      replyTo: replyTo(question),
+    }),
     text(lena, '2026-11-13T08:12:00Z', 'Logo fix is done, by the way.'),
     text(lena, '2026-11-13T08:12:30Z', 'It now passes contrast in both themes.', {
       parts: [
@@ -115,8 +163,10 @@ export const threads: Record<string, ChatMessage[]> = {
         { type: 'file', name: 'logo-contrast-report.pdf', url: '#', size: 96_000 },
       ],
     }),
-    text(jonas, '2026-11-13T08:14:00Z', 'Nice work!'),
-    text(omar, '2026-11-13T08:15:00Z', 'New mockups are in the folder'),
+    text(jonas, '2026-11-13T08:14:00Z', '🎉 👏'),
+    text(omar, '2026-11-13T08:15:00Z', 'New mockups are in the folder', {
+      replyTo: replyTo(poll),
+    }),
   ],
   omar: [
     text(me, '2026-11-12T16:55:00Z', 'Left a few comments on your pull request.', {

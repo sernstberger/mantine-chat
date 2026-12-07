@@ -30,6 +30,16 @@ const [drafts, setDrafts] = useState<Record<string, string>>({});
 />
 ```
 
+## Reply bar
+
+Set `replyTo` to the message that is being answered (`{ id, author, text }`) and a bar above the
+text box says "Replying to Maya Chen" with the first line of that message. Focus moves to the
+box, and screen readers hear the bar when it appears. The close button and Escape call
+`onCancelReply`. `onSend` gets the same `replyTo`, to put on the new message; set it back to
+`null` there:
+
+<Demo data={demos.composerReply} />
+
 ## Attachments
 
 Set `withAttachments` to add an attach button that opens the file picker. Files pasted into the

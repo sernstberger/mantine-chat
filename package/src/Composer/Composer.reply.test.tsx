@@ -1,0 +1,72 @@
+import { render, screen, userEvent } from '@mantine-tests/core';
+import React from 'react';
+import type { ChatReply } from '../types';
+import { Composer } from './Composer';
+
+const replyTo: ChatReply = {
+  id: '1',
+  author: { id: 'maya', name: 'Maya Chen' },
+  text: 'Are we still on?\nI can move it.',
+};
+const box = () => screen.getByRole('textbox', { name: 'Message' });
+
+describe('Composer reply bar', () => {
+  it('shows who is answered and the first line of their message, in a status that is announced', () => {
+    const { container, rerender } = render(<Composer replyTo={replyTo} />);
+    const bar = container.querySelector('.mantine-Composer-reply')!;
+    expect(bar).toHaveTextContent('Replying to Maya ChenAre we still on?');
+    expect(bar).not.toHaveTextContent('I can move it.');
+    expect(screen.getByRole('status')).toBe(bar);
+    expect(box()).toHaveFocus();
+
+    rerender(<Composer replyTo={null} />);
+    expect(container.querySelector('.mantine-Composer-reply')).not.toBeInTheDocument();
+  });
+
+  it('moves focus to the box when a reply starts, and not without one', () => {
+    const { rerender } = render(<Composer />);
+    expect(box()).not.toHaveFocus();
+    rerender(<Composer replyTo={replyTo} />);
+    expect(box()).toHaveFocus();
+  });
+
+  it('cancels the reply with the close button or Escape, and keeps focus in the box', async () => {
+    const onCancelReply = jest.fn();
+    const { rerender } = render(<Composer replyTo={replyTo} onCancelReply={onCancelReply} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel reply' }));
+    expect(onCancelReply).toHaveBeenCalledTimes(1);
+    expect(box()).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(onCancelReply).toHaveBeenCalledTimes(2);
+
+    rerender(<Composer replyTo={replyTo} />);
+    await userEvent.keyboard('{Escape}');
+    rerender(<Composer onCancelReply={onCancelReply} />);
+    await userEvent.keyboard('{Escape}');
+    expect(onCancelReply).toHaveBeenCalledTimes(2);
+  });
+
+  it('sends the message that is answered with the text, and nothing extra without a reply', async () => {
+    const onSend = jest.fn();
+    const { rerender } = render(<Composer replyTo={replyTo} onSend={onSend} />);
+    await userEvent.type(box(), 'Yes{Enter}');
+    expect(onSend).toHaveBeenLastCalledWith({ text: 'Yes', files: [], replyTo });
+
+    rerender(<Composer onSend={onSend} />);
+    await userEvent.type(box(), 'OK{Enter}');
+    expect(onSend).toHaveBeenLastCalledWith({ text: 'OK', files: [] });
+  });
+
+  it('takes its words from labels and shows a reply to a message without an author', () => {
+    const { container } = render(
+      <Composer
+        replyTo={{ id: '1', text: 'Hello' }}
+        labels={{ replyingTo: 'Antwort an', cancelReply: 'Abbrechen' }}
+      />
+    );
+    expect(container.querySelector('.mantine-Composer-reply')).toHaveTextContent(
+      'Antwort an Hello'
+    );
+    expect(screen.getByRole('button', { name: 'Abbrechen' })).toBeInTheDocument();
+  });
+});

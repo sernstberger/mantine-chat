@@ -32,6 +32,28 @@
   }
 }
 
+.typing {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding-inline: var(--mantine-spacing-md);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+
+  &:where([data-active]) {
+    margin-top: calc(var(--mantine-spacing-xs) * -1);
+    padding-bottom: var(--mantine-spacing-md);
+  }
+}
+
+.typingDots {
+  @media (prefers-reduced-motion: reduce) {
+    & > * {
+      animation: none;
+    }
+  }
+}
+
 .loader {
   position: absolute;
   inset: rem(4px) 0 auto;
@@ -39,9 +61,31 @@
   pointer-events: none;
 }
 
+@keyframes flash {
+  from {
+    background-color: var(--mantine-primary-color-light);
+  }
+}
+
 .item {
   display: flex;
   flex-direction: column;
+  border-radius: var(--mantine-radius-md);
+
+  /* The message a quote was pressed for: it has focus, so the outline marks it as well as the tint */
+  &:where([data-highlighted]) {
+    animation: flash 1.5s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      background-color: var(--mantine-primary-color-light);
+    }
+  }
+
+  &:focus-visible {
+    outline: rem(2px) solid var(--mantine-primary-color-filled);
+    outline-offset: rem(2px);
+  }
 }
 
 .jump {

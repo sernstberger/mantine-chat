@@ -12,6 +12,7 @@ import React from 'react';
 import classes from './Message.module.css';
 import { useMessageContext } from './Message.context';
 import { formatTime } from '../utils/format';
+import { MessageEditor } from './MessageEditor';
 import { MessagePart } from './MessagePart';
 
 export interface MessageBodyProps
@@ -24,7 +25,7 @@ export type MessageBodyFactory = Factory<{
   compound: true;
 }>;
 
-/** The parts of the message in order, or its children */
+/** The parts of the message in order, or its children; the editor while the text is edited, and "Message deleted" for a deleted message */
 export const MessageBody = factory<MessageBodyFactory>((_props) => {
   const { classNames, className, style, styles, vars, children, ...others } = useProps(
     'MessageBody',
@@ -34,21 +35,32 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
   const ctx = useMessageContext();
   const { parts, status, createdAt } = ctx.message;
 
+  const content = () => {
+    if (ctx.message.deleted) {
+      return <span {...ctx.getStyles('deleted')}>{ctx.labels.deleted}</span>;
+    }
+
+    if (ctx.editing) {
+      return <MessageEditor />;
+    }
+
+    return parts.map((part, index) => {
+      const custom = ctx.renderPart?.(part, index);
+      return (
+        <React.Fragment key={index}>
+          {custom === undefined ? <MessagePart part={part} /> : custom}
+        </React.Fragment>
+      );
+    });
+  };
+
   return (
     <Box
       title={ctx.withTime ? undefined : formatTime(createdAt, ctx) || undefined}
       {...ctx.getStyles('body', { className, style, classNames, styles })}
       {...others}
     >
-      {children ??
-        parts.map((part, index) => {
-          const custom = ctx.renderPart?.(part, index);
-          return (
-            <React.Fragment key={index}>
-              {custom === undefined ? <MessagePart part={part} /> : custom}
-            </React.Fragment>
-          );
-        })}
+      {children ?? content()}
       {children === undefined && status === 'streaming' && parts.length === 0 && (
         <Loader
           type="dots"

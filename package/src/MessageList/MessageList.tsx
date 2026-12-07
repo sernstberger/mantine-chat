@@ -9,7 +9,7 @@ import {
   useStyles,
 } from '@mantine/core';
 import React from 'react';
-import type { ChatMessage } from '../types';
+import type { ChatMessage, ChatUser } from '../types';
 import classes from './MessageList.module.css';
 import { MessageListView } from './MessageListView';
 
@@ -19,6 +19,8 @@ export type MessageListStylesNames =
   | 'list'
   | 'divider'
   | 'unread'
+  | 'typing'
+  | 'typingDots'
   | 'loader'
   | 'item'
   | 'jump';
@@ -38,6 +40,9 @@ export interface MessageListLabels {
 
   /** Line above the first unread message, see `unreadFrom` */
   unreadLine: string;
+
+  /** Who is typing, see `typing`: for example "Maya is typing…" */
+  typing: (users: ChatUser[]) => string;
 }
 
 export interface MessageListItemContext<T extends ChatMessage = ChatMessage> {
@@ -84,6 +89,12 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   /** `id` of the first unread message: a "New messages" line sits above it */
   unreadFrom?: string;
 
+  /** People who are typing now: "Maya is typing…" shows under the newest message */
+  typing?: ChatUser[];
+
+  /** Gets a function that scrolls to the message with an `id`, flashes it and moves focus to it; it does nothing for a message that is not in `messages` */
+  scrollToMessageRef?: React.Ref<(messageId: string) => void>;
+
   /** Keep the newest message in view while the reader is at the bottom @default true */
   autoScroll?: boolean;
 
@@ -128,6 +139,14 @@ const defaultLabels: MessageListLabels = {
   jumpToLatest: 'Jump to latest',
   newMessages: (count) => `${count} new ${count === 1 ? 'message' : 'messages'}`,
   unreadLine: 'New messages',
+  typing: (users) => {
+    const [first, second] = users.map((user) => user.name.split(' ')[0]);
+    return users.length === 1
+      ? `${first} is typing…`
+      : users.length === 2
+        ? `${first} and ${second} are typing…`
+        : 'Several people are typing…';
+  },
 };
 
 /** A scrolling list of messages that stays at the newest one; `<MessageList<T>>` types `renderMessage` with your message type */
@@ -156,6 +175,8 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     loadingOlder,
     onFollowChange,
     unreadFrom,
+    typing,
+    scrollToMessageRef,
     labels,
     'aria-label': ariaLabel,
     ...others

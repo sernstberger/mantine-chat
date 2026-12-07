@@ -4,6 +4,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   justify-items: start;
+  position: relative;
   row-gap: rem(2px);
   font-size: var(--mantine-font-size-sm);
   line-height: var(--mantine-line-height-sm);
@@ -31,7 +32,9 @@
 }
 
 .author,
+.quote,
 .body,
+.reactions,
 .meta {
   grid-column: 2;
   min-width: 0;
@@ -74,6 +77,112 @@
   :where([data-variant='row']) & {
     justify-self: stretch;
   }
+
+  /* A bubble that is edited or was deleted is plain, so the text box and the note read on it */
+  :where([data-variant='bubble']:is([data-editing], [data-deleted])) & {
+    border-style: dashed;
+    border-color: var(--mantine-color-default-border);
+    background-color: transparent;
+    color: inherit;
+  }
+
+  :where([data-variant='bubble'][data-editing]) & {
+    width: 100%;
+  }
+
+  /* One to three emoji and nothing else: large, without the bubble */
+  :where([data-emoji-only]) & {
+    padding: 0;
+    border-color: transparent;
+    background-color: transparent;
+    color: inherit;
+    font-size: var(--mantine-h1-font-size);
+    line-height: var(--mantine-h1-line-height);
+  }
+}
+
+.deleted {
+  font-style: italic;
+  color: var(--mantine-color-dimmed);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+}
+
+.editorButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--mantine-spacing-xs);
+}
+
+/* Floats over the top edge of the message, on the side of its bubble; the grid column is its containing block */
+.actions {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  grid-column: 2;
+  z-index: 1;
+  translate: 0 -70%;
+  display: flex;
+  gap: rem(2px);
+  padding: rem(2px);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-xs);
+  opacity: 0;
+  pointer-events: none;
+
+  :where([data-variant='bubble']:not([data-own])) & {
+    inset-inline: 0 auto;
+  }
+
+  :where([data-variant='bubble'][data-own]) & {
+    grid-column: 1;
+  }
+
+  :where(.root):hover > &,
+  &:focus-within,
+  &:has([aria-expanded='true']) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* No hover on touch screens: the bar is a row of the message */
+  @media (hover: none) {
+    position: static;
+    translate: none;
+    border: 0;
+    background-color: transparent;
+    box-shadow: none;
+    opacity: 1;
+    pointer-events: auto;
+
+    :where([data-variant='bubble'][data-own]) & {
+      justify-self: end;
+    }
+  }
+
+  /* Under an assistant answer the bar is a row below it, as in ChatGPT and Claude, not over its top edge */
+  :where([data-role='assistant']) & {
+    position: static;
+    order: 1;
+    translate: none;
+    margin-inline-start: rem(-6px);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  /* The last answer, which has Regenerate, keeps its bar in view */
+  &[data-pinned] {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .meta {
@@ -87,6 +196,81 @@
     font-weight: 600;
     color: var(--mantine-color-error);
   }
+}
+
+.quote {
+  display: flex;
+  gap: rem(4px);
+  max-width: min(85%, rem(640px));
+  padding-inline-start: var(--mantine-spacing-xs);
+  border-inline-start: rem(3px) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xs);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  text-align: start;
+
+  &:where(button) {
+    @mixin hover {
+      border-inline-start-color: var(--mantine-primary-color-filled);
+      color: var(--mantine-color-text);
+    }
+  }
+}
+
+.quoteAuthor {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.quoteText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(4px);
+
+  :where([data-variant='bubble'][data-own]) & {
+    justify-content: flex-end;
+  }
+}
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4px);
+  padding: rem(1px) rem(8px);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  background-color: var(--mantine-color-body);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-sm);
+
+  /* Yours: a thicker edge and a bold count as well as the tint */
+  &[data-active] {
+    border-color: var(--mantine-primary-color-filled);
+    box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
+    background-color: var(--mantine-primary-color-light);
+    font-weight: 700;
+  }
+}
+
+.reactionCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.quickReactions {
+  display: flex;
+  gap: rem(2px);
+  padding: rem(4px);
+}
+
+.quickReaction {
+  font-size: var(--mantine-font-size-lg);
 }
 
 /* Kept for screen readers when the time is not shown */
@@ -241,39 +425,14 @@
   margin-bottom: var(--mantine-spacing-md);
 }
 
-.answerActions,
 .answerError {
   grid-column: 2;
   min-width: 0;
+  max-width: 100%;
+  margin-top: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
 
   :where([data-variant='bubble'][data-own]) & {
     grid-column: 1;
   }
-}
-
-.answerActions {
-  display: flex;
-  gap: rem(2px);
-  margin-top: rem(2px);
-
-  /* The icons line up with the text above, not their hover backgrounds */
-  margin-inline-start: rem(-6px);
-
-  /* Quiet until the message is hovered or holds focus; always shown where there is no hover */
-  @media (hover: hover) {
-    &:where(:not([data-pinned])) {
-      opacity: 0;
-    }
-
-    :where(.root:hover) &,
-    &:focus-within {
-      opacity: 1;
-    }
-  }
-}
-
-.answerError {
-  max-width: 100%;
-  margin-top: var(--mantine-spacing-xs);
-  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
 }

@@ -1,22 +1,23 @@
 import { createSafeContext, GetStylesApi } from '@mantine/core';
-import type { ChatMessage } from '../types';
+import type React from 'react';
 import type { MessageFactory, MessageProps } from './Message';
 import type { MessageLabels } from './Message.labels';
 
-export interface MessageContextValue {
+/** The props of `Message` after defaults, for its compound parts */
+export interface MessageContextValue extends Omit<MessageProps, 'labels'> {
   getStyles: GetStylesApi<MessageFactory>;
-  unstyled: boolean | undefined;
-  message: ChatMessage;
-  renderPart: MessageProps['renderPart'];
-  onRetry: MessageProps['onRetry'];
-  onRegenerate: MessageProps['onRegenerate'];
-  withCopyButton: boolean | undefined;
   labels: MessageLabels;
-  withTime: boolean | undefined;
-  locale: string | undefined;
-  timeZone: string | undefined;
+  own: boolean;
+  quickReactions: string[];
+
+  /** The text of the message is being edited in place */
+  editing: boolean;
+  setEditing: (editing: boolean) => void;
+
+  /** The "More actions" button, which gets focus back when editing ends */
+  moreRef: React.RefObject<HTMLButtonElement | null>;
 }
 
 export const [MessageProvider, useMessageContext] = createSafeContext<MessageContextValue>(
-  'Message.Avatar, Message.Author, Message.Body and Message.Meta must be used inside Message'
+  'Message component was not found in the tree'
 );

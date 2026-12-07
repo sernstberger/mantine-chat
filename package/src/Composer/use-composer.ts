@@ -1,6 +1,6 @@
 import type { FileRejection } from '@mantine/dropzone';
 import { useUncontrolled } from '@mantine/hooks';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { validateFiles } from '../utils/files';
 import { formatBytes } from '../utils/format';
 import type { ComposerProps } from './Composer';
@@ -15,6 +15,7 @@ type Options = Pick<
   | 'defaultFiles'
   | 'onFilesChange'
   | 'onSend'
+  | 'replyTo'
   | 'onStop'
   | 'onReject'
   | 'accept'
@@ -74,13 +75,21 @@ export function useComposer(options: Options) {
 
   const send = () => {
     if (canSend) {
-      onSend?.({ text: text.trim(), files });
+      onSend?.({ text: text.trim(), files, ...(options.replyTo && { replyTo: options.replyTo }) });
       setText('');
       setFiles([]);
       setRejections([]);
       focusInput();
     }
   };
+
+  // A reply starts with a button on a message: move to the box, so the answer can be typed at once
+  const replyId = options.replyTo?.id;
+  useEffect(() => {
+    if (replyId !== undefined) {
+      inputRef.current!.focus();
+    }
+  }, [replyId]);
 
   const stop = () => {
     onStop?.();

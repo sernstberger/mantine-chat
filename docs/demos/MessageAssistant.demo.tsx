@@ -68,7 +68,15 @@ function Demo() {
     setTimeout(() => setMessage(answer), 1000);
   };
 
-  return <Message message={message} variant="row" onRetry={answerAgain} onRegenerate={answerAgain} />;
+  return (
+    <Message
+      message={message}
+      variant="row"
+      withCopyButton
+      onRetry={answerAgain}
+      onRegenerate={answerAgain}
+    />
+  );
 }
 `;
 
@@ -91,6 +99,7 @@ function ActionsDemo() {
         message={message}
         variant="row"
         timeZone={DEMO_TIME_ZONE}
+        withCopyButton
         onRetry={answerAgain}
         onRegenerate={answerAgain}
       />

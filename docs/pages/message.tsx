@@ -12,8 +12,9 @@ export default function Page() {
         'MessageAvatar',
         'MessageAuthor',
         'MessageBody',
+        'MessageReactions',
+        'MessageActions',
         'MessageMeta',
-        'MessageAnswerActions',
         'MarkdownAdapterProvider',
       ]}
       componentsStyles={['Message']}

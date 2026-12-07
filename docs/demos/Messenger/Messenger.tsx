@@ -13,10 +13,13 @@ import {
   Title,
   Tooltip,
 } from '@mantine/core';
+import data from '@emoji-mart/data';
+import { emojiMartAdapter } from '@mantine/emoji';
 import { IconChevronLeft, IconEdit, IconSearch } from '@tabler/icons-react';
 import {
   ChatConversation,
   ChatMessage,
+  ChatReply,
   Composer,
   ComposerSendPayload,
   ConversationList,
@@ -31,6 +34,9 @@ import {
   DEMO_TIME_ZONE,
   me,
   threads as initialThreads,
+  toggleReaction,
+  editText,
+  replyTo,
 } from '../data';
 import classes from './Messenger.module.css';
 import { useListScreen } from './use-list-screen';
@@ -43,7 +49,11 @@ interface MessengerProps {
 /** `id` of the row shown while a new message is written */
 const DRAFT = 'draft';
 
+const emojiData = emojiMartAdapter(data);
 const DELIVERY_MS = 900;
+const TYPING_AFTER_MS = 700;
+const REPLY_AFTER_MS = 2600;
+const REPLIES = ['Sounds good!', 'Got it, thanks.', 'Let me check and get back to you.'];
 
 export function Messenger({ headerSection }: MessengerProps) {
   const { listOpen, showThread, showList } = useListScreen();
@@ -54,16 +64,25 @@ export function Messenger({ headerSection }: MessengerProps) {
   // People picked in the To field while a new message is written; `null` when none is
   const [to, setTo] = useState<string[] | null>(null);
   const [toSearch, setToSearch] = useState('');
-  const [read, setRead] = useState([active]);
+  const [unread, setUnread] = useState<Record<string, number>>(() =>
+    Object.fromEntries(initialConversations.map((item) => [item.id, item.unreadCount ?? 0]))
+  );
+  // Conversations whose other person is typing a reply
+  const [typingIn, setTypingIn] = useState<string[]>([]);
+  const open = useRef<string | undefined>(undefined);
   // `id` of the first message that was unread when the conversation was opened
   const [unreadFrom, setUnreadFrom] = useState<string>();
   // Unsent text and files of each conversation, kept while another one is open
-  const [drafts, setDrafts] = useState<Record<string, { text: string; files: File[] }>>({});
+  const [drafts, setDrafts] = useState<
+    Record<string, { text: string; files: File[]; replyTo?: ChatReply | null }>
+  >({});
   const input = useRef<HTMLTextAreaElement>(null);
+  const scrollToMessage = useRef<(messageId: string) => void>(null);
   // The row of each conversation follows its last message
   const list = conversations.map((item) => {
     const last = threads[item.id].at(-1)!;
     const body =
+      (last.deleted ? 'Message deleted' : undefined) ??
       last.parts.find((part) => part.type === 'text')?.text ??
       last.parts.find((part) => part.type === 'file')?.name;
     const sender =
@@ -78,7 +97,7 @@ export function Messenger({ headerSection }: MessengerProps) {
       draft: unsent?.text || unsent?.files[0]?.name,
       preview: `${sender}${body}`,
       lastMessageAt: last.createdAt,
-      unreadCount: read.includes(item.id) ? 0 : item.unreadCount,
+      unreadCount: item.id === active && !to ? 0 : unread[item.id],
     };
   });
   const recipients = contacts.filter((person) => to?.includes(person.id));
@@ -109,14 +128,44 @@ export function Messenger({ headerSection }: MessengerProps) {
     item.title.toLowerCase().includes(query.trim().toLowerCase())
   );
 
-  const setStatus = (conversationId: string, id: string, status: ChatMessage['status']) =>
+  const updateMessage = (conversationId: string, id: string, change: Partial<ChatMessage>) =>
     setThreads((current) => ({
       ...current,
       [conversationId]: current[conversationId].map((item) =>
-        item.id === id ? { ...item, status } : item
+        item.id === id ? { ...item, ...change } : item
       ),
     }));
   const conversationId = conversation?.id;
+  open.current = conversationId;
+  const typist = contacts.find((person) => person.id === conversationId);
+
+  // In a real app the typing signal and the reply come from the server
+  const simulateReply = (id: string) => {
+    const person = contacts.find((item) => item.id === id);
+
+    if (!person) {
+      return;
+    }
+
+    setTimeout(() => setTypingIn((current) => [...current, id]), TYPING_AFTER_MS);
+    setTimeout(() => {
+      setTypingIn((current) => current.filter((item) => item !== id));
+      setThreads((current) => ({
+        ...current,
+        [id]: [
+          ...current[id],
+          {
+            id: `reply-${current[id].length}`,
+            role: 'user',
+            author: person,
+            createdAt: new Date(),
+            parts: [{ type: 'text', text: REPLIES[current[id].length % REPLIES.length] }],
+          },
+        ],
+      }));
+      setUnread((current) => ({ ...current, [id]: open.current === id ? 0 : current[id] + 1 }));
+    }, REPLY_AFTER_MS);
+  };
 
   const renderMessage = useCallback(
     (message: ChatMessage, { previous, afterDivider }: MessageListItemContext) => (
@@ -128,9 +177,23 @@ export function Messenger({ headerSection }: MessengerProps) {
         timeZone={DEMO_TIME_ZONE}
         // A real app sends the message again; here the second try always arrives
         onRetry={({ id }) => {
-          setStatus(conversationId!, id, 'sending');
-          setTimeout(() => setStatus(conversationId!, id, 'delivered'), DELIVERY_MS);
+          updateMessage(conversationId!, id, { status: 'sending' });
+          setTimeout(
+            () => updateMessage(conversationId!, id, { status: 'delivered' }),
+            DELIVERY_MS
+          );
         }}
+        onQuoteClick={(id) => scrollToMessage.current?.(id)}
+        currentUserId={me.id}
+        emojiData={emojiData}
+        onReact={({ id, reactions }, emoji) =>
+          updateMessage(conversationId!, id, { reactions: toggleReaction(reactions, emoji, me) })
+        }
+        withCopyButton
+        onReply={(item) => setDraft({ replyTo: replyTo(item) })}
+        onEdit={(item, text) => updateMessage(conversationId!, item.id, editText(item, text))}
+        // A real app may ask first; a deleted message stays in the thread as a note
+        onDelete={({ id }) => updateMessage(conversationId!, id, { deleted: true })}
       />
     ),
     [conversationId]
@@ -138,11 +201,11 @@ export function Messenger({ headerSection }: MessengerProps) {
 
   const select = (id: string) => {
     if (id !== DRAFT) {
-      const unread = list.find((item) => item.id === id)?.unreadCount ?? 0;
+      const count = unread[id] ?? 0;
       setTo(null);
       setActive(id);
-      setUnreadFrom(unread > 0 ? threads[id].at(-unread)?.id : undefined);
-      setRead((current) => [...current, id]);
+      setUnreadFrom(count > 0 ? threads[id].at(-count)?.id : undefined);
+      setUnread((current) => ({ ...current, [id]: 0 }));
     }
 
     showThread();
@@ -155,7 +218,7 @@ export function Messenger({ headerSection }: MessengerProps) {
     showThread();
   };
 
-  const send = ({ text, files }: ComposerSendPayload) => {
+  const send = ({ text, files, replyTo: answered }: ComposerSendPayload) => {
     const target: ChatConversation =
       conversation ??
       (recipients.length === 1
@@ -180,6 +243,7 @@ export function Messenger({ headerSection }: MessengerProps) {
           author: me,
           createdAt: new Date(),
           status: 'sent',
+          replyTo: answered,
           // A real app uploads each file and uses the url the server returns
           parts: [
             ...(text ? [{ type: 'text', text } as const] : []),
@@ -197,7 +261,9 @@ export function Messenger({ headerSection }: MessengerProps) {
         },
       ],
     }));
+    setDraft({ replyTo: null });
     select(target.id);
+    simulateReply(target.id);
   };
 
   return (
@@ -343,6 +409,8 @@ export function Messenger({ headerSection }: MessengerProps) {
             timeZone={DEMO_TIME_ZONE}
             withTimeDividers
             unreadFrom={unreadFrom}
+            scrollToMessageRef={scrollToMessage}
+            typing={typist && typingIn.includes(typist.id) ? [typist] : []}
           />
         ) : (
           <Stack className={classes.messages} align="center" justify="center" gap={4} p="md">
@@ -361,6 +429,8 @@ export function Messenger({ headerSection }: MessengerProps) {
             onChange={(text) => setDraft({ text })}
             files={draft.files}
             onFilesChange={(files) => setDraft({ files })}
+            replyTo={draft.replyTo}
+            onCancelReply={() => setDraft({ replyTo: null })}
             onSend={send}
             inputRef={input}
             disabled={to?.length === 0}

@@ -9,10 +9,10 @@ Your app keeps the state. There is no data store, transport or markdown engine i
 ## Install
 
 ```bash
-yarn add mantine-chat @mantine/core @mantine/hooks @mantine/dropzone @mantine/code-highlight react react-dom
+yarn add mantine-chat @mantine/core @mantine/hooks @mantine/dropzone @mantine/emoji @mantine/code-highlight react react-dom
 ```
 
-Peers: `@mantine/core`, `@mantine/hooks`, `@mantine/dropzone` and `@mantine/code-highlight` ^9.9.0, `react` and `react-dom` ^19.2.0.
+Peers: `@mantine/core`, `@mantine/hooks`, `@mantine/dropzone`, `@mantine/emoji` and `@mantine/code-highlight` ^9.9.0, `react` and `react-dom` ^19.2.0.
 
 ## Components
 
@@ -31,6 +31,7 @@ Render the components inside `MantineProvider`. Import the styles once, after Ma
 ```tsx
 import '@mantine/core/styles.css';
 import '@mantine/dropzone/styles.css';
+import '@mantine/emoji/styles.css';
 import '@mantine/code-highlight/styles.css';
 import 'mantine-chat/styles.css';
 import { useState } from 'react';

@@ -1,4 +1,5 @@
 import '@mantine/dropzone/styles.css';
+import '@mantine/emoji/styles.css';
 import '@mantine/code-highlight/styles.css';
 import React from 'react';
 import type { Decorator } from '@storybook/react-vite';

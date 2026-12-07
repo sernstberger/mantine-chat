@@ -70,6 +70,12 @@ a table shows from its first cell, an open code fence is a code block as soon as
 a marker with nothing after it yet (a `#`, a `-`, a fence) waits for its text. Send a prompt in
 the [Assistant demo](/demos/assistant) to see it.
 
+## Emoji-only messages
+
+A message whose only part is text of one to three emoji shows them large and without a bubble,
+as iMessage does; four or more, or emoji next to words or a file, stay a normal message. The
+root gets `data-emoji-only`, and the size is the theme's `h1`.
+
 ## Links
 
 Web addresses in a text part (`https://`, `http://` and `www.`) become links that open in a new
@@ -79,8 +85,8 @@ always underlined, so they never depend on color alone; style them with the `lin
 
 ## Compound parts
 
-Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Body`,
-`Message.Meta` and `Message.AnswerActions` (own bubbles have no avatar or author). Pass them as children to change the
+Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Quote`,
+`Message.Body`, `Message.Reactions`, `Message.Actions` and `Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
 order, leave one out or add your own content. Each part reads the message from context and
 takes children to replace what it shows.
 
@@ -100,34 +106,89 @@ status is words and a button, so a failure never depends on color alone:
 
 <Demo data={demos.messageRetry} />
 
+## Replies
+
+A message with `replyTo` (`{ id, author, text }` of the message it answers) shows a quote above
+its body: the author and the first line. With `onQuoteClick` the quote is a button that gets the
+`id` of the quoted message; pass it to `scrollToMessageRef` of
+[MessageList](/message-list#scroll-to-a-message) and the list scrolls to the original, flashes
+it and moves focus to it. `Message.Quote` is the compound part.
+
+<Demo data={demos.messageQuote} />
+
+## Reactions
+
+`message.reactions` is a list of `{ emoji, users }`. Each one shows under the message as the
+emoji with its count; hover or focus shows who reacted. The reactions of `currentUserId` are
+marked with a thicker edge and a bold count as well as a tint, are pressed for screen readers
+and read as "You".
+
+With `onReact` each reaction is a toggle button, and the [action bar](#actions) gets a react
+button that opens `quickReactions`. Your app owns the data: `onReact(message, emoji)` is where it
+adds the current user to that reaction or removes them. Pass `emojiData` and the quick reactions
+end with a "More emoji" button that opens
+[EmojiPickerPopover](https://mantine.dev/x/emoji/) from `@mantine/emoji`, a peer dependency, so
+import its styles once. The data comes through its adapters, as in Mantine's docs:
+`emojiMartAdapter(data)` with `@emoji-mart/data`, or `emojibaseAdapter`.
+
+```tsx
+import "@mantine/emoji/styles.css";
+```
+
+<Demo data={demos.messageReactions} />
+
+`Message.Reactions` is the compound part: place it yourself when you pass children to `Message`.
+
+## Actions
+
+An action bar shows over the top edge of a message while the pointer is on it or the keyboard is
+in it; on touch screens it is a row of the message. It holds what you pass:
+
+- `onReply`: Reply. Set `replyTo` of [Composer](/composer#reply-bar) there.
+- `onReact`: the react button, see [Reactions](#reactions).
+- `withCopyButton`: Copy, which copies the text parts and turns into a check mark for a moment.
+- `onRegenerate`: Regenerate, on assistant answers, see [AI answer actions](#ai-answer-actions).
+- `onEdit` and `onDelete`: a "More actions" menu with Edit and Delete, on own messages only.
+
+Edit happens in place, as in iMessage and Slack: the body becomes a text box, Enter or Save calls
+`onEdit(message, text)`, Escape or Cancel leaves the message as it was, and focus returns to the
+menu button. Set the new text and `edited: true` on the message and "Edited" shows next to the
+time. `onDelete` does not ask first; show your own confirmation there if you want one. A message
+with `deleted: true` shows "Message deleted" in place of its parts, quote and reactions, and has
+no actions.
+
+<Demo data={demos.messageActions} />
+
+`Message.Actions` is the compound part.
+
 ## AI answer actions
 
-Under an answer (`message.role === 'assistant'`), `Message.AnswerActions` shows a Copy button,
-which copies the text parts of the answer; turn it off with `withCopyButton={false}`. Pass
-`onRegenerate` for the last answer only and a Regenerate button sits next to it; `MessageList`
-tells `renderMessage` which message is last:
+Under an assistant answer (`message.role === 'assistant'`) the [action bar](#actions) is a row
+below the answer, as in ChatGPT and Claude, instead of floating over its top edge. Turn Copy on
+with `withCopyButton`, and pass `onRegenerate` for the last answer only: a Regenerate button
+joins the bar, and that bar stays in view without hover. `MessageList` tells `renderMessage`
+which message is last:
 
 ```tsx
 const renderMessage = (message: ChatMessage, { next }: MessageListItemContext) => (
   <Message
     message={message}
+    withCopyButton={message.role === 'assistant'}
     onRetry={answerAgain}
     onRegenerate={next ? undefined : answerAgain}
   />
 );
 ```
 
-An answer with `status: 'error'` shows an alert instead, with an icon, the `answerError` label
+An answer with `status: 'error'` shows an alert under it, with an icon, the `answerError` label
 and, with `onRetry`, a Retry button; it takes the place of the "Not delivered" status of a
-message a person sent. Nothing shows while an answer streams: Stop is on the `Composer`.
+message a person sent. Regenerate does not show on an answer that failed or still streams: Stop
+is on the `Composer`.
 
 <Demo data={demos.messageAnswerActions} />
 
-The buttons are quiet until the message is hovered or holds keyboard focus, and always show on
-touch screens and on the answer that has `onRegenerate`. Each button has a tooltip and a label
-from `labels` (`copy`, `copied`, `regenerate`, `answerError`, `retry`), and the selectors are
-`answerActions`, `answerAction`, `answerError` and `retry`. As a child of `Message`,
-`Message.AnswerActions` takes your own buttons as children.
+The words come from `labels` (`copy`, `copied`, `regenerate`, `answerError`, `retry`), and the
+alert has the `answerError` selector.
 
 ## Without the time
 

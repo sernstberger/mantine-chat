@@ -54,6 +54,24 @@ export interface ChatToolPart {
   output?: unknown;
 }
 
+/** An emoji that people reacted to a message with */
+export interface ChatReaction {
+  emoji: string;
+
+  /** Who reacted, in the order they did */
+  users: ChatUser[];
+}
+
+/** The message that another one answers: what the quote above the answer shows */
+export interface ChatReply {
+  /** `id` of the message that is answered */
+  id: string;
+  author?: ChatUser;
+
+  /** Text of the message; the quote shows its first line */
+  text: string;
+}
+
 /** One piece of a message; parts render in order */
 export type ChatMessagePart = ChatTextPart | ChatFilePart | ChatReasoningPart | ChatToolPart;
 
@@ -79,6 +97,18 @@ export interface ChatMessage {
   createdAt: ChatDate;
   status?: ChatMessageStatus;
   parts: ChatMessagePart[];
+
+  /** The text was changed after it was sent: "Edited" shows next to the time */
+  edited?: boolean;
+
+  /** The message was deleted: "Message deleted" shows in place of its parts, quote and reactions */
+  deleted?: boolean;
+
+  /** The message this one answers, shown as a quote above the body */
+  replyTo?: ChatReply;
+
+  /** Reactions under the message; your app adds and removes users in `onReact` of `Message` */
+  reactions?: ChatReaction[];
 }
 
 /** One row of a conversation list */

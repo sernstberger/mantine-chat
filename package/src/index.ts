@@ -34,8 +34,12 @@ export type {
   MessageBodyFactory,
   MessageMetaProps,
   MessageMetaFactory,
-  MessageAnswerActionsProps,
-  MessageAnswerActionsFactory,
+  MessageReactionsProps,
+  MessageReactionsFactory,
+  MessageQuoteProps,
+  MessageQuoteFactory,
+  MessageActionsProps,
+  MessageActionsFactory,
 } from './Message/Message';
 
 export { MarkdownAdapterProvider } from './Markdown/MarkdownAdapterProvider';

@@ -1,8 +1,18 @@
-import { Stack } from '@mantine/core';
+import { Stack, Text } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, Message } from 'mantine-chat';
-import React, { useState } from 'react';
-import { assistantMessages, DEMO_TIME_ZONE, threads } from './data';
+import { ChatMessage, Message, MessageList } from 'mantine-chat';
+import React, { useRef, useState } from 'react';
+import data from '@emoji-mart/data';
+import { emojiMartAdapter } from '@mantine/emoji';
+import {
+  assistantMessages,
+  DEMO_TIME_ZONE,
+  editText,
+  me,
+  replyTo,
+  threads,
+  toggleReaction,
+} from './data';
 
 const [, own, , withFile] = threads.maya;
 const [, answer] = assistantMessages;
@@ -43,7 +53,7 @@ export const messageVariants: MantineDemo = {
 
 const partsCode = `
 import { Code } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, MessageList } from 'mantine-chat';
 
 const message: ChatMessage = {
   id: '1',
@@ -116,7 +126,7 @@ export const messageCompound: MantineDemo = {
 
 const retryCode = `
 import { useState } from 'react';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, MessageList } from 'mantine-chat';
 
 const failed: ChatMessage = {
   id: '1',
@@ -155,4 +165,234 @@ export const messageRetry: MantineDemo = {
   type: 'code',
   component: RetryDemo,
   code: retryCode,
+};
+
+const reactionsCode = `
+import { useState } from 'react';
+import data from '@emoji-mart/data';
+import { emojiMartAdapter } from '@mantine/emoji';
+import { ChatMessage, ChatReaction, ChatUser, Message } from 'mantine-chat';
+
+const emojiData = emojiMartAdapter(data);
+const me: ChatUser = { id: 'me', name: 'You' };
+const maya: ChatUser = { id: 'maya', name: 'Maya Chen' };
+const omar: ChatUser = { id: 'omar', name: 'Omar Haddad' };
+
+const initial: ChatMessage = {
+  id: '1',
+  role: 'user',
+  author: maya,
+  createdAt: '2026-11-13T09:48:00Z',
+  parts: [{ type: 'text', text: 'Perfect, see you at 10' }],
+  reactions: [
+    { emoji: '👍', users: [omar, me] },
+    { emoji: '🎉', users: [omar] },
+  ],
+};
+
+// Adds the user to the reaction with this emoji, or removes them
+function toggleReaction(reactions: ChatReaction[] = [], emoji: string, user: ChatUser) {
+  const existing = reactions.find((reaction) => reaction.emoji === emoji);
+
+  if (!existing) {
+    return [...reactions, { emoji, users: [user] }];
+  }
+
+  const mine = existing.users.some((item) => item.id === user.id);
+  const users = mine
+    ? existing.users.filter((item) => item.id !== user.id)
+    : [...existing.users, user];
+  return reactions.map((reaction) => (reaction === existing ? { emoji, users } : reaction));
+}
+
+function Demo() {
+  const [message, setMessage] = useState(initial);
+
+  return (
+    <Message
+      message={message}
+      own={false}
+      currentUserId={me.id}
+      emojiData={emojiData}
+      onReact={(_, emoji) =>
+        setMessage({ ...message, reactions: toggleReaction(message.reactions, emoji, me) })
+      }
+    />
+  );
+}
+`;
+
+const emojiData = emojiMartAdapter(data);
+const omar = { id: 'omar', name: 'Omar Haddad' };
+
+function ReactionsDemo() {
+  const [message, setMessage] = useState<ChatMessage>({
+    ...threads.maya.at(-1)!,
+    reactions: [
+      { emoji: '👍', users: [omar, me] },
+      { emoji: '🎉', users: [omar] },
+    ],
+  });
+
+  return (
+    <Message
+      message={message}
+      own={false}
+      timeZone={DEMO_TIME_ZONE}
+      currentUserId={me.id}
+      emojiData={emojiData}
+      onReact={(_, emoji) =>
+        setMessage({ ...message, reactions: toggleReaction(message.reactions, emoji, me) })
+      }
+    />
+  );
+}
+
+export const messageReactions: MantineDemo = {
+  type: 'code',
+  component: ReactionsDemo,
+  code: reactionsCode,
+};
+
+const quoteCode = `
+import { useRef } from 'react';
+import { ChatMessage, Message, MessageList } from 'mantine-chat';
+import { messages } from './data';
+
+// The last message answers the first one
+const thread: ChatMessage[] = [
+  ...messages,
+  {
+    id: 'answer',
+    role: 'user',
+    createdAt: '2026-11-13T09:50:00Z',
+    parts: [{ type: 'text', text: 'It is. I moved QA up by a day.' }],
+    replyTo: { id: messages[0].id, author: messages[0].author, text: 'Did you get a chance...' },
+  },
+];
+
+function Demo() {
+  const scrollToMessage = useRef<(messageId: string) => void>(null);
+
+  return (
+    <MessageList
+      h={280}
+      messages={thread}
+      scrollToMessageRef={scrollToMessage}
+      renderMessage={(message) => (
+        <Message message={message} onQuoteClick={(id) => scrollToMessage.current?.(id)} />
+      )}
+    />
+  );
+}
+`;
+
+const quoteThread: ChatMessage[] = [
+  ...threads.maya,
+  {
+    id: 'answer',
+    role: 'user',
+    author: me,
+    createdAt: '2026-11-13T09:50:00Z',
+    parts: [{ type: 'text', text: 'It is. I moved QA up by a day.' }],
+    replyTo: replyTo(threads.maya[0]),
+  },
+];
+
+function QuoteDemo() {
+  const scrollToMessage = useRef<(messageId: string) => void>(null);
+
+  return (
+    <MessageList
+      h={280}
+      messages={quoteThread}
+      timeZone={DEMO_TIME_ZONE}
+      currentUserId={me.id}
+      scrollToMessageRef={scrollToMessage}
+      renderMessage={(message) => (
+        <Message
+          message={message}
+          own={message.author?.id === me.id}
+          timeZone={DEMO_TIME_ZONE}
+          onQuoteClick={(id) => scrollToMessage.current?.(id)}
+        />
+      )}
+    />
+  );
+}
+
+export const messageQuote: MantineDemo = {
+  type: 'code',
+  component: QuoteDemo,
+  code: quoteCode,
+};
+
+const actionsCode = `
+import { useState } from 'react';
+import { Stack, Text } from '@mantine/core';
+import { ChatMessage, Message } from 'mantine-chat';
+
+const initial: ChatMessage = {
+  id: '1',
+  role: 'user',
+  author: { id: 'me', name: 'You' },
+  createdAt: '2026-11-12T16:24:00Z',
+  parts: [{ type: 'text', text: 'Reading it now. The timeline looks tight but doable.' }],
+};
+
+function Demo() {
+  const [message, setMessage] = useState(initial);
+  const [last, setLast] = useState('Hover the message, or tab into it.');
+
+  return (
+    <Stack>
+      <Message
+        message={message}
+        withCopyButton
+        onReply={() => setLast('Reply pressed')}
+        onEdit={(_, text) => {
+          setMessage({ ...message, parts: [{ type: 'text', text }], edited: true });
+          setLast('Edited');
+        }}
+        onDelete={() => {
+          setMessage({ ...message, deleted: true });
+          setLast('Deleted');
+        }}
+      />
+      <Text size="sm">{last}</Text>
+    </Stack>
+  );
+}
+`;
+
+function ActionsDemo() {
+  const [message, setMessage] = useState<ChatMessage>(own);
+  const [last, setLast] = useState('Hover the message, or tab into it.');
+
+  return (
+    <Stack pt="md">
+      <Message
+        message={message}
+        own
+        timeZone={DEMO_TIME_ZONE}
+        withCopyButton
+        onReply={() => setLast('Reply pressed')}
+        onEdit={(_, text) => {
+          setMessage({ ...message, ...editText(message, text) });
+          setLast('Edited');
+        }}
+        onDelete={() => {
+          setMessage({ ...message, deleted: true });
+          setLast('Deleted');
+        }}
+      />
+      <Text size="sm">{last}</Text>
+    </Stack>
+  );
+}
+
+export const messageActions: MantineDemo = {
+  type: 'code',
+  component: ActionsDemo,
+  code: actionsCode,
 };

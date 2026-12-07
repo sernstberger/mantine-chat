@@ -155,6 +155,43 @@ function useFollowing(
   return { atBottom, setFollowing, scrollToBottom };
 }
 
+const HIGHLIGHT_MS = 1500;
+
+/** Scrolls to a message by `id`, moves focus to it and returns the `id` while it flashes */
+export function useScrollToMessage(
+  viewportRef: React.RefObject<HTMLDivElement | null>,
+  onScrolled: () => void
+) {
+  const reduceMotion = useReducedMotion();
+  const [highlighted, setHighlighted] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (highlighted !== null) {
+      const timeout = setTimeout(() => setHighlighted(null), HIGHLIGHT_MS);
+      return () => clearTimeout(timeout);
+    }
+
+    return undefined;
+  }, [highlighted]);
+
+  const scrollToMessage = useCallback(
+    (messageId: string) => {
+      const item = findItem(viewportRef.current!, messageId);
+
+      if (item) {
+        item.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+        item.focus({ preventScroll: true });
+        // An instant scroll is over before the render below, which would take it for the list's own
+        onScrolled();
+        setHighlighted(messageId);
+      }
+    },
+    [viewportRef, reduceMotion, onScrolled]
+  );
+
+  return { highlighted, scrollToMessage };
+}
+
 /**
  * Viewport behaviour of a message list. Opens at the newest message; follows new messages, and the
  * newest one as it grows, while the reader is at the bottom or when they wrote them; keeps the view

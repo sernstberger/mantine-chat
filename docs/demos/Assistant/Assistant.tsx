@@ -113,6 +113,7 @@ export function Assistant({ headerSection }: AssistantProps) {
         message={message}
         variant={message.role === 'user' ? 'bubble' : 'row'}
         timeZone={DEMO_TIME_ZONE}
+        withCopyButton={message.role === 'assistant'}
         onRetry={again}
         onRegenerate={next ? undefined : again}
       />

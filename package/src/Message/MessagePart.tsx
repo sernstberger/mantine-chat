@@ -8,7 +8,7 @@ import { useMessageContext } from './Message.context';
 import { MessageLink } from './MessageLink';
 import { MessageMarkdown } from './MessageMarkdown';
 
-export function icon(paths: string[]) {
+function icon(paths: string[]) {
   return function Icon() {
     return (
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
@@ -28,8 +28,8 @@ export function icon(paths: string[]) {
 }
 
 const FileIcon = icon(['M14 3H6v18h12V7Z', 'M14 3v4h4']);
-export const CheckIcon = icon(['M20 6 9 17l-5-5']);
-export const ErrorIcon = icon(['M12 8v5', 'M12 16.5v.01', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z']);
+const CheckIcon = icon(['M20 6 9 17l-5-5']);
+const ErrorIcon = icon(['M12 8v5', 'M12 16.5v.01', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z']);
 
 const TOOL_LABELS = { running: 'toolRunning', done: 'toolDone', error: 'toolError' } as const;
 

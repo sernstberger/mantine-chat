@@ -10,13 +10,6 @@ export interface MessageLabels {
   toolDone: string;
   toolError: string;
 
-  /** Copy button of an answer and of a code block in markdown, and what it says for a moment after copying */
-  copy: string;
-  copied: string;
-
-  /** Button under an answer, with `onRegenerate` */
-  regenerate: string;
-
   /** Alert under an answer with `status: 'error'` */
   answerError: string;
 
@@ -32,6 +25,43 @@ export interface MessageLabels {
 
   /** Button after the `error` status and in the alert of a failed answer, with `onRetry` */
   retry: string;
+
+  /** Shown next to the time of a message with `edited` */
+  edited: string;
+
+  /** Shown in place of a message with `deleted` */
+  deleted: string;
+
+  /** Accessible labels of the buttons in the action bar; `copy` and `copied` are also the copy button of a code block in markdown */
+  reply: string;
+  copy: string;
+  copied: string;
+  regenerate: string;
+  more: string;
+
+  /** Items of the menu behind the "More actions" button, on own messages */
+  edit: string;
+  delete: string;
+
+  /** Accessible label of the text box that edits a message, and its buttons */
+  editInput: string;
+  save: string;
+  cancel: string;
+
+  /** Read by screen readers before the quote of the message that is answered */
+  inReplyTo: string;
+
+  /** Accessible label of the button that opens the quick reactions */
+  react: string;
+
+  /** Accessible label of the button that opens the emoji picker, next to the quick reactions */
+  moreEmoji: string;
+
+  /** The current user in the list of who reacted */
+  you: string;
+
+  /** Accessible label of one reaction; `people` is the list of who reacted, for example "Maya Chen and You" */
+  reaction: (emoji: string, count: number, people: string) => string;
 }
 
 export const defaultLabels: MessageLabels = {
@@ -40,9 +70,6 @@ export const defaultLabels: MessageLabels = {
   toolRunning: 'Running',
   toolDone: 'Done',
   toolError: 'Failed',
-  copy: 'Copy',
-  copied: 'Copied',
-  regenerate: 'Regenerate',
   answerError: 'Something went wrong',
   streaming: 'Writing',
   sending: 'Sending',
@@ -51,4 +78,21 @@ export const defaultLabels: MessageLabels = {
   error: 'Not delivered',
   cancelled: 'Stopped',
   retry: 'Retry',
+  edited: 'Edited',
+  deleted: 'Message deleted',
+  reply: 'Reply',
+  copy: 'Copy',
+  copied: 'Copied',
+  regenerate: 'Regenerate',
+  more: 'More actions',
+  edit: 'Edit',
+  delete: 'Delete',
+  editInput: 'Edit message',
+  save: 'Save',
+  cancel: 'Cancel',
+  inReplyTo: 'In reply to',
+  react: 'Add reaction',
+  moreEmoji: 'More emoji',
+  you: 'You',
+  reaction: (emoji, count, people) => `${emoji} ${count}: ${people}`,
 };
