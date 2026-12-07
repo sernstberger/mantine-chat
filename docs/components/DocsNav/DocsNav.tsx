@@ -5,6 +5,7 @@ import React from 'react';
 
 export const PAGES = [
   { href: '/', label: 'Getting started' },
+  { href: '/features', label: 'Features' },
   { href: '/conversation-list', label: 'ConversationList' },
   { href: '/message-list', label: 'MessageList' },
   { href: '/message', label: 'Message' },

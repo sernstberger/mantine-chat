@@ -77,8 +77,10 @@ export interface ChatConversation {
   id: string;
   title: string;
 
-  /** Image url; initials of the title are shown when it is missing */
+  /** Image url; without it the row shows the first two `participants` of a group, or initials of the title */
   avatar?: string;
+
+  /** Who is in the conversation; two or more make it a group */
   participants?: ChatUser[];
 
   /** One line of the last message */

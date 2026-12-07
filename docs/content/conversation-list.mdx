@@ -8,9 +8,17 @@ conversation is muted. Selection works like a Mantine input: `value` and `onChan
 `defaultValue`.
 
 The list has no search of its own. Put a search box in `searchSection` and filter the array
-yourself:
+yourself. `searchSection` takes any content, so a button that starts a new conversation goes next
+to the search box. Your app adds the new conversation to the array and sets `value` to open it,
+as the [Messenger demo](/demos/messenger) does:
 
 <Demo data={demos.conversationList} />
+
+## Group conversations
+
+A conversation with two or more `participants` and no `avatar` of its own shows the avatars of
+the first two participants. The `preview` is your text, so a group can name the sender:
+`preview: 'Omar: New mockups are in the folder'`.
 
 ## Keyboard and screen readers
 

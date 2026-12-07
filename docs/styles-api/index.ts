@@ -12,7 +12,7 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     search: 'Wrapper of `searchSection`',
     list: 'Group that holds the rows',
     item: 'Button for one conversation',
-    avatar: 'Conversation avatar',
+    avatar: 'Conversation avatar; the `Avatar.Group` of a group',
     body: 'Grid holding the title, time, preview, muted icon and unread count',
     title: 'Conversation title',
     time: 'Time of the last message',
@@ -30,6 +30,7 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
   },
   modifiers: [
     { modifier: 'data-active', selector: 'item', condition: 'The conversation is open' },
+    { modifier: 'data-group', selector: 'item', condition: 'The row shows a group avatar' },
     { modifier: 'data-unread', selector: 'item', condition: '`unreadCount` is above 0' },
     { modifier: 'data-muted', selector: 'item', condition: 'The conversation is muted' },
   ],
