@@ -192,19 +192,12 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
           <MessageList
             key={channel.id}
             className={classes.messages}
-            classNames={{
-              scrollArea: classes.scrollArea,
-              typing: classes.typing,
-              jump: classes.jump,
-              loader: classes.loader,
-            }}
             messages={chat.messages}
             renderMessage={renderMessage}
             currentUserId={me.id}
             unreadFrom={chat.unreadFrom}
             scrollToMessageRef={scrollToMessage}
-            typing={chat.typing ? [chat.typing] : []}
-            typingPosition="below"
+            jumpProps={{ fullWidth: true, variant: 'filled', radius: 'md' }}
             // A busy channel: screen readers hear only the messages that mention you
             shouldAnnounce={channel.busy ? mentionsMe : undefined}
             topSection={<ChannelIntro channel={channel} />}
@@ -233,6 +226,10 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
               }
             />
           </div>
+          <MessageList.Typing
+            className={classes.typing}
+            typing={chat.typing ? [chat.typing] : []}
+          />
         </AppShell.Main>
 
         <AppShell.Aside

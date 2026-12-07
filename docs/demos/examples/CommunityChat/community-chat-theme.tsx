@@ -72,14 +72,11 @@ export const communityChatTheme = createTheme({
         list: classes.list,
         divider: classes.divider,
         topSection: classes.topSection,
-        typing: classes.typing,
         jump: classes.jump,
-        loader: classes.loader,
       },
     }),
     Composer: Composer.extend({
-      defaultProps: { withAttachments: true, withAttachButton: false },
-      classNames: { root: classes.composerRoot },
+      defaultProps: { withAttachments: true, withAttachButton: false, variant: 'filled' },
     }),
     ConversationList: ConversationList.extend({
       defaultProps: { radius: 'sm', withPreview: false },

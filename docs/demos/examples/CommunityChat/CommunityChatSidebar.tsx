@@ -2,15 +2,14 @@ import {
   AppShell,
   Persona,
   ScrollArea,
-  Text,
   Title,
   Tooltip,
   UnstyledButton,
   VisuallyHidden,
 } from '@mantine/core';
-import { IconChevronDown, IconHash, IconVolume } from '@tabler/icons-react';
-import { ConversationList } from 'mantine-chat';
-import React from 'react';
+import { IconHash, IconVolume } from '@tabler/icons-react';
+import { ChatConversation, ConversationList } from 'mantine-chat';
+import React, { useState } from 'react';
 import { Channel, me, servers, voiceChannels } from './community-chat-data';
 import { text } from './community-chat-text';
 import classes from './CommunityChat.module.css';
@@ -24,16 +23,6 @@ interface CommunityChatSidebarProps {
   onChange: (id: string) => void;
 }
 
-/** A category heading as community chats draw it: small capitals after a chevron */
-function Category({ children }: { children: string }) {
-  return (
-    <>
-      <IconChevronDown size={12} stroke={2.5} aria-hidden />
-      {children}
-    </>
-  );
-}
-
 /** The server rail, the channels of the open server and your own status */
 export function CommunityChatSidebar({
   ref,
@@ -43,20 +32,35 @@ export function CommunityChatSidebar({
 }: CommunityChatSidebarProps) {
   const open = channels.find((item) => item.id === value)!;
   const server = servers.find((item) => item.id === open.server)!;
-  const voice = voiceChannels.filter((item) => item.server === server.id);
-  const textChannels = {
-    group: <Category>{text.textChannels}</Category>,
-    items: channels
-      .filter((item) => item.server === server.id)
-      .map((item) => ({
-        id: item.id,
-        title: item.name,
-        // Bold while unread, and the count of mentions on the badge
-        unread: (item.unread ?? 0) > 0,
-        mentionCount: item.mentions,
-        leftSection: <IconHash size={18} aria-hidden />,
-      })),
-  };
+  // The categories that are folded: the open channel stays in view in a folded one
+  const [folded, setFolded] = useState<string[]>([]);
+  const category = (name: string, items: ChatConversation[]) => ({
+    group: name,
+    items,
+    collapsed: folded.includes(name),
+    onCollapsedChange: (collapsed: boolean) =>
+      setFolded(collapsed ? [...folded, name] : folded.filter((item) => item !== name)),
+  });
+  const textChannels = channels
+    .filter((item) => item.server === server.id)
+    .map((item) => ({
+      id: item.id,
+      title: item.name,
+      // Bold while unread, and the count of mentions on the badge
+      unread: (item.unread ?? 0) > 0,
+      mentionCount: item.mentions,
+      leftSection: <IconHash size={18} aria-hidden />,
+    }));
+  // Listed only: a row that cannot be opened, with the people in it at its end
+  const voice = voiceChannels
+    .filter((item) => item.server === server.id)
+    .map((item) => ({
+      id: item.id,
+      title: item.name,
+      disabled: true,
+      leftSection: <IconVolume size={18} aria-hidden />,
+      rightSection: item.connected > 0 && text.inVoice(item.connected),
+    }));
 
   return (
     <AppShell.Navbar ref={ref} className={classes.navbar} aria-label={text.sidebar}>
@@ -80,29 +84,14 @@ export function CommunityChatSidebar({
         </Title>
         <AppShell.Section grow component={ScrollArea}>
           <ConversationList
-            conversations={[textChannels]}
+            conversations={[
+              category(text.textChannels, textChannels),
+              category(text.voiceChannels, voice),
+            ]}
             value={value}
             onChange={onChange}
-            labels={{ list: text.textChannels, hasUnread: text.unread, mentions: text.mentions }}
+            labels={{ list: text.sidebar, hasUnread: text.unread, mentions: text.mentions }}
           />
-          <section aria-labelledby="community-chat-voice" className={classes.voice}>
-            <h3 id="community-chat-voice" className={classes.category}>
-              <Category>{text.voiceChannels}</Category>
-            </h3>
-            <ul className={classes.voiceList}>
-              {voice.map((item) => (
-                <li key={item.id} className={classes.voiceChannel}>
-                  <IconVolume size={18} aria-hidden />
-                  <span className={classes.voiceName}>{item.name}</span>
-                  {item.connected > 0 && (
-                    <Text span size="xs" c="dimmed">
-                      {text.inVoice(item.connected)}
-                    </Text>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
         </AppShell.Section>
         <Persona
           className={classes.user}

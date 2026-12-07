@@ -359,6 +359,16 @@ test.describe('on a phone', () => {
     await open(page);
     await row(page, 'Nora Lindqvist').click();
     const own = message(page, NEWEST_OWN);
+    await expect(own.locator('.mantine-Message-actions')).toHaveAttribute('data-display', 'menu');
+    // The conversation is still settling after the row was pressed: wait until a touch reaches the bubble
+    await expect
+      .poll(() =>
+        bubble(own).evaluate((element) => {
+          const { x, y } = element.getBoundingClientRect();
+          return element.contains(document.elementFromPoint(x + 20, y + 10));
+        })
+      )
+      .toBe(true);
     const at = await box(bubble(own));
     const touch = await context.newCDPSession(page);
     const touchPoints = [{ x: at.x + 20, y: at.y + 10 }];

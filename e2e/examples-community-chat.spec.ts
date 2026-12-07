@@ -69,11 +69,9 @@ test('the sidebar has a rail of servers, categories, bold unread channels and re
   );
   await expect(rail.getByRole('button', { name: 'Synth Shed' })).toHaveCSS('border-radius', '24px');
 
-  await expect(sidebar.locator('.mantine-ConversationList-groupLabel')).toHaveText('Text channels');
-  await expect(sidebar.locator('.mantine-ConversationList-groupLabel')).toHaveCSS(
-    'text-transform',
-    'uppercase'
-  );
+  const categories = sidebar.locator('.mantine-ConversationList-groupLabel');
+  await expect(categories).toHaveText(['Text channels', 'Voice channels']);
+  await expect(categories.first()).toHaveCSS('text-transform', 'uppercase');
   await expect(channel(page, /^general/)).toHaveAttribute('aria-current', 'true');
 
   const jam = channel(page, /game-jam/);
@@ -92,10 +90,27 @@ test('the sidebar has a rail of servers, categories, bold unread channels and re
   await expect(channel(page, /off-topic/)).toHaveCSS('font-weight', '400');
   expect(await color(showcase)).not.toBe(await color(channel(page, /off-topic/)));
 
-  // Voice channels are listed, and nothing to press
-  const voice = sidebar.getByRole('region', { name: 'Voice channels' });
-  await expect(voice.getByRole('listitem')).toHaveText(['Lounge3 in voice', 'Co-working']);
-  await expect(voice.getByRole('button')).toHaveCount(0);
+  // Voice channels are rows of the list that cannot be opened
+  const voice = sidebar.getByRole('group', { name: 'Voice channels' });
+  const voiceRows = voice.locator('[data-conversation-list-item][aria-disabled="true"]');
+  await expect(voiceRows).toHaveText(['Lounge3 in voice', 'Co-working']);
+  await voiceRows.first().click({ force: true });
+  await expect(channel(page, /^general/)).toHaveAttribute('aria-current', 'true');
+  await expect(voiceRows.first()).not.toHaveAttribute('aria-current');
+
+  // A category folds, and the open channel stays in view in a folded one
+  const voiceHeading = sidebar.getByRole('button', { name: 'Voice channels' });
+  await expect(voiceHeading).toHaveAttribute('aria-expanded', 'true');
+  await voiceHeading.click();
+  await expect(voiceHeading).toHaveAttribute('aria-expanded', 'false');
+  await expect(voiceRows).toHaveCount(0);
+  await voiceHeading.click();
+  await expect(voiceRows).toHaveCount(2);
+  const textHeading = sidebar.getByRole('button', { name: 'Text channels' });
+  await textHeading.click();
+  await expect(channel(page, /^general/)).toBeVisible();
+  await expect(channel(page, /showcase/)).toHaveCount(0);
+  await textHeading.click();
   await expect(sidebar.getByText('Robin', { exact: true })).toBeVisible();
 
   await showcase.click();
@@ -108,7 +123,7 @@ test('the sidebar has a rail of servers, categories, bold unread channels and re
   await rail.getByRole('button', { name: 'Synth Shed' }).click();
   await expect(sidebar.getByRole('heading', { name: 'Synth Shed' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'patches', exact: true })).toBeVisible();
-  await expect(voice.getByRole('listitem')).toHaveText(['Jam room1 in voice']);
+  await expect(voiceRows).toHaveText(['Jam room1 in voice']);
 });
 
 test('rows are dense: a colored name and the time once per group, the time of the rest on hover', async ({
