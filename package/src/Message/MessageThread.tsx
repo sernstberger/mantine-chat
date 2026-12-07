@@ -18,10 +18,17 @@ import { useMessageContext } from './Message.context';
 export interface MessageThreadProps
   extends BoxProps, CompoundStylesApiProps<MessageThreadFactory>, ElementProps<'div'> {}
 
+export type MessageThreadStylesNames =
+  | 'thread'
+  | 'threadAvatars'
+  | 'threadCount'
+  | 'threadTime'
+  | 'threadUnread';
+
 export type MessageThreadFactory = Factory<{
   props: MessageThreadProps;
   ref: HTMLDivElement;
-  stylesNames: 'thread';
+  stylesNames: MessageThreadStylesNames;
   compound: true;
 }>;
 
@@ -41,6 +48,7 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
   }
 
   const time = thread.lastReplyAt === undefined ? '' : formatShort(thread.lastReplyAt, ctx);
+  const own = { classNames, styles };
   const root = {
     id: ctx.ids.thread,
     'data-unread': Boolean(thread.unread) || undefined,
@@ -52,9 +60,9 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
   };
 
   return (
-    <Box {...root} {...getStyles('thread', { className, style, classNames, styles })} {...others}>
+    <Box {...root} {...getStyles('thread', { className, style, ...own })} {...others}>
       {thread.participants && (
-        <Avatar.Group aria-hidden unstyled={unstyled} {...getStyles('threadAvatars')}>
+        <Avatar.Group aria-hidden unstyled={unstyled} {...getStyles('threadAvatars', own)}>
           {thread.participants.map((user) => (
             <Avatar
               key={user.id}
@@ -68,14 +76,17 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
           ))}
         </Avatar.Group>
       )}
-      <span {...getStyles('threadCount')}>{labels.replies(thread.count)}</span>
+      <span {...getStyles('threadCount', own)}>{labels.replies(thread.count)}</span>
       {time && (
-        <time dateTime={toDate(thread.lastReplyAt!).toISOString()} {...getStyles('threadTime')}>
+        <time
+          dateTime={toDate(thread.lastReplyAt!).toISOString()}
+          {...getStyles('threadTime', own)}
+        >
           {labels.lastReply(time)}
         </time>
       )}
       {Boolean(thread.unread) && (
-        <span {...getStyles('threadUnread')}>
+        <span {...getStyles('threadUnread', own)}>
           {thread.unread === true
             ? labels.newReplies
             : labels.unreadReplies(thread.unread as number)}

@@ -60,7 +60,7 @@ const lastLine = (text: Locator) =>
     return { top, bottom, left, right };
   });
 
-test('timePosition="inline": the time shares the last line of the text where it fits, and goes under it where it does not', async ({
+test('Message.Meta in the body: the time shares the last line of the text where it fits, and goes under it where it does not', async ({
   page,
 }) => {
   await openStory(page, 'message--inline-time');
@@ -122,7 +122,7 @@ test('a quote in the body is as wide as the bubble, with a bar, and its picture 
   expect(inner.right - image.right).toBeLessThan(12);
 });
 
-test('reactionsPosition="edge" hangs the reactions over the lower edge of the bubble', async ({
+test('the styles of the reactions can hang them over the lower edge of the bubble', async ({
   page,
 }) => {
   await openStory(page, 'message--inline-time');
@@ -134,9 +134,7 @@ test('reactionsPosition="edge" hangs the reactions over the lower edge of the bu
   expect(reactions.left).toBeGreaterThan(body.left);
 });
 
-test('bubbleDisplay="always" keeps the fill of a message of emoji and of a deleted one', async ({
-  page,
-}) => {
+test('keepBubble keeps the fill of a message of emoji and of a deleted one', async ({ page }) => {
   await openStory(page, 'message--inline-time');
   const fill = (index: number) =>
     part(part(page, 'root').nth(index), 'body').evaluate((element) => {
@@ -149,7 +147,7 @@ test('bubbleDisplay="always" keeps the fill of a message of emoji and of a delet
   expect(await fill(3)).toEqual(other);
 });
 
-test('quotePosition="top" puts the line of a reply above the avatar and the author', async ({
+test('Message.Quote before the avatar puts the line of a reply above the avatar and the author', async ({
   page,
 }) => {
   await openStory(page, 'message--quote-top');

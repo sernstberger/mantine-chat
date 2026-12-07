@@ -69,13 +69,9 @@
   object-fit: cover;
 }
 
-/* quotePosition="top": a line over the whole message, above the avatar and the author */
-:where([data-quote-position='top']:has(> .quote)) {
+/* Message.Quote before the avatar: a line over the whole message, and the avatar starts under it */
+:where([data-variant]) > .quote + * {
   --message-avatar-row: 2;
-
-  & > .quote {
-    grid-row: 1;
-  }
 }
 
 /* In Message.Body: as wide as the bubble, on a tint, with the picture at its end */

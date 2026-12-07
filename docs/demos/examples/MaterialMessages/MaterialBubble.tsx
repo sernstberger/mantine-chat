@@ -24,7 +24,7 @@ export function MaterialBubble({
     <Message
       avatarPosition={group ? 'bottom' : undefined}
       // While messages are picked a press picks one more, and shows no time
-      withTime={!selecting}
+      timeDisplay={selecting ? 'never' : undefined}
       onReact={selecting ? undefined : onReact}
       onQuoteClick={selecting ? undefined : onQuoteClick}
       {...others}

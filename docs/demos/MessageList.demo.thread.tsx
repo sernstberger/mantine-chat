@@ -28,7 +28,7 @@ const firstReplies = [
 ];
 
 // Stable, so only the replies that change render again
-const replyProps = { withTime: false };
+const replyProps = { timeDisplay: 'never' } as const;
 
 function ThreadPanel() {
   const [replies, setReplies] = useState(firstReplies);
@@ -96,7 +96,7 @@ const firstReplies = [
   message('r2', lena, 6, 'Trying that now.'),
 ];
 
-const replyProps = { withTime: false, timeZone: DEMO_TIME_ZONE };
+const replyProps = { timeDisplay: 'never', timeZone: DEMO_TIME_ZONE } as const;
 
 function ThreadPanel() {
   const [replies, setReplies] = useState(firstReplies);

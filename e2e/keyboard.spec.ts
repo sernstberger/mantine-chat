@@ -161,3 +161,44 @@ test('a code block that scrolls sideways is reached from its message with Enter 
 
   expect(consoleErrors()).toEqual([]);
 });
+
+test('timeDisplay="click" shows the time of the message that has keyboard focus, and the action bar is a toolbar', async ({
+  page,
+  consoleErrors,
+}) => {
+  await openStory(page, 'message--click-time', { reducedMotion: true });
+  const items = page.getByRole('feed').locator('[data-message-id]');
+  const timeOf = (scope: Locator) => scope.locator('.mantine-Message-time');
+  const width = async (locator: Locator) => (await locator.boundingBox())!.width;
+  const [newest, before] = [items.last(), items.nth(-2)];
+
+  // Hidden for everyone who sees, until the message is pressed or has keyboard focus
+  expect(await width(timeOf(newest))).toBeLessThanOrEqual(1);
+  await pressUntilFocused(page, newest);
+  await expect.poll(() => width(timeOf(newest))).toBeGreaterThan(20);
+  expect(await width(timeOf(before))).toBeLessThanOrEqual(1);
+
+  await page.keyboard.press('ArrowUp');
+  await expect(before).toBeFocused();
+  await expect.poll(() => width(timeOf(before))).toBeGreaterThan(20);
+  expect(await width(timeOf(newest))).toBeLessThanOrEqual(1);
+
+  // It stays while a control of the message has focus; the arrow keys move in its toolbar
+  await page.keyboard.press('Enter');
+  const bar = before.getByRole('toolbar', { name: 'Message actions' });
+  await pressUntilFocused(page, bar.getByRole('button').first());
+  await page.keyboard.press('ArrowRight');
+  await expect(bar.getByRole('button').nth(1)).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(bar.getByRole('button').first()).toBeFocused();
+  expect(await width(timeOf(before))).toBeGreaterThan(20);
+
+  // A message outside a list: the time shows while its link has keyboard focus
+  const alone = page.getByRole('article').last();
+  expect(await width(timeOf(alone))).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await pressUntilFocused(page, alone.getByRole('link'));
+  await expect.poll(() => width(timeOf(alone))).toBeGreaterThan(20);
+
+  expect(consoleErrors()).toEqual([]);
+});

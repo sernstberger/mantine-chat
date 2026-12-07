@@ -20,19 +20,22 @@ const part = (container: HTMLElement, name: string) =>
   container.querySelector(`.mantine-Message-${name}`);
 
 describe('Message time and status', () => {
-  it('composes Message.Meta from Message.Time and Message.Status', () => {
+  it('composes Message.Meta from Message.Time, Message.Edited and Message.Status', () => {
     const { container } = render(
       <Message {...props} message={withStatus('read', { edited: true })} />
     );
     const meta = part(container, 'meta')!;
     expect([...meta.children].map((child) => child.className.split(' ')[0])).toEqual([
       'time',
+      'edited',
       'status',
     ]);
     expect(part(container, 'time')!.tagName).toBe('TIME');
     expect(part(container, 'time')).toHaveAttribute('datetime', '2026-11-13T09:41:00.000Z');
-    expect(part(container, 'status')).toHaveTextContent('EditedRead');
-    expect(part(container, 'state')).toHaveTextContent('EditedRead');
+    expect(part(container, 'edited')).toHaveTextContent(/^Edited$/);
+    expect(part(container, 'status')).toHaveTextContent(/^Read$/);
+    expect(part(container, 'state')).toHaveTextContent(/^Read$/);
+    expect(screen.getByRole('article')).toHaveAccessibleName(/Launch is on Edited Read$/);
   });
 
   it('renders no status part for a message that has neither a status nor an edit, and no time for a bad date', () => {

@@ -22,7 +22,7 @@ export type MessageTimeFactory = Factory<{
   compound: true;
 }>;
 
-/** When the message was sent, 9:41 AM, or its children; nothing for a date that cannot be read. Without `withTime` it stays in the page for screen readers only */
+/** When the message was sent, 9:41 AM, or its children; nothing for a date that cannot be read. With `timeDisplay="never"` it stays in the page for screen readers only. In `Message.Meta` by default; on its own after `Message.Author` it shares the line of the author in a row */
 export const MessageTime = factory<MessageTimeFactory>((_props) => {
   const { classNames, className, style, styles, vars, children, mod, ...others } = useProps(
     'MessageTime',

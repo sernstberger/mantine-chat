@@ -423,7 +423,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Open actions from code',
-        'actionsRef opens, closes and toggles the actions of a message.',
+        'actionsOpened and onActionsOpenedChange open and close the actions of a message from code.',
         'built',
         'no',
         'no',

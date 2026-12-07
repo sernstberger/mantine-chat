@@ -52,8 +52,8 @@
     justify-items: end;
   }
 
-  /* timePosition="top" in a row: avatar, author, time, action bar */
-  &:where([data-variant='row'][data-time-position='top']) {
+  /* Message.Time after the author of a row: avatar, author, time, action bar */
+  &:where([data-variant='row']:has(> time)) {
     grid-template-columns: var(--message-gutter) auto minmax(0, 1fr) auto;
   }
 
@@ -67,11 +67,9 @@
   @media (hover: hover) {
     /* The bar is beside the bubble: `data-display` is on `Message.Actions` only */
     &:where(
-      [data-variant='bubble']:not(
-          [data-role='assistant'],
-          [data-actions-position='bottom'],
-          [data-actions-position='floating']
-        ):has(> [data-display]:not(:empty))
+      [data-variant='bubble'][data-actions-position='side']:not([data-role='assistant']):has(
+          > [data-display]:not(:empty)
+        )
     ) {
       --message-bubble-room: calc(
         100% - var(--message-avatar-size) - var(--mantine-spacing-sm) - var(--message-actions-space)
@@ -82,7 +80,7 @@
 
 .avatar {
   grid-column: 1;
-  /* The second row under a quote with quotePosition="top" */
+  /* The second row under Message.Quote that is above it */
   grid-row: var(--message-avatar-row, 1) / span 3;
   margin-inline-end: var(--mantine-spacing-sm);
 
@@ -124,7 +122,7 @@
     padding-inline-start: var(--message-gutter);
   }
 
-  :where([data-variant='row'][data-time-position='top']) > & {
+  :where([data-variant='row']:has(> time)) > & {
     grid-column: 2;
     align-self: baseline;
   }
@@ -164,8 +162,8 @@
     justify-self: stretch;
   }
 
-  /* A bubble that is edited or was deleted is plain, so the text box and the note read on it; bubbleDisplay="always" keeps the deleted one */
-  :where([data-variant='bubble']:is([data-editing], [data-deleted]:not([data-bubble-display]))) & {
+  /* A bubble that is edited or was deleted is plain, so the text box and the note read on it; keepBubble keeps the deleted one */
+  :where([data-variant='bubble']:is([data-editing], [data-deleted]:not([data-keep-bubble]))) & {
     border-style: dashed;
     border-color: var(--mantine-color-default-border);
     background-color: transparent;
@@ -181,7 +179,7 @@
     grid-column: 1 / 3;
   }
 
-  :where([data-variant='row'][data-time-position='top']) > & {
+  :where([data-variant='row']:has(> time)) > & {
     grid-column: 2 / 4;
     align-self: baseline;
   }
@@ -195,13 +193,13 @@
     text-align: center;
   }
 
-  /* One to three emoji and nothing else: large, and without the bubble unless bubbleDisplay="always" */
+  /* One to three emoji and nothing else: large, and without the bubble unless keepBubble is set */
   :where([data-emoji-only]) & {
     font-size: var(--mantine-h1-font-size);
     line-height: var(--mantine-h1-line-height);
   }
 
-  :where([data-emoji-only]:not([data-bubble-display])) & {
+  :where([data-emoji-only]:not([data-keep-bubble])) & {
     padding: 0;
     border-color: transparent;
     background-color: transparent;
@@ -239,7 +237,7 @@
 
 @media (forced-colors: active) {
   /* Forced colors paint every border: an emoji-only message stays without a bubble */
-  :where([data-emoji-only]:not([data-bubble-display])) .body {
+  :where([data-emoji-only]:not([data-keep-bubble])) .body {
     border-color: Canvas;
   }
 }

@@ -1,17 +1,22 @@
 import type { GetStylesApi } from '@mantine/core';
 import React, { createContext, use } from 'react';
 import type { ChatFilePart } from '../types';
-import type { MessageDeleteScope, MessageFactory, MessageProps } from './Message.types';
+import type {
+  MessageActionsPosition,
+  MessageDeleteScope,
+  MessageFactory,
+  MessageProps,
+} from './Message.types';
 import type { MessageLabels } from './Message.labels';
 import type { MessageActionsDisplay } from './MessageAction';
 
 /** The props of `Message` after defaults, for its compound parts */
 export interface MessageContextValue extends Omit<
   MessageProps,
-  'labels' | 'deleteScopes' | 'actionsDisplay'
+  'labels' | 'deleteScopes' | 'actionsDisplay' | 'actionsOpened' | 'actionsPosition'
 > {
   /** How the actions show here: `actionsDisplay` with `'auto'` decided */
-  actionsDisplay: MessageActionsDisplay;
+  actionsDisplay: Exclude<MessageActionsDisplay, 'auto'>;
 
   /** The menu of the actions is open, or the bar is kept in view */
   actionsOpened: boolean;
@@ -29,6 +34,12 @@ export interface MessageContextValue extends Omit<
 
   /** The time shows after a press on the body, with `timeDisplay="click"` */
   timeShown: boolean;
+
+  /** The time is in view: not with `timeDisplay="never"`, and with `"click"` only after a press on the body */
+  withTime: boolean;
+
+  /** Where the action bar is: `actionsPosition`, or its default for the role of the message */
+  actionsPosition: MessageActionsPosition;
 
   /** A press on the body: shows and hides the time with `timeDisplay="click"`, unless it was on a control */
   onBodyClick: (event: React.MouseEvent<HTMLElement>) => void;
@@ -53,6 +64,7 @@ export interface MessageContextValue extends Omit<
     | 'author'
     | 'time'
     | 'body'
+    | 'edited'
     | 'state'
     | 'alert'
     | 'reactions'

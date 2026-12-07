@@ -22,7 +22,7 @@ export const classes = {
     'edited',
   ] as const),
   ...pick(quote, ['quote', 'quoteAuthor', 'quoteText', 'quoteImage'] as const),
-  ...pick(bar, ['actions', 'action', 'react'] as const),
+  ...pick(bar, ['actions', 'action', 'actionItem', 'react'] as const),
   ...pick(parts, [
     'reactions',
     'reaction',

@@ -169,7 +169,7 @@ describe('Message actions', () => {
     const meta = () => container.querySelector('.mantine-Message-meta')!;
     expect(meta()).toHaveTextContent('9:41 AMEdited');
 
-    rerender(<Message {...props} withTime={false} message={{ ...message, edited: true }} />);
+    rerender(<Message {...props} timeDisplay="never" message={{ ...message, edited: true }} />);
     expect(meta()).toHaveTextContent('Edited');
     expect(meta()).not.toHaveAttribute('data-hidden');
   });

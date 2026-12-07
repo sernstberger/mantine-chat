@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import type { ChatFilePart } from '../types';
 import type { ChatMediaKind } from '../utils/media';
 import { useMessageContext } from './Message.context';
+import { ExpandIcon } from './Message.icons';
 
 type MediaProps = { part: ChatFilePart };
 
@@ -107,15 +108,7 @@ function VideoPart({ part }: MediaProps) {
             }}
             {...getStyles('videoOpen')}
           >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
-              <path
-                d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <ExpandIcon />
           </UnstyledButton>
         </IconTooltip>
       )}

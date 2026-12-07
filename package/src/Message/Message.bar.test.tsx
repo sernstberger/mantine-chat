@@ -255,15 +255,15 @@ describe('Message action bar', () => {
         Message.DeleteAction,
         Message.RegenerateAction,
         Message.MoreAction,
-      ].map((part) => part.name)
+      ].map((part) => part.displayName)
     ).toEqual([
-      'MessageReplyAction',
-      'MessageReactAction',
-      'MessageCopyAction',
-      'MessageEditAction',
-      'MessageDeleteAction',
-      'MessageRegenerateAction',
-      'MessageMoreAction',
+      'mantine-chat/MessageReplyAction',
+      'mantine-chat/MessageReactAction',
+      'mantine-chat/MessageCopyAction',
+      'mantine-chat/MessageEditAction',
+      'mantine-chat/MessageDeleteAction',
+      'mantine-chat/MessageRegenerateAction',
+      'mantine-chat/MessageMoreAction',
     ]);
   });
 });

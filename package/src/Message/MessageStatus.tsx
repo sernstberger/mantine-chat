@@ -27,14 +27,16 @@ export interface MessageStatusProps
   icons?: MessageStatusIcons;
 }
 
+export type MessageStatusStylesNames = 'status' | 'state' | 'statusIcon' | 'retry';
+
 export type MessageStatusFactory = Factory<{
   props: MessageStatusProps;
   ref: HTMLSpanElement;
-  stylesNames: 'status' | 'state' | 'statusIcon' | 'retry';
+  stylesNames: MessageStatusStylesNames;
   compound: true;
 }>;
 
-/** Whether the message was edited, its status in words or as an icon, and Retry after a send that failed; nothing without any of them */
+/** The status of the message in words or as an icon, and Retry after a send that failed; nothing for a message without a status */
 export const MessageStatus = factory<MessageStatusFactory>((_props) => {
   const { classNames, className, style, styles, vars, withIcons, icons, ...others } = useProps(
     'MessageStatus',
@@ -43,37 +45,37 @@ export const MessageStatus = factory<MessageStatusFactory>((_props) => {
   );
   const ctx = useMessageContext();
   const { labels, unstyled, getStyles } = ctx;
-  const { status, deleted, edited } = ctx.message;
+  const { status } = ctx.message;
   const iconsOn = withIcons ?? ctx.withStatusIcons;
   const label = getStatusLabel(ctx.message, { ...ctx, withStatusIcons: iconsOn });
   const word = label && getStatusWord(label, ctx.message, ctx);
   const icon = iconsOn && label && { ...STATUS_ICONS, ...icons }[status!];
-  const wasEdited = edited && !deleted && ctx.editedPosition !== 'text';
+  const own = { classNames, styles };
 
-  if (!wasEdited && !label) {
+  if (!label) {
     return null;
   }
 
   return (
-    <Box
-      component="span"
-      {...getStyles('status', { className, style, classNames, styles })}
-      {...others}
-    >
-      <span id={ctx.ids.state} {...getStyles('state')}>
-        {wasEdited && <span>{labels.edited}</span>}
+    <Box component="span" {...getStyles('status', { className, style, ...own })} {...others}>
+      <span id={ctx.ids.state} {...getStyles('state', own)}>
         {icon ? (
           <Tooltip
             label={word}
             events={{ hover: true, focus: true, touch: true }}
             unstyled={unstyled}
           >
-            <span role="img" aria-label={word} data-status={status} {...getStyles('statusIcon')}>
+            <span
+              role="img"
+              aria-label={word}
+              data-status={status}
+              {...getStyles('statusIcon', own)}
+            >
               {icon}
             </span>
           </Tooltip>
         ) : (
-          word && <span data-status={status}>{word}</span>
+          <span data-status={status}>{word}</span>
         )}
       </span>
       {label === 'error' && ctx.onRetry && (
@@ -82,7 +84,7 @@ export const MessageStatus = factory<MessageStatusFactory>((_props) => {
           variant="subtle"
           unstyled={unstyled}
           onClick={() => ctx.onRetry!(ctx.message)}
-          {...getStyles('retry')}
+          {...getStyles('retry', own)}
         >
           {labels.retry}
         </Button>

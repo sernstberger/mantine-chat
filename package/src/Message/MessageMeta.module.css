@@ -7,13 +7,13 @@
   font-style: italic;
   color: var(--message-dimmed);
 
-  /* Dimmed text is unreadable on the filled bubble that bubbleDisplay="always" keeps */
-  :where([data-variant='bubble'][data-own][data-bubble-display]) & {
+  /* Dimmed text is unreadable on the filled bubble that keepBubble keeps */
+  :where([data-variant='bubble'][data-own][data-keep-bubble]) & {
     color: inherit;
   }
 }
 
-/* editedPosition="text": the note in the line of the text, and on its own line after another part */
+/* Message.Edited: in Message.Meta, or in Message.Body in the line of the text, and on its own line after another part */
 .edited {
   font-size: var(--mantine-font-size-xs);
   color: var(--message-dimmed);
@@ -23,7 +23,7 @@
     color: inherit;
   }
 
-  .text > & {
+  .text + & {
     margin-inline-start: rem(4px);
   }
 }
@@ -45,12 +45,17 @@
     font-weight: 600;
     color: var(--message-error);
   }
+
+  /* Children that all render nothing leave no line */
+  &:empty {
+    display: none;
+  }
 }
 
 .time {
   white-space: nowrap;
 
-  /* timePosition="top": a part of the message itself, after the author */
+  /* Message.Time outside Message.Meta: a part of the message itself, after the author */
   :where([data-variant]) > & {
     grid-column: 2 / -1;
     font-size: var(--mantine-font-size-xs);
@@ -131,12 +136,21 @@
   white-space: nowrap;
 }
 
-/* timePosition="inline": after text, the time and the status share its last line where they fit, and go under it where they do not; large emoji keep them under */
-:where([data-time-position='inline']:not([data-emoji-only]))
-  > :has(> :is(.text, .deleted) + .meta) {
+/* timeDisplay="click": the keyboard cannot press the body, so the time also shows while the message has keyboard focus, or a control in it */
+:focus-visible > :where([data-time-display='click']) :is(.meta, .time)[data-hidden],
+:where([data-time-display='click']):has(:focus-visible) :is(.meta, .time)[data-hidden] {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+/* In Message.Body after text, Message.Edited follows in its last line, and Message.Meta shares that line where it fits and goes under it where it does not; large emoji keep them under */
+:where([data-variant]:not([data-emoji-only])) > :has(> :is(.text, .deleted) + :is(.edited, .meta)) {
   display: flow-root;
 
-  & > :is(.text, .deleted):has(+ .meta) {
+  & > :is(.text, .deleted):has(+ :is(.edited, .meta)) {
     display: inline;
   }
 
@@ -147,11 +161,11 @@
   }
 
   /* What a column gives the other parts: a line each, as wide as they are, and the space between */
-  & > :where(:not(.meta, :has(+ .meta))) {
+  & > :where(:not(.edited, .meta, :has(+ :is(.edited, .meta)))) {
     margin-block-end: var(--mantine-spacing-xs);
   }
 
-  & > :where(:not(.text, .deleted, .meta, [data-in-body])) {
+  & > :where(:not(.text, .deleted, .edited, .meta, [data-in-body])) {
     width: fit-content;
     max-width: 100%;
   }

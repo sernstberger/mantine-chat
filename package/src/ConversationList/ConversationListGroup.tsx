@@ -1,6 +1,7 @@
 import { GetStylesApi, UnstyledButton } from '@mantine/core';
 import { useId } from '@mantine/hooks';
 import React from 'react';
+import { createIcon } from '../utils/create-icon';
 import type { ChatConversation, ChatConversationGroup } from '../types';
 import type { ConversationListFactory, ConversationListProps } from './ConversationList';
 import {
@@ -37,19 +38,7 @@ export const focusKeys = (conversations: Entry[], selected: string | null) =>
       : rows;
   });
 
-function ChevronIcon(props: React.ComponentProps<'svg'>) {
-  return (
-    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true" {...props}>
-      <path
-        d="M6 9l6 6 6-6"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+const ChevronIcon = createIcon('M6 9l6 6 6-6', { size: 12, strokeWidth: 2.5 });
 
 interface ConversationListGroupProps {
   group: ChatConversationGroup;

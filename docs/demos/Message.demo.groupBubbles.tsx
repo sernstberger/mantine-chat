@@ -42,6 +42,9 @@ function Demo() {
     <Stack gap={4}>
       {messages.map((message, index) => {
         const sameAuthor = (other?: ChatMessage) => other?.author?.id === message.author?.id;
+        const named = message.author?.id !== me.id;
+        const continued = sameAuthor(messages[index - 1]);
+        const lastInGroup = !sameAuthor(messages[index + 1]);
 
         return (
           <Message
@@ -49,12 +52,18 @@ function Demo() {
             message={message}
             own={message.author?.id === me.id}
             currentUserId={me.id}
-            continued={sameAuthor(messages[index - 1])}
-            lastInGroup={!sameAuthor(messages[index + 1])}
+            continued={continued}
+            lastInGroup={lastInGroup}
             avatarPosition="bottom"
-            reactionsPosition="corner"
-            withTime={false}
-          />
+            timeDisplay="never"
+          >
+            {named && !continued && <Message.Author />}
+            {named && lastInGroup && <Message.Avatar />}
+            <Message.Body>
+              <Message.Parts />
+              <Message.Reactions />
+            </Message.Body>
+          </Message>
         );
       })}
     </Stack>
@@ -96,6 +105,9 @@ function Demo() {
     <Stack gap={4}>
       {messages.map((message, index) => {
         const sameAuthor = (other?: ChatMessage) => other?.author?.id === message.author?.id;
+        const named = message.author?.id !== me.id;
+        const continued = sameAuthor(messages[index - 1]);
+        const lastInGroup = !sameAuthor(messages[index + 1]);
 
         return (
           <Message
@@ -104,12 +116,18 @@ function Demo() {
             timeZone={DEMO_TIME_ZONE}
             own={message.author?.id === me.id}
             currentUserId={me.id}
-            continued={sameAuthor(messages[index - 1])}
-            lastInGroup={!sameAuthor(messages[index + 1])}
+            continued={continued}
+            lastInGroup={lastInGroup}
             avatarPosition="bottom"
-            reactionsPosition="corner"
-            withTime={false}
-          />
+            timeDisplay="never"
+          >
+            {named && !continued && <Message.Author />}
+            {named && lastInGroup && <Message.Avatar />}
+            <Message.Body>
+              <Message.Parts />
+              <Message.Reactions />
+            </Message.Body>
+          </Message>
         );
       })}
     </Stack>

@@ -16,20 +16,30 @@ import type {
   MessageActionFactory,
   MessageActionProps,
   MessageActionsDisplay,
+  MessageActionStylesNames,
 } from './MessageAction';
-import type { MessageActionsHandle } from './use-actions-menu';
 import type { MessageActions, MessageActionsFactory, MessageActionsProps } from './MessageActions';
 import type * as BuiltIn from './MessageBuiltInActions';
 import type {
+  MessageBuiltInActionFactory,
   MessageBuiltInActionProps,
   MessageMoreActionProps,
   MessageRegenerateActionProps,
 } from './MessageBuiltInActions';
-import type { MessageReactionPicker, MessageReactionPickerProps } from './MessageReactButton';
+import type { MessageReactAction } from './MessageReactAction';
+import type {
+  MessageReactActionFactory,
+  MessageReactActionProps,
+  MessageReactionPicker,
+  MessageReactionPickerFactory,
+  MessageReactionPickerProps,
+  MessageReactionPickerStylesNames,
+} from './MessageReactionPicker';
 import type { MessageAuthor, MessageAuthorFactory, MessageAuthorProps } from './MessageAuthor';
 import type { MessageAvatar, MessageAvatarFactory, MessageAvatarProps } from './MessageAvatar';
 import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './MessageBody';
-import type { MessageLink } from './MessageLink';
+import type { MessageEdited, MessageEditedFactory, MessageEditedProps } from './MessageEdited';
+import type { MessageLink, MessageLinkFactory, MessageLinkProps } from './MessageLink';
 import type { MessageMeta, MessageMetaFactory, MessageMetaProps } from './MessageMeta';
 import type { MessageParts } from './MessageParts';
 import type {
@@ -37,15 +47,27 @@ import type {
   MessageStatusFactory,
   MessageStatusIcons,
   MessageStatusProps,
+  MessageStatusStylesNames,
 } from './MessageStatus';
 import type { MessageTime, MessageTimeFactory, MessageTimeProps } from './MessageTime';
-import type { MessageQuote, MessageQuoteFactory, MessageQuoteProps } from './MessageQuote';
+import type {
+  MessageQuote,
+  MessageQuoteFactory,
+  MessageQuoteProps,
+  MessageQuoteStylesNames,
+} from './MessageQuote';
 import type {
   MessageReactions,
   MessageReactionsFactory,
   MessageReactionsProps,
+  MessageReactionsStylesNames,
 } from './MessageReactions';
-import type { MessageThread, MessageThreadFactory, MessageThreadProps } from './MessageThread';
+import type {
+  MessageThread,
+  MessageThreadFactory,
+  MessageThreadProps,
+  MessageThreadStylesNames,
+} from './MessageThread';
 
 export type MessageStylesNames =
   | 'root'
@@ -60,10 +82,12 @@ export type MessageStylesNames =
   | 'retry'
   | 'answerError'
   | 'deleted'
+  | 'loader'
   | 'edited'
   | 'bottomSection'
   | 'actions'
   | 'action'
+  | 'actionItem'
   | 'editor'
   | 'editorInput'
   | 'editorButtons'
@@ -111,19 +135,14 @@ export type MessageStylesNames =
 
 export type MessageVariant = 'bubble' | 'row';
 
-/** Where a part of a message is placed */
-export type MessageTimePosition = 'bottom' | 'top' | 'inline';
-
 /** When the time of a message shows */
-export type MessageTimeDisplay = 'always' | 'hover' | 'click';
-export type MessageEditedPosition = 'status' | 'text';
-export type MessageActionsPosition = 'side' | 'bottom' | 'floating';
-export type MessageAvatarPosition = 'top' | 'bottom';
-export type MessageReactionsPosition = 'bottom' | 'corner' | 'edge';
-export type MessageQuotePosition = 'body' | 'top';
+export type MessageTimeDisplay = 'always' | 'hover' | 'click' | 'never';
 
-/** Which messages are in a bubble */
-export type MessageBubbleDisplay = 'auto' | 'always';
+/** Where the action bar is */
+export type MessageActionsPosition = 'side' | 'bottom' | 'floating';
+
+/** Where the avatar is */
+export type MessageAvatarPosition = 'top' | 'bottom';
 
 /** How a tool step looks: in a box with its state in words, or as a plain line */
 export type MessageToolVariant = 'default' | 'plain';
@@ -142,25 +161,38 @@ export type {
   MessageMetaFactory,
   MessageTimeProps,
   MessageTimeFactory,
+  MessageEditedProps,
+  MessageEditedFactory,
   MessageStatusProps,
   MessageStatusFactory,
   MessageStatusIcons,
+  MessageStatusStylesNames,
   MessageReactionsProps,
   MessageReactionsFactory,
+  MessageReactionsStylesNames,
   MessageQuoteProps,
   MessageQuoteFactory,
+  MessageQuoteStylesNames,
   MessageActionsProps,
   MessageActionsFactory,
   MessageActionProps,
   MessageActionFactory,
+  MessageActionStylesNames,
+  MessageLinkProps,
+  MessageLinkFactory,
   MessageBuiltInActionProps,
+  MessageBuiltInActionFactory,
   MessageMoreActionProps,
   MessageRegenerateActionProps,
+  MessageReactActionProps,
+  MessageReactActionFactory,
   MessageReactionPickerProps,
+  MessageReactionPickerFactory,
+  MessageReactionPickerStylesNames,
   MessageActionsDisplay,
-  MessageActionsHandle,
   MessageThreadProps,
   MessageThreadFactory,
+  MessageThreadStylesNames,
 };
 
 export interface MessageProps
@@ -183,26 +215,14 @@ export interface MessageProps
   /** `'top'` shows the avatar with the author, on the first message of a run; `'bottom'` shows it beside the body of the message with `lastInGroup`, and the author stays on the first, as in group chats on phones @default 'top' */
   avatarPosition?: MessageAvatarPosition;
 
-  /** `'bottom'` shows the time in `Message.Meta`, under the message; `'top'` shows it after the author, and in the gutter of a `continued` message while it is hovered or has focus; `'inline'` puts `Message.Meta` in the body, where it shares the last line of the text when they fit @default 'bottom' */
-  timePosition?: MessageTimePosition;
-
-  /** `'always'` shows the time; `'hover'` keeps its place and shows it while the message is hovered or has focus; `'click'` shows it, where `timePosition` puts it, after a press on the body, and hides it on the next. Screen readers hear the time either way @default 'always' */
+  /** `'always'` shows the time; `'hover'` keeps its place and shows it while the message is hovered or has focus; `'click'` shows it after a press on the body and while the keyboard is in the message, and hides it on the next press; `'never'` hides it, and it is the `title` of the body. Screen readers hear the time either way @default 'always' */
   timeDisplay?: MessageTimeDisplay;
 
-  /** `'status'` shows the edited note in `Message.Status`, next to the time; `'text'` shows it in the line of the last text part @default 'status' */
-  editedPosition?: MessageEditedPosition;
-
-  /** Where the action bar is: `'side'` is beside the body, `'bottom'` is a row under it, `'floating'` is a toolbar over the top corner at the end. By default the side, and the bottom under an assistant answer */
+  /** Where the action bar is: `'side'` is beside the body, `'bottom'` is a row under it, `'floating'` is a toolbar over the top corner at the end. By default `'bottom'` under an assistant answer and `'side'` elsewhere */
   actionsPosition?: MessageActionsPosition;
 
-  /** `'bottom'` shows the reactions under the body; `'corner'` shows them on the corner of the bubble that faces the other person; `'edge'` hangs them over its lower edge @default 'bottom' */
-  reactionsPosition?: MessageReactionsPosition;
-
-  /** `'body'` shows the quote of a reply above the body; `'top'` shows it above the avatar and the author, as a line over the whole message @default 'body' */
-  quotePosition?: MessageQuotePosition;
-
-  /** `'auto'` shows a deleted message and one of only emoji without the fill of a bubble; `'always'` keeps the bubble on them @default 'auto' */
-  bubbleDisplay?: MessageBubbleDisplay;
+  /** Keeps the fill of the bubble on a deleted message and on one of only emoji, which are plain by default @default false */
+  keepBubble?: boolean;
 
   /** Content under the parts of the message, as wide as the message: for example quick replies */
   bottomSection?: React.ReactNode;
@@ -271,13 +291,19 @@ export interface MessageProps
   renderMenu?: (message: ChatMessage) => React.ReactNode;
 
   /** How the actions show: `'bar'` is the action bar, which where nothing hovers shows on a long press and while the message has focus; `'menu'` folds them into one "More actions" menu that a long press and the context menu of the message open as well; `'auto'` is the menu on touch screens, except under an assistant answer, and the bar elsewhere @default 'auto' */
-  actionsDisplay?: 'auto' | MessageActionsDisplay;
+  actionsDisplay?: MessageActionsDisplay;
 
   /** Called with the message on a long press, instead of opening the actions: for example to pick the message in a multi-select mode */
   onLongPress?: (message: ChatMessage) => void;
 
-  /** Assigns `open`, `close` and `toggle` of the actions, to show them from code: the menu, or the bar */
-  actionsRef?: React.Ref<MessageActionsHandle>;
+  /** Controlled state of the actions: the menu is open, or the bar is kept in view */
+  actionsOpened?: boolean;
+
+  /** Uncontrolled state of the actions at first @default false */
+  defaultActionsOpened?: boolean;
+
+  /** Called when the actions open and close: on a long press, the context menu, a press outside, and when the menu closes */
+  onActionsOpenedChange?: (opened: boolean) => void;
 
   /** Shows Copy in the action bar of a message with text @default true */
   withCopyButton?: boolean;
@@ -312,9 +338,6 @@ export interface MessageProps
   /** Key of `theme.radius` or any valid CSS value to set the `border-radius` of bubbles @default 'lg' */
   radius?: MantineRadius;
 
-  /** Shows the time under the message. Without it the time is the `title` of the body and is still read by screen readers, and only a status shows @default true */
-  withTime?: boolean;
-
   /** Shows the delivery status: sending, sent, delivered and read. `false` hides it, for example on every message but your last one; a send that failed and an answer that was stopped always show @default true */
   withStatus?: boolean;
 
@@ -330,7 +353,7 @@ export interface MessageProps
   /** Text, for translation */
   labels?: Partial<MessageLabels>;
 
-  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions`, `Message.Thread`, `Message.Actions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages, and only the body for a `system` message). `Message.Body` holds `Message.Parts`, and `Message.Meta` holds `Message.Time` and `Message.Status` */
+  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Actions`, `Message.Reactions`, `Message.Thread` and `Message.Meta` in your own order: the order decides where each part is. All of them by default (no avatar or author on own bubbles and `continued` messages, and only the body for a `system` message). `Message.Body` holds `Message.Parts`, and `Message.Meta` holds `Message.Time`, `Message.Edited` and `Message.Status` */
   children?: React.ReactNode;
 }
 
@@ -339,6 +362,9 @@ export type MessageCssVariables = {
     | '--message-radius'
     | '--message-own-bg'
     | '--message-own-color'
+    | '--message-avatar-size'
+    | '--message-bubble-max'
+    | '--message-bubble-room'
     | '--message-actions-space'
     | '--message-gutter-size';
 };
@@ -355,6 +381,7 @@ export type MessageFactory = Factory<{
     Body: typeof MessageBody;
     Meta: typeof MessageMeta;
     Time: typeof MessageTime;
+    Edited: typeof MessageEdited;
     Status: typeof MessageStatus;
     Parts: typeof MessageParts;
     Reactions: typeof MessageReactions;
@@ -364,7 +391,7 @@ export type MessageFactory = Factory<{
     Actions: typeof MessageActions;
     Action: typeof MessageAction;
     ReplyAction: typeof BuiltIn.MessageReplyAction;
-    ReactAction: typeof BuiltIn.MessageReactAction;
+    ReactAction: typeof MessageReactAction;
     CopyAction: typeof BuiltIn.MessageCopyAction;
     EditAction: typeof BuiltIn.MessageEditAction;
     DeleteAction: typeof BuiltIn.MessageDeleteAction;

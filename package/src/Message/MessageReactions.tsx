@@ -9,24 +9,32 @@ import {
   UnstyledButton,
   useProps,
 } from '@mantine/core';
-import React from 'react';
+import React, { use } from 'react';
 import type { ChatReaction } from '../types';
 import { classes } from './Message.classes';
 import { getReactionPeople } from './Message.words';
-import { useMessageContext } from './Message.context';
-import { MessageReactionPicker } from './MessageReactButton';
+import { MessageBodyContext, useMessageContext } from './Message.context';
+import { ReactionPickerBase } from './MessageReactionPicker';
 
 export interface MessageReactionsProps
   extends BoxProps, CompoundStylesApiProps<MessageReactionsFactory>, ElementProps<'div'> {}
 
+export type MessageReactionsStylesNames =
+  | 'reactions'
+  | 'reaction'
+  | 'reactionCount'
+  | 'reactionAdd';
+
 export type MessageReactionsFactory = Factory<{
   props: MessageReactionsProps;
   ref: HTMLDivElement;
-  stylesNames: 'reactions';
+  stylesNames: MessageReactionsStylesNames;
   compound: true;
 }>;
 
-function Reaction({ emoji, users }: ChatReaction) {
+type OwnStyles = Pick<MessageReactionsProps, 'classNames' | 'styles'>;
+
+function Reaction({ emoji, users, own }: ChatReaction & { own: OwnStyles }) {
   const ctx = useMessageContext();
   const { getStyles, unstyled, labels, currentUserId, onReact } = ctx;
   const mine = users.some((user) => user.id === currentUserId);
@@ -34,12 +42,12 @@ function Reaction({ emoji, users }: ChatReaction) {
   const shared = {
     'aria-label': labels.reaction(emoji, users.length, people),
     mod: { active: mine, count: users.length },
-    ...getStyles('reaction'),
+    ...getStyles('reaction', own),
   };
   const content = (
     <>
       <span>{emoji}</span>
-      <span {...getStyles('reactionCount')}>{users.length}</span>
+      <span {...getStyles('reactionCount', own)}>{users.length}</span>
     </>
   );
 
@@ -63,14 +71,16 @@ function Reaction({ emoji, users }: ChatReaction) {
   );
 }
 
-/** Reactions to the message as emoji with counts; with `onReact` each one is a button that toggles the reaction of the current user, and `withAddReactionButton` ends them with a button that adds one */
+/** Reactions to the message as emoji with counts; with `onReact` each one is a button that toggles the reaction of the current user, and `withAddReactionButton` ends them with a button that adds one. Under the body by default; in `Message.Body` they sit on the corner of the bubble */
 export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
-  const { classNames, className, style, styles, vars, ...others } = useProps(
+  const { classNames, className, style, styles, vars, mod, ...others } = useProps(
     'MessageReactions',
     null,
     _props
   );
   const ctx = useMessageContext();
+  const inBody = use(MessageBodyContext);
+  const own = { classNames, styles };
   const reactions = (ctx.message.reactions ?? []).filter(({ users }) => users.length > 0);
 
   if (reactions.length === 0 || ctx.message.deleted) {
@@ -80,14 +90,15 @@ export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
   return (
     <Box
       id={ctx.ids.reactions}
-      {...ctx.getStyles('reactions', { className, style, classNames, styles })}
+      mod={[{ 'in-body': inBody }, mod]}
+      {...ctx.getStyles('reactions', { className, style, ...own })}
       {...others}
     >
       {reactions.map((reaction) => (
-        <Reaction key={reaction.emoji} {...reaction} />
+        <Reaction key={reaction.emoji} {...reaction} own={own} />
       ))}
       {ctx.withAddReactionButton && ctx.onReact && (
-        <MessageReactionPicker stylesName="reactionAdd" />
+        <ReactionPickerBase stylesName="reactionAdd" {...(own as object)} />
       )}
     </Box>
   );

@@ -16,7 +16,7 @@ interface ThreadPanelProps {
   onClose: () => void;
 }
 
-const replyProps = { withTime: false };
+const replyProps = { timeDisplay: 'never' } as const;
 
 /** A thread beside the conversation: the first message, its replies and a composer of its own */
 export function ThreadPanel({ parent, replies, conversation, onSend, onClose }: ThreadPanelProps) {

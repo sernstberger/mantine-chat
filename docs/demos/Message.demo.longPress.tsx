@@ -1,13 +1,13 @@
 import { MantineDemo } from '@mantinex/demo';
 import { Button, Stack } from '@mantine/core';
-import { ChatMessage, Message, MessageActionsHandle } from 'mantine-chat';
-import React, { useRef, useState } from 'react';
+import { ChatMessage, Message } from 'mantine-chat';
+import React, { useState } from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button, Stack } from '@mantine/core';
-import { ChatMessage, Message, MessageActionsHandle } from 'mantine-chat';
+import { ChatMessage, Message } from 'mantine-chat';
 
 const message: ChatMessage = {
   id: '1',
@@ -18,7 +18,7 @@ const message: ChatMessage = {
 };
 
 function Demo() {
-  const actionsRef = useRef<MessageActionsHandle>(null);
+  const [opened, setOpened] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
   return (
@@ -27,13 +27,14 @@ function Demo() {
         message={{ ...message, deleted }}
         own={false}
         actionsDisplay="menu"
-        actionsRef={actionsRef}
+        actionsOpened={opened}
+        onActionsOpenedChange={setOpened}
         onReply={() => {}}
         onReact={() => {}}
         onDelete={() => setDeleted(true)}
         canDelete={() => true}
       />
-      <Button variant="default" size="xs" onClick={() => actionsRef.current?.open()}>
+      <Button variant="default" size="xs" onClick={() => setOpened(true)}>
         Open the actions from code
       </Button>
     </Stack>
@@ -50,7 +51,7 @@ const message: ChatMessage = {
 };
 
 function Demo() {
-  const actionsRef = useRef<MessageActionsHandle>(null);
+  const [opened, setOpened] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
   return (
@@ -60,13 +61,14 @@ function Demo() {
         message={{ ...message, deleted }}
         own={false}
         actionsDisplay="menu"
-        actionsRef={actionsRef}
+        actionsOpened={opened}
+        onActionsOpenedChange={setOpened}
         onReply={() => {}}
         onReact={() => {}}
         onDelete={() => setDeleted(true)}
         canDelete={() => true}
       />
-      <Button variant="default" size="xs" onClick={() => actionsRef.current?.open()}>
+      <Button variant="default" size="xs" onClick={() => setOpened(true)}>
         Open the actions from code
       </Button>
     </Stack>

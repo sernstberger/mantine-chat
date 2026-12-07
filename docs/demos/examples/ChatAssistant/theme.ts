@@ -64,7 +64,7 @@ export const theme = createTheme({
     Message: Message.extend({
       defaultProps: {
         radius: rem(22),
-        withTime: false,
+        timeDisplay: 'never',
         actionsDisplay: 'bar',
         // A step of a tool is a line of the answer
         toolVariant: 'plain',

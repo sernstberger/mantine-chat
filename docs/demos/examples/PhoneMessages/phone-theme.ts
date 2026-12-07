@@ -13,7 +13,7 @@ export const phoneTheme = createTheme({
     Message: Message.extend({
       defaultProps: {
         radius: rem(18),
-        withTime: false,
+        timeDisplay: 'never',
         quickReactions: ['❤️', '👍', '👎', '😂', '‼️', '❓'],
         deleteScopes: () => ['me'],
         canDelete: () => true,

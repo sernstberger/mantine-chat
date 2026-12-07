@@ -1,5 +1,5 @@
 import { MantineDemo } from '@mantinex/demo';
-import { Stack } from '@mantine/core';
+import { rem, Stack } from '@mantine/core';
 import { ChatMessage, Message } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from './data';
@@ -8,7 +8,7 @@ import { mockupImages } from './media';
 const photo = mockupImages[1].url;
 
 const code = `
-import { Stack } from '@mantine/core';
+import { rem, Stack } from '@mantine/core';
 import { ChatMessage, Message } from 'mantine-chat';
 import { photo } from './data';
 
@@ -37,6 +37,14 @@ const messages: ChatMessage[] = [
   { id: '4', role: 'user', author: maya, createdAt: '2026-11-13T09:44:00Z', deleted: true, parts: [] },
 ];
 
+// The reactions hang over the lower edge of the bubble, inside its corners
+const edge = {
+  position: 'relative',
+  zIndex: 1,
+  marginTop: rem(-8),
+  paddingInline: 'var(--mantine-spacing-xs)',
+} as const;
+
 function Demo() {
   return (
     <Stack gap="xs" maw={360}>
@@ -46,10 +54,9 @@ function Demo() {
           message={message}
           own={message.author?.id === me.id}
           currentUserId={me.id}
-          timePosition="inline"
-          reactionsPosition="edge"
-          bubbleDisplay="always"
+          keepBubble
           withStatusIcons
+          styles={{ reactions: edge }}
           onQuoteClick={() => {}}
         >
           <Message.Body>
@@ -104,6 +111,14 @@ const messages: ChatMessage[] = [
   },
 ];
 
+// The reactions hang over the lower edge of the bubble, inside its corners
+const edge = {
+  position: 'relative',
+  zIndex: 1,
+  marginTop: rem(-8),
+  paddingInline: 'var(--mantine-spacing-xs)',
+} as const;
+
 function Demo() {
   return (
     <Stack gap="xs" maw={360}>
@@ -114,10 +129,9 @@ function Demo() {
           timeZone={DEMO_TIME_ZONE}
           own={message.author?.id === me.id}
           currentUserId={me.id}
-          timePosition="inline"
-          reactionsPosition="edge"
-          bubbleDisplay="always"
+          keepBubble
           withStatusIcons
+          styles={{ reactions: edge }}
           onQuoteClick={() => {}}
         >
           <Message.Body>

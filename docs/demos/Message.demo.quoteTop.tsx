@@ -37,11 +37,16 @@ function Demo() {
           key={message.id}
           message={message}
           variant="row"
-          timePosition="top"
-          quotePosition="top"
           actionsPosition="floating"
           onReply={() => {}}
-        />
+        >
+          <Message.Quote />
+          <Message.Avatar />
+          <Message.Author />
+          <Message.Time />
+          <Message.Body />
+          <Message.Actions />
+        </Message>
       ))}
     </Stack>
   );
@@ -78,11 +83,16 @@ function Demo() {
           message={message}
           timeZone={DEMO_TIME_ZONE}
           variant="row"
-          timePosition="top"
-          quotePosition="top"
           actionsPosition="floating"
           onReply={() => {}}
-        />
+        >
+          <Message.Quote />
+          <Message.Avatar />
+          <Message.Author />
+          <Message.Time />
+          <Message.Body />
+          <Message.Actions />
+        </Message>
       ))}
     </Stack>
   );

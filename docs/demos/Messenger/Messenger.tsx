@@ -189,7 +189,7 @@ export function Messenger({ headerSection }: MessengerProps) {
         message={message}
         own={message.author?.id === me.id}
         continued={!afterDivider && previous?.author?.id === message.author?.id}
-        withTime={false}
+        timeDisplay="never"
         timeZone={DEMO_TIME_ZONE}
         // A real app sends the message again; here the second try always arrives
         onRetry={({ id }) => {

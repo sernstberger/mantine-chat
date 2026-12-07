@@ -39,7 +39,7 @@ function Demo() {
           key={message.id}
           message={message}
           own={message.author?.id === 'me'}
-          withTime={false}
+          timeDisplay="never"
         />
       ))}
     </Stack>
@@ -79,7 +79,7 @@ function Demo() {
           message={message}
           timeZone={DEMO_TIME_ZONE}
           own={message.author?.id === 'me'}
-          withTime={false}
+          timeDisplay="never"
         />
       ))}
     </Stack>

@@ -81,7 +81,7 @@ describe('MessageList without renderMessage', () => {
 
   it('passes messageProps to each Message, over its own defaults', () => {
     const onReply = jest.fn();
-    renderList({ messageProps: { variant: 'row', own: false, onReply, withTime: false } });
+    renderList({ messageProps: { variant: 'row', own: false, onReply, timeDisplay: 'never' } });
     expect(message('a')).toHaveAttribute('data-variant', 'row');
     expect(message('a')).not.toHaveAttribute('data-own');
     expect(message('a').querySelector('.mantine-Message-meta')).toHaveAttribute('data-hidden');

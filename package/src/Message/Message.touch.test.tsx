@@ -2,7 +2,7 @@ import { render, screen, userEvent } from '@mantine-tests/core';
 import { act, fireEvent } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { Message, MessageActionsHandle, MessageProps } from './Message';
+import { Message, MessageProps } from './Message';
 
 const message: ChatMessage = {
   id: '1',
@@ -143,14 +143,19 @@ describe('Message actions on touch', () => {
     expect(bar(container)).not.toHaveAttribute('data-opened');
   });
 
-  it('keeps a bar that actionsRef opened where a pointer hovers open on a press outside', async () => {
-    const actionsRef = React.createRef<MessageActionsHandle>();
+  it('keeps a bar that defaultActionsOpened opened where a pointer hovers open on a press outside', async () => {
+    const onChange = jest.fn();
     const { container } = render(
-      <Message {...props} actionsDisplay="bar" actionsRef={actionsRef} />
+      <Message
+        {...props}
+        actionsDisplay="bar"
+        defaultActionsOpened
+        onActionsOpenedChange={onChange}
+      />
     );
-    act(() => actionsRef.current!.open());
     await userEvent.click(document.body);
     expect(bar(container)).toHaveAttribute('data-opened', 'true');
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('calls onLongPress with the message instead of opening the actions, with either display', async () => {
@@ -225,24 +230,45 @@ describe('Message actions on touch', () => {
     noMenu();
   });
 
-  it('opens and closes the actions from code with actionsRef', async () => {
-    const actionsRef = React.createRef<MessageActionsHandle>();
+  it('opens and closes the actions from code with actionsOpened, and asks to close through onActionsOpenedChange', async () => {
+    const onChange = jest.fn();
+    const controlled = { ...props, onActionsOpenedChange: onChange };
     const { container, rerender } = render(
-      <Message {...props} actionsDisplay="menu" actionsRef={actionsRef} />
+      <Message {...controlled} actionsDisplay="menu" actionsOpened={false} />
     );
-    act(() => actionsRef.current!.open());
-    expect(await screen.findByRole('menu')).toBeInTheDocument();
-    act(() => actionsRef.current!.close());
-    noMenu();
-    act(() => actionsRef.current!.toggle());
-    expect(await screen.findByRole('menu')).toBeInTheDocument();
-    act(() => actionsRef.current!.toggle());
     noMenu();
 
-    rerender(<Message {...props} actionsDisplay="bar" actionsRef={actionsRef} />);
+    rerender(<Message {...controlled} actionsDisplay="menu" actionsOpened />);
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(onChange).toHaveBeenLastCalledWith(false);
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    rerender(<Message {...controlled} actionsDisplay="menu" actionsOpened={false} />);
+    noMenu();
+    longPress(screen.getByText('Launch is on'));
+    expect(onChange).toHaveBeenLastCalledWith(true);
+    noMenu();
+
+    rerender(<Message {...controlled} actionsDisplay="bar" actionsOpened={false} />);
     expect(bar(container)).not.toHaveAttribute('data-opened');
-    act(() => actionsRef.current!.open());
+    rerender(<Message {...controlled} actionsDisplay="bar" actionsOpened />);
     expect(bar(container)).toHaveAttribute('data-opened', 'true');
+  });
+
+  it('listens for a press outside only while the bar of a touch screen is open', async () => {
+    setTouchScreen();
+    const add = jest.spyOn(document, 'addEventListener');
+    const outside = () => add.mock.calls.filter(([type]) => type === 'mousedown').length;
+    const { container } = render(<Message {...props} actionsDisplay="bar" />);
+    const before = outside();
+    await userEvent.click(document.body);
+    expect(outside()).toBe(before);
+
+    longPress(screen.getByText('Launch is on'));
+    expect(bar(container)).toHaveAttribute('data-opened', 'true');
+    expect(outside()).toBe(before + 1);
+    add.mockRestore();
   });
 
   it('renders custom children of Message.Actions as the items of the menu', async () => {

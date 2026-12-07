@@ -19,7 +19,13 @@ function getDateTimeFormat(locale: string | undefined, options: Intl.DateTimeFor
   let formatter = formatters.get(key);
 
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, options);
+    try {
+      formatter = new Intl.DateTimeFormat(locale, options);
+    } catch {
+      // A time zone the runtime does not know, as a typo in a setting: its own time zone instead of an error
+      formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: undefined });
+    }
+
     formatters.set(key, formatter);
   }
 

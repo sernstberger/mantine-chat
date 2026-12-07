@@ -46,7 +46,8 @@ const Rendered = memo(function Rendered(props: RenderedProps) {
       currentUserId={currentUserId}
       locale={locale}
       timeZone={timeZone}
-      withTime={withTime}
+      // Time lines above the bursts tell the time: the messages do not repeat it
+      {...(!withTime && { timeDisplay: 'never' as const })}
       {...messageProps}
     />
   );
