@@ -45,7 +45,8 @@ function firstItemInView(viewport: HTMLElement) {
  * Viewport behaviour of a message list. Opens at the newest message; follows new messages, and the
  * newest one as it grows, while the reader is at the bottom or when they wrote them; keeps the view
  * steady when older messages are prepended; asks for older messages while the top is in view. Only
- * the reader moving up ends following: growing content, a resize or the list's own scrolls never do.
+ * the reader moving up ends following, by any distance: growing content, a resize or the list's own
+ * scrolls never do.
  */
 export function useMessageList({
   autoScroll,
@@ -208,12 +209,15 @@ export function useMessageList({
     const movedUp = scrollTop < lastScrollTop.current;
     lastScrollTop.current = scrollTop;
 
+    const fromBottom = viewport.scrollHeight - scrollTop - viewport.clientHeight;
+
     // Content that grows or a viewport that shrinks also leaves the bottom, without the reader
-    // moving: those keep following, and the list scrolls back down
-    if (viewport.scrollHeight - scrollTop - viewport.clientHeight <= AT_BOTTOM_THRESHOLD_PX) {
-      setFollowing(true);
-    } else if (movedUp) {
+    // moving: those keep following, and the list scrolls back down. Content that shrinks moves
+    // the view up to the new bottom, which is not the reader either
+    if (movedUp && fromBottom > 1) {
       setFollowing(false);
+    } else if (fromBottom <= AT_BOTTOM_THRESHOLD_PX) {
+      setFollowing(true);
     }
 
     maybeLoadOlder(false);

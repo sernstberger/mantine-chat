@@ -54,3 +54,24 @@ test('follows an answer as it streams, until the reader scrolls up, and jumps ba
   await expect(jump).toBeHidden();
   await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
 });
+
+test('lets the reader move up a little while an answer streams, without pulling them back', async ({
+  page,
+}) => {
+  await openStory(page, 'messagelist--streaming');
+  const log = page.getByRole('log');
+  const addText = page.getByRole('button', { name: 'Add text' });
+  await page.getByRole('button', { name: 'Start answer' }).click();
+  await addText.click();
+  await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
+
+  await log.hover();
+  await page.mouse.wheel(0, -30);
+  await expect(page.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
+  const { scrollTop, scrollHeight } = await scrollMetrics(log);
+
+  await addText.click();
+  await addText.click();
+  await expect.poll(async () => (await scrollMetrics(log)).scrollHeight).toBeGreaterThan(scrollHeight);
+  expect((await scrollMetrics(log)).scrollTop).toBe(scrollTop);
+});
