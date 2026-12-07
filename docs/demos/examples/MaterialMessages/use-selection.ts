@@ -1,6 +1,5 @@
 import { useLongPress } from '@mantine/hooks';
-import type React from 'react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 
 const ITEM = '[data-message-id]';
 

@@ -207,7 +207,7 @@ test('the composer shows a microphone until there is something to send', async (
   await expect(message(page, '🚀')).toBeVisible();
   await expect(send).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'More options' }).click();
+  await page.getByRole('button', { name: 'Share a location or a contact' }).click();
   await page.getByRole('menuitem', { name: 'Share location' }).click();
   await expect(message(page, 'Riverside Park, north gate')).toBeVisible();
 });

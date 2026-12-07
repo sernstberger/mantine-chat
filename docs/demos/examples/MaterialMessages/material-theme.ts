@@ -7,6 +7,7 @@ export const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '😡'
 
 /** The look of the example: default props and Styles API class names, set once for every component */
 export const materialTheme = createTheme({
+  primaryColor: 'blue',
   defaultRadius: 'xl',
   components: {
     // Menus and dialogs render outside the app: the class gives them its colors

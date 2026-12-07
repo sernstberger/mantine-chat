@@ -35,7 +35,7 @@ export const text = {
   close: 'Close',
   deleted: (count: number) => (count === 1 ? 'Message deleted' : `${count} messages deleted`),
   suggestions: 'Suggested replies',
-  moreOptions: 'More options',
+  moreOptions: 'Share a location or a contact',
   shareLocation: 'Share location',
   shareContact: 'Share a contact',
   location: '📍 Riverside Park, north gate',

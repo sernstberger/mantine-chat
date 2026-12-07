@@ -21,6 +21,8 @@
   --mantine-color-default-hover: var(--md-surface-container-high);
   --mantine-color-default-color: var(--md-on-surface);
   --mantine-color-default-border: var(--md-outline-variant);
+
+  /* Mantine reads the primary color by its name: the theme keeps blue, and blue is this palette here */
   --mantine-primary-color-filled: var(--md-primary);
   --mantine-primary-color-filled-hover: var(--md-primary-hover);
   --mantine-primary-color-contrast: var(--md-on-primary);
@@ -28,6 +30,14 @@
   --mantine-primary-color-light-hover: var(--md-primary-container-hover);
   --mantine-primary-color-light-color: var(--md-on-primary-container);
   --mantine-primary-color-8: var(--md-primary);
+  --mantine-color-blue-filled: var(--md-primary);
+  --mantine-color-blue-filled-hover: var(--md-primary-hover);
+  --mantine-color-blue-light: var(--md-primary-container);
+  --mantine-color-blue-light-hover: var(--md-primary-container-hover);
+  --mantine-color-blue-light-color: light-dark(var(--md-primary), var(--md-on-primary-container));
+  --mantine-color-blue-outline: var(--md-primary);
+  --mantine-color-blue-text: var(--md-primary);
+  --mantine-color-blue-8: var(--md-primary);
 
   color: var(--mantine-color-text);
 }
@@ -359,6 +369,7 @@
 
   &:hover {
     background-color: var(--md-surface-container);
+    color: var(--md-primary);
   }
 }
 
