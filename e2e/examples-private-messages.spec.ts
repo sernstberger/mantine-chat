@@ -1,5 +1,7 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 import { expectNoAxeViolations } from './support/axe';
+import { PLAYWRIGHT_FIREFOX_NOTICE } from './support/firefox';
+import { tabKey } from './support/keys';
 import { expect, openStory, test, watchConsole, type ColorScheme } from './support/story';
 
 const STORY = 'apps-privatemessages--private-messages';
@@ -32,7 +34,7 @@ async function openMenu(page: Page, item: Locator) {
   await expect(more).not.toBeFocused();
 }
 
-async function pressUntilFocused(page: Page, target: Locator, key = 'Tab') {
+async function pressUntilFocused(page: Page, target: Locator, key = tabKey(page)) {
   for (let presses = 0; presses < 30; presses += 1) {
     if (await target.evaluate((node) => node === document.activeElement).catch(() => false)) {
       break;
@@ -306,7 +308,7 @@ test('the whole example works from the keyboard', async ({ page }) => {
 
   // The messages are one tab stop; Enter moves into a message, and Tab between its controls
   const newest = message(page, 'I can bring the cables.');
-  await pressUntilFocused(page, newest, 'Shift+Tab');
+  await pressUntilFocused(page, newest, tabKey(page, true));
   await page.keyboard.press('Enter');
   await pressUntilFocused(page, newest.getByRole('button', { name: 'React' }));
   await page.keyboard.press('Enter');
@@ -321,7 +323,7 @@ test('the whole example works from the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Delete message?' });
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await page.keyboard.press('Enter');
   await expect(newest).toHaveCount(0);
 
@@ -335,7 +337,7 @@ test('the whole example works from the keyboard', async ({ page }) => {
 });
 
 test.describe('on a phone', () => {
-  test.use(PHONE);
+  test.use({ ...PHONE, allowConsole: [PLAYWRIGHT_FIREFOX_NOTICE] });
 
   test('the chats and the conversation are two screens, with a way back', async ({ page }) => {
     await open(page);
@@ -399,7 +401,7 @@ async function openIn(browser: Browser, phone: boolean, theme: ColorScheme) {
     phone ? PHONE : { viewport: { width: 1280, height: 900 } }
   );
   const page = await context.newPage();
-  const unexpected = watchConsole(page);
+  const unexpected = watchConsole(page, [PLAYWRIGHT_FIREFOX_NOTICE]);
   await open(page, theme);
   return { context, page, unexpected };
 }

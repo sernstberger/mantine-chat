@@ -1,5 +1,7 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 import { expectNoAxeViolations } from './support/axe';
+import { PLAYWRIGHT_FIREFOX_NOTICE } from './support/firefox';
+import { tabKey } from './support/keys';
 import { expect, openStory, test, watchConsole, type ColorScheme } from './support/story';
 
 const STORY = 'apps-materialmessages--material-messages';
@@ -36,7 +38,7 @@ async function settledBox(target: Locator) {
   return box!;
 }
 
-async function pressUntilFocused(page: Page, target: Locator, key = 'Tab') {
+async function pressUntilFocused(page: Page, target: Locator, key = tabKey(page)) {
   for (let presses = 0; presses < 30; presses += 1) {
     if (await target.evaluate((node) => node === document.activeElement).catch(() => false)) {
       break;
@@ -123,16 +125,25 @@ test('a right-click picks a message, presses pick more, and Delete asks before i
   await expect(bubble(page, 'The train is stuck')).toHaveCSS('border-radius', '4px 20px 20px');
 });
 
-test('the contextual bar copies, reacts, answers and selects all', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('the contextual bar copies, reacts, answers and selects all', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // Only Chromium lets a test read the clipboard
+  if (browserName === 'chromium') {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
   await open(page);
   await bubble(page, 'Doors open at 7.').click({ button: 'right' });
   await message(page, 'Save me a seat?').click();
   await bar(page).getByRole('button', { name: 'Copy' }).click();
   await expect(bar(page)).toHaveCount(0);
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    'Doors open at 7.\nSave me a seat?'
-  );
+  if (browserName === 'chromium') {
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'Doors open at 7.\nSave me a seat?'
+    );
+  }
   await expect(message(page, 'Doors open at 7.')).toBeFocused();
 
   await bubble(page, 'Save me a seat?').click({ button: 'right' });
@@ -270,7 +281,7 @@ test('the whole example works from the keyboard, selection included', async ({ p
 
   // The messages are one tab stop; Space picks the one that has focus
   const newest = message(page, 'Do you want to get dinner');
-  await pressUntilFocused(page, newest, 'Shift+Tab');
+  await pressUntilFocused(page, newest, tabKey(page, true));
   await page.keyboard.press('ArrowUp');
   await expect(message(page, NEWEST_OWN)).toBeFocused();
   await page.keyboard.press('Space');
@@ -288,7 +299,11 @@ test('the whole example works from the keyboard, selection included', async ({ p
   await expect(message(page, 'Save me a seat?')).toBeFocused();
 
   await page.keyboard.press('Space');
-  await pressUntilFocused(page, bar(page).getByRole('button', { name: 'Delete' }), 'Shift+Tab');
+  await pressUntilFocused(
+    page,
+    bar(page).getByRole('button', { name: 'Delete' }),
+    tabKey(page, true)
+  );
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Delete message?' });
   await expect(dialog.getByRole('button', { name: 'Delete' })).toBeFocused();
@@ -300,14 +315,14 @@ test('the whole example works from the keyboard, selection included', async ({ p
   await pressUntilFocused(
     page,
     suggestions(page).getByRole('button', { name: 'Not tonight' }),
-    'Shift+Tab'
+    tabKey(page, true)
   );
   await page.keyboard.press('Enter');
   await expect(message(page, 'Not tonight')).toBeVisible();
 });
 
 test.describe('on a phone', () => {
-  test.use(PHONE);
+  test.use({ ...PHONE, allowConsole: [PLAYWRIGHT_FIREFOX_NOTICE] });
 
   test('the list and the conversation are two screens, with a way back', async ({ page }) => {
     await open(page);
@@ -361,7 +376,7 @@ async function openIn(browser: Browser, phone: boolean, theme: ColorScheme) {
     phone ? PHONE : { viewport: { width: 1280, height: 900 } }
   );
   const page = await context.newPage();
-  const unexpected = watchConsole(page);
+  const unexpected = watchConsole(page, [PLAYWRIGHT_FIREFOX_NOTICE]);
   await open(page, theme);
   return { context, page, unexpected };
 }

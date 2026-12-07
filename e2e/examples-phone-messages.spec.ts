@@ -1,5 +1,6 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 import { expectNoAxeViolations } from './support/axe';
+import { PLAYWRIGHT_FIREFOX_NOTICE } from './support/firefox';
 import { expect, openStory, test, watchConsole, type ColorScheme } from './support/story';
 
 const STORY = 'apps-phonemessages--phone-messages';
@@ -253,7 +254,7 @@ test('the whole example works from the keyboard', async ({ page }) => {
 });
 
 test.describe('on a phone', () => {
-  test.use(PHONE);
+  test.use({ ...PHONE, allowConsole: [PLAYWRIGHT_FIREFOX_NOTICE] });
 
   test('the list and the conversation are two screens, with a way back', async ({ page }) => {
     await open(page);
@@ -310,7 +311,7 @@ async function openIn(browser: Browser, phone: boolean, theme: ColorScheme) {
     phone ? PHONE : { viewport: { width: 1280, height: 900 } }
   );
   const page = await context.newPage();
-  const unexpected = watchConsole(page);
+  const unexpected = watchConsole(page, [PLAYWRIGHT_FIREFOX_NOTICE]);
   await open(page, theme);
   return { context, page, unexpected };
 }

@@ -1,5 +1,7 @@
 import type { Browser, Page } from '@playwright/test';
 import { expectNoAxeViolations } from './support/axe';
+import { PLAYWRIGHT_FIREFOX_NOTICE } from './support/firefox';
+import { tabKey } from './support/keys';
 import { expect, openStory, test, watchConsole, type ColorScheme } from './support/story';
 
 const STORY = 'apps-chatassistant--chat-assistant';
@@ -348,9 +350,9 @@ test('the keyboard reaches everything in order', async ({ page }) => {
   await expect(feed(page).getByRole('article')).toHaveCount(2);
 
   await prompt(page).focus();
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(tabKey(page, true));
   await expect(page.getByRole('button', { name: 'Add files and tools' })).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(tabKey(page, true));
   const answer = feed(page).getByRole('article').last();
   await expect(answer).toBeFocused();
   await page.keyboard.press('ArrowUp');
@@ -358,14 +360,14 @@ test('the keyboard reaches everything in order', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(answer.getByText('Thought for 7s')).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(
     answer.getByRole('button', { name: 'Source 1: Ten houseplants that forgive beginners' }).first()
   ).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(answer).toBeFocused();
 
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(page.getByRole('button', { name: 'Add files and tools' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menu')).toHaveCSS('opacity', '1');
@@ -377,9 +379,9 @@ test('the keyboard reaches everything in order', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Remove Search the web' })).toBeVisible();
   // A tool is picked to write a prompt for it: focus goes to the prompt box
   await expect(prompt(page)).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(voice(page)).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(page));
   await expect(page.getByRole('button', { name: 'Remove Search the web' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(prompt(page)).toBeFocused();
@@ -396,7 +398,7 @@ async function open(browser: Browser, device: (typeof DEVICES)[number], theme: C
   );
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
-  const unexpected = watchConsole(page);
+  const unexpected = watchConsole(page, [PLAYWRIGHT_FIREFOX_NOTICE]);
   await openStory(page, STORY, { theme, reducedMotion: true });
   return { context, page, unexpected };
 }
@@ -492,7 +494,10 @@ for (const theme of THEMES) {
       await expectNoViolations(page, 'a prompt that is edited');
       await page.keyboard.press('Escape');
 
+      // Off the Edit button: its tooltip would close whenever the answer scrolls it from under the pointer
+      await page.mouse.move(0, 0);
       await prompt(page).fill('Please fail');
+      await expect(page.getByRole('tooltip')).toHaveCount(0);
       await prompt(page).press('Enter');
       await expect(feed(page).getByText('Something went wrong')).toBeVisible({
         timeout: STREAM_TIMEOUT,

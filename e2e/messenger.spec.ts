@@ -642,7 +642,9 @@ test('copies, edits and deletes an own message; others have no menu', async ({
 
 test('on a touch screen a long press opens the actions of a message as one menu', async ({
   browser,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'the touch is sent through the DevTools protocol');
   const context = await browser.newContext({
     hasTouch: true,
     isMobile: true,
@@ -810,9 +812,13 @@ test('the menu of a row is reached with Tab from the row, and the arrow keys ski
 
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menuitem', { name: 'Mark as unread' })).toBeVisible();
+  // Mantine's Menu takes the focus a moment after it shows: a key pressed before that misses it
+  const focusInMenu = page.getByRole('menu').locator(':focus');
+  await expect(focusInMenu).toBeAttached();
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
   await page.keyboard.press('Enter');
+  await expect(focusInMenu).toBeAttached();
   await page.getByRole('menuitem', { name: 'Mark as unread' }).press('Enter');
   await expect(page.getByRole('button', { name: /Sam Rivera/ })).toHaveAccessibleName(/1 unread/);
   await expect(menu).toBeFocused();
