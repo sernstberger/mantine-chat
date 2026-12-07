@@ -22,6 +22,12 @@ test('Escape and Cancel on a new message put focus on the open conversation, not
   await expect(page.getByRole('heading', { name: 'New message' })).toBeHidden();
   await expect(openRow).toBeFocused();
   expect(await focusOnPage(page)).toBe(false);
+
+  // A search hides the row of the open conversation: focus goes to its text box
+  await page.getByRole('textbox', { name: /Search/ }).fill('zzz');
+  await start.click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeFocused();
 });
 
 for (const story of [
@@ -42,5 +48,46 @@ for (const story of [
       return viewport.scrollWidth - viewport.clientWidth;
     });
     expect(sideways).toBeLessThanOrEqual(0);
+  });
+}
+
+test('zooming a PDF in the viewer to its limit keeps focus on the zoom button', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page
+    .getByRole('feed')
+    .getByRole('button', { name: /launch-plan-v2\.pdf/ })
+    .click();
+  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+  await zoomIn.focus();
+  for (let press = 0; press < 4; press += 1) {
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByText('300%')).toBeVisible();
+  await expect(zoomIn).toBeFocused();
+  await expect(zoomIn).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('300%')).toBeVisible();
+});
+
+for (const story of [
+  'apps-messenger--messenger',
+  'apps-phonemessages--phone-messages',
+  'apps-privatemessages--private-messages',
+  'apps-materialmessages--material-messages',
+  'apps-communitychat--community-chat',
+  'apps-teamchat--team-chat',
+]) {
+  test(`${story}: at 200% zoom, opening a conversation from the keyboard puts focus in it, not on the hidden list`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 640, height: 450 });
+    await openStory(page, story);
+    // A row that is not open yet
+    const row = page.locator('.mantine-ConversationList-item:visible:not([aria-current])').first();
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('textarea:focus')).toBeVisible();
   });
 }

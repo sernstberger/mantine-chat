@@ -52,6 +52,9 @@ export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
   useDidUpdate(() => {
     if (listOpen) {
       navbar.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
+    } else {
+      // Only now is the thread on screen: focus in the press that opened it found it hidden
+      input.current?.focus();
     }
   }, [listOpen]);
 

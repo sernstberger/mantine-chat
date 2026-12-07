@@ -49,12 +49,16 @@ const REPLIES = ['Sounds good!', 'Got it, thanks.', 'Let me check and get back t
 export function Messenger({ headerSection }: MessengerProps) {
   const { listOpen, showThread, showList } = useListScreen();
   const navbar = useRef<HTMLDivElement>(null);
+  // The text box when a search hides the row
   const focusOpenRow = () =>
-    navbar.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
+    (navbar.current?.querySelector<HTMLElement>('[aria-current="true"]') ?? input.current)?.focus();
   // Back from a conversation on a phone: focus goes to its row, not to the page
   useDidUpdate(() => {
     if (listOpen) {
       focusOpenRow();
+    } else {
+      // Only now is the thread on screen: focus in the press that opened it found it hidden
+      input.current?.focus();
     }
   }, [listOpen]);
   // Set while a new message is dropped: its fields go away, and focus goes to the open conversation
