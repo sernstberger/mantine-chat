@@ -52,5 +52,5 @@ export const MessageMeta = factory<MessageMetaFactory>((_props) => {
   );
 });
 
-MessageMeta.displayName = 'MessageMeta';
+MessageMeta.displayName = 'mantine-chat/MessageMeta';
 MessageMeta.classes = classes;

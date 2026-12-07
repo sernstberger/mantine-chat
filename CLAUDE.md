@@ -34,8 +34,8 @@ code blocks, AI answer actions), large emoji-only messages, mark as unread, came
 - Use Mantine's own packages for these: `@mantine/emoji` (picker), `@mantine/code-highlight` (code
   blocks), `Typography` (markdown output), `Dropzone`
 - Still left out: a ThreadPanel component, an inbox shell, windowing, mention and slash pickers
-- Docs: one page per component, and two demos (`docs/demos/Messenger`, `docs/demos/Assistant`)
-  that Storybook shows as `Apps/*` and the e2e specs drive
+- Docs: one page (`docs/docs.mdx`), one demo per file, and two demos (`docs/demos/Messenger`,
+  `docs/demos/Assistant`) that Storybook shows as `Apps/*` and the e2e specs drive
 - Keep it small: a component's source stays under about 400 lines
 
 `~/src/mantine-messages` is the earlier, larger attempt. Copy proven pieces from it; never its scope.

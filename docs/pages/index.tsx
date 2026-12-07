@@ -11,25 +11,16 @@ import { STYLES_API_DATA } from '../styles-api';
 
 const COMPONENTS = ['ConversationList', 'MessageList', 'Message', 'Composer'];
 
+// Parts that have props of their own; the others take only Mantine's shared props
 const PARTS = [
-  'MessageAvatar',
-  'MessageAuthor',
-  'MessageQuote',
-  'MessageBody',
-  'MessageParts',
-  'MessageReactions',
-  'MessageThread',
   'MessageActions',
   'MessageAction',
   'MessageReplyAction',
-  'MessageReactAction',
   'MessageCopyAction',
   'MessageEditAction',
   'MessageDeleteAction',
   'MessageRegenerateAction',
   'MessageMoreAction',
-  'MessageMeta',
-  'MessageTime',
   'MessageStatus',
   'ComposerSend',
   'ComposerAttach',

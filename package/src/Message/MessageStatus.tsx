@@ -91,5 +91,5 @@ export const MessageStatus = factory<MessageStatusFactory>((_props) => {
   );
 });
 
-MessageStatus.displayName = 'MessageStatus';
+MessageStatus.displayName = 'mantine-chat/MessageStatus';
 MessageStatus.classes = classes;
