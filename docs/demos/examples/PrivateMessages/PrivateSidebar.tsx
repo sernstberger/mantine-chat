@@ -1,21 +1,5 @@
-import {
-  AppShell,
-  Avatar,
-  Badge,
-  ScrollArea,
-  Text,
-  TextInput,
-  Title,
-  VisuallyHidden,
-} from '@mantine/core';
-import {
-  IconBellOff,
-  IconFile,
-  IconMicrophone,
-  IconPhoto,
-  IconSearch,
-  IconUsers,
-} from '@tabler/icons-react';
+import { AppShell, Avatar, ScrollArea, TextInput, Title, VisuallyHidden } from '@mantine/core';
+import { IconFile, IconMicrophone, IconPhoto, IconSearch, IconUsers } from '@tabler/icons-react';
 import { ConversationList, readableInitials } from 'mantine-chat';
 import React from 'react';
 import { me } from '../../data';
@@ -28,22 +12,6 @@ import { TICKS } from './Ticks';
 export interface ChatRow extends PrivateConversation {
   last?: PrivateMessage;
   typing?: boolean;
-}
-
-const DAY = 24 * 60 * 60_000;
-const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
-const date = new Intl.DateTimeFormat('en-US', {
-  month: 'numeric',
-  day: 'numeric',
-  year: '2-digit',
-});
-const dayOf = (value: Date) => new Date(value).setHours(0, 0, 0, 0);
-
-/** The time today, "Yesterday", and the date before that */
-function shortTime(value: PrivateMessage['createdAt']) {
-  const at = new Date(value);
-  const days = Math.round((dayOf(new Date()) - dayOf(at)) / DAY);
-  return days === 0 ? time.format(at) : days === 1 ? text.yesterday : date.format(at);
 }
 
 /** The one line a row shows of a message: its text, or what it is, with an icon */
@@ -81,56 +49,32 @@ export function ChatAvatar({ chat, size }: { chat: PrivateConversation; size: nu
   );
 }
 
-function Row({ chat }: { chat: ChatRow }) {
-  const { last, unreadCount = 0 } = chat;
-  const preview = last && previewOf(chat, last);
-  const status = last?.author?.id === me.id && !last.deleted ? last.status : undefined;
+/** The preview of a row: who is typing, or the last message after its ticks and its icon */
+function rowPreview(chat: ChatRow) {
+  const { last } = chat;
+
+  if (chat.typing) {
+    return <span className={classes.chatTyping}>{text.typing}</span>;
+  }
+
+  if (!last) {
+    return undefined;
+  }
+
+  const { Icon, words } = previewOf(chat, last);
+  const status = last.author?.id === me.id && !last.deleted ? last.status : undefined;
   const tick = status && TICKS[status as keyof typeof TICKS];
 
   return (
-    <>
-      <ChatAvatar chat={chat} size={48} />
-      <span className={classes.chatBody}>
-        <Text span truncate className={classes.chatTitle}>
-          {chat.title}
-        </Text>
-        {last && <span className={classes.chatTime}>{shortTime(last.createdAt)}</span>}
-        <span className={classes.chatPreview} data-deleted={last?.deleted || undefined}>
-          {chat.typing ? (
-            <span className={classes.chatTyping}>{text.typing}</span>
-          ) : (
-            <>
-              {tick && (
-                <span className={classes.tick} data-status={status}>
-                  {tick}
-                  <VisuallyHidden>{text.status[status]}: </VisuallyHidden>
-                </span>
-              )}
-              {preview?.Icon && <preview.Icon size={16} aria-hidden />}
-              <Text span truncate inherit>
-                {preview?.words}
-              </Text>
-            </>
-          )}
+    <span className={last.deleted ? classes.chatDeleted : undefined}>
+      {tick && (
+        <span className={classes.tick} data-status={status}>
+          {tick}
+          <VisuallyHidden>{text.status[status]}: </VisuallyHidden>
         </span>
-        <span className={classes.chatMarks}>
-          {chat.muted && (
-            <>
-              <IconBellOff size={16} aria-hidden />
-              <VisuallyHidden>{text.muted}</VisuallyHidden>
-            </>
-          )}
-          {unreadCount > 0 && (
-            <>
-              <Badge circle={unreadCount < 10} color={chat.muted ? 'gray.7' : 'teal.9'} aria-hidden>
-                {unreadCount}
-              </Badge>
-              <VisuallyHidden>{text.unread(unreadCount)}</VisuallyHidden>
-            </>
-          )}
-        </span>
-      </span>
-    </>
+      )}
+      {Icon && <Icon size={16} aria-hidden />} {words}
+    </span>
   );
 }
 
@@ -152,10 +96,14 @@ export function PrivateSidebar(props: PrivateSidebarProps) {
       </Title>
       <AppShell.Section grow component={ScrollArea}>
         <ConversationList
-          conversations={props.chats}
+          conversations={props.chats.map((chat) => ({
+            ...chat,
+            leftSection: <ChatAvatar chat={chat} size={48} />,
+            preview: rowPreview(chat),
+            lastMessageAt: chat.last?.createdAt,
+          }))}
           value={props.value}
           onChange={props.onChange}
-          renderConversation={(chat) => <Row chat={chat} />}
           searchSection={
             <TextInput
               variant="filled"

@@ -186,11 +186,14 @@ export interface ChatConversation {
   /** Content before the title in place of the avatar, for example the icon of a channel */
   leftSection?: React.ReactNode;
 
+  /** Content at the end of the row, after the title and the count, for example how many people are in a voice channel */
+  rightSection?: React.ReactNode;
+
   /** Who is in the conversation; two or more make it a group */
   participants?: ChatUser[];
 
-  /** One line of the last message */
-  preview?: string;
+  /** One line of the last message: text, or any content, for example read ticks or a microphone icon before the words */
+  preview?: React.ReactNode;
 
   /** Text the current user wrote and has not sent; shown instead of `preview`, after the word "Draft:" */
   draft?: string;
@@ -206,6 +209,9 @@ export interface ChatConversation {
   mentionCount?: number;
   muted?: boolean;
 
+  /** The row cannot be opened: it stays in the list and in its arrow keys, for example a voice channel */
+  disabled?: boolean;
+
   /** Presence badge on the avatar, for example `'available'`; any presence of Mantine's `Persona`. A group avatar shows none */
   presence?: PersonaPresenceValue;
 }
@@ -215,4 +221,10 @@ export interface ChatConversationGroup {
   /** Heading of the group, for example "Pinned" */
   group: React.ReactNode;
   items: ChatConversation[];
+
+  /** Makes the heading a button that hides the rows of the group (`true`) or shows them (`false`); the open conversation stays in view. Your app keeps the state */
+  collapsed?: boolean;
+
+  /** Called with the next `collapsed` when the heading is pressed */
+  onCollapsedChange?: (collapsed: boolean) => void;
 }

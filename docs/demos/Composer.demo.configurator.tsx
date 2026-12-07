@@ -20,6 +20,16 @@ export const composerConfigurator: MantineDemo = {
   code,
   controls: [
     { type: 'string', prop: 'placeholder', initialValue: 'Message', libraryValue: 'Message' },
+    {
+      type: 'segmented',
+      prop: 'variant',
+      data: [
+        { value: 'default', label: 'Default' },
+        { value: 'filled', label: 'Filled' },
+      ],
+      initialValue: 'default',
+      libraryValue: 'default',
+    },
     { type: 'size', prop: 'radius', initialValue: 'xl', libraryValue: 'xl' },
     { type: 'boolean', prop: 'disabled', initialValue: false, libraryValue: false },
     { type: 'boolean', prop: 'streaming', initialValue: false, libraryValue: false },

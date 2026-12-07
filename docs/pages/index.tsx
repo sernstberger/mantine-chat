@@ -22,6 +22,7 @@ const PARTS = [
   'MessageRegenerateAction',
   'MessageMoreAction',
   'MessageStatus',
+  'MessageListTyping',
   'ComposerSend',
   'ComposerAttach',
   'MarkdownAdapterProvider',

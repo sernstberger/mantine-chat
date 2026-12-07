@@ -97,7 +97,6 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
       ...current,
       [active]: { ...(current[active] ?? EMPTY), ...change },
     }));
-  const hasContent = draft.text.trim().length > 0 || draft.files.length > 0;
 
   const rows = conversations
     .map((item) => {
@@ -357,8 +356,8 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
                   <IconPlus size={18} />
                 </Composer.Attach>
               }
-              rightSection={
-                hasContent ? (
+              rightSection={({ canSend }) =>
+                canSend ? (
                   <Composer.Send size={28}>
                     <IconArrowUp size={18} stroke={2.5} />
                   </Composer.Send>

@@ -52,11 +52,23 @@ const MOVES: Record<string, (items: HTMLElement[], from: number, page: number) =
   PageDown: (items, from, page) => pageFrom(items, from, 1, page),
 };
 
-/** Keys on a message: arrows, Home, End and the page keys move to another one; Enter and F2 go to its first control */
-function onItemKey(event: React.KeyboardEvent, viewport: HTMLElement, item: HTMLElement) {
+/** Picks or drops the message with the `id`; `false` when the list has no selection to change */
+type Toggle = (id: string) => boolean;
+
+/** Keys on a message: arrows, Home, End and the page keys move to another one; Enter and F2 go to its first control; Space picks it */
+function onItemKey(
+  event: React.KeyboardEvent,
+  viewport: HTMLElement,
+  item: HTMLElement,
+  toggle: Toggle
+) {
   const move = MOVES[event.key];
 
-  if (move) {
+  if (event.key === ' ') {
+    if (toggle(item.dataset.messageId!)) {
+      event.preventDefault();
+    }
+  } else if (move) {
     const items = getItems(viewport);
     event.preventDefault();
     items[move(items, items.indexOf(item), viewport.clientHeight)]?.focus();
@@ -124,9 +136,12 @@ function escapedFrom(viewport: HTMLElement, event: React.KeyboardEvent) {
  * the message that had focus last, the newest one at first, and the controls inside messages
  * are out of the tab order. The tab stop stays the newest message when the reader leaves the list
  * from it. A control that goes away while it has focus gives focus to its message,
- * or to the nearest one when the message is gone too
+ * or to the nearest one when the message is gone too. Space on a message calls `toggle`
  */
-export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement | null>) {
+export function useMessageNavigation(
+  viewportRef: React.RefObject<HTMLDivElement | null>,
+  toggle: Toggle
+) {
   const active = useRef<Active>({ index: -1, owns: false });
   const sync = useCallback(() => syncTabStop(viewportRef.current!, active.current), [viewportRef]);
 
@@ -171,7 +186,7 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
     }
 
     if (item === target) {
-      onItemKey(event, viewport, item);
+      onItemKey(event, viewport, item, toggle);
     } else if (item) {
       onControlKey(event, item, target);
     }

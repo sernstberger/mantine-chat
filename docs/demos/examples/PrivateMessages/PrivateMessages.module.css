@@ -89,61 +89,30 @@
   padding-block: rem(10px);
 }
 
-.chatBody {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  flex: 1;
-  align-items: center;
-  gap: rem(2px) var(--mantine-spacing-xs);
-  min-width: 0;
-}
-
-.chatTitle {
-  font-weight: 500;
-
-  :where([data-unread]) & {
-    font-weight: 700;
-  }
-}
-
 .chatTime {
-  font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
-
   :where([data-unread]:not([data-muted])) & {
     font-weight: 600;
     color: var(--pm-accent);
   }
 }
 
-.chatPreview {
-  display: flex;
-  align-items: center;
-  gap: rem(4px);
-  min-width: 0;
-  min-height: rem(22px);
-  font-size: var(--mantine-font-size-sm);
-  color: var(--mantine-color-dimmed);
+/* Ticks and icons stand in the line of the preview */
+.chatPreview :where(svg) {
+  vertical-align: text-bottom;
+}
 
-  & > :where(svg) {
-    flex-shrink: 0;
-  }
+/* Shade 9: white on the count is below 4.5:1 on shade 8 of teal */
+:where(.chat:not([data-muted])) .chatCount {
+  background-color: var(--mantine-color-teal-9);
+}
 
-  &:where([data-deleted]) {
-    font-style: italic;
-  }
+.chatDeleted {
+  font-style: italic;
 }
 
 .chatTyping {
   font-weight: 600;
   color: var(--pm-accent-strong);
-}
-
-.chatMarks {
-  display: flex;
-  align-items: center;
-  gap: rem(6px);
-  color: var(--mantine-color-dimmed);
 }
 
 /* Messages */
@@ -388,13 +357,9 @@
   background-color: var(--pm-wall);
 }
 
-/* The round button stands after the field, not in it */
+/* The field, with the round button after it */
 .composer {
-  --pm-round: rem(44px);
-
-  position: relative;
-  min-height: var(--pm-round);
-  margin-inline-end: calc(var(--pm-round) + rem(8px));
+  min-height: rem(44px);
   border-color: transparent;
   box-shadow: var(--pm-shadow);
 }
@@ -405,20 +370,6 @@
 
 .round {
   border-radius: 50%;
-}
-
-.composer .round {
-  position: absolute;
-  inset-block-end: rem(-1px);
-  inset-inline-end: calc(-1 * (var(--pm-round) + rem(9px)));
-}
-
-.recorder {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-xs);
-  min-height: rem(44px);
-  padding-inline-start: rem(4px);
 }
 
 @keyframes pulse {

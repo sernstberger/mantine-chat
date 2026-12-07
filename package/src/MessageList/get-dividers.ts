@@ -49,13 +49,14 @@ export function isOwnSince(messages: ChatMessage[], currentUserId?: string, id?:
     .some((message) => isOwnMessage(message, currentUserId));
 }
 
-/** The message goes on where the one before stopped: the same author and role, and no divider between */
+/** The message goes on where the one before stopped: the same author and role, and no divider between. A reply starts a group */
 export const isContinued = (
   message: ChatMessage,
   previous: ChatMessage | undefined,
   afterDivider: boolean
 ) =>
   !afterDivider &&
+  !message.replyTo &&
   previous !== undefined &&
   previous.role === message.role &&
   previous.author?.id === message.author?.id;

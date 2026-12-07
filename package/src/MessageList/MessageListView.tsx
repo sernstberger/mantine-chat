@@ -7,6 +7,7 @@ import { useAnnouncer } from '../utils/use-announcer';
 import type { MessageListFactory, MessageListLabels, MessageListProps } from './MessageList';
 import { isOwnMessage, isOwnSince } from './get-dividers';
 import { Items } from './MessageListItems';
+import { TypingContent } from './MessageListTyping';
 import { useMessageList, useScrollToMessage } from './use-message-list';
 import { useMessageNavigation } from './use-message-navigation';
 
@@ -35,28 +36,25 @@ function ArrowDownIcon() {
 /** Always there, so the words are announced once when they change */
 function Typing(props: MessageListViewProps) {
   const { typing = [], typingPosition, labels, getStyles, unstyled } = props;
-  const active = typing.length > 0;
 
   return (
-    <Box role="status" mod={{ active, position: typingPosition }} {...getStyles('typing')}>
-      {active && (
-        <>
-          <Loader
-            type="dots"
-            size="xs"
-            color="gray"
-            aria-hidden
-            unstyled={unstyled}
-            {...getStyles('typingDots')}
-          />
-          <span {...getStyles('typingLabel')}>{labels.typing(typing)}</span>
-        </>
-      )}
+    <Box
+      role="status"
+      mod={{ active: typing.length > 0, position: typingPosition }}
+      {...getStyles('typing')}
+    >
+      <TypingContent
+        typing={typing}
+        label={labels.typing}
+        unstyled={unstyled}
+        dotsProps={getStyles('typingDots')}
+        labelProps={getStyles('typingLabel')}
+      />
     </Box>
   );
 }
 
-type PartProps = Pick<MessageListViewProps, 'getStyles' | 'labels' | 'unstyled'>;
+type PartProps = Pick<MessageListViewProps, 'getStyles' | 'labels' | 'unstyled' | 'jumpProps'>;
 
 /** Outside the feed, which holds only messages */
 function OlderLoader({ getStyles, labels, unstyled }: PartProps) {
@@ -73,7 +71,7 @@ interface JumpProps extends PartProps {
   onClick: () => void;
 }
 
-function Jump({ arrived, onClick, getStyles, labels, unstyled }: JumpProps) {
+function Jump({ arrived, onClick, getStyles, labels, unstyled, jumpProps }: JumpProps) {
   return (
     <Button
       size="compact-sm"
@@ -81,8 +79,10 @@ function Jump({ arrived, onClick, getStyles, labels, unstyled }: JumpProps) {
       radius="xl"
       leftSection={<ArrowDownIcon />}
       unstyled={unstyled}
+      mod={{ new: arrived > 0 }}
+      {...jumpProps}
       onClick={onClick}
-      {...getStyles('jump')}
+      {...getStyles('jump', { className: jumpProps?.className, style: jumpProps?.style })}
     >
       {arrived > 0 ? labels.newMessages(arrived) : labels.jumpToLatest}
     </Button>
@@ -127,10 +127,17 @@ function useArrivalAnnouncement(arrival: Arrival) {
   }, [lastId]);
 }
 
+/** Picks or drops a message; false when the app keeps no selection, so the key stays its own */
+function toggleSelected({ selectedIds = [], onSelectionChange }: MessageListViewProps, id: string) {
+  onSelectionChange?.(
+    selectedIds.includes(id) ? selectedIds.filter((item) => item !== id) : [...selectedIds, id]
+  );
+  return !!onSelectionChange;
+}
+
 /** The scroll area, the feed and the jump button of `MessageList` */
 export function MessageListView(props: MessageListViewProps) {
-  const { messages, currentUserId, loadingOlder, onFollowChange, labels, getStyles, unstyled } =
-    props;
+  const { messages, currentUserId, onFollowChange, labels, getStyles, unstyled } = props;
   // Set while the reader is away from the newest message, with the newest one when they left
   const [away, setAway] = useState<{ lastId?: string } | null>(null);
   const last = messages.at(-1);
@@ -152,7 +159,7 @@ export function MessageListView(props: MessageListViewProps) {
     useCallbackRef(list.onScrollPositionChange)
   );
   assignRef(props.scrollToMessageRef, scrollToMessage);
-  const navigation = useMessageNavigation(viewportRef);
+  const navigation = useMessageNavigation(viewportRef, (id) => toggleSelected(props, id));
   const { announce, region } = useAnnouncer();
   assignRef(props.announceRef, announce);
   useArrivalAnnouncement({
@@ -193,7 +200,7 @@ export function MessageListView(props: MessageListViewProps) {
         {region}
       </ScrollArea>
       {below && <Typing {...props} />}
-      {loadingOlder && <OlderLoader {...props} />}
+      {props.loadingOlder && <OlderLoader {...props} />}
       {away && (
         <Jump
           {...props}

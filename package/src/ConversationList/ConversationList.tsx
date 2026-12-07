@@ -19,7 +19,7 @@ import { useFocusWithin, useUncontrolled } from '@mantine/hooks';
 import React, { useState } from 'react';
 import type { ChatConversation, ChatConversationGroup } from '../types';
 import classes from './ConversationList.module.css';
-import { ConversationListGroups, isGroup } from './ConversationListGroup';
+import { ConversationListGroups, focusKeys, isGroup } from './ConversationListGroup';
 
 export type ConversationListStylesNames =
   | 'root'
@@ -27,10 +27,12 @@ export type ConversationListStylesNames =
   | 'list'
   | 'group'
   | 'groupLabel'
+  | 'groupChevron'
   | 'row'
   | 'item'
   | 'menuControl'
   | 'leftSection'
+  | 'rightSection'
   | 'avatar'
   | 'body'
   | 'title'
@@ -80,7 +82,7 @@ export interface ConversationListProps
     BoxProps,
     StylesApiProps<ConversationListFactory>,
     ElementProps<'div', 'onChange' | 'defaultValue'> {
-  /** Conversations to show, in this order; filter and sort them yourself. `{ group, items }` puts conversations under a heading */
+  /** Conversations to show, in this order; filter and sort them yourself. `{ group, items }` puts conversations under a heading, which is a button that hides them with `collapsed` */
   conversations: (ChatConversation | ChatConversationGroup)[];
 
   /** `id` of the open conversation, controlled */
@@ -173,12 +175,13 @@ const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radiu
   },
 }));
 
-interface Selection extends Pick<ConversationListProps, 'value' | 'defaultValue' | 'onChange'> {
-  rows: ChatConversation[];
-}
+type Selection = Pick<
+  ConversationListProps,
+  'conversations' | 'value' | 'defaultValue' | 'onChange'
+>;
 
-/** The open conversation, and the one tab stop: the row that has focus, else the open one, else the first */
-function useSelection({ rows, value, defaultValue, onChange }: Selection) {
+/** The open conversation, and the one tab stop: what has focus, else the open row, else the first row or heading button */
+function useSelection({ conversations, value, defaultValue, onChange }: Selection) {
   const [selected, setSelected] = useUncontrolled<string | null>({
     value,
     defaultValue,
@@ -187,8 +190,8 @@ function useSelection({ rows, value, defaultValue, onChange }: Selection) {
   });
   const [focused, setFocused] = useState<string | null>(null);
   const { ref: listRef } = useFocusWithin<HTMLDivElement>({ onBlur: () => setFocused(null) });
-  const ids = rows.map((item) => item.id);
-  const tabStop = [focused, selected].find((id) => id !== null && ids.includes(id)) ?? ids[0];
+  const keys = focusKeys(conversations, selected);
+  const tabStop = [focused, selected].find((key) => key !== null && keys.includes(key)) ?? keys[0];
 
   return { selected, setSelected, listRef, tabStop, setFocused };
 }
@@ -238,7 +241,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
   });
 
   const rows = conversations.flatMap((item) => (isGroup(item) ? item.items : [item]));
-  const { selected, setSelected, listRef, tabStop, setFocused } = useSelection({ ...props, rows });
+  const { selected, setSelected, listRef, tabStop, setFocused } = useSelection(props);
   const allLabels = { ...defaultLabels, ...labels };
 
   return (

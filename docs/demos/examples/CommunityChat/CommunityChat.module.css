@@ -188,27 +188,10 @@
   color: var(--mantine-color-white);
 }
 
-.voice {
-  padding-inline: var(--mantine-spacing-xs);
-}
-
-.voiceList,
 .memberList {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.voiceChannel {
-  display: flex;
-  align-items: center;
-  gap: rem(6px);
-  padding: rem(6px) var(--mantine-spacing-xs);
-  color: var(--mantine-color-dimmed);
-}
-
-.voiceName {
-  flex: 1;
 }
 
 /* Your own name and status, at the foot of the sidebar */
@@ -222,8 +205,7 @@
   );
 }
 
-/* Header, messages, composer and the typing line under it. The list itself makes no box, so its
-   scroll area, its typing line and its jump bar are placed here, each in a row of this grid */
+/* Header, messages, composer and the typing line under it */
 .main {
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   grid-template-columns: minmax(0, 1fr);
@@ -250,55 +232,20 @@
   color: var(--mantine-color-text);
 }
 
-.main .messages {
-  display: contents;
-}
-
-.main .scrollArea {
-  grid-row: 2;
-  grid-column: 1;
-}
-
 .composer {
-  grid-row: 3;
   flex-shrink: 0;
   padding-inline: var(--mantine-spacing-md);
 }
 
-/* Under the composer, in a line that is always there */
-.main .typing {
-  grid-row: 4;
-  min-height: rem(24px);
+.typing {
   font-weight: 500;
 }
 
-/* A bar at the foot of the messages, over their whole width */
-.main .jump {
-  position: relative;
-  inset: auto;
-  grid-row: 2;
-  grid-column: 1;
-  align-self: end;
-  width: auto;
-  margin-inline: var(--mantine-spacing-md);
-  border: 0;
-  border-radius: var(--mantine-radius-md);
+/* The bar of new messages stands on the composer: square corners at its foot */
+.jump {
+  inset-block-end: 0;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
-  background-color: var(--mantine-primary-color-filled);
-  color: var(--mantine-color-white);
-
-  @mixin hover {
-    background-color: var(--mantine-primary-color-filled-hover);
-  }
-}
-
-.main .loader {
-  position: relative;
-  inset: auto;
-  grid-row: 2;
-  grid-column: 1;
-  align-self: start;
 }
 
 /* Rows span the list, so the tint of the hovered one does too */
@@ -422,15 +369,6 @@
   }
 }
 
-/* A filled box without an edge until it has focus */
-.composerRoot {
-  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
-
-  &:not(:focus-within) {
-    border-color: transparent;
-  }
-}
-
 .aside {
   display: flex;
   flex-direction: column;
@@ -438,16 +376,16 @@
   background-color: var(--community-chat-side);
 }
 
-/* A closed panel slides out of view: it leaves the keyboard and screen readers too. 62em is the
-   theme's md breakpoint, where the panel stops covering the channel */
+/* A closed panel slides out of view: it leaves the keyboard and screen readers too. From the md
+   breakpoint the panel stops covering the channel */
 .aside[data-narrow-closed] {
-  @media (max-width: 61.99em) {
+  @mixin smaller-than $mantine-breakpoint-md {
     visibility: hidden;
   }
 }
 
 .aside[data-wide-closed] {
-  @media (min-width: 62em) {
+  @mixin larger-than $mantine-breakpoint-md {
     visibility: hidden;
   }
 }

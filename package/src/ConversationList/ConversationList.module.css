@@ -33,6 +33,35 @@
   font-size: var(--mantine-font-size-xs);
   font-weight: 500;
   color: var(--conversation-list-dimmed);
+
+  /* A button, with `collapsed` of the group */
+  &:where(button) {
+    display: flex;
+    align-items: center;
+    gap: rem(4px);
+    width: 100%;
+    border-radius: var(--conversation-list-radius, var(--mantine-radius-md));
+
+    @mixin hover {
+      color: var(--mantine-color-text);
+    }
+
+    @media (pointer: coarse) {
+      min-height: rem(44px);
+    }
+  }
+}
+
+.groupChevron {
+  flex-shrink: 0;
+
+  :where([data-collapsed]) > & {
+    transform: rotate(-90deg);
+
+    @mixin rtl {
+      transform: rotate(90deg);
+    }
+  }
 }
 
 .row {
@@ -49,8 +78,15 @@
   /* An edge as well as a tint, so the open row does not depend on color alone */
   border-inline-start: rem(3px) solid transparent;
 
-  @mixin hover {
-    background-color: var(--mantine-color-default-hover);
+  &:where(:not([data-disabled])) {
+    @mixin hover {
+      background-color: var(--mantine-color-default-hover);
+    }
+  }
+
+  /* It cannot be opened, see `disabled` of a conversation */
+  &:where([data-disabled]) {
+    cursor: default;
   }
 
   /* The menu button lies over the row: the row keeps its hover background under the pointer there */
@@ -132,6 +168,14 @@ button.menuControl {
   :where([data-unread], [data-active]) & {
     color: var(--mantine-color-text);
   }
+}
+
+.rightSection {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--conversation-list-dimmed);
 }
 
 .avatar {

@@ -36,7 +36,6 @@ export function MaterialComposer({
   ...others
 }: MaterialComposerProps) {
   const insert = useRef<(text: string) => void>(null);
-  const hasContent = !!others.value?.trim() || !!others.files?.length;
 
   return (
     <div className={classes.composerArea}>
@@ -110,20 +109,21 @@ export function MaterialComposer({
             </EmojiPickerPopover>
           }
           rightSection={
-            <>
-              <Composer.Attach size={40} variant="subtle" color="gray">
-                <IconPhoto size={24} />
-              </Composer.Attach>
-              {hasContent ? (
-                <Composer.Send size={48}>
-                  <IconSend2 size={24} />
-                </Composer.Send>
-              ) : (
-                <span className={classes.send} data-mic aria-hidden>
-                  <IconMicrophone size={24} />
-                </span>
-              )}
-            </>
+            <Composer.Attach size={40} variant="subtle" color="gray">
+              <IconPhoto size={24} />
+            </Composer.Attach>
+          }
+          // After the pill: Send, or the microphone while there is nothing to send
+          outsideSection={({ canSend }) =>
+            canSend ? (
+              <Composer.Send size={48}>
+                <IconSend2 size={24} />
+              </Composer.Send>
+            ) : (
+              <span className={classes.send} data-mic aria-hidden>
+                <IconMicrophone size={24} />
+              </span>
+            )
           }
           {...others}
         />

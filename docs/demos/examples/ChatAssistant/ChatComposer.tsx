@@ -1,4 +1,4 @@
-import { ActionIcon, Button, FileButton, Menu, Tooltip } from '@mantine/core';
+import { ActionIcon, Button, Menu, Tooltip } from '@mantine/core';
 import {
   IconMicrophone,
   IconPaperclip,
@@ -33,26 +33,17 @@ export interface ChatComposerProps extends ComposerProps {
   onVoice: () => void;
 }
 
+interface AddMenuProps extends Pick<ChatComposerProps, 'tools' | 'onToolsChange'> {
+  /** Opens the file picker of the composer */
+  onAddFiles: () => void;
+}
+
 /** "+": a menu that adds files and turns tools on and off */
-function AddMenu({ files, onFilesChange, tools, onToolsChange }: ChatComposerProps) {
-  const picker = useRef<HTMLInputElement>(null);
-  const resetRef = useRef<() => void>(null);
+function AddMenu({ tools, onToolsChange, onAddFiles }: AddMenuProps) {
   const [opened, setOpened] = useState(false);
 
   return (
     <>
-      {/* Outside the dropdown: unmounted with it, the input would never report the files */}
-      <FileButton
-        ref={picker}
-        multiple
-        resetRef={resetRef}
-        onChange={(picked) => {
-          onFilesChange([...files, ...picked]);
-          resetRef.current!();
-        }}
-      >
-        {() => null}
-      </FileButton>
       <Menu position="top-start" withinPortal opened={opened} onChange={setOpened}>
         <Tooltip label={TEXT.add} disabled={opened}>
           <Menu.Target>
@@ -62,10 +53,7 @@ function AddMenu({ files, onFilesChange, tools, onToolsChange }: ChatComposerPro
           </Menu.Target>
         </Tooltip>
         <Menu.Dropdown>
-          <Menu.Item
-            leftSection={<IconPaperclip size={16} />}
-            onClick={() => picker.current!.click()}
-          >
+          <Menu.Item leftSection={<IconPaperclip size={16} />} onClick={onAddFiles}>
             {TEXT.addFiles}
           </Menu.Item>
           <Menu.Divider />
@@ -93,7 +81,7 @@ export function ChatComposer(props: ChatComposerProps) {
   const { tools, onToolsChange, onVoice, ...composer } = props;
   const insert = useRef<(text: string) => void>(null);
   const dictation = useDictation((text) => insert.current?.(`${text} `));
-  const canSend = props.value.trim() !== '' || props.files.length > 0;
+  const openPicker = useRef<() => void>(null);
   const dictate = dictation.listening ? TEXT.stopDictation : TEXT.dictate;
 
   return (
@@ -104,8 +92,15 @@ export function ChatComposer(props: ChatComposerProps) {
       placeholder={TEXT.placeholder}
       labels={{ composer: TEXT.composer, input: TEXT.input }}
       insertRef={insert}
-      leftSection={<AddMenu {...props} />}
-      rightSection={
+      openPickerRef={openPicker}
+      leftSection={
+        <AddMenu
+          tools={tools}
+          onToolsChange={onToolsChange}
+          onAddFiles={() => openPicker.current?.()}
+        />
+      }
+      rightSection={({ canSend }) => (
         <>
           {dictation.supported && (
             <Tooltip label={dictate}>
@@ -137,7 +132,7 @@ export function ChatComposer(props: ChatComposerProps) {
             </Tooltip>
           )}
         </>
-      }
+      )}
       bottomSection={
         tools.length > 0 &&
         TOOLS.filter(({ id }) => tools.includes(id)).map(({ id, name, chip }) => {

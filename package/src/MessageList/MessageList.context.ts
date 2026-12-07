@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import React, { createContext, useContext } from 'react';
 
 /** What a `Message` gets from the `MessageList` item it is rendered in */
 export interface MessageListItemValue {
@@ -10,6 +10,9 @@ export interface MessageListItemValue {
 
   /** Says `text` in the polite live region of the list */
   announce: (text: string) => void;
+
+  /** Sets what gets the keys pressed on the item while it has focus, before the list moves with them: `onKeyDown` of the message */
+  setKeyDown: (handler?: React.KeyboardEventHandler<HTMLElement>) => void;
 
   /** `currentUserId` of the list */
   currentUserId?: string;

@@ -112,6 +112,24 @@ A conversation with two or more `participants` and no `avatar` of its own shows 
 the first two participants. The `preview` is your text, so a group can name the sender:
 `preview: 'Omar: New mockups are in the folder'`.
 
+### Preview with icons
+
+`preview` takes any content, so read ticks, a microphone or a photo icon stand before the words
+without a row of your own. It stays one line that is cut off with an ellipsis. Give an icon that
+says something its words for screen readers:
+
+```tsx
+const conversation = {
+  id: 'maya',
+  title: 'Maya Chen',
+  preview: (
+    <>
+      <IconChecks size={14} aria-hidden /> <VisuallyHidden>Read:</VisuallyHidden> See you at 10
+    </>
+  ),
+};
+```
+
 ### Draft preview
 
 A conversation with a `draft` shows it in place of the `preview`, after the word "Draft:"
@@ -136,7 +154,40 @@ stop, and the arrow keys run from one group into the next:
 <Demo data={demos.conversationListSections} />
 
 Which conversation goes where is up to your app: a "Pinned" group is the conversations it keeps as
-pinned, as the row menu of the [Messenger demo](/demos/messenger) does. Groups do not collapse.
+pinned, as the row menu of the [Messenger demo](/demos/messenger) does.
+
+### Collapsible groups
+
+A group with `collapsed` has a button as its heading, with a chevron and `aria-expanded`:
+`collapsed: true` hides the rows of the group, `false` shows them. Your app keeps the state, as it
+keeps the conversations, and `onCollapsedChange` of the group is called with the next value when
+the heading is pressed. The open conversation stays in view while its group is collapsed, so the
+reader never loses where they are:
+
+```tsx
+const [closed, setClosed] = useState(false);
+
+<ConversationList
+  conversations={[
+    { group: 'Channels', items: channels, collapsed: closed, onCollapsedChange: setClosed },
+    { group: 'Direct messages', items: people },
+  ]}
+/>;
+```
+
+A heading that is a button is part of the one tab stop of the list: the arrow keys, Home and End
+move across headings and rows, and Enter or Space on a heading hides or shows its rows.
+
+### Rows that cannot be opened
+
+A conversation with `disabled: true` is a row that cannot be opened: a voice channel that only
+shows how many people are in it (in its `rightSection`), or an archived chat. It keeps its place in the list and in the arrow keys, so
+screen reader and keyboard users find it, and it has `aria-disabled` and `data-disabled`; pressing
+it does nothing.
+
+A row that does something other than open, such as "New chat" or a shortcut to an assistant,
+needs no flag. Control the list with `value`: `onChange` gets the `id` of the row, and your app
+decides whether that becomes the `value` or starts something else.
 
 ### One-line rows
 
@@ -147,7 +198,9 @@ by day and a row menu:
 <Demo data={demos.conversationListHistory} />
 
 A conversation with a `leftSection` shows it in place of its avatar, with or without
-`withAvatar`: an icon for a channel, a small `Avatar` for a person.
+`withAvatar`: an icon for a channel, a small `Avatar` for a person. A `rightSection` shows at
+the end of the row, after the title and the count: how many people are in a voice channel, or a
+pin.
 
 ### Unread and mentions
 
@@ -180,6 +233,15 @@ messages, where a bold name and a count mark what is unread:
 
 <Demo data={demos.conversationListChannels} />
 
+`formatShortDate` is the date the rows show, for a row of your own: the time today, the weekday
+within a week and the day before that. It takes the `locale` and `timeZone` you give the list:
+
+```tsx
+import { formatShortDate } from 'mantine-chat';
+
+formatShortDate(conversation.lastMessageAt, { locale: 'en', timeZone: 'America/Denver' });
+```
+
 ### Row menu
 
 `renderMenu` gets a conversation and returns the content of its menu: `Menu.Item`, `Menu.Label`
@@ -197,8 +259,10 @@ as unread, and reads it when its row is opened again:
 ### ConversationList keyboard and screen readers
 
 The list is one tab stop. Arrow up and down, Home and End move between rows, and Enter or Space
-opens the focused one. With [sections](#sections), each group is named by its heading, and a
-heading is never a stop. With `renderMenu`, Tab moves from the focused row to its menu button, and
+opens the focused one. With [sections](#sections), each group is named by its heading. A plain
+heading is never a stop; the heading of a [collapsible group](#collapsible-groups) is a button
+among the rows, with `aria-expanded`. A [disabled row](#rows-that-cannot-be-opened) takes focus
+and says that it is unavailable. With `renderMenu`, Tab moves from the focused row to its menu button, and
 once more leaves the list: the arrow keys never land on a menu button. Screen readers hear the
 button as "More actions" with the title of the conversation as its description. The open row has `aria-current="true"`, a tint and an edge, so it never
 depends on color alone. Screen readers hear "3 unread", "2 mentions", "Unread" and "Muted" after
@@ -220,8 +284,11 @@ const messageProps = { variant: 'row', onReply: setReplyTo } as const;
 <MessageList messages={messages} currentUserId={me.id} messageProps={messageProps} />
 ```
 
+A message that answers another one (`replyTo`) is never `continued`: a reply starts a group, with
+its quote, avatar and name.
+
 Set `renderMessage` to render a message yourself. Its second argument has `own`, `continued`,
-`afterDivider`, `previous`, `next` and `index`:
+`afterDivider`, `selected`, `previous`, `next` and `index`:
 
 ```tsx
 <MessageList
@@ -323,6 +390,18 @@ Both texts come from `labels` (`unreadLine`, `newMessages`):
 
 <Demo data={demos.messageListUnread} />
 
+The button is a Mantine `Button`, and `jumpProps` are passed down to it: `variant`, `color`,
+`radius`, `size` and the rest, so its look needs no CSS that fights the variables of `Button`.
+With `fullWidth` it is a bar over the width of the messages. While it counts new messages it has
+`data-new`, for a look of its own:
+
+```tsx
+<MessageList
+  messages={messages}
+  jumpProps={{ fullWidth: true, variant: 'filled', radius: 'md' }}
+/>
+```
+
 ### Typing indicator
 
 Pass the people who are typing as `typing` and a line shows under the newest message: "Maya is
@@ -339,6 +418,36 @@ do not move when someone starts to type. The words have their own selector, `typ
 them visually to show the dots alone, as a bubble.
 
 <Demo data={demos.messageListTyping} />
+
+For any other place, leave `typing` out of the list and render `MessageList.Typing` where the
+line belongs, for example under the composer. It is the same status line, always there, with
+its own Styles API (`root`, `dots`, `label`) and a `label` function for the words:
+
+```tsx
+<MessageList messages={messages} />
+<Composer onSend={send} />
+<MessageList.Typing typing={typing} />
+```
+
+### Selecting messages
+
+For a mode that forwards or deletes several messages at once, give the list `selectedIds` and
+`onSelectionChange`. Each message in `selectedIds` is [selected](#selected-messages), the context
+of `renderMessage` has `selected`, and the root has `data-selecting` while any message is picked.
+Space on the message that has focus picks or drops it and calls `onSelectionChange` with the next
+array; Enter still goes into the message. Only the messages whose state changed render again.
+
+```tsx
+const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+<MessageList messages={messages} selectedIds={selectedIds} onSelectionChange={setSelectedIds} />;
+```
+
+What starts the mode with a pointer is your app's choice: a long press, a context menu or a
+checkbox in each message, each of which sets `selectedIds`. So is what happens to the picked
+messages. A bulk delete removes them from `messages`, empties `selectedIds` and says the result
+with [`announceRef`](#announce-your-own-messages); put its button in a toolbar that names the
+count, and move focus to a message or the composer when the mode ends.
 
 ### Scroll to a message
 
@@ -418,7 +527,8 @@ reader leaves the list from the newest message, the stop moves on to the message
 so a form or buttons in a new message are one Tab and one Enter away. Arrow Up and Down, Home,
 End, Page Up and Page Down move between messages. Enter or F2 moves into a message, Tab and
 Shift+Tab go around whatever it holds that takes focus (links, images, reactions, the action
-bar, your own controls and forms), and Escape goes back to the message. When a control goes away
+bar, your own controls and forms), and Escape goes back to the message. With
+[`onSelectionChange`](#selecting-messages), Space picks the message. When a control goes away
 while it has focus, its message gets the focus, so focus is never lost to the page. When focus
 comes back to a control from a dialog it opened, Tab still goes around the message.
 
@@ -427,6 +537,11 @@ one, from the message. The list stops the key from bubbling, prevents its defaul
 controls with `data-mantine-stop-propagation`, which Mantine's `Modal` and `Drawer` read. A
 handler of your own on an element around the list does not get the key; one on `window` checks
 `event.defaultPrevented`.
+
+Focus is on the item of the list, which wraps the `Message`. The keys pressed there go to
+`onKeyDown` of the `Message` first, then to the list: a shortcut of your own, such as R to reply,
+goes on the `Message` or in `messageProps`, and `event.stopPropagation()` in it keeps the key
+from the list.
 
 The messages sit in an element with `role="feed"`, named by `labels.list` or `aria-label`, and
 each message is an `article` with its position in the list. A message reads as one item: who
@@ -757,7 +872,8 @@ corner. In a `MessageList`, `renderMessage` gets `previous` and `next` to work b
 `selected` marks a message your app has picked, for example in a mode that forwards or deletes
 several at once. The root gets `data-selected`: a tint and an edge on the start side, so it does
 not depend on color alone, and screen readers hear "Selected" before the message. Your app owns
-the selection and what picks a message.
+the selection and what picks a message; in a `MessageList`, [`selectedIds`](#selecting-messages)
+sets it and Space picks.
 
 <Demo data={demos.messageSelected} />
 
@@ -1036,10 +1152,46 @@ text box, with a model picker between them:
 
 <Demo data={demos.composerBottomRow} />
 
-To show another button while the box is empty, as messengers do with a microphone, control the
-text with `value` and render `Composer.Send` only when there is some. Enter sends either way:
+To show another button while there is nothing to send, as messengers do with a microphone, make
+the section a function. It gets `{ canSend }`, which is true when there is text or a file and
+the composer is neither disabled nor streaming, so it needs no controlled `value`. Every section
+takes a function. Enter sends either way:
 
 <Demo data={demos.composerVoice} />
+
+### Send button after the field
+
+`outsideSection` is a section after the field, outside its border: the round Send or microphone
+button of a phone messenger. The field is the box then, and the root is a row of the field and
+the section, so the button needs no positioning. Classes and styles for the border go to the
+`field` selector in this layout:
+
+```tsx
+<Composer
+  withSendButton={false}
+  outsideSection={({ canSend }) => (canSend ? <Composer.Send size={44} /> : <RecordButton />)}
+/>
+```
+
+### In place of the text box
+
+`inputSection` shows your content in place of the text box, for example the timer of a voice
+recording with a button that discards it. The composer stays mounted, so the text, the attached
+files and the reply are all there when the text box comes back. The text box is gone meanwhile:
+move focus to a control of yours, and back to the box (`inputRef`) afterwards.
+
+```tsx
+<Composer
+  inputRef={input}
+  inputSection={recording && <RecordingBar seconds={seconds} onDiscard={discard} />}
+  outsideSection={recording ? <SendRecordingButton /> : <Composer.Send />}
+/>
+```
+
+### Filled variant
+
+`variant="filled"` is the filled input of Mantine: a tint in place of the border, and the border
+in `color` while the composer has focus.
 
 Both parts take the props of Mantine's `ActionIcon`: `size`, `variant`, `color` and `radius`.
 
@@ -1159,6 +1311,32 @@ breaks a limit is not attached, and an error under the chips says why until the 
 The demo takes up to three images or PDF files of 5 MB each:
 
 <Demo data={demos.composerAttachments} />
+
+To open the file picker from a control of your own, such as an item of a "+" menu,
+`openPickerRef` gets the function that opens it. The files go through `accept`, `maxSize` and
+`maxFiles`, and the same errors show, so the menu needs no file input of its own:
+
+```tsx
+const openPicker = useRef<() => void>(null);
+
+<Composer
+  withAttachments
+  withAttachButton={false}
+  openPickerRef={openPicker}
+  leftSection={
+    <Menu>
+      <Menu.Target>
+        <ActionIcon aria-label="Add">
+          <IconPlus />
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item onClick={() => openPicker.current?.()}>Add photos and files</Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  }
+/>;
+```
 
 ### Camera and photos on phones
 
@@ -1289,6 +1467,26 @@ const chatTheme = createTheme({
 <MantineThemeProvider theme={chatTheme}>
   <div className={classes.chat}>{/* Your chat */}</div>
 </MantineThemeProvider>;
+```
+
+Mantine's own components do not read `--mantine-primary-color-*` for their colors. A `Button`,
+an `ActionIcon` or a `Badge` resolves its color to the variables of the color by name, such as
+`--mantine-color-indigo-filled`, and so does the unread count of `ConversationList`
+(`--mantine-color-indigo-8`). With a palette that exists only in CSS, as the tonal colors of the
+[Material messages example](/demos/material-messages) do, set both families in the class: the
+`--mantine-primary-color-*` variables above and `--mantine-color-<name>-*` for the name the theme
+has as `primaryColor`. The text on a filled primary color is
+`--mantine-primary-color-contrast`; the unread count reads it too.
+
+```scss
+.chat {
+  --mantine-color-indigo-filled: var(--brand);
+  --mantine-color-indigo-filled-hover: var(--brand-hover);
+  --mantine-color-indigo-light: var(--brand-container);
+  --mantine-color-indigo-light-color: var(--on-brand-container);
+  --mantine-color-indigo-8: var(--brand);
+  --mantine-primary-color-contrast: var(--on-brand);
+}
 ```
 
 ### Colors on a dark sidebar

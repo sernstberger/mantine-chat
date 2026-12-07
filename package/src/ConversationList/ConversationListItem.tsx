@@ -1,6 +1,7 @@
 import {
   Avatar,
   Badge,
+  BadgeProps,
   Box,
   createScopedKeydownHandler,
   GetStylesApi,
@@ -107,6 +108,11 @@ function unreadOf({ mentionCount = 0, unreadCount = 0, unread }: ChatConversatio
   return { mentions, count, any: count > 0 || !!unread };
 }
 
+/** The count takes the text color that goes with the primary color: an app that changes one for a part of the page changes both */
+const primaryContrast: BadgeProps['vars'] = () => ({
+  root: { '--badge-color': 'var(--mantine-primary-color-contrast)' },
+});
+
 function ItemStatus({ conversation, getStyles, unstyled, labels, color }: StatusProps) {
   const { mentions, count, any } = unreadOf(conversation);
   const theme = useMantineTheme();
@@ -124,6 +130,8 @@ function ItemStatus({ conversation, getStyles, unstyled, labels, color }: Status
           size="sm"
           circle={count < 10}
           color={conversation.muted ? 'gray.7' : readableFilled(color ?? theme.primaryColor, theme)}
+          autoContrast
+          vars={conversation.muted || color !== undefined ? undefined : primaryContrast}
           aria-hidden
           mod={{ mentions }}
           unstyled={unstyled}
@@ -183,6 +191,9 @@ function ItemContent(props: ConversationListItemProps & { titleId: string }) {
         {withPreview && <ItemPreview {...props} />}
         <ItemStatus {...props} />
       </span>
+      {conversation.rightSection && (
+        <span {...getStyles('rightSection')}>{conversation.rightSection}</span>
+      )}
     </>
   );
 }
@@ -198,6 +209,15 @@ const hasGroupAvatar = ({
   !conversation.avatar &&
   (conversation.participants ?? []).length > 1;
 
+/** The arrow keys, Home and End of the list: between its rows and the headings that are buttons */
+export const rowKeyDown = createScopedKeydownHandler({
+  siblingSelector: '[data-conversation-list-item]',
+  parentSelector: '[data-conversation-list]',
+  orientation: 'vertical',
+  loop: false,
+  activateOnFocus: false,
+});
+
 /** One row of `ConversationList` */
 export function ConversationListItem(props: ConversationListItemProps) {
   const { conversation, active, tabStop, onSelect, getStyles, unstyled, renderConversation } =
@@ -210,6 +230,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
       id={renderConversation ? titleId : undefined}
       data-conversation-list-item
       aria-current={active ? 'true' : undefined}
+      aria-disabled={conversation.disabled || undefined}
       tabIndex={tabStop ? 0 : -1}
       mod={{
         active,
@@ -217,17 +238,12 @@ export function ConversationListItem(props: ConversationListItemProps) {
         unread: unreadOf(conversation).any,
         muted: conversation.muted,
         draft: !!conversation.draft,
+        disabled: conversation.disabled,
         compact: !renderConversation && !props.withPreview,
       }}
       unstyled={unstyled}
-      onClick={() => onSelect(conversation.id)}
-      onKeyDown={createScopedKeydownHandler({
-        siblingSelector: '[data-conversation-list-item]',
-        parentSelector: '[data-conversation-list]',
-        orientation: 'vertical',
-        loop: false,
-        activateOnFocus: false,
-      })}
+      onClick={() => !conversation.disabled && onSelect(conversation.id)}
+      onKeyDown={rowKeyDown}
       {...getStyles('item')}
     >
       {renderConversation ? (

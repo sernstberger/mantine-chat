@@ -1,6 +1,7 @@
 import {
   Box,
   BoxProps,
+  ButtonProps,
   ElementProps,
   Factory,
   genericFactory,
@@ -12,7 +13,15 @@ import React from 'react';
 import type { MessageProps } from '../Message/Message.types';
 import type { ChatMessage, ChatUser } from '../types';
 import classes from './MessageList.module.css';
+import { defaultTypingLabel, MessageListTyping } from './MessageListTyping';
 import { MessageListView } from './MessageListView';
+import type * as TypingTypes from './MessageListTyping';
+
+export type {
+  MessageListTypingProps,
+  MessageListTypingFactory,
+  MessageListTypingStylesNames,
+} from './MessageListTyping';
 
 export type MessageListStylesNames =
   | 'root'
@@ -63,7 +72,7 @@ export interface MessageListItemContext<T extends ChatMessage = ChatMessage> {
   /** The current user wrote the message: by `currentUserId`, or by `role: 'user'` without it; for `own` of `Message` */
   own: boolean;
 
-  /** The message before has the same author and role, and no divider sits between; for `continued` of `Message` */
+  /** The message before has the same author and role, no divider sits between, and the message is not a reply, which starts a group; for `continued` of `Message` */
   continued: boolean;
 
   /** The message ends a run: the next one is not `continued`; for `lastInGroup` of `Message` */
@@ -71,6 +80,9 @@ export interface MessageListItemContext<T extends ChatMessage = ChatMessage> {
 
   /** The newest message the current user wrote, for example the only one that shows "Delivered" or "Read" */
   lastOwn: boolean;
+
+  /** The message is in `selectedIds`; for `selected` of `Message` */
+  selected: boolean;
 }
 
 export interface MessageListProps<T extends ChatMessage = ChatMessage>
@@ -123,8 +135,17 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   /** People who are typing now: "Maya is typing…" shows under the newest message */
   typing?: ChatUser[];
 
-  /** Where `typing` shows: `'inside'` the scroll area, after the newest message, or `'below'` it, in a line of its own that is always there, next to a composer under the list @default 'inside' */
+  /** Where `typing` shows: `'inside'` the scroll area, after the newest message, or `'below'` it, in a line of its own that is always there, next to a composer under the list. For anywhere else, leave `typing` out and render `MessageList.Typing` @default 'inside' */
   typingPosition?: 'inside' | 'below';
+
+  /** `id`s of the messages that are picked in a multi-select mode of your app: each is `selected`, and the root has `data-selecting` while any is */
+  selectedIds?: string[];
+
+  /** Called with the next `selectedIds` when Space is pressed on the message that has focus; without it Space picks nothing */
+  onSelectionChange?: (selectedIds: string[]) => void;
+
+  /** Props passed down to the `Button` that jumps to the newest message, for example `{ fullWidth: true, variant: 'filled' }` for a bar */
+  jumpProps?: Partial<ButtonProps>;
 
   /** Gets a function that scrolls to the message with an `id`, flashes it and moves focus to it; it does nothing for a message that is not in `messages` */
   scrollToMessageRef?: React.Ref<(messageId: string) => void>;
@@ -161,6 +182,9 @@ export type MessageListFactory = Factory<{
   signature: <T extends ChatMessage = ChatMessage>(
     props: MessageListProps<T> & { ref?: React.Ref<HTMLDivElement> }
   ) => React.JSX.Element;
+  staticComponents: {
+    Typing: typeof MessageListTyping;
+  };
 }>;
 
 const defaultProps = {
@@ -178,14 +202,7 @@ const defaultLabels: MessageListLabels = {
   newMessage: (author, text) => (author ? `${author}: ${text}` : text),
   newMessages: (count) => `${count} new ${count === 1 ? 'message' : 'messages'}`,
   unreadLine: 'New messages',
-  typing: (users) => {
-    const [first, second] = users.map((user) => user.name.split(' ')[0]);
-    return users.length === 1
-      ? `${first} is typing…`
-      : users.length === 2
-        ? `${first} and ${second} are typing…`
-        : 'Several people are typing…';
-  },
+  typing: defaultTypingLabel,
 };
 
 /** A scrolling list of messages that stays at the newest one; `<MessageList<T>>` types `renderMessage` with your message type */
@@ -220,6 +237,9 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     unreadFrom,
     typing,
     typingPosition,
+    selectedIds,
+    onSelectionChange,
+    jumpProps,
     scrollToMessageRef,
     announceRef,
     labels,
@@ -244,7 +264,14 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
   return (
     <Box
       ref={ref}
-      mod={[{ empty: messages.length === 0, 'typing-position': typingPosition }, mod]}
+      mod={[
+        {
+          empty: messages.length === 0,
+          'typing-position': typingPosition,
+          selecting: !!selectedIds?.length,
+        },
+        mod,
+      ]}
       {...getStyles('root')}
       {...others}
     >
@@ -255,10 +282,17 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
 
 MessageList.displayName = 'mantine-chat/MessageList';
 MessageList.classes = classes;
+MessageList.Typing = MessageListTyping;
 
 export namespace MessageList {
   export type Props = MessageListProps;
   export type StylesNames = MessageListStylesNames;
   export type Factory = MessageListFactory;
   export type Labels = MessageListLabels;
+
+  export namespace Typing {
+    export type Props = TypingTypes.MessageListTypingProps;
+    export type Factory = TypingTypes.MessageListTypingFactory;
+    export type StylesNames = TypingTypes.MessageListTypingStylesNames;
+  }
 }

@@ -11,18 +11,15 @@ import { IconMicrophone } from '@tabler/icons-react';
 import { Composer } from 'mantine-chat';
 
 function Demo() {
-  const [text, setText] = useState('');
   const [status, setStatus] = useState('Type to see Send.');
 
   return (
     <Stack>
       <Composer
-        value={text}
-        onChange={setText}
         withSendButton={false}
         onSend={(payload) => setStatus(\`Sent "\${payload.text}".\`)}
-        rightSection={
-          text.trim() ? (
+        rightSection={({ canSend }) =>
+          canSend ? (
             <Composer.Send />
           ) : (
             <Tooltip label="Record a voice message">
@@ -47,18 +44,15 @@ function Demo() {
 `;
 
 function Demo() {
-  const [text, setText] = useState('');
   const [status, setStatus] = useState('Type to see Send.');
 
   return (
     <Stack>
       <Composer
-        value={text}
-        onChange={setText}
         withSendButton={false}
         onSend={(payload) => setStatus(`Sent "${payload.text}".`)}
-        rightSection={
-          text.trim() ? (
+        rightSection={({ canSend }) =>
+          canSend ? (
             <Composer.Send />
           ) : (
             <Tooltip label="Record a voice message">
