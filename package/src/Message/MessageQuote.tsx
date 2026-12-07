@@ -57,5 +57,5 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   );
 });
 
-MessageQuote.displayName = 'MessageQuote';
+MessageQuote.displayName = 'mantine-chat/MessageQuote';
 MessageQuote.classes = classes;

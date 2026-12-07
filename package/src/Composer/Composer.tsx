@@ -267,7 +267,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
   );
 });
 
-Composer.displayName = 'Composer';
+Composer.displayName = 'mantine-chat/Composer';
 Composer.classes = classes;
 Composer.varsResolver = varsResolver;
 Composer.Send = ComposerSend;

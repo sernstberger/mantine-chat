@@ -262,7 +262,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
   );
 });
 
-ConversationList.displayName = 'ConversationList';
+ConversationList.displayName = 'mantine-chat/ConversationList';
 ConversationList.classes = classes;
 ConversationList.varsResolver = varsResolver;
 

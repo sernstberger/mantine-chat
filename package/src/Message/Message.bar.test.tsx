@@ -244,7 +244,7 @@ describe('Message action bar', () => {
   });
 
   it('exposes the parts as static components', () => {
-    expect(Message.Action.displayName).toBe('MessageAction');
+    expect(Message.Action.displayName).toBe('mantine-chat/MessageAction');
     expect(Message.Action.classes).toBe(Message.classes);
     expect(
       [

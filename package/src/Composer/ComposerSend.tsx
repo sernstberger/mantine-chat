@@ -57,5 +57,5 @@ export const ComposerSend = factory<ComposerSendFactory>((_props) => {
   );
 });
 
-ComposerSend.displayName = 'ComposerSend';
+ComposerSend.displayName = 'mantine-chat/ComposerSend';
 ComposerSend.classes = classes;

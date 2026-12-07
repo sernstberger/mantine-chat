@@ -44,5 +44,5 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
   );
 });
 
-MessageBody.displayName = 'MessageBody';
+MessageBody.displayName = 'mantine-chat/MessageBody';
 MessageBody.classes = classes;
