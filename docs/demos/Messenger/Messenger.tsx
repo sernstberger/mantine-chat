@@ -4,6 +4,7 @@ import {
   Badge,
   Button,
   Group,
+  Menu,
   MultiSelect,
   Persona,
   ScrollArea,
@@ -15,7 +16,13 @@ import {
 } from '@mantine/core';
 import data from '@emoji-mart/data';
 import { emojiMartAdapter } from '@mantine/emoji';
-import { IconChevronLeft, IconEdit, IconSearch } from '@tabler/icons-react';
+import {
+  IconChevronLeft,
+  IconEdit,
+  IconMail,
+  IconMailOpened,
+  IconSearch,
+} from '@tabler/icons-react';
 import {
   ChatConversation,
   ChatMessage,
@@ -91,7 +98,7 @@ export function Messenger({ headerSection }: MessengerProps) {
       draft: unsent?.text || unsent?.files[0]?.name,
       preview: `${sender}${body}`,
       lastMessageAt: last.createdAt,
-      unreadCount: item.id === active && !to ? 0 : unread[item.id],
+      unreadCount: unread[item.id],
     };
   });
   const recipients = contacts.filter((person) => to?.includes(person.id));
@@ -191,9 +198,11 @@ export function Messenger({ headerSection }: MessengerProps) {
   const select = (id: string) => {
     if (id !== DRAFT) {
       const count = unread[id] ?? 0;
+      const firstUnread = threads[id]?.at(-count);
       setTo(null);
       setActive(id);
-      setUnreadFrom(count > 0 ? threads[id].at(-count)?.id : undefined);
+      // A conversation marked as unread by hand may end with a message of your own: no line above that
+      setUnreadFrom(count > 0 && firstUnread?.author?.id !== me.id ? firstUnread?.id : undefined);
       setUnread((current) => ({ ...current, [id]: 0 }));
     }
 
@@ -279,6 +288,24 @@ export function Messenger({ headerSection }: MessengerProps) {
             onChange={select}
             timeZone={DEMO_TIME_ZONE}
             labels={{ empty: 'No conversations match' }}
+            // As in iOS Messages, an open conversation that is marked as unread stays open, and is read when it is opened again
+            renderMenu={({ id, unreadCount }) =>
+              id === DRAFT ? null : unreadCount ? (
+                <Menu.Item
+                  leftSection={<IconMailOpened size={16} />}
+                  onClick={() => setUnread((current) => ({ ...current, [id]: 0 }))}
+                >
+                  Mark as read
+                </Menu.Item>
+              ) : (
+                <Menu.Item
+                  leftSection={<IconMail size={16} />}
+                  onClick={() => setUnread((current) => ({ ...current, [id]: 1 }))}
+                >
+                  Mark as unread
+                </Menu.Item>
+              )
+            }
             searchSection={
               <Group gap="xs" wrap="nowrap">
                 <TextInput
