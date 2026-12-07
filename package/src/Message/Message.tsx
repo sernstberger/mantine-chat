@@ -14,7 +14,7 @@ import {
 } from '@mantine/core';
 import type { EmojiPickerData } from '@mantine/emoji';
 import React from 'react';
-import type { ChatMessage, ChatMessagePart } from '../types';
+import type { ChatFilePart, ChatMessage, ChatMessagePart } from '../types';
 import { isEmojiOnly } from '../utils/emoji';
 import classes from './Message.module.css';
 import { MessageProvider } from './Message.context';
@@ -98,6 +98,9 @@ export interface MessageProps
 
   /** Called with the `id` of the quoted message when the quote of a reply is pressed, for example to scroll to it with `scrollToMessageRef` of `MessageList` */
   onQuoteClick?: (messageId: string) => void;
+
+  /** Called with the file part and the message when an image is pressed, for example to open it in `Lightbox` of `@mantine/lightbox`. Makes the image a button; without it the image is a link that opens in a new tab */
+  onMediaClick?: (part: ChatFilePart, message: ChatMessage) => void;
 
   /** `id` of the current user: their reactions are marked and read as "You" */
   currentUserId?: string;
@@ -201,6 +204,7 @@ export const Message = factory<MessageFactory>((_props) => {
     renderPart,
     onRetry,
     onQuoteClick,
+    onMediaClick,
     currentUserId,
     onReact,
     quickReactions,

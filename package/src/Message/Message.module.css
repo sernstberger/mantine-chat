@@ -242,6 +242,10 @@
   align-self: flex-start;
   max-width: 100%;
   border-radius: var(--mantine-radius-md);
+
+  &:where(button) {
+    cursor: zoom-in;
+  }
 }
 
 .image {
