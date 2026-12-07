@@ -50,6 +50,7 @@ function Demo() {
           reactionsPosition="edge"
           bubbleDisplay="always"
           withStatusIcons
+          onQuoteClick={() => {}}
         >
           <Message.Body>
             <Message.Quote />
@@ -117,6 +118,7 @@ function Demo() {
           reactionsPosition="edge"
           bubbleDisplay="always"
           withStatusIcons
+          onQuoteClick={() => {}}
         >
           <Message.Body>
             <Message.Quote />

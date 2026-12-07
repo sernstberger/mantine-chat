@@ -77,7 +77,6 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
   const [confirming, setConfirming] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [typingIn, setTypingIn] = useState<string[]>([]);
-  const [timeOf, setTimeOf] = useState<string | null>(null);
   const clipboard = useClipboard();
   const sent = useRef(0);
   const open = useRef(active);
@@ -88,14 +87,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
   const announce = useRef<(text: string) => void>(null);
   open.current = active;
 
-  // A press on a bubble shows its time, and the next press hides it; buttons in it keep their own press
-  const { selected, setSelected, selecting, handlers } = useSelection({
-    onPress: (id, target) => {
-      if (target.closest(`.${classes.bubble}`) && !target.closest('button, a')) {
-        setTimeOf((current) => (current === id ? null : id));
-      }
-    },
-  });
+  const { selected, setSelected, selecting, add, handlers } = useSelection();
 
   // Back from a conversation on a phone: focus goes to its row, not to the page
   useDidUpdate(() => {
@@ -154,13 +146,13 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
         group={group}
         selecting={selecting}
         selected={context.selected}
-        withTime={timeOf === message.id}
+        onLongPress={({ id }) => add(id)}
         withStatus={context.lastOwn}
         onReact={({ id }, emoji) => react(id, emoji)}
         onQuoteClick={(id) => scrollToMessage.current?.(id)}
       />
     ),
-    [group, selecting, timeOf, react]
+    [group, selecting, add, react]
   );
 
   /** Ends the selection; the focus goes to the first message that was picked, or to the text box */
@@ -172,7 +164,6 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
 
   const select = (id: string) => {
     setSelected([]);
-    setTimeOf(null);
     setActive(id);
     setUnread((current) => ({ ...current, [id]: 0 }));
     showThread();

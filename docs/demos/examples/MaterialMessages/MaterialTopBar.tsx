@@ -1,4 +1,4 @@
-import { ActionIcon, Avatar, Group, Menu, Popover, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Avatar, Menu, Text, Tooltip } from '@mantine/core';
 import {
   IconArrowLeft,
   IconCopy,
@@ -9,8 +9,8 @@ import {
   IconTrash,
   IconX,
 } from '@tabler/icons-react';
-import { readableInitials } from 'mantine-chat';
-import React, { useState } from 'react';
+import { Message, readableInitials } from 'mantine-chat';
+import React from 'react';
 import classes from './MaterialMessages.module.css';
 import type { MaterialConversation } from './material-messages-data';
 import { text } from './material-messages-text';
@@ -90,7 +90,6 @@ interface SelectionBarProps {
 /** The contextual action bar: it takes the place of the top app bar while messages are picked */
 export function SelectionBar(props: SelectionBarProps) {
   const { count } = props;
-  const [reacting, setReacting] = useState(false);
 
   return (
     <div className={classes.bar} data-selecting role="toolbar" aria-label={text.selection}>
@@ -101,30 +100,15 @@ export function SelectionBar(props: SelectionBarProps) {
         {text.selected(count)}
       </Text>
       {count === 1 && (
-        <Popover opened={reacting} onChange={setReacting} trapFocus returnFocus position="bottom">
-          <Popover.Target>
-            <BarAction label={text.react} onClick={() => setReacting((opened) => !opened)}>
-              <IconMoodPlus size={24} />
-            </BarAction>
-          </Popover.Target>
-          <Popover.Dropdown p={4}>
-            <Group gap={0} wrap="nowrap">
-              {props.reactions.map((emoji) => (
-                <ActionIcon
-                  key={emoji}
-                  variant="subtle"
-                  color="gray"
-                  size="xl"
-                  fz="xl"
-                  aria-label={text.reactWith(emoji)}
-                  onClick={() => props.onReact(emoji)}
-                >
-                  {emoji}
-                </ActionIcon>
-              ))}
-            </Group>
-          </Popover.Dropdown>
-        </Popover>
+        <Message.ReactionPicker
+          quickReactions={props.reactions}
+          onReact={props.onReact}
+          popoverProps={{ position: 'bottom' }}
+        >
+          <BarAction label={text.react}>
+            <IconMoodPlus size={24} />
+          </BarAction>
+        </Message.ReactionPicker>
       )}
       <BarAction label={text.copy} onClick={props.onCopy}>
         <IconCopy size={24} />

@@ -5,7 +5,7 @@ import { IconPlus } from '@tabler/icons-react';
 import { Composer, ConversationList, Message, MessageList } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from '../../data';
-import { MY_MENTION } from './community-chat-data';
+import { mentionsMe, MY_MENTION } from './community-chat-data';
 import { text } from './community-chat-text';
 import classes from './CommunityChat.module.css';
 
@@ -44,6 +44,10 @@ export const communityChatTheme = createTheme({
         timePosition: 'top',
         editedPosition: 'text',
         actionsPosition: 'floating',
+        // The line of an answer runs above the avatar and the name
+        quotePosition: 'top',
+        // A message that mentions you is a tinted row with an edge
+        isMentioned: mentionsMe,
         withAddReactionButton: true,
         timeZone: DEMO_TIME_ZONE,
         emojiData,

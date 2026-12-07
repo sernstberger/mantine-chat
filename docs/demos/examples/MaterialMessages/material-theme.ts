@@ -19,6 +19,8 @@ export const materialTheme = createTheme({
         radius: rem(20),
         // Long press selects, so the actions never fold into the long-press menu
         actionsDisplay: 'bar',
+        // A press on a bubble shows its time, and the next press hides it
+        timeDisplay: 'click',
         withCopyButton: false,
         quickReactions: QUICK_REACTIONS,
         labels: text.messageLabels,

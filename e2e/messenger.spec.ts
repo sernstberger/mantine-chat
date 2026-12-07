@@ -657,7 +657,15 @@ test('on a touch screen a long press opens the actions of a message as one menu'
   await expect(bar).toHaveCSS('opacity', '0');
   await expect(bar).toHaveCSS('position', 'absolute');
 
-  const box = (await message.locator('.mantine-Message-body').boundingBox())!;
+  // The list moves until the picture above has loaded and it has scrolled to its end
+  await page.waitForFunction(() => [...document.images].every((image) => image.complete));
+  const body = message.locator('.mantine-Message-body');
+  let box = (await body.boundingBox())!;
+  await expect(async () => {
+    const before = box;
+    box = (await body.boundingBox())!;
+    expect(box).toEqual(before);
+  }).toPass();
   const touch = await context.newCDPSession(page);
   const touchPoints = [{ x: box.x + 20, y: box.y + 10 }];
   await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });

@@ -19,7 +19,6 @@ export const text = {
   closeSelection: 'Close selection',
   selected: (count: number) => `${count} selected`,
   react: 'React',
-  reactWith: (emoji: string) => `React with ${emoji}`,
   copy: 'Copy',
   copied: (count: number) => (count === 1 ? 'Message copied' : `${count} messages copied`),
   delete: 'Delete',

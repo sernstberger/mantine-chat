@@ -11,11 +11,11 @@ import {
   IconVolume,
 } from '@tabler/icons-react';
 import { type ChatFilePart, type ChatMessagePart, Message, type MessageLabels } from 'mantine-chat';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { DEMO_TIME_ZONE } from '../../data';
 import classes from './ChatAssistant.module.css';
-import type { AssistantView, SourcesPart } from './chats';
-import { CitationsContext, type OpenSources, SourcesButton } from './Sources';
+import type { AssistantView } from './chats';
+import { type OpenSources, SourcesButton, sourcesOf } from './Sources';
 import { MODELS, TEXT } from './text';
 import type { Chats } from './use-chats';
 import type { ReadAloud } from './use-read-aloud';
@@ -102,32 +102,25 @@ function TryAgain({ message, chats }: Pick<ChatMessageProps, 'message' | 'chats'
   const used = MODELS.find(({ id }) => id === message.model) ?? MODELS[0];
 
   return (
-    <Menu position="bottom-start" disabled={chats.streaming}>
-      <Menu.Target>
-        <Message.Action label={TEXT.tryAgainWith} aria-disabled={chats.streaming}>
-          <IconRefresh size={ICON} />
-        </Message.Action>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Label>{TEXT.usedModel(used.name)}</Menu.Label>
-        <Menu.Item
-          leftSection={<IconRefresh size={ICON} />}
-          onClick={() => chats.retry(message, used.id)}
-        >
-          {TEXT.tryAgain}
+    <Message.RegenerateAction label={TEXT.tryAgainWith} disabled={chats.streaming}>
+      <Menu.Label>{TEXT.usedModel(used.name)}</Menu.Label>
+      <Menu.Item
+        leftSection={<IconRefresh size={ICON} />}
+        onClick={() => chats.retry(message, used.id)}
+      >
+        {TEXT.tryAgain}
+      </Menu.Item>
+      <Menu.Divider />
+      <Menu.Label>{TEXT.tryAgainWith}</Menu.Label>
+      {MODELS.filter(({ id }) => id !== used.id).map((item) => (
+        <Menu.Item key={item.id} onClick={() => chats.retry(message, item.id)}>
+          <Text size="sm">{item.name}</Text>
+          <Text size="xs" c="dimmed">
+            {item.description}
+          </Text>
         </Menu.Item>
-        <Menu.Divider />
-        <Menu.Label>{TEXT.tryAgainWith}</Menu.Label>
-        {MODELS.filter(({ id }) => id !== used.id).map((item) => (
-          <Menu.Item key={item.id} onClick={() => chats.retry(message, item.id)}>
-            <Text size="sm">{item.name}</Text>
-            <Text size="xs" c="dimmed">
-              {item.description}
-            </Text>
-          </Menu.Item>
-        ))}
-      </Menu.Dropdown>
-    </Menu>
+      ))}
+    </Message.RegenerateAction>
   );
 }
 
@@ -137,81 +130,71 @@ export function Answer(props: ChatMessageProps) {
   const { feedback, nodeId } = message;
   const written = message.status !== 'streaming' && message.status !== 'error';
   const reading = reader.readingId === nodeId;
-  const sources = message.parts.find(
-    (part): part is SourcesPart => part.type === 'data-sources'
-  )?.data;
-  const citations = useMemo(
-    () => sources && { sources, onOpen: () => onOpenSources({ id: nodeId, sources }) },
-    [sources, nodeId, onOpenSources]
-  );
+  const sources = sourcesOf(message);
 
   // The sources show as citations in the text and as a button under it, not where the part is
   const renderPart = (part: ChatMessagePart) => (part.type === 'data-sources' ? null : undefined);
 
   return (
-    <CitationsContext value={citations ?? null}>
-      <Message
-        message={message}
-        variant="row"
-        withAuthor={false}
-        timeZone={DEMO_TIME_ZONE}
-        labels={LABELS}
-        renderPart={renderPart}
-        onRetry={() => chats.rewrite(message)}
-        onMediaClick={onOpenImage}
-      >
-        <Message.Body>
-          <Message.Parts />
-          {citations && written && (
-            <SourcesButton
-              sources={citations.sources}
-              opened={sourcesId === nodeId}
-              onOpen={citations.onOpen}
-            />
-          )}
-        </Message.Body>
-        <Message.Actions pinned={last}>
-          <Message.CopyAction />
-          {written && (
-            <>
-              <Message.Action
-                label={TEXT.good}
-                aria-pressed={feedback === 'up'}
-                onClick={() => chats.rate(message, 'up')}
-              >
-                {feedback === 'up' ? (
-                  <IconThumbUpFilled size={ICON} />
-                ) : (
-                  <IconThumbUp size={ICON} />
-                )}
-              </Message.Action>
-              <Message.Action
-                label={TEXT.bad}
-                aria-pressed={feedback === 'down'}
-                onClick={() => chats.rate(message, 'down')}
-              >
-                {feedback === 'down' ? (
-                  <IconThumbDownFilled size={ICON} />
-                ) : (
-                  <IconThumbDown size={ICON} />
-                )}
-              </Message.Action>
-              {reader.supported && (
-                <Message.Action
-                  label={reading ? TEXT.stopReading : TEXT.readAloud}
-                  aria-pressed={reading}
-                  onClick={() => reader.toggle(message)}
-                >
-                  {reading ? <IconPlayerStop size={ICON} /> : <IconVolume size={ICON} />}
-                </Message.Action>
+    <Message
+      message={message}
+      variant="row"
+      withAuthor={false}
+      timeZone={DEMO_TIME_ZONE}
+      labels={LABELS}
+      renderPart={renderPart}
+      onRetry={() => chats.rewrite(message)}
+      // Try again is a menu: it is offered on the answers that can be written again
+      onRegenerate={() => chats.rewrite(message)}
+      onMediaClick={onOpenImage}
+    >
+      <Message.Body>
+        <Message.Parts />
+        {sources && written && (
+          <SourcesButton
+            sources={sources}
+            opened={sourcesId === nodeId}
+            onOpen={() => onOpenSources({ id: nodeId, sources })}
+          />
+        )}
+      </Message.Body>
+      <Message.Actions pinned={last}>
+        <Message.CopyAction />
+        {written && (
+          <>
+            <Message.Action
+              label={TEXT.good}
+              aria-pressed={feedback === 'up'}
+              onClick={() => chats.rate(message, 'up')}
+            >
+              {feedback === 'up' ? <IconThumbUpFilled size={ICON} /> : <IconThumbUp size={ICON} />}
+            </Message.Action>
+            <Message.Action
+              label={TEXT.bad}
+              aria-pressed={feedback === 'down'}
+              onClick={() => chats.rate(message, 'down')}
+            >
+              {feedback === 'down' ? (
+                <IconThumbDownFilled size={ICON} />
+              ) : (
+                <IconThumbDown size={ICON} />
               )}
-              <TryAgain message={message} chats={chats} />
-              <Versions message={message} chats={chats} />
-            </>
-          )}
-        </Message.Actions>
-        <Message.Meta />
-      </Message>
-    </CitationsContext>
+            </Message.Action>
+            {reader.supported && (
+              <Message.Action
+                label={reading ? TEXT.stopReading : TEXT.readAloud}
+                aria-pressed={reading}
+                onClick={() => reader.toggle(message)}
+              >
+                {reading ? <IconPlayerStop size={ICON} /> : <IconVolume size={ICON} />}
+              </Message.Action>
+            )}
+            <TryAgain message={message} chats={chats} />
+            <Versions message={message} chats={chats} />
+          </>
+        )}
+      </Message.Actions>
+      <Message.Meta />
+    </Message>
   );
 }

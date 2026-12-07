@@ -148,8 +148,8 @@
   }
 }
 
-/* The dot at the end of an answer that is being written: after the last line of its last block */
-.message[data-status='streaming'] .markdown:last-child {
+/* The dot at the end of the text that is being written: after the last line of its last block */
+.markdown[data-streaming] {
   & > :last-child:not(ul, ol, table, div)::after,
   & > :is(ul, ol):last-child > li:last-child::after {
     content: '';

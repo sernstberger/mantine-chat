@@ -62,7 +62,13 @@ export const theme = createTheme({
       classNames: { root: classes.composer, section: classes.composerSection },
     }),
     Message: Message.extend({
-      defaultProps: { radius: rem(22), withTime: false, actionsDisplay: 'bar' },
+      defaultProps: {
+        radius: rem(22),
+        withTime: false,
+        actionsDisplay: 'bar',
+        // A step of a tool is a line of the answer
+        toolVariant: 'plain',
+      },
       classNames: {
         root: classes.message,
         markdown: classes.markdown,

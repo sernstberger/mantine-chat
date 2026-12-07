@@ -13,6 +13,10 @@ export const privateTheme = createTheme({
     Message: Message.extend({
       defaultProps: {
         radius: rem(8),
+        // The time shares the last line of the text, the reactions hang over the lower edge, and every bubble keeps its fill
+        timePosition: 'inline',
+        reactionsPosition: 'edge',
+        bubbleDisplay: 'always',
         withStatusIcons: true,
         canDelete: () => true,
         // Your own messages can be taken back for everyone; what others wrote leaves your copy only
@@ -25,14 +29,9 @@ export const privateTheme = createTheme({
         root: classes.message,
         body: classes.bubble,
         author: classes.author,
-        text: classes.text,
         meta: classes.meta,
         statusIcon: classes.tick,
         quote: classes.quote,
-        quoteAuthor: classes.quoteAuthor,
-        quoteText: classes.quoteText,
-        quoteImage: classes.quoteImage,
-        reactions: classes.reactions,
         reaction: classes.reaction,
         image: classes.image,
         file: classes.file,

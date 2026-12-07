@@ -1,7 +1,9 @@
 import { Anchor, Avatar, Button, CloseButton, Group, ScrollArea, Text, Title } from '@mantine/core';
+import { type ChatMessage, Message, useMessageContext } from 'mantine-chat';
 import React, { createContext, use } from 'react';
 import type { Source } from './answers';
 import classes from './ChatAssistant.module.css';
+import type { AssistantView, SourcesPart } from './chats';
 import { TEXT } from './text';
 
 export interface OpenSources {
@@ -10,29 +12,25 @@ export interface OpenSources {
   sources: Source[];
 }
 
-interface Citations {
-  sources: Source[];
-  onOpen: () => void;
-}
+/** Opens the sources of an answer: the app gives it once, around the messages */
+export const OpenSourcesContext = createContext<(sources: OpenSources) => void>(() => {});
 
-/** The sources of the answer around a citation */
-export const CitationsContext = createContext<Citations | null>(null);
+export const sourcesOf = (message: ChatMessage) =>
+  message.parts.find((part): part is SourcesPart => part.type === 'data-sources')?.data;
 
 /**
- * The link of markdown. `[1](#source-1)` is a citation, a small button that opens the sources;
- * any other link opens in a new tab, as the link of `Message` does
+ * The link of markdown. `[1](#source-1)` is a citation, a small button that opens the sources of
+ * the message it is in; any other link is the link of `Message`
  */
 export function MarkdownLink({ href = '', children }: React.ComponentPropsWithoutRef<'a'>) {
-  const citations = use(CitationsContext);
+  const { message } = useMessageContext();
+  const open = use(OpenSourcesContext);
+  const sources = sourcesOf(message);
   const index = Number(/^#source-(\d+)$/.exec(href)?.[1]);
-  const source = citations?.sources[index - 1];
+  const source = sources?.[index - 1];
 
-  if (!source) {
-    return (
-      <Anchor href={href} target="_blank" rel="noopener noreferrer" inherit underline="always">
-        {children}
-      </Anchor>
-    );
+  if (!sources || !source) {
+    return <Message.Link href={href}>{children}</Message.Link>;
   }
 
   return (
@@ -40,7 +38,7 @@ export function MarkdownLink({ href = '', children }: React.ComponentPropsWithou
       type="button"
       className={classes.citation}
       aria-label={TEXT.source(index, source.title)}
-      onClick={citations.onOpen}
+      onClick={() => open({ id: (message as AssistantView).nodeId, sources })}
     >
       {index}
     </button>

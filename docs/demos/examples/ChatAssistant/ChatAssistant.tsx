@@ -41,7 +41,7 @@ import { ChatComposer } from './ChatComposer';
 import { Answer, Prompt } from './ChatMessages';
 import type { AssistantView } from './chats';
 import { Sidebar } from './Sidebar';
-import { MarkdownLink, type OpenSources, SourcesPanel } from './Sources';
+import { MarkdownLink, type OpenSources, OpenSourcesContext, SourcesPanel } from './Sources';
 import { type CustomAssistant, MODELS, type Starter, STARTERS, TEXT, type ToolId } from './text';
 import { useChats } from './use-chats';
 import { useReadAloud } from './use-read-aloud';
@@ -334,39 +334,41 @@ function App({ headerSection }: ChatAssistantProps) {
 
       <AppShell.Main className={classes.main}>
         <MarkdownAdapterProvider adapter={markdown}>
-          <MessageList
-            className={classes.messages}
-            messages={messages}
-            renderMessage={renderMessage}
-            labels={{ list: TEXT.conversation }}
-            emptySection={
-              <>
-                <Stack gap={4}>
-                  <Title order={2} className={classes.greeting}>
-                    {assistant?.name ?? TEXT.greeting}
-                  </Title>
-                  {(assistant || temporary) && (
-                    <Text c="dimmed">{assistant?.description ?? TEXT.temporaryNote}</Text>
-                  )}
-                </Stack>
-                <Box className={classes.emptyComposer}>{composer}</Box>
-                <Group justify="center" gap="xs">
-                  {STARTERS.map((starter) => (
-                    <Button
-                      key={starter.id}
-                      variant="default"
-                      size="sm"
-                      radius="xl"
-                      fw={400}
-                      onClick={() => start(starter)}
-                    >
-                      {starter.label}
-                    </Button>
-                  ))}
-                </Group>
-              </>
-            }
-          />
+          <OpenSourcesContext value={toggleSources}>
+            <MessageList
+              className={classes.messages}
+              messages={messages}
+              renderMessage={renderMessage}
+              labels={{ list: TEXT.conversation }}
+              emptySection={
+                <>
+                  <Stack gap={4}>
+                    <Title order={2} className={classes.greeting}>
+                      {assistant?.name ?? TEXT.greeting}
+                    </Title>
+                    {(assistant || temporary) && (
+                      <Text c="dimmed">{assistant?.description ?? TEXT.temporaryNote}</Text>
+                    )}
+                  </Stack>
+                  <Box className={classes.emptyComposer}>{composer}</Box>
+                  <Group justify="center" gap="xs">
+                    {STARTERS.map((starter) => (
+                      <Button
+                        key={starter.id}
+                        variant="default"
+                        size="sm"
+                        radius="xl"
+                        fw={400}
+                        onClick={() => start(starter)}
+                      >
+                        {starter.label}
+                      </Button>
+                    ))}
+                  </Group>
+                </>
+              }
+            />
+          </OpenSourcesContext>
         </MarkdownAdapterProvider>
         <Box className={classes.dock}>
           {!empty && composer}

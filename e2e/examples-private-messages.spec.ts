@@ -382,10 +382,13 @@ test.describe('on a phone', () => {
       '😮',
       '😢',
       '🙏',
+      // More emoji: the picker, as on the bar
+      '',
       'Reply',
       'Copy',
       'Delete',
     ]);
+    await expect(page.getByRole('menuitem', { name: 'More emoji' })).toBeVisible();
     await page.getByRole('menuitem', { name: '❤️' }).click();
     await expect(own.getByRole('button', { name: '❤️ 1: You' })).toBeVisible();
   });

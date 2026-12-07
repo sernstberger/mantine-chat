@@ -84,6 +84,8 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-self: stretch;
   column-gap: rem(6px);
+  /* A quote that can be pressed is a button, which is only as wide as its content */
+  width: 100%;
   max-width: none;
   padding: rem(4px) var(--mantine-spacing-xs);
   border-radius: var(--mantine-radius-sm);

@@ -32,11 +32,6 @@
     var(--mantine-color-teal-4)
   );
   --community-chat-line: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3));
-  --community-chat-mention: light-dark(
-    var(--mantine-color-yellow-9),
-    var(--mantine-color-yellow-5)
-  );
-  --community-chat-mention-bg: light-dark(var(--mantine-color-yellow-0), rgb(250 176 5 / 10%));
 }
 
 .topbar {
@@ -282,10 +277,9 @@
     padding-bottom: var(--mantine-spacing-lg);
   }
 
-  /* A message that mentions you: a tint and an edge, and the mention itself is bold */
+  /* The tint of a mention spans the list, as the hover of a row does */
   &[data-mentioned] {
-    background-color: var(--community-chat-mention-bg);
-    box-shadow: inset rem(2px) 0 0 var(--community-chat-mention);
+    border-radius: 0;
   }
 }
 
@@ -293,15 +287,7 @@
   margin-top: rem(2px);
 }
 
-/* The line of an answer sits above the row of the avatar and the name */
-.message:has(> .quote) > .avatar {
-  grid-row: 2 / span 3;
-}
-
 .author {
-  display: flex;
-  align-items: center;
-  gap: rem(6px);
   font-weight: 600;
 
   &[data-role='moderator'] {
@@ -321,13 +307,11 @@
   gap: rem(6px);
 }
 
-/* "@name text" above the answer, tied to its avatar by a bent line; the toolbar keeps its room */
+/* "@name text" above the answer, tied to its avatar by a bent line */
 .message > .quote {
   --community-chat-elbow: calc(var(--message-avatar-size) / 2 + var(--mantine-spacing-sm));
 
   position: relative;
-  grid-row: 1;
-  max-width: calc(100% - rem(132px));
   padding-inline-start: 0;
   border: 0;
   border-radius: 0;

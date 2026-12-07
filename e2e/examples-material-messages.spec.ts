@@ -137,7 +137,7 @@ test('the contextual bar copies, reacts, answers and selects all', async ({ page
 
   await bubble(page, 'Save me a seat?').click({ button: 'right' });
   await bar(page).getByRole('button', { name: 'React' }).click();
-  await page.getByRole('button', { name: 'React with 😂' }).click();
+  await page.getByRole('button', { name: '😂' }).click();
   await expect(
     message(page, 'Save me a seat?').getByRole('button', { name: '😂 1: You' })
   ).toBeVisible();
@@ -393,7 +393,7 @@ for (const theme of ['light', 'dark'] as const) {
 
       await message(page, 'Save me a seat?').click();
       await bar(page).getByRole('button', { name: 'React' }).click();
-      await expect(page.getByRole('button', { name: 'React with 👍' })).toBeVisible();
+      await expect(page.getByRole('button', { name: '👍' })).toBeVisible();
       // The tooltip of the button leaves with the pointer
       await page.mouse.move(0, 0);
       await expect(page.getByRole('tooltip')).toHaveCount(0);

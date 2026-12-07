@@ -178,23 +178,13 @@
   }
 }
 
-/* Every bubble keeps its fill: a deleted one and one of only emoji as well */
 .bubble {
   position: relative;
-  flex-flow: row wrap;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: rem(2px) rem(10px);
   padding: rem(6px) rem(9px);
   border: 0;
   background-color: var(--pm-bubble);
   box-shadow: var(--pm-shadow);
   color: var(--mantine-color-text);
-
-  /* Each part is a line of its own; the text shares its last line with the time when both fit */
-  & > * {
-    flex: 1 1 100%;
-  }
 
   .message:where([data-role='system']) > & {
     max-width: rem(420px);
@@ -237,20 +227,14 @@
   }
 }
 
-.bubble > .text {
-  flex: 1 1 auto;
-}
-
 .bubble > .author {
   font-size: var(--mantine-font-size-sm);
   color: var(--pm-accent);
 }
 
-/* The time and the ticks: at the end of the last line, smaller and quieter than the text */
+/* The time and the ticks: smaller and quieter than the text */
 .message .bubble > .meta {
-  flex: 0 0 auto;
   gap: rem(3px);
-  margin-inline-start: auto;
   font-size: rem(11px);
   line-height: 1.4;
   color: var(--mantine-color-dimmed);
@@ -267,40 +251,18 @@
   }
 }
 
-/* The message that is answered: in the bubble, with a bar in the color of who wrote it */
+/* The message that is answered: its bar and the name in the color of who wrote it */
 .bubble > .quote {
-  --pm-quote: var(--pm-accent-strong);
+  --message-quote-color: var(--pm-accent-strong);
 
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 rem(8px);
-  max-width: none;
-  margin-block-end: rem(2px);
-  padding: rem(4px) rem(8px);
-  border-inline-start: rem(4px) solid var(--pm-quote);
+  border-inline-start-width: rem(4px);
   border-radius: rem(6px);
   background-color: light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 22%));
   color: var(--mantine-color-dimmed);
 
   &:where([data-own]) {
-    --pm-quote: var(--pm-quote-yours);
+    --message-quote-color: var(--pm-quote-yours);
   }
-}
-
-.quoteAuthor {
-  grid-column: 1;
-  color: var(--pm-quote);
-}
-
-.quoteText {
-  grid-column: 1;
-}
-
-.bubble > .quote > .quoteImage {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  width: rem(40px);
-  height: rem(40px);
 }
 
 .image {
@@ -311,13 +273,6 @@
   padding: rem(8px);
   border-radius: rem(6px);
   background-color: light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 22%));
-}
-
-/* Under the corner of the bubble, over its edge */
-.reactions {
-  position: relative;
-  margin-block: rem(-6px) rem(2px);
-  padding-inline: rem(8px);
 }
 
 .reaction {

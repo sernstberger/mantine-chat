@@ -2,7 +2,7 @@ import { Anchor, Badge, Paper, Text } from '@mantine/core';
 import { IconMessageCirclePlus } from '@tabler/icons-react';
 import { ChatMessage, ChatMessagePart, Message } from 'mantine-chat';
 import React from 'react';
-import { EmbedPart, mentionsMe, roleOf } from './community-chat-data';
+import { EmbedPart, roleOf } from './community-chat-data';
 import { text } from './community-chat-text';
 import classes from './CommunityChat.module.css';
 import type { CommunityChatActions } from './use-community-chat';
@@ -53,7 +53,6 @@ export function CommunityChatMessage(props: CommunityChatMessageProps) {
     <Message
       message={message}
       continued={continued}
-      mod={{ mentioned: mentionsMe(message) }}
       onReact={actions.react}
       onReply={inThread ? undefined : actions.reply}
       onEdit={actions.edit}
@@ -72,14 +71,16 @@ export function CommunityChatMessage(props: CommunityChatMessageProps) {
       <Message.Quote />
       {!continued && <Message.Avatar />}
       {!continued && (
-        <Message.Author mod={{ role }}>
-          {message.author?.name}
-          {role === 'moderator' && (
-            <Badge className={classes.roleBadge} size="xs" variant="light" radius="sm">
-              {text.moderator}
-            </Badge>
-          )}
-        </Message.Author>
+        <Message.Author
+          mod={{ role }}
+          rightSection={
+            role === 'moderator' ? (
+              <Badge className={classes.roleBadge} size="xs" variant="light" radius="sm">
+                {text.moderator}
+              </Badge>
+            ) : undefined
+          }
+        />
       )}
       <Message.Time />
       <Message.Body />
