@@ -485,7 +485,9 @@ for (const theme of THEMES) {
       await expectNoViolations(page, 'the sources panel');
       await page.getByRole('button', { name: 'Close sources' }).click();
 
-      await feed(page).getByRole('article').first().hover();
+      // Where nothing hovers, the actions of a prompt show once it is tapped
+      const first = feed(page).getByRole('article').first();
+      await (phone ? first.tap() : first.hover());
       await feed(page).getByRole('button', { name: 'Edit' }).first().click();
       await expectNoViolations(page, 'a prompt that is edited');
       await page.keyboard.press('Escape');

@@ -256,8 +256,11 @@ export interface MessageProps
   /** Content of the "More actions" menu, for example `Message.Action` and the built-in actions; messages it returns nothing for have no menu. `Message.EditAction` and `Message.DeleteAction` by default */
   renderMenu?: (message: ChatMessage) => React.ReactNode;
 
-  /** How the actions show: `'bar'` is the action bar; `'menu'` folds them into one "More actions" menu that a long press and the context menu of the message open as well; `'auto'` is the menu on touch screens, except under an assistant answer, and the bar elsewhere @default 'auto' */
+  /** How the actions show: `'bar'` is the action bar, which where nothing hovers shows on a long press and while the message has focus; `'menu'` folds them into one "More actions" menu that a long press and the context menu of the message open as well; `'auto'` is the menu on touch screens, except under an assistant answer, and the bar elsewhere @default 'auto' */
   actionsDisplay?: 'auto' | MessageActionsDisplay;
+
+  /** Called with the message on a long press, instead of opening the actions: for example to pick the message in a multi-select mode */
+  onLongPress?: (message: ChatMessage) => void;
 
   /** Assigns `open`, `close` and `toggle` of the actions, to show them from code: the menu, or the bar */
   actionsRef?: React.Ref<MessageActionsHandle>;

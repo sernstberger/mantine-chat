@@ -96,15 +96,103 @@ describe('Message actions on touch', () => {
     expect(await screen.findByRole('menu')).toBeInTheDocument();
   });
 
-  it('keeps the bar, and the long press and the context menu to the app, with actionsDisplay="bar"', () => {
-    setTouchScreen();
+  it('keeps the bar, and the long press and the context menu to the app, with actionsDisplay="bar" and a pointer that hovers', () => {
     const { container } = render(<Message {...props} actionsDisplay="bar" />);
     expect(root(container)).toHaveAttribute('data-actions-display', 'bar');
+    expect(root(container)).not.toHaveAttribute('data-long-press');
     expect(bar(container)).toHaveAttribute('data-display', 'bar');
     longPress(screen.getByText('Launch is on'));
     expect(fireEvent.contextMenu(root(container))).toBe(true);
     noMenu();
+    expect(bar(container)).not.toHaveAttribute('data-opened');
     expect(screen.getByRole('button', { name: 'Reply' })).toBeInTheDocument();
+  });
+
+  it('shows the bar of actionsDisplay="bar" on a long press where nothing hovers, and hides it on a press outside', async () => {
+    setTouchScreen();
+    const { container } = render(
+      <>
+        <Message {...props} actionsDisplay="bar" />
+        <button type="button">Outside</button>
+      </>
+    );
+    expect(root(container)).toHaveAttribute('data-long-press', 'true');
+    expect(bar(container)).not.toHaveAttribute('data-opened');
+
+    longPress(screen.getByText('Launch is on'));
+    expect(bar(container)).toHaveAttribute('data-opened', 'true');
+    noMenu();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
+    expect(bar(container)).toHaveAttribute('data-opened', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+    expect(bar(container)).not.toHaveAttribute('data-opened');
+
+    expect(fireEvent.contextMenu(root(container))).toBe(false);
+    expect(bar(container)).toHaveAttribute('data-opened', 'true');
+  });
+
+  it('leaves the row under an assistant answer as it is where nothing hovers: no long press', () => {
+    setTouchScreen();
+    const { container } = render(
+      <Message {...props} own={false} message={{ ...message, role: 'assistant' }} />
+    );
+    expect(root(container)).not.toHaveAttribute('data-long-press');
+    longPress(screen.getByText('Launch is on'));
+    expect(bar(container)).not.toHaveAttribute('data-opened');
+  });
+
+  it('keeps a bar that actionsRef opened where a pointer hovers open on a press outside', async () => {
+    const actionsRef = React.createRef<MessageActionsHandle>();
+    const { container } = render(
+      <Message {...props} actionsDisplay="bar" actionsRef={actionsRef} />
+    );
+    act(() => actionsRef.current!.open());
+    await userEvent.click(document.body);
+    expect(bar(container)).toHaveAttribute('data-opened', 'true');
+  });
+
+  it('calls onLongPress with the message instead of opening the actions, with either display', async () => {
+    const onLongPress = jest.fn();
+    const { container, rerender } = render(
+      <Message {...props} actionsDisplay="menu" onLongPress={onLongPress} />
+    );
+    expect(root(container)).toHaveAttribute('data-long-press', 'true');
+    expect(root(container)).not.toHaveAttribute('onlongpress');
+    longPress(screen.getByText('Launch is on'));
+    expect(onLongPress).toHaveBeenCalledWith(message);
+    noMenu();
+
+    rerender(<Message {...props} actionsDisplay="bar" onLongPress={onLongPress} />);
+    longPress(screen.getByText('Launch is on'));
+    expect(onLongPress).toHaveBeenCalledTimes(2);
+    expect(bar(container)).not.toHaveAttribute('data-opened');
+    expect(fireEvent.contextMenu(root(container))).toBe(true);
+  });
+
+  it('keeps the context menu that a long touch brings away with onLongPress, and still opens the menu with a mouse', async () => {
+    const onLongPress = jest.fn();
+    setTouchScreen();
+    const { container, rerender } = render(<Message {...props} onLongPress={onLongPress} />);
+    expect(fireEvent.contextMenu(root(container))).toBe(false);
+    noMenu();
+    expect(onLongPress).not.toHaveBeenCalled();
+
+    window.matchMedia = matchMedia;
+    rerender(<Message {...props} key="mouse" actionsDisplay="menu" onLongPress={onLongPress} />);
+    expect(fireEvent.contextMenu(root(container))).toBe(false);
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+  });
+
+  it('does not call onLongPress on a message that is edited or was deleted', () => {
+    const onLongPress = jest.fn();
+    const { container } = render(
+      <Message {...props} message={{ ...message, deleted: true }} onLongPress={onLongPress} />
+    );
+    expect(root(container)).not.toHaveAttribute('data-long-press');
+    longPress(screen.getByText('Message deleted'));
+    expect(onLongPress).not.toHaveBeenCalled();
   });
 
   it('is a menu by default where nothing hovers, but not under an assistant answer', async () => {

@@ -1,4 +1,5 @@
 import { Box, createVarsResolver, factory, getRadius, useProps, useStyles } from '@mantine/core';
+import { useMergedRef } from '@mantine/hooks';
 import React from 'react';
 import { readableFilled } from '../utils/colors';
 import { isViewableFile } from '../utils/media';
@@ -77,14 +78,20 @@ export const Message = factory<MessageFactory>((_props) => {
     attributes,
     varsResolver,
   });
-  const { context, article, who, region, pressProps } = useMessageState(props, getStyles);
+  const state = useMessageState(props, getStyles);
+  const { context, article, who, region, pressProps } = state;
+  const rootRef = useMergedRef(ref, state.outsideRef);
 
   return (
     <MessageProvider value={context}>
       <Box
-        ref={ref}
+        ref={rootRef}
         variant={variant}
-        mod={[getMessageMods(context), { 'actions-display': props.actionsDisplay }, mod]}
+        mod={[
+          getMessageMods(context),
+          { 'actions-display': props.actionsDisplay, 'long-press': state.longPress },
+          mod,
+        ]}
         {...article}
         {...getStyles('root')}
         {...pressProps}

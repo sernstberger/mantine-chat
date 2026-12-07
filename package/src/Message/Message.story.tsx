@@ -124,6 +124,21 @@ export function Media() {
   );
 }
 
+export function TouchBar() {
+  return (
+    <Stack p={40} maw={640}>
+      <Message
+        message={own}
+        own
+        actionsDisplay="bar"
+        onReply={() => {}}
+        timeZone={DEMO_TIME_ZONE}
+      />
+      <Message message={answer} actionsDisplay="bar" timeZone={DEMO_TIME_ZONE} />
+    </Stack>
+  );
+}
+
 /** The docs demos of the placement options, so the browser tests see them */
 const demoStory = ({ component: Demo }: { component: React.ComponentType }) =>
   function DemoStory() {

@@ -17,6 +17,9 @@ export interface MessageContextValue extends Omit<
   actionsOpened: boolean;
   setActionsOpened: (opened: boolean) => void;
 
+  /** A long press does something: it opens the actions, or calls `onLongPress` */
+  longPress: boolean;
+
   /** Who the message can be deleted for: `deleteScopes` of the message */
   deleteScopes: MessageDeleteScope[];
   getStyles: GetStylesApi<MessageFactory>;

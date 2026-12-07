@@ -209,7 +209,7 @@
 
 /* A long press opens the actions, not the text selection of the browser */
 @media (hover: none) {
-  :where(.root:has(> [data-display='menu'])) .body {
+  :where(.root:has(> [data-display='menu']), .root[data-long-press]) .body {
     -webkit-touch-callout: none;
     user-select: none;
   }

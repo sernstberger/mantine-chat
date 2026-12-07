@@ -1,5 +1,5 @@
 import type { GetStylesApi } from '@mantine/core';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useMessageListItem } from '../MessageList/MessageList.context';
 import { isEmojiOnlyMessage } from '../utils/message';
 import type { MessageContextValue } from './Message.context';
@@ -43,6 +43,19 @@ export function useResolvedProps(props: WithDefaults): ResolvedProps {
   };
 }
 
+// TODO: drop the optional type when `setKeyDown` is on `MessageListItemValue`
+type ItemKeys = { setKeyDown?: (handler?: React.KeyboardEventHandler<HTMLDivElement>) => void };
+
+/** In a `MessageList` the item has the focus, not the message: it gets `onKeyDown` of the message for the keys pressed on it */
+function useItemKeys(onKeyDown: MessageProps['onKeyDown']) {
+  const setKeyDown = (useMessageListItem() as ItemKeys | null)?.setKeyDown;
+
+  useEffect(() => {
+    setKeyDown?.(onKeyDown);
+    return () => setKeyDown?.(undefined);
+  }, [setKeyDown, onKeyDown]);
+}
+
 const CONTROLS = 'a, button, summary, input, textarea, select, audio, video';
 
 /** `timeDisplay="click"`: the time is hidden as it is without `withTime`, until the body is pressed */
@@ -66,10 +79,11 @@ function useTimeDisplay({ timeDisplay, withTime }: ResolvedProps) {
 export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<MessageFactory>) {
   const labels = { ...defaultLabels, ...props.labels };
   const feedback = useMessageFeedback({ ...props, labels });
+  useItemKeys(props.onKeyDown);
   const { article, who, region, ...spoken } = feedback;
   const editing = useEditing(feedback.focusItem);
   const actions = useMessageActions({ ...props, ...editing, ...spoken, labels });
-  const { pressProps, ...menu } = useActionsMenu({ ...props, ...editing });
+  const { pressProps, outsideRef, ...menu } = useActionsMenu({ ...props, ...editing });
   const time = useTimeDisplay(props);
   const context: MessageContextValue = {
     ...props,
@@ -82,7 +96,7 @@ export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<Me
     labels,
   };
 
-  return { context, article, who, region, pressProps };
+  return { context, article, who, region, pressProps, outsideRef, longPress: menu.longPress };
 }
 
 export function getMessageMods(ctx: MessageContextValue) {
@@ -100,7 +114,7 @@ export function getMessageMods(ctx: MessageContextValue) {
     deleted: message.deleted,
     'emoji-only': !message.deleted && !editing && isEmojiOnlyMessage(message),
     'time-position': ctx.timePosition,
-    'time-display': ctx.timeDisplay === 'always' ? undefined : ctx.timeDisplay,
+    'time-display': ctx.timeDisplay,
     'time-shown': ctx.timeShown,
     'actions-position': ctx.actionsPosition,
     'avatar-position': ctx.avatarPosition,
@@ -157,6 +171,7 @@ export function getRootProps(props: ResolvedProps) {
     renderMenu,
     actionsDisplay,
     actionsRef,
+    onLongPress,
     withCopyButton,
     onMediaClick,
     isViewable,

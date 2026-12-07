@@ -283,3 +283,36 @@ test('timeDisplay="click" opens the time under the message on a press, and close
   await part(message, 'body').click();
   await expect.poll(async () => (await rect(message)).bottom).toBe(closed.bottom);
 });
+
+test('where nothing hovers, the row of actionsDisplay="bar" takes no room until a long press, and goes on a press outside', async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'the touch is sent through the DevTools protocol');
+  const context = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 740 },
+  });
+  const page = await context.newPage();
+  await openStory(page, 'message--touch-bar');
+  const [own, answer] = await part(page, 'root').all();
+  const bar = part(own, 'actions');
+  await expect(bar).toBeHidden();
+  // The row under an answer is always there
+  await expect(part(answer, 'actions')).toBeVisible();
+  const closed = await rect(own);
+
+  const body = await box(part(own, 'body'));
+  const touch = await context.newCDPSession(page);
+  const touchPoints = [{ x: body.x + 20, y: body.y + 10 }];
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+  await expect(bar).toBeVisible();
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(bar.getByRole('button', { name: 'Reply' })).toBeVisible();
+  expect((await rect(own)).bottom).toBeGreaterThan(closed.bottom);
+
+  await page.touchscreen.tap(380, 700);
+  await expect(bar).toBeHidden();
+  await context.close();
+});

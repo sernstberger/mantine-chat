@@ -46,6 +46,13 @@
       grid-column: 1 / 3;
     }
 
+    /* The row of actionsDisplay="bar" takes no room until a long press opens it or the message has focus; under an answer it stays */
+    :where(:not(:focus))
+      > :where([data-actions-display='bar']:not([data-role='assistant'], :focus-within))
+      > &:where([data-display='bar']:not([data-opened], [data-pinned])) {
+      display: none;
+    }
+
     /* The menu opens on a long press: its button takes no room, and shows for the keyboard only */
     &:where([data-display='menu']) {
       position: absolute;
