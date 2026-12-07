@@ -198,6 +198,12 @@ export const Composer = factory<ComposerFactory>((_props) => {
     }
   };
 
+  const stop = () => {
+    onStop?.();
+    // Stopping with an empty box disables the button, which would drop focus; move it to the box
+    ownInputRef.current!.focus();
+  };
+
   return (
     <Box ref={ref} mod={{ disabled }} {...getStyles('root')} {...others}>
       {leftSection && (
@@ -249,7 +255,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
         unstyled={unstyled}
         aria-label={streaming ? allLabels.stop : allLabels.send}
         disabled={!streaming && !canSend}
-        onClick={streaming ? onStop : send}
+        onClick={streaming ? stop : send}
         mod={{ streaming }}
         {...getStyles('send')}
       >

@@ -1,6 +1,6 @@
 import { render, screen, tests, userEvent } from '@mantine-tests/core';
 import { fireEvent } from '@testing-library/react';
-import React from 'react';
+import React, { useState } from 'react';
 import { Composer, ComposerProps, ComposerStylesNames } from './Composer';
 import { itHasStaticVarsResolver } from '../../../test-utils/it-has-static-vars-resolver';
 import { itSupportsAttributes } from '../../../test-utils/it-supports-attributes';
@@ -110,6 +110,26 @@ describe('Composer', () => {
     expect(stop).toHaveAttribute('data-streaming', 'true');
     await userEvent.click(stop);
     expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('moves focus to the box when the stop button is pressed, so it is not left on a disabled send button', async () => {
+    function Stoppable() {
+      const [streaming, setStreaming] = useState(true);
+      return <Composer streaming={streaming} onStop={() => setStreaming(false)} />;
+    }
+
+    render(<Stoppable />);
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    expect(box()).toHaveFocus();
+  });
+
+  it('works without onStop', async () => {
+    render(<Composer streaming />);
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(box()).toHaveFocus();
   });
 
   it('disables the box and the button', () => {
