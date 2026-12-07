@@ -90,13 +90,17 @@ export function ConversationHeader({ conversation, otherUnread, onBack }: Conver
           </Badge>
         )}
       </Button>
-      <Persona size="sm" name={conversation.title}>
+      <Persona size="sm" name={conversation.title} flex={1} miw={0}>
         <Persona.Avatar src={conversation.avatar} vars={readableInitials} />
         <Persona.Presence presence={conversation.presence} />
         <Persona.Text component="h2" m={0}>
           {conversation.title}
         </Persona.Text>
-        {people && <Persona.Text level={2}>{people}</Persona.Text>}
+        {people && (
+          <Persona.Text level={2} className={classes.people} title={people}>
+            {people}
+          </Persona.Text>
+        )}
       </Persona>
     </Group>
   );

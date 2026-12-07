@@ -109,3 +109,52 @@ for (const theme of THEMES) {
     });
   }
 }
+
+for (const story of ['apps-messenger--messenger', 'apps-assistant--assistant']) {
+  test(`${story} fits a 320px wide screen, which is 1280px at 400% zoom`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 } });
+    const page = await context.newPage();
+    await openStory(page, story, { reducedMotion: true });
+    if (story.includes('messenger')) {
+      await page.getByRole('button', { name: /Design team/ }).click();
+      await expect(page.getByRole('feed', { name: 'Messages' })).toBeVisible();
+    }
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBe(0);
+    await context.close();
+  });
+}
+
+test('with forced colors the open row, own reactions and the unread line stay marked', async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium emulates forced colors');
+  const context = await browser.newContext({
+    forcedColors: 'active',
+    viewport: { width: 1280, height: 900 },
+  });
+  const page = await context.newPage();
+  await openStory(page, 'apps-messenger--messenger', { reducedMotion: true });
+  const edge = (title: RegExp) =>
+    page
+      .getByRole('button', { name: title })
+      .evaluate((node) => getComputedStyle(node).borderInlineStartColor);
+  expect(await edge(/Maya Chen/)).not.toBe(await edge(/Sam Rivera/));
+
+  const feed = page.getByRole('feed', { name: 'Messages' });
+  await expect(feed.getByRole('button', { name: '👍 1: You' })).toHaveCSS(
+    'border-top-width',
+    '2px'
+  );
+  await expect(feed.locator('.mantine-Message-body').first()).not.toHaveCSS(
+    'border-top-style',
+    'none'
+  );
+
+  await page.getByRole('button', { name: /Design team/ }).click();
+  await expect(page.locator('.mantine-MessageList-unread')).toBeVisible();
+  await context.close();
+});

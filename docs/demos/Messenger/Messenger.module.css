@@ -36,3 +36,10 @@
   flex-shrink: 0;
   padding: var(--mantine-spacing-md) var(--mantine-spacing-md) 0;
 }
+
+/* A long list of people is cut short on a narrow screen instead of widening the page */
+.people {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
