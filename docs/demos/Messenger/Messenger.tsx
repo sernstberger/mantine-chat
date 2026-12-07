@@ -50,8 +50,12 @@ export function Messenger({ headerSection }: MessengerProps) {
   const { listOpen, showThread, showList } = useListScreen();
   const navbar = useRef<HTMLDivElement>(null);
   // The text box when a search hides the row
+  // A search can hide the open row; on a phone the text box hides with the thread: the search box is left
   const focusOpenRow = () =>
-    (navbar.current?.querySelector<HTMLElement>('[aria-current="true"]') ?? input.current)?.focus();
+    (
+      navbar.current?.querySelector<HTMLElement>('[aria-current="true"]') ??
+      (input.current?.checkVisibility() ? input.current : navbar.current?.querySelector('input'))
+    )?.focus();
   // Back from a conversation on a phone: focus goes to its row, not to the page
   useDidUpdate(() => {
     if (listOpen) {

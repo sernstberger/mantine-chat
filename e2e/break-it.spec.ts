@@ -191,3 +191,15 @@ test('Team chat: a double Enter in the note shares the message once and throws n
   await expect(dialog).toBeHidden();
   await expect(page.getByText('Shared to #random')).toHaveCount(1);
 });
+
+test('Messenger: on a phone, Cancel of a new message while a search hides every row puts focus in the search box', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStory(page, 'apps-messenger--messenger');
+  const search = page.getByRole('textbox', { name: /Search/ });
+  await search.fill('zzzz');
+  await page.getByRole('button', { name: 'New message' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(search).toBeFocused();
+});
