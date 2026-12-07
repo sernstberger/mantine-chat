@@ -3,7 +3,7 @@ import React from 'react';
 import { PhoneMessages as App } from '../../../../docs/demos/examples/PhoneMessages/PhoneMessages';
 
 export default {
-  title: 'Apps/Phone messages',
+  title: 'Apps/PhoneMessages',
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -20,4 +20,4 @@ export function PhoneMessages() {
 }
 
 /** Same as the title's last part, so Storybook shows the app as one sidebar item */
-PhoneMessages.storyName = 'Phone messages';
+PhoneMessages.storyName = 'PhoneMessages';

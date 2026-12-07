@@ -7,8 +7,8 @@ import {
   Select,
   Text,
   VisuallyHidden,
+  type AvatarProps,
 } from '@mantine/core';
-import type { AvatarProps } from '@mantine/core';
 import { IconChevronLeft } from '@tabler/icons-react';
 import type { ChatUser } from 'mantine-chat';
 import React from 'react';

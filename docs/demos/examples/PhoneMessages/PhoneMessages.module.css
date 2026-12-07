@@ -156,6 +156,7 @@
 
   /* Large emoji stand as close to their neighbors as a bubble does */
   :where([data-emoji-only]) > & {
+    padding: 0 rem(4px);
     line-height: 1.1;
   }
 }
@@ -275,7 +276,8 @@
 /* The dots alone, in a bubble: the words stay for screen readers */
 .typing {
   &:where([data-active]) {
-    align-self: flex-start;
+    gap: 0;
+    width: fit-content;
     margin: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
     padding: rem(12px) rem(14px);
     border-radius: rem(18px);

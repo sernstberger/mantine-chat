@@ -2,7 +2,7 @@ import type { Browser, Locator, Page } from '@playwright/test';
 import { expectNoAxeViolations } from './support/axe';
 import { expect, openStory, test, watchConsole, type ColorScheme } from './support/story';
 
-const STORY = 'apps-phone-messages--phone-messages';
+const STORY = 'apps-phonemessages--phone-messages';
 const PHONE = { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } };
 const NEWEST_OWN = 'I will bring the umbrella this time.';
 
