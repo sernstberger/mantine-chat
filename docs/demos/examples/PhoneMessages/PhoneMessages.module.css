@@ -82,36 +82,22 @@
   --message-actions-space: rem(104px);
   --message-bubble-max: min(75%, rem(480px));
 
-  padding-inline-start: 0;
   font-size: var(--mantine-font-size-md);
   line-height: 1.3;
 
-  /* A new group stands off from the one before; a tapback needs the room it rises into */
+  /* A new group stands off from the one before */
   &:where(:not([data-continued])) {
     margin-block-start: rem(6px);
   }
 
-  &:where(:has(.tapbacks)) {
-    margin-block-start: rem(16px);
+  /* Between two people there are no avatars, so a bubble needs no room for one */
+  &:where(:not([data-group])) {
+    --message-gutter: auto;
   }
-
-  /* In a group the avatar sits beside the last bubble of a run, so every bubble keeps its place */
-  &:where([data-named]) {
-    padding-inline-start: calc(var(--message-avatar-size) + rem(6px));
-  }
-}
-
-.avatar {
-  /* Out of the grid, so its box is the whole message */
-  grid-area: auto;
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: 0;
-  margin: 0;
 }
 
 .author {
-  padding-inline-start: var(--mantine-spacing-sm);
+  margin-inline-start: var(--mantine-spacing-sm);
   font-weight: 400;
 }
 
@@ -217,19 +203,6 @@
 
   :where(.message:not([data-group])) & {
     display: none;
-  }
-}
-
-/* Tapbacks: small badges on the corner of the bubble that faces the other person */
-.tapbacks {
-  position: absolute;
-  inset-block-start: rem(-18px);
-  inset-inline-end: rem(-14px);
-  flex-wrap: nowrap;
-  gap: rem(2px);
-
-  :where([data-own]) & {
-    inset-inline: rem(-14px) auto;
   }
 }
 

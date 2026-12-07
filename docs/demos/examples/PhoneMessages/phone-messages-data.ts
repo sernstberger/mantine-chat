@@ -1,10 +1,7 @@
 import type { ChatConversation, ChatMessage, ChatUser } from 'mantine-chat';
 import { me } from '../../data';
 
-/** A message with the time it was read, which "Read 9:44 AM" under it shows */
-export interface PhoneMessage extends ChatMessage {
-  readAt?: Date;
-}
+export type PhoneMessage = ChatMessage;
 
 export interface PhoneConversation extends ChatConversation {
   /** The other people of a group; a conversation with one person has none */

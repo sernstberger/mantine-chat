@@ -70,8 +70,6 @@ export const theme = createTheme({
       defaultProps: { radius: rem(18), withTime: false, actionsDisplay: 'bar' },
       classNames: {
         root: classes.message,
-        actions: classes.actions,
-        action: classes.action,
         toolTitle: classes.toolTitle,
         reasoning: classes.reasoning,
       },
@@ -80,7 +78,6 @@ export const theme = createTheme({
           '--message-own-bg':
             'light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5))',
           '--message-own-color': 'var(--mantine-color-text)',
-          '--message-actions-space': '0rem',
         },
       }),
     }),

@@ -28,11 +28,15 @@ export const teamChatTheme = createTheme({
   components: {
     // Menus, dialogs and tooltips render outside the shell: their own node carries the colors
     Portal: Portal.extend({ defaultProps: { reuseTargetNode: false, className: classes.vars } }),
-    // The dialog that asks before a delete is the library's: its close button gets a name here
+    // The close button of the share dialog gets a name
     Modal: Modal.extend({ defaultProps: { closeButtonProps: { 'aria-label': text.close } } }),
     Message: Message.extend({
       defaultProps: {
         variant: 'row',
+        // The name and the time share a line, "(edited)" follows the text and the bar floats over the row
+        timePosition: 'top',
+        editedPosition: 'text',
+        actionsPosition: 'floating',
         withAddReactionButton: true,
         timeZone: DEMO_TIME_ZONE,
         emojiData: emojiMartAdapter(data),
@@ -45,10 +49,7 @@ export const teamChatTheme = createTheme({
         root: classes.message,
         avatar: classes.avatar,
         author: classes.author,
-        meta: classes.meta,
         body: classes.body,
-        status: classes.edited,
-        actions: classes.actions,
       },
     }),
     MessageAvatar: { defaultProps: { radius: 'md' } },

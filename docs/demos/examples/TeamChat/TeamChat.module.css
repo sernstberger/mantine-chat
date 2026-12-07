@@ -188,11 +188,7 @@
 
 .message {
   --message-avatar-size: rem(36px);
-  --team-chat-gutter: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
 
-  /* Avatar, name, time: the name and the time share the first line */
-  grid-template-columns: auto auto minmax(0, 1fr);
-  column-gap: 0;
   padding: rem(6px) var(--mantine-spacing-md) rem(2px);
   font-size: rem(15px);
   line-height: 1.5;
@@ -203,7 +199,6 @@
 
   &[data-continued] {
     padding-block: rem(2px);
-    padding-inline-start: calc(var(--team-chat-gutter) + var(--mantine-spacing-md));
   }
 
   /* Room under the editor, so the bar of the next row does not cover Cancel and Save */
@@ -224,45 +219,11 @@
 }
 
 .author {
-  grid-column: 2;
   font-weight: 700;
 }
 
-.meta {
-  grid-column: 3;
-  align-self: center;
-  margin-inline-start: var(--mantine-spacing-xs);
-
-  /* A continued message has its time in the gutter, shown while it is hovered or has focus */
-  .message[data-continued] > & {
-    position: absolute;
-    /* Placed against the row, not against a grid cell */
-    grid-area: auto;
-    inset-block-start: rem(6px);
-    inset-inline-start: var(--mantine-spacing-md);
-    justify-content: flex-end;
-    width: var(--message-avatar-size);
-    margin: 0;
-    font-size: rem(10px);
-    opacity: 0;
-  }
-
-  .message[data-continued]:hover > &,
-  :focus-visible > .message[data-continued] > &,
-  .message[data-continued]:focus-within > & {
-    opacity: 1;
-  }
-}
-
 .body {
-  grid-column: 2 / -1;
   gap: rem(6px);
-}
-
-/* "(edited)" under the text, small */
-.edited {
-  font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
 }
 
 .pinnedNote {
@@ -272,21 +233,6 @@
   gap: rem(4px);
   font-size: var(--mantine-font-size-xs);
   color: var(--mantine-color-dimmed);
-}
-
-/* The bar floats over the top right corner of the row */
-.actions[data-display='bar'] {
-  position: absolute;
-  grid-area: auto;
-  inset-block-start: rem(-18px);
-  inset-inline-end: var(--mantine-spacing-md);
-  z-index: 1;
-  margin: 0;
-  padding: rem(2px);
-  border: 1px solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-md);
-  background-color: var(--mantine-color-body);
-  box-shadow: var(--mantine-shadow-xs);
 }
 
 .mention {

@@ -12,13 +12,7 @@ interface QuickRepliesProps {
 /** The answers a bot suggests: picking one sends it as the reader's message */
 export function QuickReplies({ options, onPick }: QuickRepliesProps) {
   return (
-    <Group
-      className={classes.quickReplies}
-      gap="xs"
-      justify="flex-end"
-      role="group"
-      aria-label={TEXT.quickReplies}
-    >
+    <Group gap="xs" justify="flex-end" role="group" aria-label={TEXT.quickReplies}>
       {options.map((option) => (
         <Button key={option} size="xs" radius="xl" variant="default" onClick={() => onPick(option)}>
           {option}

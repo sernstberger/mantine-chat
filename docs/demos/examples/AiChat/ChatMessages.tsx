@@ -76,10 +76,11 @@ export function Prompt(props: ChatMessageProps) {
       message={message}
       timeZone={DEMO_TIME_ZONE}
       labels={LABELS}
+      actionsPosition="bottom"
       onEdit={(_, text) => chats.edit(message, text)}
     >
       <Message.Body />
-      <Message.Actions mod={{ pinned: message.versions > 1 }}>
+      <Message.Actions pinned={message.versions > 1}>
         <Versions {...props} />
         <Message.EditAction disabled={chats.streaming} />
         <Message.CopyAction />
@@ -142,9 +143,7 @@ export function Answer(props: ChatMessageProps) {
         <Message.RegenerateAction disabled={chats.streaming} />
         {written && <Versions {...props} />}
       </Message.Actions>
-      <Message.Meta>
-        <Message.Status />
-      </Message.Meta>
+      <Message.Meta />
     </Message>
   );
 }

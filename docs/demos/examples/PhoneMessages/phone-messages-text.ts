@@ -25,6 +25,7 @@ export const text = {
   people: (count: number) => `${count} people`,
   messageLabels: {
     react: 'Tapback',
+    deleteConfirm: 'Delete for me',
     deleteTitle: 'Delete message?',
     deleteDescription:
       'It is deleted for you only. The other people in the conversation still see it.',

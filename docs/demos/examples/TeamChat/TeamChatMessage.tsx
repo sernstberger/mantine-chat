@@ -58,14 +58,9 @@ export function TeamChatMessage({ message, continued, actions, inThread }: TeamC
       )}
       {!continued && <Message.Avatar />}
       {!continued && <Message.Author />}
-      <Message.Meta>
-        <Message.Time />
-      </Message.Meta>
+      <Message.Time />
       <Message.Quote />
-      <Message.Body>
-        <Message.Parts />
-        <Message.Status />
-      </Message.Body>
+      <Message.Body />
       <Message.Actions>
         <Message.ReactAction />
         {!inThread && (
@@ -80,6 +75,7 @@ export function TeamChatMessage({ message, continued, actions, inThread }: TeamC
       </Message.Actions>
       <Message.Reactions />
       <Message.Thread />
+      <Message.Meta />
     </Message>
   );
 }

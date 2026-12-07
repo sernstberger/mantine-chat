@@ -33,19 +33,10 @@ export function SupportConversation(props: SupportConversationProps) {
   // After an answer inside a message, the reader goes on in the text box
   const toComposer = () => inputRef.current?.focus();
 
-  const renderMessage = (message: ChatMessage, { own, continued }: MessageListItemContext) => {
-    if (message.role === 'system') {
-      return (
-        <Message
-          message={message}
-          withAuthor={false}
-          withTime={false}
-          withCopyButton={false}
-          classNames={{ root: classes.event, body: classes.eventBody }}
-        />
-      );
-    }
+  // "Delivered" and "Read" show under the reader's last message only
+  const lastOwnId = chat.threads[id].findLast((item) => item.author?.id === me.id)?.id;
 
+  const renderMessage = (message: ChatMessage, { own, continued }: MessageListItemContext) => {
     const replies = message.parts.find((part) =>
       isPart<QuickRepliesPart>(part, 'data-quick-replies')
     );
@@ -56,6 +47,7 @@ export function SupportConversation(props: SupportConversationProps) {
         own={own}
         continued={continued}
         withTime={false}
+        withStatus={message.id === lastOwnId}
         withCopyButton={false}
         renderPart={(part) =>
           isPart<EmailPart>(part, 'data-email') ? (
@@ -70,12 +62,8 @@ export function SupportConversation(props: SupportConversationProps) {
             <RatingRequest value={part.data.value} onRate={chat.rate} />
           ) : undefined
         }
-      >
-        {replies && (
-          <>
-            <Message.Avatar />
-            <Message.Author />
-            <Message.Body />
+        bottomSection={
+          replies && (
             <QuickReplies
               options={replies.data.options}
               onPick={(option) => {
@@ -83,9 +71,9 @@ export function SupportConversation(props: SupportConversationProps) {
                 toComposer();
               }}
             />
-          </>
-        )}
-      </Message>
+          )
+        }
+      />
     );
   };
 

@@ -18,9 +18,6 @@ type Step = 'idle' | 'topic' | 'email' | 'agent' | 'closed';
 const TYPING_AFTER_MS = 500;
 const REPLY_AFTER_MS = 1900;
 
-const withoutStatus = (messages: ChatMessage[]) =>
-  messages.map((item) => (item.status ? { ...item, status: undefined } : item));
-
 const lastOwnRead = (messages: ChatMessage[]) =>
   messages.map((item) =>
     item.status === 'delivered' ? { ...item, status: 'read' as const } : item
@@ -113,7 +110,7 @@ export function useSupportChat(isWatching: (id: string) => boolean) {
     send: (id: string, text: string, files: File[] = []) => {
       const sent = ownMessage(text, files);
       change(id, (current) => [
-        ...withoutStatus(current).map((item) =>
+        ...current.map((item) =>
           // The suggested replies go away once the reader has answered, by a button or in words
           step === 'topic'
             ? { ...item, parts: item.parts.filter((part) => part.type !== 'data-quick-replies') }

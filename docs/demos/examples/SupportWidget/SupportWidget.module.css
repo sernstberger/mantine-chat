@@ -88,28 +88,6 @@
   margin: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
 }
 
-/* A notice such as "Sam joined the conversation": a centered line instead of a bubble */
-.event {
-  display: flex;
-  justify-content: center;
-}
-
-.eventBody {
-  padding: 0;
-  border: 0;
-  background-color: transparent;
-  color: var(--mantine-color-dimmed);
-  font-size: var(--mantine-font-size-xs);
-  text-align: center;
-}
-
-/* Suggested replies sit under the bubble, on the reader's side */
-.quickReplies {
-  grid-column: 1 / -1;
-  justify-self: end;
-  margin-top: var(--mantine-spacing-xs);
-}
-
 .email {
   min-width: rem(230px);
 }

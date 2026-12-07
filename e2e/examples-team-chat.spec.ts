@@ -118,7 +118,7 @@ test('rows show the name and time once per group, and the time of the rest on ho
   await expect(first.getByRole('link', { name: /launch-plan-v2\.pdf/ })).toBeVisible();
 
   await expect(next.locator('.mantine-Message-author')).toHaveCount(0);
-  const gutter = next.locator('.mantine-Message-meta');
+  const gutter = next.locator('.mantine-Message-time');
   await expect(gutter).toHaveCSS('opacity', '0');
   await next.hover();
   await expect(gutter).toHaveCSS('opacity', '1');

@@ -86,8 +86,8 @@ test('Read with its time shows under your last message only, and follows the one
   await open(page);
   const shown = feed(page).locator('.mantine-Message-meta:not([data-hidden])');
   await expect(shown).toHaveCount(1);
-  await expect(message(page, NEWEST_OWN).locator('.mantine-Message-meta')).toHaveText(
-    'Read3:30 PM'
+  await expect(message(page, NEWEST_OWN).locator('.mantine-Message-status')).toHaveText(
+    'Read 3:30 PM'
   );
 
   // Send shows only once there is something to send
@@ -100,8 +100,8 @@ test('Read with its time shows under your last message only, and follows the one
   await expect(composer(page)).toBeFocused();
 
   const sent = message(page, 'On my way');
-  await expect(sent.locator('.mantine-Message-meta')).toHaveText('Delivered');
-  await expect(sent.locator('.mantine-Message-meta')).toHaveText('Read3:30 PM');
+  await expect(sent.locator('.mantine-Message-status')).toHaveText('Delivered');
+  await expect(sent.locator('.mantine-Message-status')).toHaveText('Read 3:30 PM');
   await expect(shown).toHaveCount(1);
   await expect(feed(page).locator('[data-message-id]').last()).not.toContainText('On my way');
   await expect(row(page, 'Maya Chen')).not.toContainText('You:');
@@ -143,7 +143,7 @@ test('Delete asks once, for you only, and takes the message out of the conversat
   await page.getByRole('menuitem', { name: 'Delete' }).click();
   const dialog = page.getByRole('dialog', { name: 'Delete message?' });
   await expect(dialog).toContainText('It is deleted for you only.');
-  await expect(dialog.getByRole('button')).toHaveText(['Cancel', 'Delete']);
+  await expect(dialog.getByRole('button')).toHaveText(['Cancel', 'Delete for me']);
   await dialog.getByRole('button', { name: 'Delete' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(message(page, 'Seven works.')).toHaveCount(0);
