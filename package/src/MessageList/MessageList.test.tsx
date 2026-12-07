@@ -2,81 +2,39 @@ import { Center, Divider, Loader, MantineProvider, ScrollArea } from '@mantine/c
 import { tests } from '@mantine-tests/core';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import type { MessageBase } from '../types';
+import type { ChatMessage } from '../types';
 import { MessageList, MessageListProps, MessageListStylesNames } from './MessageList';
 import { itSupportsAttributes } from '../../../test-utils/it-supports-attributes';
 
-interface Note extends MessageBase {
+interface Note extends ChatMessage {
   text: string;
 }
 
-const note = (id: string, authorId: string, day: number, minute = 0): Note => ({
+const note = (id: string, day: number, extra: Partial<Note> = {}): Note => ({
   id,
-  authorId,
-  createdAt: new Date(2026, 10, day, 9, minute),
+  role: 'user',
+  createdAt: new Date(Date.UTC(2025, 10, day, 9)),
+  parts: [],
   text: `note ${id}`,
+  ...extra,
 });
 
-const items = [
-  note('a', 'maya', 14),
-  note('b', 'maya', 15),
-  note('c', 'maya', 15, 1),
-  note('d', 'me', 15, 2),
-];
+const messages = [note('a', 14), note('b', 15), note('c', 15)];
+const renderText = (message: Note) => message.text;
 
 const renderList = (props: Partial<MessageListProps<Note>> = {}) =>
-  render(
-    <MessageList<Note>
-      items={items}
-      renderItem={(item, context) => (
-        <span data-testid={item.id} data-start={context.groupStart} data-end={context.groupEnd}>
-          {item.text}
-        </span>
-      )}
-      {...props}
-    />,
-    { wrapper: MantineProvider }
-  );
+  render(<MessageList<Note> messages={messages} renderMessage={renderText} {...props} />, {
+    wrapper: MantineProvider,
+  });
 
 describe('MessageList', () => {
   tests.axe([
-    <MessageList<Note>
-      items={items}
-      renderItem={(item) => item.text}
-      unreadAfterId="b"
-      hasOlder
-      loadingOlder
-    />,
+    <MessageList<Note> messages={messages} renderMessage={renderText} hasOlder loadingOlder />,
   ]);
-
-  it('gives items the focus class of the theme, so the ring follows theme.focusRing', () => {
-    const { rerender } = renderList();
-    expect(document.querySelector('[data-item-id="a"]')).toHaveClass('mantine-focus-auto');
-    rerender(
-      <MantineProvider theme={{ focusRing: 'never' }}>
-        <MessageList<Note> items={items} renderItem={(item) => item.text} />
-      </MantineProvider>
-    );
-    expect(document.querySelector('[data-item-id="a"]')).toHaveClass('mantine-focus-never');
-  });
-
-  it('types renderItem with the item type, and takes a ref', () => {
-    const ref = React.createRef<HTMLDivElement>();
-    render(
-      <MessageList<Note>
-        ref={ref}
-        items={items}
-        // @ts-expect-error: Note has no `title`, so the generic reached renderItem
-        renderItem={(item) => item.title}
-      />,
-      { wrapper: MantineProvider }
-    );
-    expect(ref.current).toHaveClass('mantine-MessageList-root');
-  });
 
   tests.itSupportsSystemProps<MessageListProps, MessageListStylesNames>({
     component: MessageList,
-    props: { items, renderItem: (item: MessageBase) => item.id },
+    props: { messages, renderMessage: (message: ChatMessage) => message.id },
     styleProps: true,
     extend: true,
     variant: true,
@@ -84,261 +42,128 @@ describe('MessageList', () => {
     classes: true,
     refType: HTMLDivElement,
     displayName: 'MessageList',
-    stylesApiSelectors: ['root', 'list', 'divider', 'dividerLabel', 'item'],
+    stylesApiSelectors: ['root', 'scrollArea', 'list', 'divider', 'item'],
   });
 
   itSupportsAttributes({
     component: MessageList,
-    props: { items, renderItem: (item: MessageBase) => item.id },
+    props: { messages, renderMessage: (message: ChatMessage) => message.id },
     name: 'MessageList',
     selector: 'item',
   });
 
-  it('renders every item in a live log, wrapped with its id', () => {
-    renderList();
-    expect(screen.getByRole('log')).toHaveAttribute('aria-live', 'polite');
-    expect(screen.getByTestId('c').closest('[data-item-id]')).toHaveAttribute('data-item-id', 'c');
-  });
-
-  it('adds a divider for each new day, unless turned off', () => {
-    const { rerender } = renderList();
-    expect(screen.getAllByRole('separator')).toHaveLength(2);
-    rerender(
-      <MantineProvider>
-        <MessageList<Note>
-          items={items}
-          renderItem={(item) => item.text}
-          withDateDividers={false}
-        />
-      </MantineProvider>
+  it('types renderMessage with the message type', () => {
+    render(
+      <MessageList<Note>
+        messages={messages}
+        // @ts-expect-error: Note has no `title`, so the generic reached renderMessage
+        renderMessage={(message) => message.title}
+      />,
+      { wrapper: MantineProvider }
     );
-    expect(screen.queryAllByRole('separator')).toHaveLength(0);
+    expect(screen.getByRole('log')).toBeInTheDocument();
   });
 
-  it('marks group starts and ends with groupWith, breaking groups at new days', () => {
-    renderList({ groupWith: (previous, item) => previous.authorId === item.authorId });
-    const flags = (id: string) => [
-      screen.getByTestId(id).dataset.start,
-      screen.getByTestId(id).dataset.end,
-    ];
-    expect(flags('a')).toEqual(['true', 'true']);
-    expect(flags('b')).toEqual(['true', 'false']);
-    expect(flags('c')).toEqual(['false', 'true']);
-    expect(flags('d')).toEqual(['true', 'true']);
-  });
-
-  it('treats every item as its own group without groupWith', () => {
-    renderList({ withDateDividers: false });
-    expect(screen.getByTestId('c').dataset.start).toBe('true');
-    expect(screen.getByTestId('b').dataset.end).toBe('true');
-  });
-
-  it('draws the unread line after the given item, but not after the last', () => {
-    const { rerender } = renderList({ unreadAfterId: 'b', labels: { newMessages: 'Unread' } });
-    const line = screen.getByText('Unread');
-    expect(screen.getByTestId('b').compareDocumentPosition(line)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING
+  it('renders every message in a log, wrapped with its id, and passes its neighbors', () => {
+    const renderMessage = jest.fn((message: Note) => message.text);
+    renderList({ renderMessage });
+    expect(screen.getByText('note c').closest('[data-message-id]')).toHaveAttribute(
+      'data-message-id',
+      'c'
     );
-    rerender(
-      <MantineProvider>
-        <MessageList<Note> items={items} renderItem={(item) => item.text} unreadAfterId="d" />
-      </MantineProvider>
-    );
-    expect(screen.queryByText('New messages')).not.toBeInTheDocument();
-  });
-
-  it('shows a labelled loader at the top while older items load', () => {
-    const { container } = renderList({
-      loadingOlder: true,
-      hasOlder: true,
-      labels: { loadingOlder: 'Fetching history' },
+    expect(screen.getByRole('log')).toHaveTextContent('note bnote c');
+    expect(renderMessage).toHaveBeenCalledWith(messages[1], {
+      index: 1,
+      previous: messages[0],
+      next: messages[2],
     });
-    expect(container.querySelector('.mantine-MessageList-loader')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: 'Fetching history' })).toBeInTheDocument();
   });
 
-  it('passes unstyled to its loader and dividers', () => {
-    const { container } = renderList({
-      loadingOlder: true,
-      hasOlder: true,
-      unreadAfterId: 'b',
-      unstyled: true,
-    });
-    const parts = [Center, Loader, Divider].map((Component) => ({
-      Component,
-      elements: [
-        ...container.querySelectorAll(`.mantine-${Component.displayName!.split('/').pop()}-root`),
-      ],
-    }));
-    for (const { Component, elements } of parts) {
-      expect(elements.length).toBeGreaterThan(0);
-      for (const element of elements) {
-        expect(element).not.toHaveClass(Component.classes.root);
-      }
-    }
-  });
+  it('adds a divider for each new day in the time zone, unless turned off', () => {
+    const { container, rerender } = renderList({ timeZone: 'UTC' });
+    const dividers = () =>
+      [...container.querySelectorAll('.mantine-MessageList-divider')].map((el) => el.textContent);
+    expect(dividers()).toEqual(['November 14, 2025', 'November 15, 2025']);
 
-  it('passes unstyled to its scroll area', () => {
-    const { container } = renderList({ unstyled: true });
-    const root = container.querySelector('.mantine-ScrollArea-root')!;
-    expect(root).toBeInTheDocument();
-    expect(root).not.toHaveClass(ScrollArea.classes.root);
+    rerender(
+      <MessageList<Note>
+        messages={messages}
+        renderMessage={renderText}
+        timeZone="Pacific/Kiritimati"
+        locale="de"
+      />
+    );
+    expect(dividers()).toEqual(['14. November 2025', '15. November 2025']);
+
+    rerender(
+      <MessageList<Note> messages={messages} renderMessage={renderText} withDateDividers={false} />
+    );
+    expect(dividers()).toEqual([]);
   });
 
   it('names the log, from labels or aria-label', () => {
     const { rerender } = renderList();
     expect(screen.getByRole('log', { name: 'Messages' })).toBeInTheDocument();
     rerender(
-      <MantineProvider>
-        <MessageList<Note> items={items} renderItem={(item) => item.text} aria-label="Chat" />
-      </MantineProvider>
+      <MessageList<Note> messages={messages} renderMessage={renderText} labels={{ log: 'Chat' }} />
     );
     expect(screen.getByRole('log', { name: 'Chat' })).toBeInTheDocument();
     rerender(
-      <MantineProvider>
-        <MessageList<Note>
-          items={items}
-          renderItem={(item) => item.text}
-          labels={{ log: 'Verlauf' }}
-        />
-      </MantineProvider>
+      <MessageList<Note> messages={messages} renderMessage={renderText} aria-label="Thread" />
     );
-    expect(screen.getByRole('log', { name: 'Verlauf' })).toBeInTheDocument();
+    expect(screen.getByRole('log', { name: 'Thread' })).toBeInTheDocument();
   });
 
-  it('is aria-busy while older items load and in the commit that prepends them', () => {
-    const busyWhenMounted: Record<string, string | null> = {};
-    function Probe({ id }: { id: string }) {
-      const ref = React.useRef<HTMLSpanElement>(null);
+  it('shows a labeled loader and is aria-busy while older messages load', () => {
+    const { rerender } = renderList({ loadingOlder: true });
+    expect(screen.getByRole('progressbar', { name: 'Loading older messages' })).toBeInTheDocument();
+    expect(screen.getByRole('log')).toHaveAttribute('aria-busy', 'true');
+    rerender(<MessageList<Note> messages={messages} renderMessage={renderText} />);
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.getByRole('log')).not.toHaveAttribute('aria-busy');
+  });
+
+  it('is aria-busy in the commit that prepends older messages', () => {
+    const busy: (string | null)[] = [];
+    const Probe = ({ id }: { id: string }) => {
       React.useLayoutEffect(() => {
-        busyWhenMounted[id] = ref.current!.closest('[role="log"]')!.getAttribute('aria-busy');
-      }, [id]);
-      return <span ref={ref}>{id}</span>;
-    }
-    const renderItem = (item: Note) => <Probe id={item.id} />;
-    const later = items.slice(1);
-    const view = (list: Note[], loadingOlder: boolean) => (
-      <MantineProvider>
-        <MessageList<Note> items={list} renderItem={renderItem} loadingOlder={loadingOlder} />
-      </MantineProvider>
-    );
-    const { rerender } = render(view(later, false));
-    const log = screen.getByRole('log');
-    expect(log).not.toHaveAttribute('aria-busy');
-
-    rerender(view(later, true));
-    expect(log).toHaveAttribute('aria-busy', 'true');
-
-    rerender(view(items, false));
-    expect(busyWhenMounted.a).toBe('true');
-    expect(log).not.toHaveAttribute('aria-busy');
-
-    rerender(view([...items, note('e', 'me', 15, 3)], false));
-    expect(busyWhenMounted.e).toBeNull();
-  });
-
-  it('renders an item again only when it or its context changed, with a stable renderItem', () => {
-    const renderItem = jest.fn((item: Note) => item.text);
-    const groupWith = () => true;
-    const view = (list: Note[], extra?: string) => (
-      <MantineProvider>
-        <MessageList<Note>
-          items={list}
-          renderItem={renderItem}
-          groupWith={groupWith}
-          withDateDividers={false}
-          className={extra}
-        />
-      </MantineProvider>
-    );
-    const { rerender } = render(view(items));
-    expect(renderItem).toHaveBeenCalledTimes(4);
-
-    rerender(view(items, 'other'));
-    expect(renderItem).toHaveBeenCalledTimes(4);
-
-    renderItem.mockClear();
-    rerender(view([...items, note('e', 'me', 15, 3)]));
-    expect(renderItem.mock.calls.map(([item]) => item.id)).toEqual(['d', 'e']);
-  });
-
-  it('renders every item again when renderItem changes', () => {
-    const view = (renderItem: (item: Note) => string) => (
-      <MantineProvider>
-        <MessageList<Note> items={items} renderItem={renderItem} />
-      </MantineProvider>
-    );
-    const first = jest.fn((item: Note) => item.text);
-    const { rerender } = render(view(first));
-    const second = jest.fn((item: Note) => item.text);
-    rerender(view(second));
-    expect(second).toHaveBeenCalledTimes(4);
-  });
-
-  it('colours the unread line red by default, or with unreadColor', () => {
-    const { rerender } = renderList({ unreadAfterId: 'b' });
-    const line = () => document.querySelector<HTMLElement>('.mantine-MessageList-unread')!;
-    expect(line().style.getPropertyValue('--divider-color')).toBe(
-      'var(--mantine-color-red-filled)'
-    );
+        busy.push(screen.getByRole('log').getAttribute('aria-busy'));
+      });
+      return id;
+    };
+    const renderMessage = (message: Note) => <Probe id={message.id} />;
+    const { rerender } = renderList({ renderMessage });
+    busy.length = 0;
     rerender(
-      <MantineProvider>
-        <MessageList<Note>
-          items={items}
-          renderItem={(item) => item.text}
-          unreadAfterId="b"
-          unreadColor="teal"
-        />
-      </MantineProvider>
+      <MessageList<Note> messages={[note('z', 13), ...messages]} renderMessage={renderMessage} />
     );
-    expect(line().style.getPropertyValue('--divider-color')).toBe(
-      'var(--mantine-color-teal-filled)'
-    );
+    expect(busy).toContain('true');
+    expect(screen.getByRole('log')).not.toHaveAttribute('aria-busy');
   });
 
-  it('exposes the divider and unread labels as selectors, with classNames, styles and attributes', () => {
-    renderList({
-      unreadAfterId: 'b',
-      classNames: { dividerLabel: 'day-label', unreadLabel: 'unread-label' },
-      styles: { unreadLabel: { letterSpacing: '1px' } },
-      attributes: { dividerLabel: { 'data-part': 'day' } },
-    });
-    const unread = screen.getByText('New messages');
-    expect(unread).toHaveClass(
-      'mantine-Divider-label',
-      'mantine-MessageList-unreadLabel',
-      'unread-label'
-    );
-    expect(unread).toHaveStyle({ letterSpacing: '1px' });
-    const days = document.querySelectorAll('.mantine-MessageList-dividerLabel');
-    expect(days).toHaveLength(2);
-    for (const label of days) {
-      expect(label).toHaveClass('mantine-Divider-label', 'day-label');
-      expect(label).toHaveAttribute('data-part', 'day');
-    }
+  it('is aria-busy while the last message streams, so the answer is read once', () => {
+    renderList({ messages: [...messages, note('d', 15, { status: 'streaming' })] });
+    expect(screen.getByRole('log')).toHaveAttribute('aria-busy', 'true');
   });
 
-  it('renders bottomSection after the log, inside the scrolling area, with bottomSectionProps', () => {
-    const { container, rerender } = renderList({
-      bottomSection: <span>Maya is typing…</span>,
-      bottomSectionProps: { className: 'typing', style: { opacity: 0.5 }, id: 'typing' },
-    });
-    const section = container.querySelector<HTMLElement>('.mantine-MessageList-bottomSection')!;
-    expect(section).toHaveTextContent('Maya is typing…');
-    expect(section).toHaveClass('typing');
-    expect(section).toHaveStyle({ opacity: '0.5' });
-    expect(section).toHaveAttribute('id', 'typing');
-    expect(screen.getByRole('log').compareDocumentPosition(section)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING
-    );
-    expect(section.parentElement).toBe(screen.getByRole('log').parentElement);
-    expect(screen.getByRole('log')).not.toContainElement(section);
-
+  it('renders a message again only when it or its neighbors changed, with a stable renderMessage', () => {
+    const renderMessage = jest.fn((message: Note) => message.text);
+    const { rerender } = renderList({ renderMessage });
+    renderMessage.mockClear();
     rerender(
-      <MantineProvider>
-        <MessageList<Note> items={items} renderItem={(item) => item.text} />
-      </MantineProvider>
+      <MessageList<Note> messages={[...messages, note('d', 15)]} renderMessage={renderMessage} />
     );
-    expect(container.querySelector('.mantine-MessageList-bottomSection')).toBeNull();
+    expect(renderMessage.mock.calls.map(([message]) => message.id)).toEqual(['c', 'd']);
+  });
+
+  it('passes unstyled to its scroll area, loader and dividers', () => {
+    const { container } = renderList({ unstyled: true, loadingOlder: true });
+    for (const Component of [ScrollArea, Center, Loader, Divider]) {
+      const elements = container.querySelectorAll(
+        `.mantine-${Component.displayName!.split('/').pop()}-root`
+      );
+      expect(elements.length).toBeGreaterThan(0);
+      elements.forEach((element) => expect(element).not.toHaveClass(Component.classes.root));
+    }
   });
 });

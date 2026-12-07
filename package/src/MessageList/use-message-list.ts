@@ -23,14 +23,6 @@ export interface UseMessageListOptions {
 
 const AT_BOTTOM_THRESHOLD_PX = 80;
 const LOAD_OLDER_THRESHOLD_PX = 120;
-const FOLLOW_SCROLL_MS = 600;
-const KEYS_UP = ['ArrowUp', 'PageUp', 'Home'];
-const KEYS_DOWN = ['ArrowDown', 'PageDown', 'End', ' '];
-
-const isEditable = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
-
 function findItem(viewport: HTMLElement, id: string) {
   return Array.from(viewport.querySelectorAll<HTMLElement>('[data-message-id]')).find(
     (element) => element.dataset.messageId === id
@@ -52,9 +44,8 @@ function firstItemInView(viewport: HTMLElement) {
 /**
  * Viewport behaviour of a message list. Opens at the newest message; follows new messages, and the
  * newest one as it grows, while the reader is at the bottom or when they wrote them; keeps the view
- * steady when older messages are prepended; asks for older messages while the top is in view. The
- * reader's own wheel, keys, touch or scrollbar drag end following at once, even while new messages
- * arrive faster than its scrolls settle.
+ * steady when older messages are prepended; asks for older messages while the top is in view. Only
+ * the reader moving up ends following: growing content, a resize or the list's own scrolls never do.
  */
 export function useMessageList({
   autoScroll,
@@ -68,7 +59,7 @@ export function useMessageList({
 }: UseMessageListOptions) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
-  const ignoreScrollPositionUntil = useRef(0);
+  const lastScrollTop = useRef(0);
   const previous = useRef<{ first?: string; last?: string; height: number }>({ height: 0 });
   const reduceMotion = useReducedMotion();
   const loadOlderRequestedForFirstId = useRef<string | undefined>(undefined);
@@ -134,7 +125,7 @@ export function useMessageList({
     }
   }, [loadingOlder]);
 
-  useIsomorphicEffect(() => {
+  const follow = () => {
     const viewport = viewportRef.current!;
     const before = previous.current;
     previous.current = { first: firstId, last: lastId, height: viewport.scrollHeight };
@@ -167,12 +158,17 @@ export function useMessageList({
 
     if (fresh || atBottom.current || lastIsOwn) {
       setFollowing(true);
-      ignoreScrollPositionUntil.current = Date.now() + FOLLOW_SCROLL_MS;
       viewport.scrollTo({
         top: viewport.scrollHeight,
         behavior: fresh || reduceMotion ? 'auto' : 'smooth',
       });
     }
+  };
+
+  useIsomorphicEffect(() => {
+    follow();
+    // The list's own moves are not the reader's
+    lastScrollTop.current = viewportRef.current!.scrollTop;
   });
 
   useIsomorphicEffect(() => {
@@ -193,6 +189,7 @@ export function useMessageList({
         viewport.scrollTop = viewport.scrollHeight;
       }
 
+      lastScrollTop.current = viewport.scrollTop;
       previous.current.height = viewport.scrollHeight;
       maybeLoadOlder(true);
     });
@@ -200,71 +197,23 @@ export function useMessageList({
     observer.observe(viewport);
     observer.observe(scrollAreaContent);
 
-    // The list ignores scroll positions while its own follow scrolls settle; the reader's intent
-    // ends that at once, and an upward intent stops following before the next message can arrive
-    const stopIgnoring = () => {
-      ignoreScrollPositionUntil.current = 0;
-    };
-    const leave = () => {
-      stopIgnoring();
-      setFollowing(false);
-    };
-    const onWheel = (event: WheelEvent) => (event.deltaY < 0 ? leave() : stopIgnoring());
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (isEditable(event.target)) {
-        return;
-      }
-
-      if (KEYS_UP.includes(event.key)) {
-        leave();
-      } else if (KEYS_DOWN.includes(event.key)) {
-        stopIgnoring();
-      }
-    };
-    let touchY = 0;
-    const onTouchStart = (event: TouchEvent) => {
-      touchY = event.touches[0].clientY;
-    };
-    // A finger moving down scrolls the content up
-    const onTouchMove = (event: TouchEvent) => {
-      const y = event.touches[0].clientY;
-      if (y > touchY) {
-        leave();
-      } else {
-        stopIgnoring();
-      }
-      touchY = y;
-    };
-    // The ScrollArea's scrollbars sit beside the viewport
-    const scrollArea = viewport.parentElement!;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!viewport.contains(event.target as Node)) {
-        stopIgnoring();
-      }
-    };
-    viewport.addEventListener('wheel', onWheel, { passive: true });
-    viewport.addEventListener('keydown', onKeyDown);
-    viewport.addEventListener('touchstart', onTouchStart, { passive: true });
-    viewport.addEventListener('touchmove', onTouchMove, { passive: true });
-    scrollArea.addEventListener('pointerdown', onPointerDown);
-
     return () => {
-      viewport.removeEventListener('wheel', onWheel);
-      viewport.removeEventListener('keydown', onKeyDown);
-      viewport.removeEventListener('touchstart', onTouchStart);
-      viewport.removeEventListener('touchmove', onTouchMove);
-      scrollArea.removeEventListener('pointerdown', onPointerDown);
       observer.disconnect();
     };
-  }, [maybeLoadOlder, setFollowing]);
+  }, [maybeLoadOlder]);
 
   const onScrollPositionChange = () => {
     const viewport = viewportRef.current!;
+    const { scrollTop } = viewport;
+    const movedUp = scrollTop < lastScrollTop.current;
+    lastScrollTop.current = scrollTop;
 
-    if (Date.now() >= ignoreScrollPositionUntil.current) {
-      setFollowing(
-        viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= AT_BOTTOM_THRESHOLD_PX
-      );
+    // Content that grows or a viewport that shrinks also leaves the bottom, without the reader
+    // moving: those keep following, and the list scrolls back down
+    if (viewport.scrollHeight - scrollTop - viewport.clientHeight <= AT_BOTTOM_THRESHOLD_PX) {
+      setFollowing(true);
+    } else if (movedUp) {
+      setFollowing(false);
     }
 
     maybeLoadOlder(false);
@@ -275,7 +224,6 @@ export function useMessageList({
   const scrollToBottom = useCallback(() => {
     const viewport = viewportRef.current!;
     setFollowing(true);
-    ignoreScrollPositionUntil.current = Date.now() + FOLLOW_SCROLL_MS;
     viewport.scrollTo({
       top: viewport.scrollHeight,
       behavior: reduceMotionRef.current ? 'auto' : 'smooth',

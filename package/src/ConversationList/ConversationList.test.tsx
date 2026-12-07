@@ -1,0 +1,182 @@
+import { render, screen, tests, userEvent } from '@mantine-tests/core';
+import { Avatar, Badge, Text, UnstyledButton } from '@mantine/core';
+import React from 'react';
+import type { ChatConversation } from '../types';
+import {
+  ConversationList,
+  ConversationListProps,
+  ConversationListStylesNames,
+} from './ConversationList';
+import { itHasStaticVarsResolver } from '../../../test-utils/it-has-static-vars-resolver';
+import { itSupportsAttributes } from '../../../test-utils/it-supports-attributes';
+
+const conversations: ChatConversation[] = [
+  {
+    id: 'maya',
+    title: 'Maya Chen',
+    preview: 'See you at 10',
+    lastMessageAt: '2025-11-13T09:48:00Z',
+  },
+  { id: 'team', title: 'Design team', preview: 'New mockups', unreadCount: 3 },
+  { id: 'omar', title: 'Omar Haddad', unreadCount: 120, muted: true },
+];
+const defaultProps: ConversationListProps = {
+  conversations,
+  timeZone: 'UTC',
+  searchSection: <input aria-label="Search" />,
+};
+const row = (name: RegExp) => screen.getByRole('button', { name });
+
+describe('ConversationList', () => {
+  tests.axe([
+    <ConversationList {...defaultProps} defaultValue="maya" />,
+    <ConversationList conversations={[]} />,
+  ]);
+
+  tests.itSupportsSystemProps<ConversationListProps, ConversationListStylesNames>({
+    component: ConversationList,
+    props: defaultProps,
+    styleProps: true,
+    extend: true,
+    variant: true,
+    size: true,
+    classes: true,
+    refType: HTMLDivElement,
+    displayName: 'ConversationList',
+    stylesApiSelectors: [
+      'root',
+      'search',
+      'list',
+      'item',
+      'avatar',
+      'body',
+      'title',
+      'time',
+      'preview',
+      'muted',
+      'unread',
+    ],
+  });
+
+  itSupportsAttributes({
+    component: ConversationList,
+    props: defaultProps,
+    name: 'ConversationList',
+    selector: 'item',
+  });
+
+  itHasStaticVarsResolver({ component: ConversationList });
+
+  it('shows the title, preview, time, unread count and muted state of each row', () => {
+    render(<ConversationList {...defaultProps} />);
+    expect(row(/Maya Chen/)).toHaveTextContent('Maya ChenNov 13See you at 10');
+    expect(row(/Design team/)).toHaveAccessibleName(expect.stringContaining('3 unread'));
+    expect(row(/Design team/)).toHaveAttribute('data-unread', 'true');
+    expect(row(/Omar Haddad/)).toHaveAttribute('data-muted', 'true');
+    expect(row(/Omar Haddad/)).toHaveAccessibleName(expect.stringMatching(/Muted.*120 unread/));
+    expect(row(/Omar Haddad/)).toHaveTextContent('99+');
+    expect(screen.getByRole('group', { name: 'Conversations' })).toBeInTheDocument();
+  });
+
+  it('opens a conversation on click, uncontrolled', async () => {
+    const onChange = jest.fn();
+    render(<ConversationList {...defaultProps} defaultValue="maya" onChange={onChange} />);
+    expect(row(/Maya Chen/)).toHaveAttribute('aria-current', 'true');
+    await userEvent.click(row(/Design team/));
+    expect(onChange).toHaveBeenCalledWith('team');
+    expect(row(/Design team/)).toHaveAttribute('aria-current', 'true');
+    expect(row(/Design team/)).toHaveAttribute('data-active', 'true');
+    expect(row(/Maya Chen/)).not.toHaveAttribute('aria-current');
+  });
+
+  it('is controlled with value, and works without onChange', async () => {
+    render(<ConversationList {...defaultProps} value="maya" />);
+    await userEvent.click(row(/Design team/));
+    expect(row(/Maya Chen/)).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('is one tab stop: the open conversation, or the first one', async () => {
+    const { rerender } = render(<ConversationList conversations={conversations} />);
+    await userEvent.tab();
+    expect(row(/Maya Chen/)).toHaveFocus();
+    await userEvent.tab();
+    expect(document.body).toHaveFocus();
+
+    rerender(<ConversationList conversations={conversations} value="team" />);
+    await userEvent.tab();
+    expect(row(/Design team/)).toHaveFocus();
+
+    rerender(<ConversationList conversations={conversations} value="gone" />);
+    expect(row(/Maya Chen/)).toHaveAttribute('tabindex', '0');
+  });
+
+  it('moves between rows with the arrow keys, Home and End, and opens with Enter', async () => {
+    const onChange = jest.fn();
+    render(<ConversationList conversations={conversations} onChange={onChange} />);
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(row(/Design team/)).toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{End}');
+    expect(row(/Omar Haddad/)).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(row(/Omar Haddad/)).toHaveFocus();
+    await userEvent.keyboard('{Home}{ArrowUp}');
+    expect(row(/Maya Chen/)).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(onChange).toHaveBeenCalledWith('team');
+  });
+
+  it('renders searchSection above the list, only when set', () => {
+    const { container, rerender } = render(<ConversationList {...defaultProps} />);
+    expect(container.querySelector('.mantine-ConversationList-search')).toContainElement(
+      screen.getByRole('textbox', { name: 'Search' })
+    );
+    rerender(<ConversationList conversations={conversations} />);
+    expect(container.querySelector('.mantine-ConversationList-search')).toBeNull();
+  });
+
+  it('says when there are no conversations, and takes labels', () => {
+    const { rerender } = render(<ConversationList conversations={[]} />);
+    expect(screen.getByText('No conversations')).toBeInTheDocument();
+    rerender(
+      <ConversationList
+        conversations={conversations}
+        labels={{ list: 'Chats', muted: 'Silenced', unread: (count) => `${count} new` }}
+      />
+    );
+    expect(screen.getByRole('group', { name: 'Chats' })).toBeInTheDocument();
+    expect(row(/Omar Haddad/)).toHaveAccessibleName(expect.stringMatching(/Silenced.*120 new/));
+    expect(screen.queryByText('No conversations')).not.toBeInTheDocument();
+  });
+
+  it('formats times in the locale and time zone', () => {
+    render(<ConversationList conversations={conversations} locale="de" timeZone="UTC" />);
+    expect(row(/Maya Chen/)).toHaveTextContent('13. Nov');
+  });
+
+  it('sets the radius and active color variables', () => {
+    const { container, rerender } = render(<ConversationList {...defaultProps} />);
+    const root = () => container.querySelector<HTMLElement>('.mantine-ConversationList-root')!;
+    expect(root().style.getPropertyValue('--conversation-list-radius')).toBe('');
+    expect(root().style.getPropertyValue('--conversation-list-active-bg')).toBe('');
+    rerender(<ConversationList {...defaultProps} radius="xs" color="teal" />);
+    expect(root().style.getPropertyValue('--conversation-list-radius')).toBe(
+      'var(--mantine-radius-xs)'
+    );
+    expect(root().style.getPropertyValue('--conversation-list-active-bg')).toBe(
+      'var(--mantine-color-teal-light)'
+    );
+  });
+
+  it('passes unstyled to its parts', () => {
+    const { container } = render(<ConversationList {...defaultProps} unstyled />);
+    for (const Component of [UnstyledButton, Avatar, Text, Badge]) {
+      const elements = container.querySelectorAll(
+        `.mantine-${Component.displayName!.split('/').pop()}-root`
+      );
+      expect(elements.length).toBeGreaterThan(0);
+      elements.forEach((element) => expect(element).not.toHaveClass(Component.classes.root));
+    }
+  });
+});

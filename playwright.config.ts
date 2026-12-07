@@ -1,7 +1,7 @@
 // Shared by every Mantine lib on the harness: only PORT differs between repos.
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = Number(process.env.E2E_PORT ?? 8283);
+const PORT = Number(process.env.E2E_PORT ?? 8383);
 const CI = !!process.env.CI;
 
 const DEV = !!process.env.E2E_DEV;

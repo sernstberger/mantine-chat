@@ -5,7 +5,8 @@ import Docs from '../content/conversation-list.mdx';
 export default function Page() {
   return (
     <ComponentPage
-      title="ConversationList" description="The list of conversations to pick from"
+      title="ConversationList"
+      description="The list of conversations to pick from"
       componentsProps={['ConversationList']}
       componentsStyles={['ConversationList']}
     >

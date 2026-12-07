@@ -185,7 +185,8 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     firstId: messages[0]?.id,
     lastId: last?.id,
     lastIsOwn:
-      !!last && (currentUserId === undefined ? last.role === 'user' : last.author?.id === currentUserId),
+      !!last &&
+      (currentUserId === undefined ? last.role === 'user' : last.author?.id === currentUserId),
     onLoadOlder,
     hasOlder,
     loadingOlder,
@@ -201,6 +202,8 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     <Box ref={ref} {...getStyles('root')} {...others}>
       <ScrollArea
         viewportRef={viewportRef}
+        // Focusable, so the keyboard can scroll the messages
+        viewportProps={{ tabIndex: 0 }}
         onScrollPositionChange={onScrollPositionChange}
         unstyled={unstyled}
         {...getStyles('scrollArea')}

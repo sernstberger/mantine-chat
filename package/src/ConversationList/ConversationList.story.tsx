@@ -1,0 +1,53 @@
+import { TextInput } from '@mantine/core';
+import React, { useState } from 'react';
+import { conversations, DEMO_TIME_ZONE } from '../../../docs/demos/data';
+import { ConversationList } from './ConversationList';
+
+export default { title: 'ConversationList' };
+
+export function Usage() {
+  return (
+    <div style={{ padding: 40, maxWidth: 360 }}>
+      <ConversationList
+        conversations={conversations}
+        defaultValue="maya"
+        timeZone={DEMO_TIME_ZONE}
+      />
+    </div>
+  );
+}
+
+export function WithSearch() {
+  const [value, setValue] = useState<string | null>('maya');
+  const [query, setQuery] = useState('');
+  const shown = conversations.filter((conversation) =>
+    conversation.title.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div style={{ padding: 40, maxWidth: 360 }}>
+      <ConversationList
+        conversations={shown}
+        value={value}
+        onChange={setValue}
+        timeZone={DEMO_TIME_ZONE}
+        searchSection={
+          <TextInput
+            placeholder="Search"
+            aria-label="Search conversations"
+            value={query}
+            onChange={(event) => setQuery(event.currentTarget.value)}
+          />
+        }
+      />
+    </div>
+  );
+}
+
+export function Empty() {
+  return (
+    <div style={{ padding: 40, maxWidth: 360 }}>
+      <ConversationList conversations={[]} />
+    </div>
+  );
+}

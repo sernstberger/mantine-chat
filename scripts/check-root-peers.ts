@@ -4,8 +4,7 @@ import signale from 'signale';
 
 /**
  * Fails when the built entry of the package can reach a package other than its peers. The package
- * has one entry and no optional peers (the markdown engine comes through MarkdownAdapterProvider),
- * so an import of anything else would break an app that installed only the peers.
+ * has one entry and no optional peers, so an import of anything else would break an app that installed only the peers.
  *
  *   tsx scripts/check-root-peers          checks package/dist
  *   tsx scripts/check-root-peers <dir>    checks another build, for example a fake one

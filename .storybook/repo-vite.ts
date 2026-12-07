@@ -9,7 +9,7 @@ export const repoStaticDirs: string[] = [];
 
 export const repoViteConfig: UserConfig = {
   resolve: {
-    // The work-queue example imports 'mantine-chat' by name, as an app would
+    // The demos in docs/demos import 'mantine-chat' by name, as an app would
     alias: [
       {
         find: /^mantine-chat$/,

@@ -6,12 +6,11 @@ module.exports = {
     '^.+\\.tsx?$': ['esbuild-jest', { target: 'es2022', sourcemap: true }],
   },
   testMatch: ['**/?(*.)+(spec|test).ts?(x)'],
-  // .claude/ worktrees hold copies of the repo; e2e/ and harness/ are Playwright, not Jest
+  // .claude/ worktrees hold copies of the repo; e2e/ is Playwright, not Jest
   testPathIgnorePatterns: [
     '/node_modules/',
     '<rootDir>/.claude/',
     '<rootDir>/e2e/',
-    '<rootDir>/harness/',
   ],
   modulePathIgnorePatterns: ['<rootDir>/.claude/'],
   coverageReporters: ['text', 'text-summary', 'lcov'],
@@ -23,16 +22,10 @@ module.exports = {
     '!package/src/**/*.story.tsx',
     '!package/src/apps/**',
     '!package/src/**/*.d.ts',
-    '!package/src/sample-data.ts',
     '!package/src/types.ts',
-    'docs/demos/WorkQueue/**/*.{ts,tsx}',
-    '!docs/demos/WorkQueue/types.ts',
   ],
   setupFilesAfterEnv: ['./jsdom.mocks.cjs', './jest-console.cjs'],
   moduleNameMapper: {
-    // ESM-only packages that Jest's CommonJS cannot load
-    '^react-markdown$': '<rootDir>/test-utils/react-markdown.mock.tsx',
-    '^remark-gfm$': '<rootDir>/test-utils/remark-gfm.mock.ts',
     '^mantine-chat$': '<rootDir>/package/src/index.ts',
     '\\.(css)$': 'identity-obj-proxy',
   },

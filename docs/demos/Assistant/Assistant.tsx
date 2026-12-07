@@ -45,7 +45,8 @@ export function Assistant({ headerSection }: AssistantProps) {
       setMessages((all) =>
         all.map((item) => (item.id === id ? { ...item, parts: update(item.parts) } : item))
       );
-    const replaceLast = (part: ChatMessagePart) => setParts((parts) => [...parts.slice(0, -1), part]);
+    const replaceLast = (part: ChatMessagePart) =>
+      setParts((parts) => [...parts.slice(0, -1), part]);
 
     // Simulated stream: reasoning word by word, one tool call, then the answer word by word
     setParts(() => [{ type: 'reasoning', text: '', state: 'streaming' }]);
@@ -63,7 +64,11 @@ export function Assistant({ headerSection }: AssistantProps) {
       });
     }
 
-    const tool = { type: 'tool', name: 'search_docs', title: 'Search docs: "style props"' } as const;
+    const tool = {
+      type: 'tool',
+      name: 'search_docs',
+      title: 'Search docs: "style props"',
+    } as const;
     setParts((parts) => [...parts, { ...tool, state: 'running' }]);
     await sleep(TOOL_MS);
     if (stopped()) {
@@ -89,7 +94,12 @@ export function Assistant({ headerSection }: AssistantProps) {
     const id = `answer-${messages.length}`;
     setMessages((all) => [
       ...all,
-      { id: `prompt-${all.length}`, role: 'user', createdAt: new Date(), parts: [{ type: 'text', text }] },
+      {
+        id: `prompt-${all.length}`,
+        role: 'user',
+        createdAt: new Date(),
+        parts: [{ type: 'text', text }],
+      },
       {
         id,
         role: 'assistant',

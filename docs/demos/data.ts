@@ -103,7 +103,12 @@ export const assistantMessages: ChatMessage[] = [
         text: 'The user asks about Button width. Button has a fullWidth prop; check the docs to be sure.',
         state: 'done',
       },
-      { type: 'tool', name: 'search_docs', title: 'Search docs: "Button fullWidth"', state: 'done' },
+      {
+        type: 'tool',
+        name: 'search_docs',
+        title: 'Search docs: "Button fullWidth"',
+        state: 'done',
+      },
       {
         type: 'text',
         text: 'Set the fullWidth prop:\n\n<Button fullWidth>Save</Button>\n\nThe button then takes 100% of its parent width.',

@@ -176,7 +176,13 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
           );
         })}
       {children === undefined && status === 'streaming' && parts.length === 0 && (
-        <Loader type="dots" size="sm" unstyled={ctx.unstyled} aria-label={ctx.labels.streaming} />
+        <Loader
+          type="dots"
+          size="sm"
+          unstyled={ctx.unstyled}
+          role="status"
+          aria-label={ctx.labels.streaming}
+        />
       )}
     </Box>
   );

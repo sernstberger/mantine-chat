@@ -4,12 +4,12 @@
     "scripts",
     "@types",
     "test-utils",
-    "docs/demos/WorkQueue",
+    "docs/demos/Messenger",
+    "docs/demos/Assistant",
+    "docs/demos/data.ts",
     "e2e",
-    "harness",
     "playwright.config.ts"
   ],
-  "exclude": ["harness/storybook"],
   "compilerOptions": {
     "types": ["node", "jest", "@testing-library/jest-dom"],
     "target": "ES2015",

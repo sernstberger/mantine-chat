@@ -1,0 +1,102 @@
+import { Code, Stack } from '@mantine/core';
+import React from 'react';
+import { assistantMessages, DEMO_TIME_ZONE, threads } from '../../../docs/demos/data';
+import type { ChatMessage } from '../types';
+import { Message } from './Message';
+
+export default { title: 'Message' };
+
+const [, own, , withFile] = threads.maya;
+const [prompt, answer] = assistantMessages;
+
+export function Usage() {
+  return (
+    <Stack p={40} maw={640}>
+      <Message message={withFile} own={false} timeZone={DEMO_TIME_ZONE} />
+      <Message message={own} own timeZone={DEMO_TIME_ZONE} />
+    </Stack>
+  );
+}
+
+export function Row() {
+  return (
+    <Stack p={40} maw={640}>
+      <Message message={prompt} variant="row" timeZone={DEMO_TIME_ZONE} />
+      <Message message={answer} variant="row" timeZone={DEMO_TIME_ZONE} />
+    </Stack>
+  );
+}
+
+export function Statuses() {
+  const statuses = ['sending', 'sent', 'read', 'error', 'cancelled'] as const;
+  const streaming: ChatMessage = { ...answer, status: 'streaming', parts: [] };
+  return (
+    <Stack p={40} maw={640}>
+      {statuses.map((status) => (
+        <Message key={status} message={{ ...own, status }} own timeZone={DEMO_TIME_ZONE} />
+      ))}
+      <Message message={streaming} timeZone={DEMO_TIME_ZONE} />
+    </Stack>
+  );
+}
+
+export function Parts() {
+  const parts: ChatMessage = {
+    ...answer,
+    parts: [
+      { type: 'reasoning', text: 'Still thinking about it', state: 'streaming' },
+      { type: 'tool', name: 'search_docs', state: 'running' },
+      { type: 'tool', name: 'read_file', title: 'Read theme.ts', state: 'done' },
+      { type: 'tool', name: 'run_tests', state: 'error' },
+      { type: 'text', text: 'Text keeps its\nline breaks.' },
+      { type: 'file', name: 'report.pdf', url: '#', size: 48_000 },
+    ],
+  };
+  return (
+    <Stack p={40} maw={640}>
+      <Message message={parts} variant="row" timeZone={DEMO_TIME_ZONE} />
+      <Message message={parts} own timeZone={DEMO_TIME_ZONE} />
+    </Stack>
+  );
+}
+
+export function WithRenderPart() {
+  return (
+    <Stack p={40} maw={640}>
+      <Message
+        message={answer}
+        variant="row"
+        timeZone={DEMO_TIME_ZONE}
+        renderPart={(part) => (part.type === 'text' ? <Code block>{part.text}</Code> : undefined)}
+      />
+    </Stack>
+  );
+}
+
+export function Composition() {
+  return (
+    <Stack p={40} maw={640}>
+      <Message message={withFile} variant="row" timeZone={DEMO_TIME_ZONE}>
+        <Message.Avatar radius="sm" />
+        <Message.Author />
+        <Message.Meta />
+        <Message.Body />
+      </Message>
+    </Stack>
+  );
+}
+
+export function WithColor() {
+  return (
+    <Stack p={40} maw={640}>
+      <Message
+        message={own}
+        own
+        color="yellow"
+        autoContrast
+        radius="sm"
+        timeZone={DEMO_TIME_ZONE}
+      />
+    </Stack>
+  );
+}

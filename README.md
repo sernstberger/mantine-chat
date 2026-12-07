@@ -1,104 +1,73 @@
-# mantine-messages
+# mantine-chat
 
-Messaging components for [Mantine](https://mantine.dev), for people talking to people: an
-`Inbox` of conversations, a `ChatThread` of messages and a `Composer` to write them, with the
-Mantine Styles API, light and dark themes, and keyboard and screen reader support.
+Chat components for [Mantine](https://mantine.dev), for people talking to people and for AI
+assistants: a `ConversationList`, a `MessageList`, a `Message` and a `Composer`, with the Mantine
+Styles API, light and dark themes, and keyboard and screen reader support.
+
+Your app keeps the state. There is no data store, transport or markdown engine in the package.
 
 ## Install
 
 ```bash
-yarn add mantine-messages @mantine/core @mantine/hooks react react-dom
+yarn add mantine-chat @mantine/core @mantine/hooks react react-dom
 ```
 
 Peers: `@mantine/core` and `@mantine/hooks` ^9.8.0, `react` and `react-dom` ^19.2.0.
 
-Markdown (`MarkdownBody`, and the answers of `AssistantThread`) needs a markdown engine that you
-install and hand over through an adapter, like `@mantine/code-highlight` does for highlighters.
-Without one the text shows as plain text:
-
-```bash
-yarn add react-markdown remark-gfm
-```
-
-```tsx
-import Markdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import { createReactMarkdownAdapter, MarkdownAdapterProvider } from 'mantine-messages';
-
-const adapter = createReactMarkdownAdapter(Markdown, { remarkPlugins: [remarkGfm] });
-
-<MarkdownAdapterProvider adapter={adapter}>{/* your app */}</MarkdownAdapterProvider>;
-```
-
 ## Components
 
-- `Inbox`: conversation list with avatar, preview, time, unread count, muted state, search and selection
-- `ChatThread`: messages grouped by author and time, date dividers, your messages on the right, status of your last message
-- `TeamThread`: Slack-style rows with compact follow-ups, event lines, internal notes, "12 replies" summaries, reactions and files
-- `ThreadPanel`: a thread beside the channel with the parent, a reply count, the replies and your composer
-- `Composer`: text box that grows, Enter to send, Shift+Enter for a new line, reply bar and modes
-- `MessageList` (and `useMessageList`): the scrolling list the threads are built on, with windowing for long threads
-- `Message`: the parts of a row (`Message.Avatar`, `Message.Body`, `Message.Meta`) for your own layouts
-- `MessagesShell`: the layout that holds an inbox, a thread and a side panel
-- `AssistantThread`: LLM chat with streamed answers, reasoning and tool steps, Stop, Regenerate, edit and resend
-- `MarkdownBody`: safe markdown through your adapter with Mantine typography, code blocks and copy buttons
-- `Reactions`, `Attachments` and `MessageActions`: the reaction bar, the file list and the hover actions of a message
-- `MessagesProvider`: shared settings such as `timeZone` and `now`
+- `ConversationList`: the conversations to pick from, with avatar, preview, time, unread count, muted state and a slot for your search box
+- `MessageList`: a scrolling list that stays at the newest message (also while an answer streams), shows "Jump to latest" when the reader scrolls up, loads older messages at the top and adds date dividers
+- `Message`: one message as a `bubble` or a `row`, with text, file, reasoning and tool parts; `renderPart` renders a part your way, for example text as markdown
+- `Composer`: a text box that grows; Enter sends, Shift+Enter starts a new line, and Send becomes Stop while `streaming`
 
-All of them share the `Conversation`, `ChatMessage` and `MessagesUser` types. You bring the data;
-the components never fetch anything.
+They share the `ChatMessage`, `ChatConversation` and `ChatUser` types.
 
 ## Usage
 
 Render the components inside `MantineProvider`. Import the styles once, after Mantine's:
-`mantine-messages/styles.css`, or `mantine-messages/styles.layer.css` if your app uses CSS layers.
+`mantine-chat/styles.css`, or `mantine-chat/styles.layer.css` if your app uses CSS layers.
 
 ```tsx
 import '@mantine/core/styles.css';
-import 'mantine-messages/styles.css';
+import 'mantine-chat/styles.css';
+import { useState } from 'react';
 import { MantineProvider } from '@mantine/core';
-import { ChatThread, Composer, Inbox } from 'mantine-messages';
+import { ChatMessage, Composer, Message, MessageList } from 'mantine-chat';
 
-function Messenger() {
+const renderMessage = (message: ChatMessage) => <Message message={message} />;
+
+function Chat() {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+
   return (
     <MantineProvider>
-      <Inbox conversations={conversations} value={openId} onChange={setOpenId} />
-      <ChatThread messages={messages} users={users} currentUserId="me" />
-      <Composer onSend={(draft) => sendMessage(draft.text)} />
+      <MessageList h={400} messages={messages} renderMessage={renderMessage} />
+      <Composer
+        onSend={(text) =>
+          setMessages((current) => [
+            ...current,
+            {
+              id: crypto.randomUUID(),
+              role: 'user',
+              createdAt: new Date(),
+              parts: [{ type: 'text', text }],
+            },
+          ])
+        }
+      />
     </MantineProvider>
   );
 }
 ```
 
-Markdown (needs the adapter above):
-
-```tsx
-import { MarkdownBody } from 'mantine-messages';
-
-<MarkdownBody>{'Some **markdown** with `code`'}</MarkdownBody>;
-```
-
-Assistant chat (answers show markdown with the adapter above):
-
-```tsx
-import { AssistantThread, Composer } from 'mantine-messages';
-
-<>
-  <AssistantThread messages={messages} onRegenerate={regenerate} />
-  <Composer onSend={(draft) => ask(draft.text)} streaming={streaming} onStop={stop} />
-</>;
-```
-
-See the [documentation](https://sernstberger.github.io/mantine-messages/) for every prop, the
-live examples, `MessagesProvider` and windowing for long threads.
-
 ## Development
 
 - `nvm use` then `yarn`: install dependencies
-- `npm run storybook`: Storybook on port 8281
-- `npm run dev`: documentation site on port 9291
-- `npm run build`: build the package into `package/dist` (the docs typecheck needs it)
+- `npm run build && npm run docgen && npm run dev`: documentation site on port 9391, with the Messenger and Assistant demos
+- `npm run storybook`: Storybook on port 8381
 - `npm test`: syncpack, format, typecheck, lint, and Jest with 100% coverage required
+- `npm run e2e`: Playwright against the built Storybook
 
 ## License
 

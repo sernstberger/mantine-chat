@@ -143,7 +143,13 @@ export function Messenger({ headerSection }: MessengerProps) {
             onSend={send}
             inputRef={input}
             leftSection={
-              <ActionIcon variant="subtle" color="gray" radius="xl" size="lg" aria-label="Attach file">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                radius="xl"
+                size="lg"
+                aria-label="Attach file"
+              >
                 <IconPaperclip size={18} />
               </ActionIcon>
             }

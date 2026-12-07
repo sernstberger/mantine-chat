@@ -10,7 +10,7 @@
 
 .column {
   width: 100%;
-  max-width: var(--container-size-sm);
+  max-width: rem(720px);
   margin-inline: auto;
   gap: var(--mantine-spacing-md);
 }

@@ -1,0 +1,271 @@
+import { render, screen, tests, userEvent } from '@mantine-tests/core';
+import { Anchor, Avatar, Loader, Text } from '@mantine/core';
+import React from 'react';
+import type { ChatMessage } from '../types';
+import { Message, MessageProps, MessageStylesNames } from './Message';
+import { getRenderError } from '../../../test-utils/get-render-error';
+import { itHasStaticVarsResolver } from '../../../test-utils/it-has-static-vars-resolver';
+import { itSupportsAttributes } from '../../../test-utils/it-supports-attributes';
+
+const message: ChatMessage = {
+  id: '1',
+  role: 'assistant',
+  author: { id: 'maya', name: 'Maya Chen' },
+  createdAt: '2026-11-13T09:41:00Z',
+  parts: [
+    { type: 'reasoning', text: 'Check the docs', state: 'done' },
+    { type: 'tool', name: 'search_docs', state: 'done' },
+    { type: 'text', text: 'Hello there' },
+    { type: 'file', name: 'plan.pdf', url: '/plan.pdf', size: 1536 },
+  ],
+};
+const prompt: ChatMessage = { ...message, id: '2', role: 'user', parts: [message.parts[2]] };
+const defaultProps: MessageProps = { message, timeZone: 'UTC' };
+
+const getRoot = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>('.mantine-Message-root')!;
+const withParts = (...parts: ChatMessage['parts']): ChatMessage => ({ ...message, parts });
+
+describe('Message', () => {
+  tests.axe([
+    <Message {...defaultProps} />,
+    <Message {...defaultProps} variant="row" />,
+    <Message {...defaultProps} message={{ ...prompt, status: 'error' }} />,
+    <Message {...defaultProps} message={{ ...message, status: 'streaming', parts: [] }} />,
+  ]);
+
+  tests.itSupportsSystemProps<MessageProps, MessageStylesNames>({
+    component: Message,
+    props: defaultProps,
+    styleProps: true,
+    extend: true,
+    variant: true,
+    size: true,
+    classes: true,
+    refType: HTMLDivElement,
+    displayName: 'Message',
+    stylesApiSelectors: [
+      'root',
+      'avatar',
+      'author',
+      'body',
+      'meta',
+      'text',
+      'file',
+      'fileSize',
+      'reasoning',
+      'reasoningLabel',
+      'reasoningText',
+      'tool',
+      'toolTitle',
+      'toolState',
+    ],
+  });
+
+  itSupportsAttributes({
+    component: Message,
+    props: defaultProps,
+    name: 'Message',
+    selector: 'text',
+  });
+
+  itHasStaticVarsResolver({ component: Message });
+
+  it('shows the avatar, author, parts and time of a message', () => {
+    const { container } = render(<Message {...defaultProps} />);
+    expect(screen.getByText('MC')).toBeInTheDocument();
+    expect(container.querySelector('.mantine-Message-author')).toHaveTextContent('Maya Chen');
+    expect(screen.getByText('Hello there')).toBeInTheDocument();
+    expect(screen.getByText('9:41 AM')).toHaveAttribute('datetime', '2026-11-13T09:41:00.000Z');
+  });
+
+  it('treats user messages as own, unless own says otherwise, and leaves the avatar and author off own bubbles', () => {
+    const { container, rerender } = render(<Message {...defaultProps} message={prompt} />);
+    expect(getRoot(container)).toHaveAttribute('data-own', 'true');
+    expect(getRoot(container)).toHaveAttribute('data-variant', 'bubble');
+    expect(getRoot(container)).toHaveAttribute('data-role', 'user');
+    expect(container.querySelector('.mantine-Message-avatar')).toBeNull();
+    expect(container.querySelector('.mantine-Message-author')).toBeNull();
+
+    rerender(<Message {...defaultProps} message={prompt} own={false} />);
+    expect(getRoot(container)).not.toHaveAttribute('data-own');
+    expect(container.querySelector('.mantine-Message-author')).toBeInTheDocument();
+
+    rerender(<Message {...defaultProps} message={prompt} variant="row" />);
+    expect(getRoot(container)).toHaveAttribute('data-variant', 'row');
+    expect(container.querySelector('.mantine-Message-author')).toBeInTheDocument();
+
+    rerender(<Message {...defaultProps} own />);
+    expect(getRoot(container)).toHaveAttribute('data-own', 'true');
+  });
+
+  it('shows a file as a link with its size, when it has one', () => {
+    const file = { type: 'file', name: 'plan.pdf', url: '/plan.pdf' } as const;
+    const { rerender } = render(<Message {...defaultProps} />);
+    expect(screen.getByRole('link', { name: 'plan.pdf 1.5 kB' })).toHaveAttribute(
+      'href',
+      '/plan.pdf'
+    );
+    rerender(<Message {...defaultProps} message={withParts(file)} />);
+    expect(screen.getByRole('link', { name: 'plan.pdf' })).toBeInTheDocument();
+  });
+
+  it('collapses reasoning under a summary, and keeps it open while it streams', async () => {
+    const { container, rerender } = render(<Message {...defaultProps} />);
+    const details = () => container.querySelector('details')!;
+    expect(details()).not.toHaveAttribute('open');
+    await userEvent.click(screen.getByText('Reasoning'));
+    expect(details()).toHaveAttribute('open');
+
+    rerender(
+      <Message
+        {...defaultProps}
+        message={withParts({ type: 'reasoning', text: 'Hm', state: 'streaming' })}
+        labels={{ reasoningStreaming: 'Pondering' }}
+      />
+    );
+    expect(details()).toHaveAttribute('open');
+    expect(screen.getByText('Pondering')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['running', 'Running'],
+    ['done', 'Done'],
+    ['error', 'Failed'],
+  ] as const)('shows a %s tool step with its title and state in words', (state, label) => {
+    const { container } = render(
+      <Message
+        {...defaultProps}
+        message={withParts({ type: 'tool', name: 'search_docs', title: 'Search docs', state })}
+      />
+    );
+    expect(container.querySelector('.mantine-Message-tool')).toHaveAttribute('data-state', state);
+    expect(screen.getByText('Search docs')).toBeInTheDocument();
+    expect(screen.getByText(label)).toBeInTheDocument();
+  });
+
+  it('shows the tool name without a title', () => {
+    render(<Message {...defaultProps} />);
+    expect(screen.getByText('search_docs')).toBeInTheDocument();
+  });
+
+  it('renders a part with renderPart, and keeps the default when it returns undefined', () => {
+    render(
+      <Message
+        {...defaultProps}
+        renderPart={(part, index) =>
+          part.type === 'text' ? <strong>{`${index}: ${part.text}`}</strong> : undefined
+        }
+      />
+    );
+    expect(screen.getByText('2: Hello there').tagName).toBe('STRONG');
+    expect(screen.getByText('search_docs')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['sending', 'Sending'],
+    ['read', 'Read'],
+    ['error', 'Not sent'],
+    ['cancelled', 'Stopped'],
+  ] as const)('says a %s status in words after the time', (status, label) => {
+    render(<Message {...defaultProps} message={{ ...prompt, status }} />);
+    expect(screen.getByText(label)).toHaveAttribute('data-status', status);
+  });
+
+  it('shows no status for sent messages, and takes labels', () => {
+    const { container, rerender } = render(
+      <Message {...defaultProps} message={{ ...prompt, status: 'sent' }} />
+    );
+    expect(container.querySelector('[data-status]:not(.mantine-Message-root)')).toBeNull();
+    expect(getRoot(container)).toHaveAttribute('data-status', 'sent');
+    rerender(
+      <Message
+        {...defaultProps}
+        message={{ ...prompt, status: 'read' }}
+        labels={{ read: 'Seen' }}
+      />
+    );
+    expect(screen.getByText('Seen')).toBeInTheDocument();
+  });
+
+  it('shows a labeled loader while an answer streams with no parts yet', () => {
+    const { rerender } = render(
+      <Message {...defaultProps} message={{ ...message, status: 'streaming', parts: [] }} />
+    );
+    expect(screen.getByLabelText('Writing')).toBeInTheDocument();
+    rerender(<Message {...defaultProps} message={{ ...message, status: 'streaming' }} />);
+    expect(screen.queryByLabelText('Writing')).not.toBeInTheDocument();
+  });
+
+  it('formats the time in the locale and time zone', () => {
+    render(<Message message={message} locale="de" timeZone="Europe/Berlin" />);
+    expect(screen.getByText('10:41')).toBeInTheDocument();
+  });
+
+  it('renders its parts as children in any order, each with its own children', () => {
+    const { container } = render(
+      <Message {...defaultProps}>
+        <Message.Meta>Just now</Message.Meta>
+        <Message.Body>Custom body</Message.Body>
+        <Message.Author>Maya</Message.Author>
+        <Message.Avatar radius="sm" />
+      </Message>
+    );
+    expect(getRoot(container).textContent).toBe('Just nowCustom bodyMayaMC');
+    expect(screen.queryByText('Hello there')).not.toBeInTheDocument();
+  });
+
+  it('shows no author name for a message without an author', () => {
+    const { container } = render(
+      <Message {...defaultProps} message={{ ...message, author: undefined }} />
+    );
+    expect(container.querySelector('.mantine-Message-author')).toBeEmptyDOMElement();
+  });
+
+  it('sets the radius and own bubble colors from radius, color and autoContrast', () => {
+    const { container, rerender } = render(<Message {...defaultProps} />);
+    const value = (name: string) => getRoot(container).style.getPropertyValue(name);
+    expect(value('--message-radius')).toBe('');
+    expect(value('--message-own-bg')).toBe('');
+    expect(value('--message-own-color')).toBe('');
+
+    rerender(<Message {...defaultProps} radius="sm" color="yellow" autoContrast />);
+    expect(value('--message-radius')).toBe('var(--mantine-radius-sm)');
+    expect(value('--message-own-bg')).toBe('var(--mantine-color-yellow-filled)');
+    expect(value('--message-own-color')).toBe('var(--mantine-color-black)');
+
+    rerender(<Message {...defaultProps} autoContrast />);
+    expect(value('--message-own-bg')).toBe('');
+    expect(value('--message-own-color')).not.toBe('');
+  });
+
+  it('passes unstyled to its parts', () => {
+    const { container } = render(
+      <Message
+        {...defaultProps}
+        unstyled
+        message={withParts(...message.parts, { type: 'tool', name: 'run', state: 'running' })}
+      />
+    );
+    for (const Component of [Avatar, Text, Anchor, Loader]) {
+      const elements = container.querySelectorAll(
+        `.mantine-${Component.displayName!.split('/').pop()}-root`
+      );
+      expect(elements.length).toBeGreaterThan(0);
+      elements.forEach((element) => expect(element).not.toHaveClass(Component.classes.root));
+    }
+  });
+
+  it.each([
+    ['Avatar', <Message.Avatar key="part" />],
+    ['Author', <Message.Author key="part" />],
+    ['Body', <Message.Body key="part" />],
+    ['Meta', <Message.Meta key="part" />],
+  ])('throws when Message.%s is used outside Message', (_, part) => {
+    expect(getRenderError(part)).toEqual(
+      new Error(
+        'Message.Avatar, Message.Author, Message.Body and Message.Meta must be used inside Message'
+      )
+    );
+  });
+});

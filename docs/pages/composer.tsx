@@ -5,7 +5,8 @@ import Docs from '../content/composer.mdx';
 export default function Page() {
   return (
     <ComponentPage
-      title="Composer" description="A text box that grows, with Send and Stop"
+      title="Composer"
+      description="A text box that grows, with Send and Stop"
       componentsProps={['Composer']}
       componentsStyles={['Composer']}
     >

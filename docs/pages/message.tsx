@@ -5,7 +5,8 @@ import Docs from '../content/message.mdx';
 export default function Page() {
   return (
     <ComponentPage
-      title="Message" description="One message, as a bubble or a row, with text, file, reasoning and tool parts"
+      title="Message"
+      description="One message, as a bubble or a row, with text, file, reasoning and tool parts"
       componentsProps={['Message', 'MessageAvatar', 'MessageAuthor', 'MessageBody', 'MessageMeta']}
       componentsStyles={['Message']}
     >
