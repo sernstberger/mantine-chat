@@ -1,13 +1,14 @@
 import React from 'react';
+import type { ChatMessageStatus } from '../types';
 
-function icon(path: string) {
+function icon(path: string, strokeWidth = 2) {
   return function Icon() {
     return (
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
         <path
           d={path}
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -32,3 +33,18 @@ export const TrashIcon = icon(
 );
 export const RegenerateIcon = icon('M20 11a8 8 0 1 0-2.5 6.5M20 5v6h-6');
 export const ErrorIcon = icon('M12 8v5M12 16.5v.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z');
+
+const TICKS = 'M2 12.5l4.5 4.5L16 7.5M11.5 16l1 1L22 7.5';
+const ClockIcon = icon('M12 7.5V12l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z');
+const SentIcon = icon('M5 12l5 5L20 7');
+const DeliveredIcon = icon(TICKS);
+const ReadIcon = icon(TICKS, 3.5);
+
+/** One tick when sent, two when delivered, two bold ones when read: never told apart by color alone */
+export const STATUS_ICONS: Partial<Record<ChatMessageStatus, React.ReactNode>> = {
+  sending: <ClockIcon />,
+  sent: <SentIcon />,
+  delivered: <DeliveredIcon />,
+  read: <ReadIcon />,
+  error: <ErrorIcon />,
+};

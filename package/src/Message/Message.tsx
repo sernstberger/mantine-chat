@@ -17,7 +17,10 @@ import { MessageBody } from './MessageBody';
 import { MessageDeleteConfirm } from './MessageDeleteConfirm';
 import { useEditing } from './MessageEditor';
 import { MessageMeta } from './MessageMeta';
+import { MessageParts } from './MessageParts';
 import { MessageQuote } from './MessageQuote';
+import { MessageStatus } from './MessageStatus';
+import { MessageTime } from './MessageTime';
 import { MessageReactions } from './MessageReactions';
 import { MessageThread } from './MessageThread';
 import { useMessageActions } from './use-message-actions';
@@ -122,6 +125,7 @@ export const Message = factory<MessageFactory>((_props) => {
     autoContrast,
     radius,
     withTime,
+    withStatusIcons,
     locale,
     timeZone,
     labels,
@@ -185,6 +189,9 @@ Message.Avatar = MessageAvatar;
 Message.Author = MessageAuthor;
 Message.Body = MessageBody;
 Message.Meta = MessageMeta;
+Message.Time = MessageTime;
+Message.Status = MessageStatus;
+Message.Parts = MessageParts;
 Message.Reactions = MessageReactions;
 Message.Quote = MessageQuote;
 Message.Actions = MessageActions;
@@ -235,6 +242,17 @@ export namespace Message {
   export namespace Meta {
     export type Props = Types.MessageMetaProps;
     export type Factory = Types.MessageMetaFactory;
+  }
+
+  export namespace Time {
+    export type Props = Types.MessageTimeProps;
+    export type Factory = Types.MessageTimeFactory;
+  }
+
+  export namespace Status {
+    export type Props = Types.MessageStatusProps;
+    export type Factory = Types.MessageStatusFactory;
+    export type Icons = Types.MessageStatusIcons;
   }
 
   export namespace Quote {

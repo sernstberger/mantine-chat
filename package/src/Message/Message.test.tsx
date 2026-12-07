@@ -433,6 +433,11 @@ describe('Message', () => {
     ['Quote', <Message.Quote key="part" />],
     ['Actions', <Message.Actions key="part" />],
     ['Thread', <Message.Thread key="part" />],
+    ['Time', <Message.Time key="part" />],
+    ['Status', <Message.Status key="part" />],
+    ['Parts', <Message.Parts key="part" />],
+    ['Action', <Message.Action key="part" label="Pin" />],
+    ['MoreAction', <Message.MoreAction key="part" />],
   ])('throws when Message.%s is used outside Message', (_, part) => {
     expect(getRenderError(part)).toEqual(new Error('Message component was not found in the tree'));
   });

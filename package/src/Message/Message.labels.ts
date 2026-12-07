@@ -16,8 +16,9 @@ export interface MessageLabels {
   /** Accessible label of the loader shown while an answer has no parts yet */
   streaming: string;
 
-  /** Statuses shown after the time; `sent` and `streaming` show nothing */
+  /** Statuses shown after the time; `streaming` shows nothing, and `sent` only names its icon with `withStatusIcons` */
   sending: string;
+  sent: string;
   delivered: string;
   read: string;
   error: string;
@@ -105,6 +106,7 @@ export const defaultLabels: MessageLabels = {
   answerError: 'Something went wrong',
   streaming: 'Writing',
   sending: 'Sending',
+  sent: 'Sent',
   delivered: 'Delivered',
   read: 'Read',
   error: 'Not delivered',

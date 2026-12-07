@@ -224,10 +224,34 @@
   }
 }
 
+.time {
+  white-space: nowrap;
+}
+
+.status,
 .state {
   display: flex;
   align-items: center;
   gap: var(--mantine-spacing-xs);
+}
+
+.statusIcon {
+  display: inline-flex;
+
+  /* Read: bold ticks, and the accent color as well */
+  &:where([data-status='read']) {
+    color: var(--message-accent);
+  }
+}
+
+/* Inside the bubble: at its end, in the color of its text */
+.body > .meta {
+  align-self: flex-end;
+  color: inherit;
+
+  & :where([data-status]) {
+    color: inherit;
+  }
 }
 
 /* 44px to touch, where a finger is the pointer */

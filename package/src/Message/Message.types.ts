@@ -19,6 +19,14 @@ import type { MessageAuthor, MessageAuthorFactory, MessageAuthorProps } from './
 import type { MessageAvatar, MessageAvatarFactory, MessageAvatarProps } from './MessageAvatar';
 import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './MessageBody';
 import type { MessageMeta, MessageMetaFactory, MessageMetaProps } from './MessageMeta';
+import type { MessageParts } from './MessageParts';
+import type {
+  MessageStatus,
+  MessageStatusFactory,
+  MessageStatusIcons,
+  MessageStatusProps,
+} from './MessageStatus';
+import type { MessageTime, MessageTimeFactory, MessageTimeProps } from './MessageTime';
 import type { MessageQuote, MessageQuoteFactory, MessageQuoteProps } from './MessageQuote';
 import type {
   MessageReactions,
@@ -33,7 +41,10 @@ export type MessageStylesNames =
   | 'author'
   | 'body'
   | 'meta'
+  | 'time'
+  | 'status'
   | 'state'
+  | 'statusIcon'
   | 'retry'
   | 'answerError'
   | 'deleted'
@@ -89,6 +100,11 @@ export type {
   MessageBodyFactory,
   MessageMetaProps,
   MessageMetaFactory,
+  MessageTimeProps,
+  MessageTimeFactory,
+  MessageStatusProps,
+  MessageStatusFactory,
+  MessageStatusIcons,
   MessageReactionsProps,
   MessageReactionsFactory,
   MessageQuoteProps,
@@ -192,6 +208,9 @@ export interface MessageProps
   /** Shows the time under the message. Without it the time is the `title` of the body and is still read by screen readers, and only a status shows: "Read 9:44 AM" @default true */
   withTime?: boolean;
 
+  /** Shows the status as an icon named by its word instead of the word: a clock, one tick, two ticks, two bold ticks, an alert @default false */
+  withStatusIcons?: boolean;
+
   /** Locale for the time @default 'en' */
   locale?: string;
 
@@ -201,7 +220,7 @@ export interface MessageProps
   /** Text, for translation */
   labels?: Partial<MessageLabels>;
 
-  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions`, `Message.Thread`, `Message.Actions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages) */
+  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions`, `Message.Thread`, `Message.Actions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages). `Message.Body` holds `Message.Parts`, and `Message.Meta` holds `Message.Time` and `Message.Status` */
   children?: React.ReactNode;
 }
 
@@ -220,6 +239,9 @@ export type MessageFactory = Factory<{
     Author: typeof MessageAuthor;
     Body: typeof MessageBody;
     Meta: typeof MessageMeta;
+    Time: typeof MessageTime;
+    Status: typeof MessageStatus;
+    Parts: typeof MessageParts;
     Reactions: typeof MessageReactions;
     Quote: typeof MessageQuote;
     Actions: typeof MessageActions;

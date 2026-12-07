@@ -24,10 +24,15 @@ export const TOOL_LABELS = {
   error: 'toolError',
 } as const;
 
-/** A deleted message has no status, and a failed answer says so in its alert */
-export function getStatusLabel(message: ChatMessage) {
-  const hidden = message.deleted || isFailedAnswer(message);
-  return hidden ? undefined : message.status && STATUS_LABELS[message.status];
+/** A deleted message has no status, and a failed answer says so in its alert; `sent` shows only as an icon */
+export function getStatusLabel(message: ChatMessage, withIcons?: boolean) {
+  if (message.deleted || isFailedAnswer(message)) {
+    return undefined;
+  }
+
+  return withIcons && message.status === 'sent'
+    ? 'sent'
+    : message.status && STATUS_LABELS[message.status];
 }
 
 /** Who reacted, for example "Maya Chen and You" */
