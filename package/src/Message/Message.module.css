@@ -214,3 +214,29 @@
     opacity: 0.75;
   }
 }
+
+.markdown {
+  min-width: 0;
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+
+  & :where(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Typography takes the underline off its links and colors them */
+.markdown .link {
+  text-decoration: underline;
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
+.codeBlock {
+  margin-bottom: var(--mantine-spacing-md);
+}

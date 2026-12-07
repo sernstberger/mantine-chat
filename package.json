@@ -44,6 +44,7 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@mantine-tests/core": "^2.0.0",
+    "@mantine/code-highlight": "9.9.0",
     "@mantine/core": "9.9.0",
     "@mantine/dropzone": "9.9.0",
     "@mantine/hooks": "9.9.0",
@@ -88,6 +89,7 @@
     "rollup-plugin-esbuild": "^6.2.1",
     "rollup-plugin-node-externals": "^8.0.0",
     "rollup-plugin-postcss": "^4.0.2",
+    "shiki": "^3.4.2",
     "signale": "^1.4.0",
     "simple-git": "^3.27.0",
     "storybook": "^10.6.3",

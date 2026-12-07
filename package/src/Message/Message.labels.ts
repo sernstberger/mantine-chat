@@ -10,6 +10,10 @@ export interface MessageLabels {
   toolDone: string;
   toolError: string;
 
+  /** Copy button of a code block in markdown, and what it says for a moment after copying */
+  copy: string;
+  copied: string;
+
   /** Accessible label of the loader shown while an answer has no parts yet */
   streaming: string;
 
@@ -30,6 +34,8 @@ export const defaultLabels: MessageLabels = {
   toolRunning: 'Running',
   toolDone: 'Done',
   toolError: 'Failed',
+  copy: 'Copy',
+  copied: 'Copied',
   streaming: 'Writing',
   sending: 'Sending',
   delivered: 'Delivered',

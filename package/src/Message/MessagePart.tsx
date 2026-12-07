@@ -3,7 +3,10 @@ import React from 'react';
 import type { ChatMessagePart } from '../types';
 import { formatBytes } from '../utils/format';
 import { splitLinks } from '../utils/links';
+import { useMarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
 import { useMessageContext } from './Message.context';
+import { MessageLink } from './MessageLink';
+import { MessageMarkdown } from './MessageMarkdown';
 
 function icon(paths: string[]) {
   return function Icon() {
@@ -33,7 +36,18 @@ const TOOL_LABELS = { running: 'toolRunning', done: 'toolDone', error: 'toolErro
 type PartProps<T extends ChatMessagePart['type']> = { part: Extract<ChatMessagePart, { type: T }> };
 
 function TextPart({ part }: PartProps<'text'>) {
-  const { getStyles, unstyled } = useMessageContext();
+  const { getStyles, unstyled, message } = useMessageContext();
+  const adapter = useMarkdownAdapter();
+
+  if (adapter) {
+    return (
+      <MessageMarkdown
+        text={part.text}
+        adapter={adapter}
+        streaming={message.status === 'streaming' && part === message.parts.at(-1)}
+      />
+    );
+  }
 
   return (
     <Text component="div" inherit unstyled={unstyled} {...getStyles('text')}>
@@ -42,18 +56,9 @@ function TextPart({ part }: PartProps<'text'>) {
           typeof piece === 'string' ? (
             piece
           ) : (
-            <Anchor
-              key={index}
-              href={piece.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              inherit
-              underline="always"
-              unstyled={unstyled}
-              {...getStyles('link')}
-            >
+            <MessageLink key={index} href={piece.href}>
               {piece.text}
-            </Anchor>
+            </MessageLink>
           )
         )}
       </bdi>

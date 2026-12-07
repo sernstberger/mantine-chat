@@ -31,6 +31,9 @@ export type MessageStylesNames =
   | 'retry'
   | 'text'
   | 'link'
+  | 'markdown'
+  | 'code'
+  | 'codeBlock'
   | 'file'
   | 'fileSize'
   | 'imageLink'
@@ -69,7 +72,7 @@ export interface MessageProps
   /** Follows a message by the same author: no avatar or author by default, and the body lines up with the message above */
   continued?: boolean;
 
-  /** Renders a part yourself, for example text as markdown; return `undefined` to keep the default */
+  /** Renders a part yourself; return `undefined` to keep the default */
   renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;
 
   /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'` */

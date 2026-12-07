@@ -45,6 +45,7 @@
     "directory": "package"
   },
   "peerDependencies": {
+    "@mantine/code-highlight": "^9.9.0",
     "@mantine/core": "^9.9.0",
     "@mantine/dropzone": "^9.9.0",
     "@mantine/hooks": "^9.9.0",
