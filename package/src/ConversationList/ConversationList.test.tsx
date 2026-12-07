@@ -416,4 +416,95 @@ describe('ConversationList', () => {
       elements.forEach((element) => expect(element).not.toHaveClass(Component.classes.root));
     }
   });
+
+  describe('sections', () => {
+    const [maya, team, omar] = conversations;
+    const sections: ConversationListProps['conversations'] = [
+      { group: 'Pinned', items: [maya] },
+      { group: 'Direct messages', items: [team, omar] },
+    ];
+    const section = (name: string) => screen.getByRole('group', { name });
+
+    tests.axe([<ConversationList conversations={sections} renderMenu={renderMenu} />]);
+
+    it('shows the rows of each group under its heading, in a group named by the heading', () => {
+      const { container } = render(<ConversationList conversations={sections} />);
+      expect(section('Pinned')).toContainElement(row(/Maya Chen/));
+      expect(section('Pinned')).not.toContainElement(row(/Design team/));
+      expect(section('Direct messages')).toContainElement(row(/Design team/));
+      expect(section('Direct messages')).toContainElement(row(/Omar Haddad/));
+      expect(screen.getByRole('group', { name: 'Conversations' })).toContainElement(
+        section('Pinned')
+      );
+      expect(container.querySelectorAll('.mantine-ConversationList-group')).toHaveLength(2);
+      expect(container.querySelector('.mantine-ConversationList-groupLabel')).toHaveTextContent(
+        'Pinned'
+      );
+    });
+
+    it('has headings that are not rows: no button, no tab stop', async () => {
+      render(<ConversationList conversations={sections} />);
+      const heading = screen.getByText('Pinned');
+      expect(heading.closest('button')).toBeNull();
+      expect(heading).not.toHaveAttribute('tabindex');
+      expect(screen.getAllByRole('button')).toHaveLength(3);
+    });
+
+    it('is one tab stop, and the arrow keys, Home and End run across groups', async () => {
+      render(<ConversationList conversations={sections} defaultValue="team" />);
+      await userEvent.tab();
+      expect(row(/Design team/)).toHaveFocus();
+      await userEvent.keyboard('{ArrowUp}');
+      expect(row(/Maya Chen/)).toHaveFocus();
+      await userEvent.keyboard('{End}');
+      expect(row(/Omar Haddad/)).toHaveFocus();
+      await userEvent.keyboard('{Home}{ArrowDown}');
+      expect(row(/Design team/)).toHaveFocus();
+      await userEvent.tab();
+      expect(document.body).toHaveFocus();
+    });
+
+    it('opens a row in a group, and puts the first tab stop on the first row of the first group', async () => {
+      const onChange = jest.fn();
+      render(<ConversationList conversations={sections} onChange={onChange} />);
+      expect(row(/Maya Chen/)).toHaveAttribute('tabindex', '0');
+      await userEvent.click(row(/Omar Haddad/));
+      expect(onChange).toHaveBeenCalledWith('omar');
+      expect(row(/Omar Haddad/)).toHaveAttribute('aria-current', 'true');
+    });
+
+    it('takes rows and groups together, in the order given', () => {
+      render(<ConversationList conversations={[maya, { group: 'Teams', items: [team] }, omar]} />);
+      expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+        expect.stringContaining('Maya Chen'),
+        expect.stringContaining('Design team'),
+        expect.stringContaining('Omar Haddad'),
+      ]);
+      expect(section('Teams')).not.toContainElement(row(/Maya Chen/));
+    });
+
+    it('takes any content as a heading', () => {
+      render(
+        <ConversationList conversations={[{ group: <em>Starred chats</em>, items: [maya] }]} />
+      );
+      expect(section('Starred chats')).toContainElement(row(/Maya Chen/));
+    });
+
+    it('leaves out a group with no rows, and says when no group has any', () => {
+      const { rerender } = render(
+        <ConversationList
+          conversations={[
+            { group: 'Pinned', items: [] },
+            { group: 'Direct messages', items: [omar] },
+          ]}
+        />
+      );
+      expect(screen.queryByText('Pinned')).not.toBeInTheDocument();
+      expect(screen.queryByText('No conversations')).not.toBeInTheDocument();
+
+      rerender(<ConversationList conversations={[{ group: 'Pinned', items: [] }]} />);
+      expect(screen.queryByText('Pinned')).not.toBeInTheDocument();
+      expect(screen.getByText('No conversations')).toBeInTheDocument();
+    });
+  });
 });

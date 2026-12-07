@@ -17,14 +17,17 @@ import {
 } from '@mantine/core';
 import { useFocusWithin, useUncontrolled } from '@mantine/hooks';
 import React, { useState } from 'react';
-import type { ChatConversation } from '../types';
+import type { ChatConversation, ChatConversationGroup } from '../types';
 import classes from './ConversationList.module.css';
+import { ConversationListGroup } from './ConversationListGroup';
 import { ConversationListItem } from './ConversationListItem';
 
 export type ConversationListStylesNames =
   | 'root'
   | 'search'
   | 'list'
+  | 'group'
+  | 'groupLabel'
   | 'row'
   | 'item'
   | 'menuControl'
@@ -66,8 +69,8 @@ export interface ConversationListProps
     BoxProps,
     StylesApiProps<ConversationListFactory>,
     ElementProps<'div', 'onChange' | 'defaultValue'> {
-  /** Conversations to show, in this order; filter and sort them yourself */
-  conversations: ChatConversation[];
+  /** Conversations to show, in this order; filter and sort them yourself. `{ group, items }` puts conversations under a heading */
+  conversations: (ChatConversation | ChatConversationGroup)[];
 
   /** `id` of the open conversation, controlled */
   value?: string | null;
@@ -143,13 +146,15 @@ const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radiu
   },
 }));
 
-type Selection = Pick<
-  ConversationListProps,
-  'conversations' | 'value' | 'defaultValue' | 'onChange'
->;
+interface Selection extends Pick<ConversationListProps, 'value' | 'defaultValue' | 'onChange'> {
+  rows: ChatConversation[];
+}
+
+const isGroup = (item: ChatConversation | ChatConversationGroup): item is ChatConversationGroup =>
+  'items' in item;
 
 /** The open conversation, and the one tab stop: the row that has focus, else the open one, else the first */
-function useSelection({ conversations, value, defaultValue, onChange }: Selection) {
+function useSelection({ rows, value, defaultValue, onChange }: Selection) {
   const [selected, setSelected] = useUncontrolled<string | null>({
     value,
     defaultValue,
@@ -158,7 +163,7 @@ function useSelection({ conversations, value, defaultValue, onChange }: Selectio
   });
   const [focused, setFocused] = useState<string | null>(null);
   const { ref: listRef } = useFocusWithin<HTMLDivElement>({ onBlur: () => setFocused(null) });
-  const ids = conversations.map((item) => item.id);
+  const ids = rows.map((item) => item.id);
   const tabStop = [focused, selected].find((id) => id !== null && ids.includes(id)) ?? ids[0];
 
   return { selected, setSelected, listRef, tabStop, setFocused };
@@ -205,10 +210,11 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
     varsResolver,
   });
 
-  const { selected, setSelected, listRef, tabStop, setFocused } = useSelection(props);
+  const rows = conversations.flatMap((item) => (isGroup(item) ? item.items : [item]));
+  const { selected, setSelected, listRef, tabStop, setFocused } = useSelection({ ...props, rows });
   const allLabels = { ...defaultLabels, ...labels };
 
-  const items = conversations.map((conversation) => (
+  const renderRow = (conversation: ChatConversation) => (
     <ConversationListItem
       {...props}
       key={conversation.id}
@@ -220,7 +226,17 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
       getStyles={getStyles}
       labels={allLabels}
     />
-  ));
+  );
+
+  const items = conversations.map((item, index) =>
+    isGroup(item)
+      ? item.items.length > 0 && (
+          <ConversationListGroup key={index} label={item.group} getStyles={getStyles}>
+            {item.items.map(renderRow)}
+          </ConversationListGroup>
+        )
+      : renderRow(item)
+  );
 
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>
@@ -233,7 +249,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
         {...getStyles('list')}
       >
         {items}
-        {conversations.length === 0 && (
+        {rows.length === 0 && (
           <Text size="sm" unstyled={unstyled} {...getStyles('empty')}>
             {allLabels.empty}
           </Text>

@@ -169,3 +169,10 @@ export interface ChatConversation {
   /** Presence badge on the avatar, for example `'available'`; any presence of Mantine's `Persona`. A group avatar shows none */
   presence?: PersonaPresenceValue;
 }
+
+/** Conversations under one heading of a conversation list, the shape of a group in the `data` of Mantine's `Select` */
+export interface ChatConversationGroup {
+  /** Heading of the group, for example "Pinned" */
+  group: React.ReactNode;
+  items: ChatConversation[];
+}

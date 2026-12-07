@@ -11,6 +11,8 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     root: 'Root element',
     search: 'Wrapper of `searchSection`',
     list: 'Group that holds the rows',
+    group: 'Rows under one heading, see `conversations`',
+    groupLabel: 'Heading of a group',
     row: 'Wrapper of one conversation: its button and its menu button',
     item: 'Button for one conversation',
     menuControl: 'Menu button of a row, see `renderMenu`',

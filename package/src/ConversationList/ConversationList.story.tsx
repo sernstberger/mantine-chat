@@ -62,6 +62,21 @@ export function WithMenu() {
   );
 }
 
+export function Sections() {
+  return (
+    <div style={{ padding: 40, maxWidth: 360 }}>
+      <ConversationList
+        conversations={[
+          { group: 'Pinned', items: conversations.slice(0, 2) },
+          { group: 'Direct messages', items: conversations.slice(2) },
+        ]}
+        defaultValue="maya"
+        timeZone={DEMO_TIME_ZONE}
+      />
+    </div>
+  );
+}
+
 export function Empty() {
   return (
     <div style={{ padding: 40, maxWidth: 360 }}>
