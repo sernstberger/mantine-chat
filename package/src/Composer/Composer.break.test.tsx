@@ -13,7 +13,7 @@ describe('Composer break-it', () => {
     const onPanelKeyDown = jest.fn();
     render(
       <Modal opened onClose={onClose} title="Chat" transitionProps={{ duration: 0 }}>
-        <div onKeyDown={onPanelKeyDown}>
+        <div role="dialog" aria-label="Support" onKeyDown={onPanelKeyDown}>
           <Composer replyTo={replyTo} onCancelReply={onCancelReply} />
         </div>
       </Modal>
