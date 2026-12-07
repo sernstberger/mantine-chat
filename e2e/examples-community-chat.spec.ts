@@ -518,7 +518,7 @@ test('the member list groups people by role with their presence, and closes', as
   await expect(list).not.toBeInViewport();
 });
 
-test('the whole example works without a mouse', async ({ page, browserName }) => {
+test('the whole example works without a mouse', async ({ page }) => {
   await openStory(page, STORY, { theme: 'dark', reducedMotion: true });
   const composer = composerOf(page);
 
@@ -559,18 +559,14 @@ test('the whole example works without a mouse', async ({ page, browserName }) =>
   await page.keyboard.press('Escape');
   await expect(newest).toBeFocused();
 
-  // Delete from the menu, with Shift held: no dialog. Firefox leaves Shift off the click that Enter makes on a button
-  if (browserName !== 'firefox') {
-    await page.keyboard.press('Enter');
-    await pressUntilFocused(page, newest.getByRole('button', { name: 'More actions' }));
-    await page.keyboard.press('Enter');
-    await pressUntilFocused(page, page.getByRole('menuitem', { name: 'Delete' }), 'ArrowDown');
-    await page.keyboard.press('Shift+Enter');
-    await expect(newest).toHaveCount(0);
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-  } else {
-    await page.keyboard.press('ArrowUp');
-  }
+  // Delete from the menu, with Shift held: no dialog
+  await page.keyboard.press('Enter');
+  await pressUntilFocused(page, newest.getByRole('button', { name: 'More actions' }));
+  await page.keyboard.press('Enter');
+  await pressUntilFocused(page, page.getByRole('menuitem', { name: 'Delete' }), 'ArrowDown');
+  await page.keyboard.press('Shift+Enter');
+  await expect(newest).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 
   // And without Shift the dialog asks, with Cancel first
   const next = message(page, 'mind if I link your tiles');
@@ -657,7 +653,7 @@ for (const theme of ['dark', 'light'] as const) {
   test(`has no axe violations on a desktop: ${theme}`, async ({ page, browserName }) => {
     test.skip(
       browserName === 'firefox',
-      'the Firefox page crashes in this example once axe has run and a message arrives or someone types'
+      'Firefox 159 segfaults in this example once axe-core has read ariaLabelledByElements of a section and the page changes'
     );
     await openStory(page, STORY, { theme, reducedMotion: true });
     await expect(feedOf(page)).toBeVisible();

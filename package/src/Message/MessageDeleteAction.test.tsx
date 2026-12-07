@@ -1,4 +1,5 @@
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { fireEvent } from '@testing-library/react';
 import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';
@@ -32,6 +33,33 @@ describe('mantine-chat/MessageDeleteAction', () => {
     await userEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(onDelete).toHaveBeenCalledWith(testMessage, 'everyone');
+  });
+
+  it('takes Shift of a keyboard click from Enter or Space, as Firefox leaves it off the click', async () => {
+    const onKeyDown = jest.fn();
+    const onDelete = jest.fn();
+    render(
+      <Message {...props} withDeleteConfirm onDelete={onDelete}>
+        {inBar(<Message.DeleteAction onKeyDown={onKeyDown} />)}
+      </Message>
+    );
+    const button = screen.getByRole('button', { name: 'Delete' });
+
+    fireEvent.keyDown(button, { key: ' ' });
+    fireEvent.keyDown(button, { key: 'Tab', shiftKey: true });
+    fireEvent.click(button, { detail: 0, shiftKey: true });
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    fireEvent.keyDown(button, { key: 'Enter', shiftKey: true });
+    fireEvent.click(button, { detail: 0 });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onDelete).toHaveBeenCalledWith(testMessage, 'everyone');
+
+    fireEvent.click(button, { detail: 1 });
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(onDelete).toHaveBeenCalledTimes(1);
   });
 
   it('is a dangerous item in a menu, and nothing on a message that cannot be deleted', async () => {

@@ -26,13 +26,11 @@ export interface MessageMoreActionProps extends MessageBuiltInActionProps {
   children?: React.ReactNode;
 }
 
-type Click = React.MouseEventHandler<HTMLButtonElement>;
-
-/** `onClick` of the app runs first, then what the action does */
+/** The handler of the app runs first, then what the action does */
 export const after =
-  (onClick: Click | undefined, action: Click): Click =>
-  (event) => {
-    onClick?.(event);
+  <Event>(handler: ((event: Event) => void) | undefined, action: (event: Event) => void) =>
+  (event: Event) => {
+    handler?.(event);
     action(event);
   };
 
