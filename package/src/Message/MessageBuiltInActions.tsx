@@ -187,11 +187,3 @@ export function MessageMoreAction({ children }: MessageMoreActionProps) {
 
   return inMenu ? content : <MessageActionsMenu>{content}</MessageActionsMenu>;
 }
-
-MessageReplyAction.displayName = 'MessageReplyAction';
-MessageReactAction.displayName = 'MessageReactAction';
-MessageCopyAction.displayName = 'MessageCopyAction';
-MessageEditAction.displayName = 'MessageEditAction';
-MessageDeleteAction.displayName = 'MessageDeleteAction';
-MessageRegenerateAction.displayName = 'MessageRegenerateAction';
-MessageMoreAction.displayName = 'MessageMoreAction';

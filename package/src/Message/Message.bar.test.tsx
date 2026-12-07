@@ -255,7 +255,7 @@ describe('Message action bar', () => {
         Message.DeleteAction,
         Message.RegenerateAction,
         Message.MoreAction,
-      ].map((part) => part.displayName)
+      ].map((part) => part.name)
     ).toEqual([
       'MessageReplyAction',
       'MessageReactAction',
