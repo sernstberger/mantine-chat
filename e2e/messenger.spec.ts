@@ -108,3 +108,70 @@ test('shows "Jump to latest" only after the reader scrolls up, not when the wind
   await page.mouse.wheel(0, 2000);
   await expect(jump).toBeHidden();
 });
+
+test('starts a group conversation, which opens empty at the top of the list with the composer focused', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New conversation' });
+  const start = dialog.getByRole('button', { name: 'Start conversation' });
+  await expect(start).toBeDisabled();
+  await expect(dialog.getByRole('textbox', { name: 'Group name' })).toBeHidden();
+
+  const people = dialog.getByLabel('People', { exact: true });
+  await people.click();
+  await page.getByRole('option', { name: 'Lena Vogel' }).click();
+  await page.getByRole('option', { name: 'Jonas Berg' }).click();
+  await dialog.getByRole('textbox', { name: 'Group name' }).fill('Lunch');
+  await start.click();
+
+  await expect(dialog).toBeHidden();
+  const rows = page.getByRole('group', { name: 'Conversations' }).getByRole('button');
+  await expect(rows.first()).toHaveAccessibleName(/Lunch/);
+  await expect(rows.first()).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('heading', { name: 'Lunch' })).toBeVisible();
+  await expect(page.getByText('Write the first message to Lunch.')).toBeVisible();
+  const composer = page.getByRole('textbox', { name: 'Message' });
+  await expect(composer).toBeFocused();
+
+  await composer.fill('Tacos?');
+  await composer.press('Enter');
+  await expect(page.getByRole('log').getByText('Tacos?')).toBeVisible();
+  await expect(rows.first()).toContainText('You: Tacos?');
+});
+
+test('picking one person who already has a conversation opens it instead of a new one', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const rows = page.getByRole('group', { name: 'Conversations' }).getByRole('button');
+  await expect(rows).toHaveCount(5);
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New conversation' });
+  await dialog.getByLabel('People', { exact: true }).click();
+  await page.getByRole('option', { name: 'Omar Haddad' }).click();
+  // The open list covers the buttons; Escape closes the list, not the dialog
+  await page.keyboard.press('Escape');
+  await dialog.getByRole('button', { name: 'Start conversation' }).click();
+  await expect(rows).toHaveCount(5);
+  await expect(page.getByRole('heading', { name: 'Omar Haddad' })).toBeVisible();
+  await expect(page.getByRole('log').getByText('Thanks for the review!')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeFocused();
+});
+
+test('on a phone a new conversation closes the navbar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: 'Toggle conversations' }).click();
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New conversation' });
+  await dialog.getByLabel('People', { exact: true }).click();
+  await page.getByRole('option', { name: 'Lena Vogel' }).click();
+  // The open list covers the buttons; Escape closes the list, not the dialog
+  await page.keyboard.press('Escape');
+  await dialog.getByRole('button', { name: 'Start conversation' }).click();
+  await expect(page.getByRole('heading', { name: 'Lena Vogel' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Maya Chen/ })).not.toBeInViewport();
+  await expect(page.getByText('Write the first message to Lena Vogel.')).toBeInViewport();
+});

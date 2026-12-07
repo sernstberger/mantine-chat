@@ -12,6 +12,9 @@ const sam: ChatUser = { id: 'sam', name: 'Sam Rivera' };
 const lena: ChatUser = { id: 'lena', name: 'Lena Vogel' };
 const jonas: ChatUser = { id: 'jonas', name: 'Jonas Berg' };
 
+/** People a new conversation can be started with; a one-to-one conversation has the `id` of its person */
+export const contacts: ChatUser[] = [maya, omar, priya, sam, lena, jonas];
+
 export const conversations: ChatConversation[] = [
   {
     id: 'maya',

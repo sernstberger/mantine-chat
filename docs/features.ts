@@ -112,8 +112,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'New conversation button',
-        'A button above the list that starts a conversation.',
-        'none',
+        'Your own button next to the search box starts a conversation. The Messenger demo picks the people in a modal.',
+        'built',
         'no',
         'no',
         'small'
