@@ -11,7 +11,13 @@ import type { EmojiPickerData } from '@mantine/emoji';
 import type React from 'react';
 import type { ChatFilePart, ChatMessage, ChatMessagePart } from '../types';
 import type { MessageLabels } from './Message.labels';
-import type { MessageAction, MessageActionFactory, MessageActionProps } from './MessageAction';
+import type {
+  MessageAction,
+  MessageActionFactory,
+  MessageActionProps,
+  MessageActionsDisplay,
+} from './MessageAction';
+import type { MessageActionsHandle } from './use-actions-menu';
 import type { MessageActions, MessageActionsFactory, MessageActionsProps } from './MessageActions';
 import type * as BuiltIn from './MessageBuiltInActions';
 import type { MessageBuiltInActionProps, MessageMoreActionProps } from './MessageBuiltInActions';
@@ -115,6 +121,8 @@ export type {
   MessageActionFactory,
   MessageBuiltInActionProps,
   MessageMoreActionProps,
+  MessageActionsDisplay,
+  MessageActionsHandle,
   MessageThreadProps,
   MessageThreadFactory,
 };
@@ -177,6 +185,12 @@ export interface MessageProps
 
   /** Content of the "More actions" menu, for example `Message.Action` and the built-in actions; messages it returns nothing for have no menu. `Message.EditAction` and `Message.DeleteAction` by default */
   renderMenu?: (message: ChatMessage) => React.ReactNode;
+
+  /** How the actions show: `'bar'` is the action bar; `'menu'` folds them into one "More actions" menu that a long press and the context menu of the message open as well; `'auto'` is the menu on touch screens, except under an assistant answer, and the bar elsewhere @default 'auto' */
+  actionsDisplay?: 'auto' | MessageActionsDisplay;
+
+  /** Assigns `open`, `close` and `toggle` of the actions, to show them from code: the menu, or the bar */
+  actionsRef?: React.Ref<MessageActionsHandle>;
 
   /** Shows Copy in the action bar of a message with text @default true */
   withCopyButton?: boolean;

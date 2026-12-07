@@ -198,7 +198,6 @@ describe('Message action bar', () => {
     );
     expect(await menuItems()).toEqual(['👍', '❤️', '😂', '😮', '😢', '🙏', 'Forward']);
     expect(screen.getByRole('group', { name: 'Add reaction' })).toBeInTheDocument();
-    expect(document.querySelector('.mantine-Menu-divider')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('menuitem', { name: '❤️' }));
     expect(onReact).toHaveBeenCalledWith(message, '❤️');
   });

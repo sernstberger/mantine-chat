@@ -22,6 +22,8 @@
   font-size: var(--mantine-font-size-sm);
   line-height: var(--mantine-line-height-sm);
 
+  position: relative;
+
   &:where([data-continued]) {
     padding-inline-start: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
   }
@@ -135,6 +137,14 @@
   }
 }
 
+/* A long press opens the actions, not the text selection of the browser */
+@media (hover: none) {
+  :where(.root:has(> [data-display='menu'])) .body {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+}
+
 .deleted {
   font-style: italic;
   color: var(--message-dimmed);
@@ -180,20 +190,35 @@
   /* The message of a list has focus: the keyboard user sees what Enter leads to */
   :focus-visible > :where(.root) > &,
   &:focus-within,
-  &:has([aria-expanded='true']) {
+  &:has([aria-expanded='true']),
+  &[data-opened] {
     opacity: 1;
     pointer-events: auto;
   }
 
-  /* No hover on touch screens: the bar is a row of the message */
   @media (hover: none) {
-    grid-column: 2 / -1;
-    margin-inline: 0;
-    opacity: 1;
-    pointer-events: auto;
+    /* No hover on touch screens: with actionsDisplay="bar", and under an answer, the bar is a row of the message */
+    :where([data-actions-display='bar'], [data-role='assistant']) > &:where([data-display='bar']) {
+      grid-column: 2 / -1;
+      margin-inline: 0;
+      opacity: 1;
+      pointer-events: auto;
+    }
 
-    :where([data-variant='bubble'][data-own]) & {
+    :where([data-variant='bubble'][data-own][data-actions-display='bar']) > & {
       grid-column: 1 / 3;
+    }
+
+    /* The menu opens on a long press: its button takes no room, and shows for the keyboard only */
+    &:where([data-display='menu']) {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      margin: 0;
+    }
+
+    :where([data-variant='bubble'][data-own]) > &:where([data-display='menu']) {
+      inset-inline: 0 auto;
     }
   }
 

@@ -14,6 +14,7 @@ import {
   getMenuContent,
   hasCopy,
   hasRegenerate,
+  MessageActionsMenu,
   MessageCopyAction,
   MessageMoreAction,
   MessageReactAction,
@@ -54,20 +55,32 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
     return null;
   }
 
+  const actions = children ?? (
+    <>
+      <MessageReplyAction />
+      <MessageReactAction />
+      <MessageCopyAction />
+      <MessageRegenerateAction />
+      <MessageMoreAction />
+    </>
+  );
+  const inMenu = ctx.actionsDisplay === 'menu';
+
   return (
     <Box
-      mod={[{ pinned: hasRegenerate(ctx) }, mod]}
+      mod={[
+        { pinned: hasRegenerate(ctx), display: ctx.actionsDisplay, opened: ctx.actionsOpened },
+        mod,
+      ]}
       {...ctx.getStyles('actions', { className, style, classNames, styles })}
       {...others}
     >
-      {children ?? (
-        <>
-          <MessageReplyAction />
-          <MessageReactAction />
-          <MessageCopyAction />
-          <MessageRegenerateAction />
-          <MessageMoreAction />
-        </>
+      {inMenu ? (
+        <MessageActionsMenu opened={ctx.actionsOpened} onChange={ctx.setActionsOpened}>
+          {actions}
+        </MessageActionsMenu>
+      ) : (
+        actions
       )}
     </Box>
   );

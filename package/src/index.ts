@@ -50,6 +50,8 @@ export type {
   MessageBuiltInActionProps,
   MessageMoreActionProps,
   MessageDeleteScope,
+  MessageActionsDisplay,
+  MessageActionsHandle,
   MessageThreadProps,
   MessageThreadFactory,
 } from './Message/Message';

@@ -2,9 +2,20 @@ import { createSafeContext, GetStylesApi } from '@mantine/core';
 import type React from 'react';
 import type { MessageDeleteScope, MessageFactory, MessageProps } from './Message.types';
 import type { MessageLabels } from './Message.labels';
+import type { MessageActionsDisplay } from './MessageAction';
 
 /** The props of `Message` after defaults, for its compound parts */
-export interface MessageContextValue extends Omit<MessageProps, 'labels' | 'deleteScopes'> {
+export interface MessageContextValue extends Omit<
+  MessageProps,
+  'labels' | 'deleteScopes' | 'actionsDisplay'
+> {
+  /** How the actions show here: `actionsDisplay` with `'auto'` decided */
+  actionsDisplay: MessageActionsDisplay;
+
+  /** The menu of the actions is open, or the bar is kept in view */
+  actionsOpened: boolean;
+  setActionsOpened: (opened: boolean) => void;
+
   /** Who the message can be deleted for: `deleteScopes` of the message */
   deleteScopes: MessageDeleteScope[];
   getStyles: GetStylesApi<MessageFactory>;

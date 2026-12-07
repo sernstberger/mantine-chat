@@ -140,28 +140,19 @@ export function getMenuContent(ctx: MessageContextValue): React.ReactNode {
   ) : null;
 }
 
-/** The "More actions" button and its menu; inside a menu its items follow the others */
-export function MessageMoreAction({ children }: MessageMoreActionProps) {
+interface ActionsMenuProps {
+  children: React.ReactNode;
+  opened?: boolean;
+  onChange?: (opened: boolean) => void;
+}
+
+/** The "More actions" button and the menu it opens, where actions are items */
+export function MessageActionsMenu({ children, ...menu }: ActionsMenuProps) {
   const ctx = useMessageContext();
   const { labels, unstyled } = ctx;
-  const inMenu = useActionsDisplay() === 'menu';
-  const content = children ?? getMenuContent(ctx);
-
-  if (isNothing(content)) {
-    return null;
-  }
-
-  if (inMenu) {
-    return (
-      <>
-        <Menu.Divider />
-        {content}
-      </>
-    );
-  }
 
   return (
-    <Menu position="bottom-end" unstyled={unstyled}>
+    <Menu position="bottom-end" unstyled={unstyled} {...menu}>
       <IconTooltip label={labels.more} unstyled={unstyled}>
         <Menu.Target>
           <ActionIcon
@@ -178,10 +169,23 @@ export function MessageMoreAction({ children }: MessageMoreActionProps) {
         </Menu.Target>
       </IconTooltip>
       <Menu.Dropdown>
-        <MessageActionsDisplayProvider value="menu">{content}</MessageActionsDisplayProvider>
+        <MessageActionsDisplayProvider value="menu">{children}</MessageActionsDisplayProvider>
       </Menu.Dropdown>
     </Menu>
   );
+}
+
+/** The "More actions" button and its menu; inside a menu its items follow the others */
+export function MessageMoreAction({ children }: MessageMoreActionProps) {
+  const ctx = useMessageContext();
+  const inMenu = useActionsDisplay() === 'menu';
+  const content = children ?? getMenuContent(ctx);
+
+  if (isNothing(content)) {
+    return null;
+  }
+
+  return inMenu ? content : <MessageActionsMenu>{content}</MessageActionsMenu>;
 }
 
 MessageReplyAction.displayName = 'MessageReplyAction';

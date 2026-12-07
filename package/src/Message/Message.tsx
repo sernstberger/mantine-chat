@@ -23,6 +23,7 @@ import { MessageStatus } from './MessageStatus';
 import { MessageTime } from './MessageTime';
 import { MessageReactions } from './MessageReactions';
 import { MessageThread } from './MessageThread';
+import { useActionsMenu } from './use-actions-menu';
 import { useMessageActions } from './use-message-actions';
 import { useMessageFeedback } from './use-message-feedback';
 
@@ -34,6 +35,7 @@ const defaultProps = {
   withTime: true,
   withCopyButton: true,
   withDeleteConfirm: true,
+  actionsDisplay: 'auto',
   locale: 'en',
 } satisfies Partial<MessageProps>;
 
@@ -115,6 +117,8 @@ export const Message = factory<MessageFactory>((_props) => {
     canEdit,
     canDelete,
     renderMenu,
+    actionsDisplay,
+    actionsRef,
     withCopyButton,
     onMediaClick,
     currentUserId,
@@ -152,11 +156,13 @@ export const Message = factory<MessageFactory>((_props) => {
   const { article, who, region, ...spoken } = feedback;
   const editing = useEditing(feedback.focusItem);
   const actions = useMessageActions({ ...props, ...editing, ...spoken, own, labels: allLabels });
+  const { pressProps, ...menu } = useActionsMenu({ ...props, ...editing });
   const context = {
     ...props,
     ...editing,
     ...spoken,
     ...actions,
+    ...menu,
     own,
     getStyles,
     labels: allLabels,
@@ -167,9 +173,10 @@ export const Message = factory<MessageFactory>((_props) => {
       <Box
         ref={ref}
         variant={variant}
-        mod={[getMessageMods(context), mod]}
+        mod={[getMessageMods(context), { 'actions-display': actionsDisplay }, mod]}
         {...article}
         {...getStyles('root')}
+        {...pressProps}
         {...others}
       >
         {who}
@@ -213,6 +220,8 @@ export namespace Message {
   export type Labels = Types.MessageLabels;
   export type Variant = Types.MessageVariant;
   export type DeleteScope = Types.MessageDeleteScope;
+  export type ActionsDisplay = Types.MessageActionsDisplay;
+  export type ActionsHandle = Types.MessageActionsHandle;
 
   export namespace Actions {
     export type Props = Types.MessageActionsProps;

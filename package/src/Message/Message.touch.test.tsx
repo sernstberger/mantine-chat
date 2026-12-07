@@ -1,0 +1,161 @@
+import { render, screen, userEvent } from '@mantine-tests/core';
+import { act, fireEvent } from '@testing-library/react';
+import React from 'react';
+import type { ChatMessage } from '../types';
+import { Message, MessageActionsHandle, MessageProps } from './Message';
+
+const message: ChatMessage = {
+  id: '1',
+  role: 'user',
+  author: { id: 'me', name: 'Steve' },
+  createdAt: '2026-11-13T09:41:00Z',
+  parts: [{ type: 'text', text: 'Launch is on' }],
+};
+const handlers = { onReply: jest.fn(), onReact: jest.fn(), onEdit: jest.fn(), onDelete: jest.fn() };
+const props: MessageProps = { message, own: true, timeZone: 'UTC', ...handlers };
+const root = (container: HTMLElement) => container.querySelector('.mantine-Message-root')!;
+const bar = (container: HTMLElement) => container.querySelector('.mantine-Message-actions')!;
+const items = () => screen.getAllByRole('menuitem').map((item) => item.textContent);
+const noMenu = () => expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+const matchMedia = window.matchMedia;
+
+function longPress(element: Element) {
+  jest.useFakeTimers();
+  fireEvent.mouseDown(element);
+  act(() => jest.advanceTimersByTime(500));
+  fireEvent.mouseUp(element);
+  jest.useRealTimers();
+}
+
+function setTouchScreen() {
+  window.matchMedia = ((query: string) => ({
+    ...matchMedia(query),
+    matches: query === '(hover: none)',
+  })) as typeof window.matchMedia;
+}
+
+describe('Message actions on touch', () => {
+  afterEach(() => {
+    window.matchMedia = matchMedia;
+    jest.useRealTimers();
+  });
+
+  it('folds the bar into one menu with actionsDisplay="menu": every action is an item', async () => {
+    const { container } = render(<Message {...props} actionsDisplay="menu" />);
+    expect(root(container)).toHaveAttribute('data-actions-display', 'menu');
+    expect(bar(container)).toHaveAttribute('data-display', 'menu');
+    expect(
+      screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))
+    ).toEqual(['More actions']);
+
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await screen.findByRole('menu');
+    expect(items()).toEqual([
+      'Reply',
+      '👍',
+      '❤️',
+      '😂',
+      '😮',
+      '😢',
+      '🙏',
+      'Copy',
+      'Edit',
+      'Delete',
+    ]);
+
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Reply' }));
+    expect(handlers.onReply).toHaveBeenCalledWith(message);
+    noMenu();
+  });
+
+  it('opens the menu on a long press of the message, and on its context menu', async () => {
+    const { container } = render(<Message {...props} actionsDisplay="menu" />);
+    longPress(screen.getByText('Launch is on'));
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'More actions' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+
+    await userEvent.keyboard('{Escape}');
+    noMenu();
+    expect(fireEvent.contextMenu(root(container))).toBe(false);
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+  });
+
+  it('keeps the bar, and the long press and the context menu to the app, with actionsDisplay="bar"', () => {
+    setTouchScreen();
+    const { container } = render(<Message {...props} actionsDisplay="bar" />);
+    expect(root(container)).toHaveAttribute('data-actions-display', 'bar');
+    expect(bar(container)).toHaveAttribute('data-display', 'bar');
+    longPress(screen.getByText('Launch is on'));
+    expect(fireEvent.contextMenu(root(container))).toBe(true);
+    noMenu();
+    expect(screen.getByRole('button', { name: 'Reply' })).toBeInTheDocument();
+  });
+
+  it('is a menu by default where nothing hovers, but not under an assistant answer', async () => {
+    const { container, rerender } = render(<Message {...props} />);
+    expect(root(container)).toHaveAttribute('data-actions-display', 'auto');
+    expect(bar(container)).toHaveAttribute('data-display', 'bar');
+
+    setTouchScreen();
+    rerender(<Message {...props} key="touch" />);
+    expect(bar(container)).toHaveAttribute('data-display', 'menu');
+    longPress(screen.getByText('Launch is on'));
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+
+    rerender(<Message {...props} key="answer" message={{ ...message, role: 'assistant' }} />);
+    expect(bar(container)).toHaveAttribute('data-display', 'bar');
+  });
+
+  it('opens nothing on a long press of a message that is edited or was deleted', async () => {
+    const { rerender } = render(<Message {...props} actionsDisplay="menu" />);
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+    longPress(screen.getByRole('textbox'));
+    await userEvent.keyboard('{Escape}');
+    noMenu();
+    expect(screen.getByRole('button', { name: 'More actions' })).toHaveFocus();
+
+    rerender(<Message {...props} actionsDisplay="menu" message={{ ...message, deleted: true }} />);
+    longPress(screen.getByText('Message deleted'));
+    rerender(<Message {...props} actionsDisplay="menu" />);
+    noMenu();
+  });
+
+  it('opens and closes the actions from code with actionsRef', async () => {
+    const actionsRef = React.createRef<MessageActionsHandle>();
+    const { container, rerender } = render(
+      <Message {...props} actionsDisplay="menu" actionsRef={actionsRef} />
+    );
+    act(() => actionsRef.current!.open());
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    act(() => actionsRef.current!.close());
+    noMenu();
+    act(() => actionsRef.current!.toggle());
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    act(() => actionsRef.current!.toggle());
+    noMenu();
+
+    rerender(<Message {...props} actionsDisplay="bar" actionsRef={actionsRef} />);
+    expect(bar(container)).not.toHaveAttribute('data-opened');
+    act(() => actionsRef.current!.open());
+    expect(bar(container)).toHaveAttribute('data-opened', 'true');
+  });
+
+  it('renders custom children of Message.Actions as the items of the menu', async () => {
+    render(
+      <Message {...props} actionsDisplay="menu">
+        <Message.Body />
+        <Message.Actions>
+          <Message.Action label="Forward" />
+          <Message.DeleteAction />
+        </Message.Actions>
+      </Message>
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await screen.findByRole('menu');
+    expect(items()).toEqual(['Forward', 'Delete']);
+  });
+});
