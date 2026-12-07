@@ -65,6 +65,15 @@ describe('Composer', () => {
     expect(box()).toHaveFocus();
   });
 
+  it('is a group named by labels.composer, or by aria-label', () => {
+    const { rerender } = render(<Composer />);
+    expect(screen.getByRole('group', { name: 'Write a message' })).toContainElement(box());
+    rerender(<Composer labels={{ composer: 'Reply in thread' }} />);
+    expect(screen.getByRole('group', { name: 'Reply in thread' })).toBeInTheDocument();
+    rerender(<Composer aria-label="Ask" />);
+    expect(screen.getByRole('group', { name: 'Ask' })).toBeInTheDocument();
+  });
+
   it('starts a new line on Shift+Enter', async () => {
     const onSend = jest.fn();
     render(<Composer onSend={onSend} />);

@@ -151,6 +151,7 @@ describe('Message for screen readers', () => {
     await userEvent.click(await screen.findByRole('button', { name: '❤️' }));
     expect(onReact).toHaveBeenLastCalledWith(expect.objectContaining({ id: '1' }), '❤️');
     expect(said()).toHaveTextContent('You reacted with ❤️');
+    await waitFor(() => expect(button('Add reaction')).toHaveFocus());
   });
 
   it('says a message was deleted', async () => {

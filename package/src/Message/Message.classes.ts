@@ -41,6 +41,8 @@ export const classes = {
     'link',
     'file',
     'fileSize',
+    'fileWrapper',
+    'fileDownload',
     'imageLink',
     'image',
     'audio',

@@ -109,6 +109,10 @@ export interface MessageLabels {
 
   /** Accessible label of the button on a video, shown with `onMediaClick` */
   openVideo: (name: string) => string;
+
+  /** Said by screen readers in place of the name of a file that `onMediaClick` can show, a button, and the accessible label of the download link next to it */
+  openFile: (name: string) => string;
+  downloadFile: (name: string) => string;
 }
 
 export const defaultLabels: MessageLabels = {
@@ -163,4 +167,6 @@ export const defaultLabels: MessageLabels = {
   audio: (name) => `Audio: ${name}`,
   video: (name) => `Video: ${name}`,
   openVideo: (name) => `Open video ${name}`,
+  openFile: (name) => `Open file ${name}`,
+  downloadFile: (name) => `Download ${name}`,
 };

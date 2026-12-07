@@ -102,7 +102,7 @@ describe('Message extras', () => {
   });
 
   it('takes own and currentUserId from the item of a MessageList, unless it has its own', () => {
-    const item = { setLabelledBy: jest.fn(), focus: jest.fn(), announce: jest.fn() };
+    const item = { setLabelledBy: jest.fn(), focus: jest.fn(), announce: jest.fn(), own: false };
     const inList = (value: Partial<MessageListItemValue>, ui: React.ReactNode) => (
       <MessageListItemProvider value={{ ...item, ...value }}>{ui}</MessageListItemProvider>
     );
@@ -127,7 +127,7 @@ describe('Message extras', () => {
     expect(root(container)).not.toHaveAttribute('data-own');
     expect(screen.getByRole('button', { name: '👍 1: Maya Chen' })).toBeInTheDocument();
 
-    rerender(inList({}, <Message message={message} />));
+    rerender(<Message message={message} />);
     expect(root(container)).toHaveAttribute('data-own', 'true');
   });
 });

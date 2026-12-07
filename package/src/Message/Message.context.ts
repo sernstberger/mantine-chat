@@ -1,5 +1,6 @@
 import { createSafeContext, GetStylesApi } from '@mantine/core';
 import type React from 'react';
+import type { ChatFilePart } from '../types';
 import type { MessageDeleteScope, MessageFactory, MessageProps } from './Message.types';
 import type { MessageLabels } from './Message.labels';
 import type { MessageActionsDisplay } from './MessageAction';
@@ -23,6 +24,7 @@ export interface MessageContextValue extends Omit<
   own: boolean;
   withAuthor: boolean;
   quickReactions: string[];
+  isViewable: (part: ChatFilePart) => boolean;
 
   /** The text of the message is being edited in place */
   editing: boolean;

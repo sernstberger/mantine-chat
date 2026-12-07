@@ -5,6 +5,7 @@ import type { ChatMessage } from '../types';
 import { getMessageText } from '../utils/message';
 import { useAnnouncer } from '../utils/use-announcer';
 import type { MessageListFactory, MessageListLabels, MessageListProps } from './MessageList';
+import { isOwnMessage } from './get-dividers';
 import { Items } from './MessageListItems';
 import { useMessageList, useScrollToMessage } from './use-message-list';
 import { useMessageNavigation } from './use-message-navigation';
@@ -89,6 +90,7 @@ function Jump({ arrived, onClick, getStyles, labels, unstyled }: JumpProps) {
 interface Arrival {
   messages: ChatMessage[];
   isOwn: (message: ChatMessage) => boolean;
+  shouldAnnounce: MessageListProps['shouldAnnounce'];
   labels: MessageListLabels;
 
   /** The reader is on the messages and at the newest one: they read it there */
@@ -104,11 +106,12 @@ function useArrivalAnnouncement(arrival: Arrival) {
   latest.current = arrival;
 
   useEffect(() => {
-    const { messages, isOwn, labels, reading, announce } = latest.current;
+    const { messages, isOwn, shouldAnnounce, labels, reading, announce } = latest.current;
     const from = messages.findIndex((message) => message.id === previous.current);
     const arrived = messages
       .slice(from + 1)
-      .filter((message) => !isOwn(message) && message.status !== 'streaming');
+      .filter((message) => !isOwn(message) && message.status !== 'streaming')
+      .filter((message) => shouldAnnounce?.(message) ?? true);
     previous.current = lastId;
 
     if (from !== -1 && arrived.length > 0 && !reading()) {
@@ -129,8 +132,8 @@ export function MessageListView(props: MessageListViewProps) {
   // Set while the reader is away from the newest message, with the newest one when they left
   const [away, setAway] = useState<{ lastId?: string } | null>(null);
   const last = messages.at(-1);
-  const isOwn = (message: ChatMessage) =>
-    currentUserId === undefined ? message.role === 'user' : message.author?.id === currentUserId;
+  const isOwn = (message: ChatMessage) => isOwnMessage(message, currentUserId);
+  const empty = messages.length === 0 && !!props.emptySection;
   const list = useMessageList({
     ...props,
     firstId: messages[0]?.id,
@@ -152,6 +155,7 @@ export function MessageListView(props: MessageListViewProps) {
   useArrivalAnnouncement({
     messages,
     isOwn,
+    shouldAnnounce: props.shouldAnnounce,
     labels,
     announce,
     reading: () => !away && viewportRef.current!.contains(document.activeElement),
@@ -167,17 +171,23 @@ export function MessageListView(props: MessageListViewProps) {
         unstyled={unstyled}
         {...getStyles('scrollArea')}
       >
-        <Box
-          role="feed"
-          aria-label={props['aria-label'] ?? labels.list}
-          aria-busy={list.busy || undefined}
-          onFocus={navigation.onFocus}
-          onBlur={navigation.onBlur}
-          onKeyDown={navigation.onKeyDown}
-          {...getStyles('list')}
-        >
-          <Items {...props} highlighted={highlighted} announce={announce} />
-        </Box>
+        {props.topSection && <div {...getStyles('topSection')}>{props.topSection}</div>}
+        {empty ? (
+          <div {...getStyles('emptySection')}>{props.emptySection}</div>
+        ) : (
+          <Box
+            role="feed"
+            aria-label={props['aria-label'] ?? labels.list}
+            aria-busy={list.busy || undefined}
+            onFocus={navigation.onFocus}
+            onBlur={navigation.onBlur}
+            onKeyDown={navigation.onKeyDown}
+            onKeyDownCapture={navigation.onKeyDownCapture}
+            {...getStyles('list')}
+          >
+            <Items {...props} highlighted={highlighted} announce={announce} />
+          </Box>
+        )}
         <Typing {...props} />
         {region}
       </ScrollArea>

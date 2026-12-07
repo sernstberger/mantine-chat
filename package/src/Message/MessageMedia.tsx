@@ -7,17 +7,30 @@ import { useMessageContext } from './Message.context';
 
 type MediaProps = { part: ChatFilePart };
 
-// Safari does not focus a button on click, and a viewer returns focus to the focused element
 const tracks = (part: ChatFilePart) =>
   part.tracks?.map((track) => <track key={track.src} {...track} />);
 
-const focusPressed = (event: React.MouseEvent<HTMLElement>) => event.currentTarget.focus();
+/** Opens the file in the viewer of the app; `undefined` when `onMediaClick` cannot show it */
+export function useMediaOpen(part: ChatFilePart) {
+  const { message, onMediaClick, isViewable } = useMessageContext();
+
+  if (!onMediaClick || !isViewable(part)) {
+    return undefined;
+  }
+
+  return (event: React.MouseEvent<HTMLElement>) => {
+    // Safari does not focus a button on click, and a viewer returns focus to the focused element
+    event.currentTarget.focus();
+    onMediaClick(part, message);
+  };
+}
 
 function ImagePart({ part }: MediaProps) {
-  const { getStyles, unstyled, labels, message, onMediaClick } = useMessageContext();
+  const { getStyles, unstyled, labels } = useMessageContext();
+  const open = useMediaOpen(part);
   const image = <img src={part.url} alt={part.name} {...getStyles('image')} />;
 
-  if (!onMediaClick) {
+  if (!open) {
     return (
       <Anchor href={part.url} target="_blank" unstyled={unstyled} {...getStyles('imageLink')}>
         {image}
@@ -29,10 +42,7 @@ function ImagePart({ part }: MediaProps) {
     <UnstyledButton
       unstyled={unstyled}
       aria-label={labels.openImage(part.name)}
-      onClick={(event) => {
-        focusPressed(event);
-        onMediaClick(part, message);
-      }}
+      onClick={open}
       {...getStyles('imageLink')}
     >
       {image}
@@ -58,7 +68,8 @@ function AudioPart({ part }: MediaProps) {
 }
 
 function VideoPart({ part }: MediaProps) {
-  const { getStyles, unstyled, labels, message, onMediaClick } = useMessageContext();
+  const { getStyles, unstyled, labels } = useMessageContext();
+  const open = useMediaOpen(part);
   const player = useRef<HTMLVideoElement>(null);
 
   return (
@@ -75,15 +86,14 @@ function VideoPart({ part }: MediaProps) {
       >
         {tracks(part)}
       </video>
-      {onMediaClick && (
+      {open && (
         <IconTooltip label={labels.openVideo(part.name)} unstyled={unstyled}>
           <UnstyledButton
             unstyled={unstyled}
             aria-label={labels.openVideo(part.name)}
             onClick={(event) => {
-              focusPressed(event);
               player.current!.pause();
-              onMediaClick(part, message);
+              open(event);
             }}
             {...getStyles('videoOpen')}
           >

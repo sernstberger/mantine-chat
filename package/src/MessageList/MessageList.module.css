@@ -25,6 +25,29 @@
   padding: var(--mantine-spacing-md);
 }
 
+/* Above the feed and inside the scroll area: it scrolls away with the first messages */
+.topSection {
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-md) 0;
+}
+
+.emptySection {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-md);
+  text-align: center;
+}
+
+/* The content of ScrollArea fills the view, so the empty section sits in the middle of it */
+.scrollArea :where(div):has(> .emptySection) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
 .divider {
   padding-block: var(--mantine-spacing-xs);
   font-weight: 500;

@@ -82,6 +82,8 @@ export type MessageStylesNames =
   | 'codeBlock'
   | 'file'
   | 'fileSize'
+  | 'fileWrapper'
+  | 'fileDownload'
   | 'imageLink'
   | 'image'
   | 'audio'
@@ -213,8 +215,11 @@ export interface MessageProps
   /** Shows Copy in the action bar of a message with text @default true */
   withCopyButton?: boolean;
 
-  /** Called with the file part and the message when an image, or the button on a video, is pressed, for example to open it in `Lightbox` of `@mantine/lightbox`. Makes an image a button, and adds the button to a video; without it an image is a link that opens in a new tab */
+  /** Called with the file part and the message when a file that `isViewable` allows is opened, for example to show it in `Lightbox` of `@mantine/lightbox`. Makes an image a button, adds a button to a video, and makes a PDF file a button with a download link next to it; without it an image and a file are links that open in a new tab */
   onMediaClick?: (part: ChatFilePart, message: ChatMessage) => void;
+
+  /** Whether `onMediaClick` can show the file; a file it cannot show stays a link @default images, videos and PDF files */
+  isViewable?: (part: ChatFilePart) => boolean;
 
   /** `id` of the current user: their reactions are marked and read as "You"; `currentUserId` of the `MessageList` by default */
   currentUserId?: string;

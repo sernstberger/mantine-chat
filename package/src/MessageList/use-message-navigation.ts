@@ -61,11 +61,9 @@ function onItemKey(event: React.KeyboardEvent, viewport: HTMLElement, item: HTML
   }
 }
 
-/** Keys on a control of a message: Tab and Shift+Tab go around its controls, Escape goes back to the message */
+/** Keys on a control of a message: Tab and Shift+Tab go around its controls */
 function onControlKey(event: React.KeyboardEvent, item: HTMLElement, control: HTMLElement) {
-  if (event.key === 'Escape') {
-    item.focus();
-  } else if (event.key === 'Tab') {
+  if (event.key === 'Tab') {
     const controls = getControls(item);
     const from = controls.indexOf(control);
     const order = [...controls.slice(from + 1), ...controls.slice(0, from)];
@@ -136,7 +134,17 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
     }
   };
 
+  // While the key goes down to the control: a control may keep Escape to itself, as the target of a Tooltip does
+  const onKeyDownCapture = (event: React.KeyboardEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    const item = viewportRef.current!.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+
+    if (event.key === 'Escape' && item && item !== target) {
+      item.focus();
+    }
+  };
+
   const focusLast = () => getItems(viewportRef.current!).at(-1)?.focus({ preventScroll: true });
 
-  return { onFocus, onBlur, onKeyDown, focusLast };
+  return { onFocus, onBlur, onKeyDown, onKeyDownCapture, focusLast };
 }

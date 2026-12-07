@@ -148,6 +148,34 @@ import { Audio } from "@gfazioli/mantine-audio";
 />
 ```
 
+## PDFs
+
+Any other file is a link that opens in a new tab. With `onMediaClick`, a file your app can show
+becomes a button instead, named "Open file", the file name and its size (`labels.openFile`),
+with a download link next to it (`labels.downloadFile`), so the download never depends on the viewer.
+`isViewable(part)` says which files those are: by default images, videos and PDF files
+(`mediaType: 'application/pdf'`). A file it turns down stays a link, an image too.
+
+```tsx
+<Message
+  message={message}
+  onMediaClick={openViewer}
+  isViewable={(part) => part.mediaType === "application/pdf" || part.name.endsWith(".md")}
+/>
+```
+
+`Message` renders no PDF. In the example a PDF file is a
+[custom slide](https://mantine.dev/x/lightbox/#custom-slides) of Lightbox, next to the images of
+the conversation, drawn with [react-pdf](https://github.com/wojtekmaj/react-pdf) (pdf.js): the
+pages scroll one under the other at the width of the slide, with zoom and a download link.
+react-pdf is not a dependency of `mantine-chat`; your app installs the viewer it wants.
+
+```bash
+yarn add react-pdf
+```
+
+<Demo data={demos.messagePdf} />
+
 ## Emoji-only messages
 
 A message whose only part is text of one to three emoji shows them large and without a bubble,
@@ -291,7 +319,8 @@ reactions, as in Slack and Discord. It shows only on messages that already have 
 
 ## Actions
 
-An action bar shows beside a message while the pointer is on it or the keyboard is in it: on the
+An action bar shows beside a message while the pointer is on it, or the keyboard is on it or in
+it: on the
 free side of a bubble, centered on it, and at the top right of a row. Room for it is kept free,
 so it never covers the name, the quote, the reactions or another message; set
 `--message-actions-space` on the root to change how much. It holds what you pass:

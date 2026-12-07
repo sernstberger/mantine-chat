@@ -1,4 +1,9 @@
-import type { ChatConversation, ChatMessage, ComposerSendPayload } from 'mantine-chat';
+import type {
+  ChatConversation,
+  ChatConversationGroup,
+  ChatMessage,
+  ComposerSendPayload,
+} from 'mantine-chat';
 import { me } from '../data';
 
 interface Unsent {
@@ -34,6 +39,17 @@ export function conversationRows(
       unreadCount: unread[item.id],
     };
   });
+}
+
+/** Pinned conversations under their own heading, then the rest. The list leaves out a heading with no rows */
+export function conversationSections(
+  rows: ChatConversation[],
+  pinned: string[]
+): ChatConversationGroup[] {
+  return [
+    { group: 'Pinned', items: rows.filter((item) => pinned.includes(item.id)) },
+    { group: 'Messages', items: rows.filter((item) => !pinned.includes(item.id)) },
+  ];
 }
 
 /** The message the composer sends. A real app uploads each file and uses the url the server returns */

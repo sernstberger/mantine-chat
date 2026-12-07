@@ -28,6 +28,7 @@ export function MessageReactButton({
       shadow="md"
       radius="xl"
       trapFocus
+      returnFocus
       unstyled={unstyled}
     >
       <IconTooltip label={labels.react} unstyled={unstyled}>

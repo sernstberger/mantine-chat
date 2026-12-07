@@ -7,7 +7,7 @@ export default function Page() {
     <ComponentPage
       title="Composer"
       description="A text box that grows, with Send and Stop"
-      componentsProps={['Composer']}
+      componentsProps={['Composer', 'ComposerSend', 'ComposerAttach']}
       componentsStyles={['Composer']}
     >
       <Docs />

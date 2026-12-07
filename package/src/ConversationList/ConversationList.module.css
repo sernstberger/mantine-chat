@@ -19,6 +19,19 @@
   padding: var(--mantine-spacing-xs);
 }
 
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: rem(2px);
+}
+
+.groupLabel {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm) calc(var(--mantine-spacing-xs) / 2);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--conversation-list-dimmed);
+}
+
 .row {
   position: relative;
 }
@@ -48,6 +61,15 @@
 
     @media (pointer: coarse) {
       padding-inline-end: calc(var(--mantine-spacing-sm) + rem(44px) + var(--mantine-spacing-xs));
+    }
+  }
+
+  /* One line, see `withPreview` */
+  &:where([data-compact]) {
+    padding-block: calc(var(--mantine-spacing-xs) / 2);
+
+    @media (pointer: coarse) {
+      min-height: rem(44px);
     }
   }
 
@@ -94,6 +116,18 @@ button.menuControl {
   @media (pointer: coarse) {
     width: rem(44px);
     height: rem(44px);
+  }
+}
+
+.leftSection {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--conversation-list-dimmed);
+
+  :where([data-unread], [data-active]) & {
+    color: var(--mantine-color-text);
   }
 }
 
@@ -170,11 +204,19 @@ button.menuControl {
   grid-row: 2;
   display: flex;
   color: var(--conversation-list-dimmed);
+
+  :where([data-compact]) & {
+    grid-row: 1;
+  }
 }
 
 .unread {
   grid-column: 3;
   grid-row: 2;
+
+  :where([data-compact]) & {
+    grid-row: 1;
+  }
 
   /* Forced colors drop the fill of the count */
   @media (forced-colors: active) {

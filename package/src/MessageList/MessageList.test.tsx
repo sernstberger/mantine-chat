@@ -82,6 +82,8 @@ describe('MessageList', () => {
       previous: messages[0],
       next: messages[2],
       afterDivider: true,
+      own: true,
+      continued: false,
     });
     expect(renderMessage).toHaveBeenCalledWith(
       messages[2],

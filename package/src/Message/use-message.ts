@@ -9,7 +9,7 @@ import { useActionsMenu } from './use-actions-menu';
 import { useMessageActions } from './use-message-actions';
 import { useMessageFeedback } from './use-message-feedback';
 
-type Defaults = 'variant' | 'quickReactions' | 'actionsDisplay';
+type Defaults = 'variant' | 'quickReactions' | 'actionsDisplay' | 'isViewable';
 type WithDefaults = MessageProps & Required<Pick<MessageProps, Defaults>>;
 type ResolvedProps = WithDefaults & { own: boolean; withAuthor: boolean };
 
@@ -100,6 +100,7 @@ export function getRootProps(props: ResolvedProps) {
     actionsRef,
     withCopyButton,
     onMediaClick,
+    isViewable,
     currentUserId,
     onReact,
     quickReactions,

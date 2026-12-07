@@ -1,0 +1,61 @@
+import { Textarea } from '@mantine/core';
+import React from 'react';
+import { isSubmitKey } from '../utils/keys';
+import type { ComposerViewProps } from './ComposerView';
+
+interface ComposerInputProps extends Omit<ComposerViewProps, 'onSend' | 'onCancelReply'> {
+  text: string;
+  onText: (text: string) => void;
+  onFiles: (files: File[]) => void;
+  onSend: () => void;
+  onCancelReply: () => void;
+}
+
+/** The text box of `Composer`: Enter sends, Escape cancels a reply and pasted files are attached */
+export function ComposerInput(props: ComposerInputProps) {
+  const { getStyles, labels, unstyled, disabled, textareaProps, withAttachments } = props;
+
+  return (
+    <Textarea
+      aria-label={labels.input}
+      placeholder={props.placeholder ?? labels.input}
+      {...textareaProps}
+      ref={props.inputRef}
+      autosize
+      minRows={1}
+      maxRows={props.maxRows}
+      variant="unstyled"
+      unstyled={unstyled}
+      disabled={disabled}
+      value={props.text}
+      onChange={(event) => {
+        props.onText(event.currentTarget.value);
+        textareaProps?.onChange?.(event);
+      }}
+      onPaste={(event) => {
+        if (withAttachments && event.clipboardData.files.length > 0) {
+          event.preventDefault();
+          props.onFiles([...event.clipboardData.files]);
+        }
+
+        textareaProps?.onPaste?.(event);
+      }}
+      onKeyDown={(event) => {
+        if (isSubmitKey(event)) {
+          event.preventDefault();
+          props.onSend();
+        }
+
+        if (event.key === 'Escape' && props.replyTo) {
+          props.onCancelReply();
+        }
+
+        textareaProps?.onKeyDown?.(event);
+      }}
+      {...getStyles('input', {
+        className: textareaProps?.className,
+        style: textareaProps?.style,
+      })}
+    />
+  );
+}

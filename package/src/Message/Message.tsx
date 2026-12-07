@@ -1,6 +1,7 @@
 import { Box, createVarsResolver, factory, getRadius, useProps, useStyles } from '@mantine/core';
 import React from 'react';
 import { readableFilled } from '../utils/colors';
+import { isViewableFile } from '../utils/media';
 import { classes } from './Message.classes';
 import { MessageProvider } from './Message.context';
 import type * as Types from './Message.types';
@@ -32,6 +33,7 @@ const defaultProps = {
   withDeleteConfirm: true,
   actionsDisplay: 'auto',
   locale: 'en',
+  isViewable: isViewableFile,
 } satisfies Partial<MessageProps>;
 
 const varsResolver = createVarsResolver<MessageFactory>(

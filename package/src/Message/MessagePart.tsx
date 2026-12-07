@@ -1,7 +1,8 @@
-import { Anchor, Text } from '@mantine/core';
+import { Anchor, Box, Text, UnstyledButton, VisuallyHidden } from '@mantine/core';
 import React from 'react';
 import type { ChatMessagePart } from '../types';
 import { formatBytes } from '../utils/format';
+import { IconTooltip } from '../utils/IconTooltip';
 import { splitLinks } from '../utils/links';
 import { useMarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
 import { mediaKind } from '../utils/media';
@@ -9,7 +10,7 @@ import { useMessageContext } from './Message.context';
 import type { MessageLabels } from './Message.labels';
 import { MessageLink } from './MessageLink';
 import { MessageMarkdown } from './MessageMarkdown';
-import { MEDIA_PARTS } from './MessageMedia';
+import { MEDIA_PARTS, useMediaOpen } from './MessageMedia';
 import { ToolPart } from './MessageTool';
 
 function icon(paths: string[]) {
@@ -32,6 +33,7 @@ function icon(paths: string[]) {
 }
 
 const FileIcon = icon(['M14 3H6v18h12V7Z', 'M14 3v4h4']);
+const DownloadIcon = icon(['M12 4v11', 'm7 11 5 5 5-5', 'M5 20h14']);
 
 type PartProps<T extends ChatMessagePart['type']> = { part: Extract<ChatMessagePart, { type: T }> };
 
@@ -67,7 +69,8 @@ function TextPart({ part }: PartProps<'text'>) {
 }
 
 function FilePart({ part }: PartProps<'file'>) {
-  const { getStyles, unstyled, locale } = useMessageContext();
+  const { getStyles, unstyled, locale, labels } = useMessageContext();
+  const open = useMediaOpen(part);
   const kind = mediaKind(part);
 
   if (kind) {
@@ -75,14 +78,44 @@ function FilePart({ part }: PartProps<'file'>) {
     return <Media part={part} />;
   }
 
+  const size = part.size !== undefined && (
+    <span {...getStyles('fileSize')}>{formatBytes(part.size, locale)}</span>
+  );
+
+  if (!open) {
+    return (
+      <Anchor href={part.url} target="_blank" inherit unstyled={unstyled} {...getStyles('file')}>
+        <FileIcon />
+        <span>{part.name}</span>
+        {size}
+      </Anchor>
+    );
+  }
+
+  const download = labels.downloadFile(part.name);
+
   return (
-    <Anchor href={part.url} target="_blank" inherit unstyled={unstyled} {...getStyles('file')}>
-      <FileIcon />
-      <span>{part.name}</span>
-      {part.size !== undefined && (
-        <span {...getStyles('fileSize')}>{formatBytes(part.size, locale)}</span>
-      )}
-    </Anchor>
+    <Box {...getStyles('fileWrapper')}>
+      <UnstyledButton unstyled={unstyled} onClick={open} {...getStyles('file')}>
+        <FileIcon />
+        <VisuallyHidden>{labels.openFile(part.name)}</VisuallyHidden>
+        <span aria-hidden>{part.name}</span>
+        {size}
+      </UnstyledButton>
+      <IconTooltip label={download} unstyled={unstyled}>
+        <Anchor
+          href={part.url}
+          download={part.name}
+          target="_blank"
+          inherit
+          unstyled={unstyled}
+          aria-label={download}
+          {...getStyles('fileDownload')}
+        >
+          <DownloadIcon />
+        </Anchor>
+      </IconTooltip>
+    </Box>
   );
 }
 

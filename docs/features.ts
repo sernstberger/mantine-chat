@@ -96,8 +96,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Pinned conversations',
-        'Rows you pin stay at the top of the list.',
-        'none',
+        'Rows you pin stay at the top of the list. The Messenger demo keeps them in a Pinned section, with Pin and Unpin in the row menu.',
+        'built',
         'no',
         'yes',
         'small'
@@ -105,7 +105,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Sections',
         'Headings such as Channels and Direct messages, with rows sorted into them.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
@@ -113,7 +113,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Compact rows',
         'A denser row without the avatar, the preview or the time.',
-        'none',
+        'built',
         'yes',
         'partly',
         'small'
@@ -300,6 +300,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'no',
         'partly',
         'medium'
+      ),
+      feature(
+        'PDF viewer',
+        'Click a PDF file to read it in the image viewer, between the pictures. With onMediaClick the file is a button with a download link next to it; isViewable picks the files your app can show.',
+        'built',
+        'no',
+        'no',
+        'small'
       ),
       feature(
         'Audio messages',
@@ -571,6 +579,22 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'small'
       ),
       feature(
+        'First message scrolls with the thread',
+        'In a thread the first message sits above the replies and scrolls away with them.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Unread replies in a thread',
+        'The thread summary marks replies you have not read.',
+        'progress',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
         'Swipe to reply',
         'On a touch screen, swipe a message sideways to answer it.',
         'none',
@@ -671,6 +695,30 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'built',
         'yes',
         'yes'
+      ),
+      feature(
+        'Send button anywhere',
+        'The send button is a part that can sit in any section, for example in a row under the text box.',
+        'built',
+        'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Attach button anywhere',
+        'The attach button is a part that can sit in any section, with its own icon.',
+        'built',
+        'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Another button in place of Send',
+        'While the box is empty another button, such as a microphone, takes the place of Send.',
+        'built',
+        'no',
+        'no',
+        'small'
       ),
       feature(
         'Disabled',
@@ -989,8 +1037,24 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Empty conversation',
         'Content shown when a conversation has no messages yet.',
-        'none',
+        'built',
         'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Start of the conversation',
+        'Content above the first message that scrolls with the messages, such as the start of a channel.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Messages without a render function',
+        'The list renders each message itself and knows which are your own and which continue the one before.',
+        'built',
+        'yes',
         'no',
         'small'
       ),
@@ -1162,8 +1226,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
     title: 'Accessibility and keyboard',
     features: [
       feature(
-        'Message log',
-        'The list is a named log, so screen readers read new messages as they arrive.',
+        'Message feed',
+        'The list is a named feed of articles. New messages from others are announced politely, once.',
         'built',
         'yes',
         'yes'
@@ -1174,6 +1238,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'built',
         'yes',
         'yes'
+      ),
+      feature(
+        'Quiet fast chats',
+        'Your app picks which arriving messages screen readers hear, so a busy chat does not talk without end.',
+        'built',
+        'no',
+        'no',
+        'small'
       ),
       feature(
         'Arrow keys in the conversation list',
@@ -1213,18 +1285,16 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Arrow keys between messages',
         'The message list is one tab stop. Arrow keys move between messages, Enter goes into one and Escape comes back.',
-        'none',
+        'built',
         'yes',
-        'no',
-        'medium'
+        'no'
       ),
       feature(
         'Named regions',
         'The list, the messages and the composer are named regions a screen reader can jump between.',
-        'none',
+        'built',
         'yes',
-        'yes',
-        'small'
+        'yes'
       ),
       feature(
         'Keyboard shortcuts',
@@ -1319,6 +1389,7 @@ export const USES_MANTINE: Record<string, string> = {
   'Mention picker': 'Mentions with an "@" trigger, through Custom input',
   'Image viewer':
     'Lightbox from @mantine/lightbox (Embla carousel, as @mantine/carousel), with zoom, thumbnails and video slides',
+  'PDF viewer': 'Lightbox custom slides; react-pdf (pdf.js) in the example',
   'Audio messages': 'native player; @gfazioli/mantine-audio (community) in the example',
   'Video messages': 'native player; Lightbox video slides',
   'Search in a conversation': 'Highlight, with Jump to a message',

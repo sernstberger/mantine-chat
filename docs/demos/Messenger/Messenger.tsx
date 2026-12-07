@@ -27,7 +27,7 @@ import {
   threadReplies,
   threadSummary,
 } from '../data';
-import { conversationRows, newMessage } from './messenger-data';
+import { conversationRows, conversationSections, newMessage } from './messenger-data';
 import classes from './Messenger.module.css';
 import { ConversationHeader, NewMessageHeader } from './MessengerHeader';
 import { DRAFT, MessengerNavbar } from './MessengerNavbar';
@@ -57,6 +57,7 @@ export function Messenger({ headerSection }: MessengerProps) {
   }, [listOpen]);
   const [active, setActive] = useState('maya');
   const [query, setQuery] = useState('');
+  const [pinned, setPinned] = useState(['maya']);
   const [conversations, setConversations] = useState(initialConversations);
   const [threads, setThreads] = useState(initialThreads);
   // People picked in the To field while a new message is written; `null` when none is
@@ -115,8 +116,9 @@ export function Messenger({ headerSection }: MessengerProps) {
     .filter((item) => item.id !== conversation?.id && !item.muted)
     .reduce((total, item) => total + (item.unreadCount ?? 0), 0);
   const firstNames = recipients.map((person) => person.name.split(' ')[0]).join(', ');
-  const shown = list.filter((item) =>
-    item.title.toLowerCase().includes(query.trim().toLowerCase())
+  const sections = conversationSections(
+    list.filter((item) => item.title.toLowerCase().includes(query.trim().toLowerCase())),
+    pinned
   );
 
   const updateMessage = (conversationId: string, id: string, change: Partial<ChatMessage>) =>
@@ -292,8 +294,12 @@ export function Messenger({ headerSection }: MessengerProps) {
         ref={navbar}
         conversations={
           to
-            ? [{ id: DRAFT, title: 'New message', preview: firstNames || undefined }, ...shown]
-            : shown
+            ? [{ id: DRAFT, title: 'New message', preview: firstNames || undefined }, ...sections]
+            : sections
+        }
+        pinned={pinned}
+        onPin={(id, pin) =>
+          setPinned((current) => (pin ? [...current, id] : current.filter((item) => item !== id)))
         }
         value={to ? DRAFT : active}
         onChange={select}

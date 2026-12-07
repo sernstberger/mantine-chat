@@ -99,3 +99,30 @@ test('counts the messages that arrive while the reader is scrolled up', async ({
   await expect(jump).toBeHidden();
   await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
 });
+
+test('topSection scrolls with the messages, and the list still opens at the newest one', async ({
+  page,
+}) => {
+  await openStory(page, 'messagelist--top-section');
+  const log = page.getByRole('feed');
+  const intro = page.getByText('This is the start of the conversation.');
+  await expect(log.getByText('Message 80 of 80')).toBeInViewport({ ratio: 1 });
+  await expect(intro).not.toBeInViewport();
+
+  await scrollTo(log, 0);
+  await expect(intro).toBeInViewport({ ratio: 1 });
+  await expect(log.getByText('Message 80 of 80')).not.toBeInViewport();
+});
+
+test('emptySection sits in the middle of the list', async ({ page }) => {
+  await openStory(page, 'messagelist--empty-section');
+  const section = page.locator('.mantine-MessageList-emptySection');
+  const root = (await page.locator('.mantine-MessageList-root').boundingBox())!;
+  const box = (await section.boundingBox())!;
+  expect(Math.abs(box.height - root.height)).toBeLessThanOrEqual(1);
+
+  const greeting = (await page.getByText('How can I help?').boundingBox())!;
+  const button = (await page.getByRole('button', { name: 'Plan a launch' }).boundingBox())!;
+  const middle = (greeting.y + button.y + button.height) / 2;
+  expect(Math.abs(middle - (root.y + root.height / 2))).toBeLessThanOrEqual(2);
+});
