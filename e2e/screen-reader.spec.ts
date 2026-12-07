@@ -33,9 +33,10 @@ test('a row, a message and the composer read as docs/a11y.md says', async ({
       - article "You 9:44 AM Looks great. Want to walk through it at 10? Read"
       - article /Maya Chen 9:47 AM Voice message/
       - article /Maya Chen 9:48 AM Perfect, see you at 10 👍 1. You/:
-        - button "Reply"
-        - button "Add reaction"
-        - button "Copy"
+        - toolbar "Message actions":
+          - button "Reply"
+          - button "Add reaction"
+          - button "Copy"
         - button /👍 1. You/ [pressed]
   `);
 

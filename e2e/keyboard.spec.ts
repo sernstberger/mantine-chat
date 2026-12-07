@@ -196,6 +196,7 @@ test('timeDisplay="click" shows the time of the message that has keyboard focus,
   // A message outside a list: the time shows while its link has keyboard focus
   const alone = page.getByRole('article').last();
   expect(await width(timeOf(alone))).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
   await pressUntilFocused(page, alone.getByRole('link'));
   await expect.poll(() => width(timeOf(alone))).toBeGreaterThan(20);
 
