@@ -1,5 +1,5 @@
 import type { ChatFilePart } from '../types';
-import { mediaKind } from './media';
+import { isViewableFile, mediaKind } from './media';
 
 const file = (mediaType?: string): ChatFilePart => ({
   type: 'file',
@@ -21,5 +21,23 @@ describe('mediaKind', () => {
     expect(mediaKind(file('imagery/png'))).toBeUndefined();
     expect(mediaKind(file('constructor/x'))).toBeUndefined();
     expect(mediaKind(file())).toBeUndefined();
+  });
+});
+
+describe('isViewableFile', () => {
+  it('takes images, videos and PDF files', () => {
+    expect(['image/png', 'video/mp4', 'application/pdf'].map(file).map(isViewableFile)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it('leaves audio, other files and files without a media type', () => {
+    expect(
+      ['audio/mpeg', 'application/pdfx', 'x-application/pdf', 'text/plain', undefined]
+        .map(file)
+        .some(isViewableFile)
+    ).toBe(false);
   });
 });

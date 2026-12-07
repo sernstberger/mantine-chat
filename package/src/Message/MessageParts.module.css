@@ -180,6 +180,34 @@ button.quickReaction {
   }
 }
 
+.fileWrapper {
+  display: flex;
+  align-items: stretch;
+  align-self: flex-start;
+  gap: rem(4px);
+  max-width: 100%;
+}
+
+.fileDownload {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: rem(28px);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+  }
+
+  @media (pointer: coarse) {
+    min-width: rem(44px);
+    min-height: rem(44px);
+  }
+}
+
 .imageLink {
   display: block;
   align-self: flex-start;

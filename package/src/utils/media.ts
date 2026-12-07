@@ -8,3 +8,8 @@ export type ChatMediaKind = (typeof KINDS)[number];
 export function mediaKind(part: ChatFilePart) {
   return KINDS.find((kind) => part.mediaType?.startsWith(`${kind}/`));
 }
+
+/** The default of `isViewable` of `Message`: the files a viewer such as `Lightbox` can show */
+export function isViewableFile(part: ChatFilePart) {
+  return /^(image\/|video\/|application\/pdf$)/.test(part.mediaType ?? '');
+}
