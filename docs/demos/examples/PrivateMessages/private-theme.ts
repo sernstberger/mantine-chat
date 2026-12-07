@@ -18,7 +18,7 @@ export const privateTheme = createTheme({
         // Your own messages can be taken back for everyone; what others wrote leaves your copy only
         deleteScopes: (message) => (message.author?.id === me.id ? ['me', 'everyone'] : ['me']),
         // The dialog has a button for each choice: Cancel closes it
-        deleteModalProps: { withCloseButton: false },
+        deleteModalProps: { withCloseButton: false, size: rem(480) },
         labels: text.messageLabels,
       },
       classNames: {
