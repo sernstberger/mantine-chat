@@ -28,6 +28,8 @@ interface SectionProps extends Pick<ComposerViewProps, 'getStyles'> {
 function Section({ position, onSend, children, getStyles }: SectionProps) {
   return (
     <div
+      // The keys of the controls pass through: the section is no control itself
+      role="presentation"
       data-position={position}
       onKeyDown={(event) => {
         const choice = (event.target as HTMLElement).matches(
