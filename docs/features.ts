@@ -1,0 +1,1087 @@
+export type FeatureStatus = 'built' | 'progress' | 'none';
+export type FeatureSupport = 'yes' | 'partly' | 'no';
+export type FeatureSize = 'small' | 'medium' | 'large';
+
+export interface Feature {
+  name: string;
+  description: string;
+  status: FeatureStatus;
+
+  /** MUI X Chat has it, as its docs describe it */
+  mui: FeatureSupport;
+
+  /** mantine-messages had it, so it can be copied */
+  messages: FeatureSupport;
+
+  /** How much work it looks like, only where that is obvious */
+  size?: FeatureSize;
+}
+
+export interface FeatureArea {
+  title: string;
+  features: Feature[];
+}
+
+const feature = (
+  name: string,
+  description: string,
+  status: FeatureStatus,
+  mui: FeatureSupport,
+  messages: FeatureSupport,
+  size?: FeatureSize
+): Feature => ({ name, description, status, mui, messages, size });
+
+export const FEATURE_AREAS: FeatureArea[] = [
+  {
+    title: 'Conversations',
+    features: [
+      feature(
+        'Conversation list',
+        'Rows with an avatar, a title, a one-line preview and the time of the last message.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Open conversation',
+        'The open row is marked. Your app holds which one is open, or the list does.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature('Unread count', 'A badge with the number of unread messages.', 'built', 'yes', 'yes'),
+      feature(
+        'Muted conversations',
+        'A muted row shows a muted icon and a quieter unread count.',
+        'built',
+        'no',
+        'yes'
+      ),
+      feature(
+        'Search slot',
+        'A place above the list for your own search box.',
+        'built',
+        'no',
+        'yes'
+      ),
+      feature(
+        'Empty list message',
+        'Text shown when there are no conversations.',
+        'built',
+        'no',
+        'yes'
+      ),
+      feature(
+        'Group conversations',
+        'Several people in one conversation: a group avatar in the list and previews such as "Omar: On my way".',
+        'progress',
+        'partly',
+        'partly'
+      ),
+      feature(
+        'Built-in search',
+        'A search box that filters the list and says how many matched.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Pinned rows and sections',
+        'Headings such as Pinned, Channels and Direct messages, with rows sorted into them.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Compact rows',
+        'A denser row without the avatar, the preview or the time.',
+        'none',
+        'yes',
+        'partly',
+        'small'
+      ),
+      feature(
+        'Row actions',
+        'A menu on each row, for example rename, mute, archive and delete.',
+        'none',
+        'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'New conversation button',
+        'A button above the list that starts a conversation.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Draft marker',
+        'A row shows "Draft" and the unsent text instead of the last message.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Load more conversations',
+        'Older conversations load as the reader scrolls down the list.',
+        'none',
+        'yes',
+        'no',
+        'small'
+      ),
+      feature(
+        'Conversation header',
+        'A bar above the messages with the title, a subtitle and action buttons.',
+        'none',
+        'yes',
+        'no',
+        'small'
+      ),
+      feature(
+        'App layout',
+        'The list, the messages and a side panel in one frame. On a small screen it shows one pane at a time.',
+        'none',
+        'yes',
+        'yes',
+        'medium'
+      ),
+      feature(
+        'Chat widget',
+        'A floating button that opens a small chat window, as support chat does.',
+        'none',
+        'partly',
+        'no',
+        'medium'
+      ),
+    ],
+  },
+  {
+    title: 'Messages and content',
+    features: [
+      feature(
+        'Bubble and row',
+        'A message is a bubble, with your own on the right, or a full-width row.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Message parts',
+        'A message is a list of parts shown in order: text, file, reasoning and tool.',
+        'built',
+        'yes',
+        'partly'
+      ),
+      feature(
+        'Custom part rendering',
+        'Render any part your own way, for example text as markdown.',
+        'built',
+        'yes',
+        'partly'
+      ),
+      feature(
+        'Compound parts',
+        'Place the avatar, the author, the body and the time in your own order.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Avatar with initials',
+        'The author image, or initials when there is none.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Runs of messages',
+        'A message that follows one by the same author drops the avatar and the name.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature('Message time', 'The time of the message, shown after it.', 'built', 'yes', 'yes'),
+      feature(
+        'File links',
+        'A file part shows as a link with its name and size.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Names above runs',
+        'In a group chat, the name of the author sits above each run of their messages.',
+        'progress',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Run rule',
+        'A helper that decides where a run ends, for example after five minutes.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Edited label',
+        'The word "edited" after a message that was changed.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Markdown',
+        'Text shown as markdown: bold, lists, links, headings and tables. Raw HTML stays text.',
+        'none',
+        'yes',
+        'yes',
+        'medium'
+      ),
+      feature(
+        'Code blocks',
+        'Fenced code in a box with the language name and a copy button.',
+        'none',
+        'yes',
+        'yes',
+        'medium'
+      ),
+      feature(
+        'Syntax highlighting',
+        'Colors in code blocks, from a highlighter your app passes in.',
+        'none',
+        'partly',
+        'partly',
+        'medium'
+      ),
+      feature(
+        'Image previews',
+        'An image file shows as a picture, with its box reserved before it loads.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Image viewer',
+        'Click a picture to see it large and step through the others.',
+        'none',
+        'no',
+        'partly',
+        'medium'
+      ),
+      feature(
+        'Audio and video',
+        'A player for voice messages, audio files and video files.',
+        'none',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Link previews',
+        'A card under a message with the title and image of a link in it.',
+        'none',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Event lines',
+        'A centered line for something that happened, for example "Maya joined".',
+        'none',
+        'partly',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Internal notes',
+        'A message only teammates see, marked as a note.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Message actions',
+        'Buttons that show on hover or focus, with a menu for the rest.',
+        'none',
+        'partly',
+        'yes',
+        'medium'
+      ),
+      feature(
+        'Copy message',
+        'An action that copies the text of a message.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Edit message',
+        'An action that lets the author change a message they sent.',
+        'none',
+        'no',
+        'yes',
+        'medium'
+      ),
+      feature(
+        'Delete message',
+        'An action that removes a message and leaves "Message deleted" in its place.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Forward, pin and save',
+        'Actions that send a message elsewhere, pin it to the conversation or save it for later.',
+        'none',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Mentions in text',
+        'A name such as @Maya stands out in the text, and your own stands out more.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+    ],
+  },
+  {
+    title: 'Replies and threads',
+    features: [
+      feature(
+        'Reply with a quote',
+        'A reply shows a short quote of the message it answers above it.',
+        'none',
+        'no',
+        'yes',
+        'medium'
+      ),
+      feature(
+        'Jump to the quoted message',
+        'Click the quote to scroll to the original, which flashes for a moment.',
+        'none',
+        'no',
+        'yes',
+        'medium'
+      ),
+      feature(
+        'Reply bar in the composer',
+        'A bar above the text box that says who you answer. Escape cancels it.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Thread summary',
+        'A line under a message such as "12 replies" with the time of the last one.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Thread panel',
+        'A thread opens beside the conversation, with the first message, the replies and its own composer.',
+        'none',
+        'no',
+        'yes',
+        'large'
+      ),
+      feature(
+        'Also send to the conversation',
+        'A checkbox that posts a thread reply to the main conversation too.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Swipe to reply',
+        'On a touch screen, swipe a message sideways to answer it.',
+        'none',
+        'no',
+        'no',
+        'medium'
+      ),
+    ],
+  },
+  {
+    title: 'Reactions',
+    features: [
+      feature(
+        'Reaction chips',
+        'Emoji under a message, each with a count.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Toggle a reaction',
+        'Click a chip to add or remove your own reaction. Yours are marked.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'React action',
+        'A button on a message that opens the emoji picker of your app.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Quick reactions',
+        'A short row of common emoji to pick from without a full picker.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Who reacted',
+        'Hover or focus a chip to see the names of the people behind it.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+    ],
+  },
+  {
+    title: 'Composer',
+    features: [
+      feature(
+        'Text box that grows',
+        'The box grows with the text up to a number of rows, then scrolls.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Enter sends',
+        'Enter sends and Shift+Enter starts a new line. Enter that confirms typed Chinese, Japanese or Korean text does not send.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Send and Stop',
+        'The send button becomes a stop button while an answer is written.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Side sections',
+        'Places before and after the text box for your own buttons, for example attach.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Disabled',
+        'The text box and the send button can be turned off.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Attach files',
+        'A button opens the file picker. Picked files show as chips that can be removed before sending.',
+        'none',
+        'yes',
+        'partly',
+        'medium'
+      ),
+      feature(
+        'File limits',
+        'Limits on type, size and count, and a callback that says why a file was refused.',
+        'none',
+        'yes',
+        'no',
+        'small'
+      ),
+      feature(
+        'Paste and drop files',
+        'Paste a picture or drop files on the composer to attach them.',
+        'none',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Upload progress',
+        'Each attached file shows whether it is waiting, uploading, done or failed.',
+        'none',
+        'partly',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Modes',
+        'A switch above the box, for example Reply and Internal note. The choice goes out with the message.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Suggestions',
+        'Buttons with ready-made text, shown in an empty conversation or above the composer.',
+        'none',
+        'yes',
+        'no',
+        'small'
+      ),
+      feature(
+        'Helper text',
+        'A line under the box for a hint, a disclaimer or a character count.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Drafts',
+        'Unsent text is kept for each conversation and comes back when it is opened again.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Edit the last message',
+        'Arrow Up in an empty box opens your last message for editing.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Emoji picker',
+        'A button that opens an emoji picker and puts the choice in the text.',
+        'none',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Mention picker',
+        'Type @ to pick a person from a list.',
+        'none',
+        'no',
+        'no',
+        'large'
+      ),
+      feature(
+        'Slash commands',
+        'Type / to pick a command from a list.',
+        'none',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Text formatting',
+        'Buttons for bold, lists and links, with the result shown as you type.',
+        'none',
+        'no',
+        'no',
+        'large'
+      ),
+      feature(
+        'Voice input',
+        'Record a voice message, or dictate text into the box.',
+        'none',
+        'no',
+        'no',
+        'large'
+      ),
+    ],
+  },
+  {
+    title: 'Status and presence',
+    features: [
+      feature(
+        'Message status',
+        'Sending, Read, Not sent or Stopped, in words after the time.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature('Delivered', 'A status between sent and read.', 'none', 'no', 'yes', 'small'),
+      feature(
+        'Retry a failed message',
+        'A button on a message that was not sent, to send it again.',
+        'none',
+        'yes',
+        'partly',
+        'small'
+      ),
+      feature(
+        'Typing indicator',
+        'A line such as "Maya is typing" under the newest message.',
+        'none',
+        'yes',
+        'partly',
+        'small'
+      ),
+      feature(
+        'Typing signal',
+        'A callback that tells your app when the user starts and stops typing.',
+        'none',
+        'yes',
+        'no',
+        'small'
+      ),
+      feature(
+        'Online dot',
+        'A dot on an avatar when the person is online, with the word for screen readers.',
+        'none',
+        'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Last seen',
+        'Text such as "Active 5 minutes ago" in the header or the list.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Seen by',
+        'In a group chat, small avatars show who has read up to each message.',
+        'none',
+        'no',
+        'no',
+        'medium'
+      ),
+    ],
+  },
+  {
+    title: 'Scrolling and history',
+    features: [
+      feature(
+        'Stay at the newest message',
+        'The list follows new messages, also while an answer is written.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Stop following',
+        'When the reader scrolls up, the list stays where they are.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Jump to latest',
+        'A button shown while the reader is away from the newest message.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Scroll to own messages',
+        'The list always scrolls to a message the user sends.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Load older messages',
+        'Older messages load at the top with a loader, and the view stays where it was.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Date dividers',
+        'A line such as Today, Yesterday or November 3 before the first message of each day.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'New messages count',
+        'The Jump to latest button shows how many messages arrived since the reader left.',
+        'none',
+        'yes',
+        'no',
+        'small'
+      ),
+      feature(
+        'Unread line',
+        'A "New messages" line above the first unread message.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Sticky date',
+        'The date of the messages in view stays at the top while scrolling.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Scroll from code',
+        'Your app can scroll the list to the newest message.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Jump to a message',
+        'Your app can scroll to any message, which flashes and takes focus.',
+        'none',
+        'no',
+        'yes',
+        'medium'
+      ),
+      feature(
+        'Loading placeholder',
+        'Gray lines in place of messages while the first ones load.',
+        'none',
+        'yes',
+        'no',
+        'small'
+      ),
+      feature(
+        'Empty conversation',
+        'Content shown when a conversation has no messages yet.',
+        'none',
+        'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Very long conversations',
+        'Only the messages in view are rendered, so thousands stay fast.',
+        'none',
+        'no',
+        'yes',
+        'large'
+      ),
+      feature(
+        'Search in a conversation',
+        'Find text in the messages and step through the matches.',
+        'none',
+        'no',
+        'no',
+        'large'
+      ),
+    ],
+  },
+  {
+    title: 'AI assistant',
+    features: [
+      feature(
+        'Streaming answers',
+        'Your app adds to the last part as text arrives, and only that message renders again.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Writing indicator',
+        'A loader while an answer has no parts yet.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Reasoning',
+        'What the assistant thought, open while it is written and collapsed after.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Tool steps',
+        'A line for each tool call that says Running, Done or Failed.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Tool details',
+        'Open a tool step to see what went in and what came out.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Text cursor',
+        'A blinking cursor at the end of text that is still arriving.',
+        'none',
+        'partly',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Markdown while streaming',
+        'Half-written markdown, such as an open code fence, never shows as raw symbols.',
+        'none',
+        'yes',
+        'partly',
+        'medium'
+      ),
+      feature(
+        'Error with Retry',
+        'A failed answer shows what went wrong and a Retry button.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Regenerate',
+        'An action on the last answer that asks for a new one.',
+        'none',
+        'partly',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Copy answer',
+        'An action that copies the whole answer as text.',
+        'none',
+        'no',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Edit and resend',
+        'Change a prompt in place and send it again.',
+        'none',
+        'no',
+        'yes',
+        'medium'
+      ),
+      feature('Feedback', 'Thumbs up and thumbs down on an answer.', 'none', 'no', 'no', 'small'),
+      feature(
+        'Sources',
+        'Links and document excerpts that an answer cites.',
+        'none',
+        'yes',
+        'no',
+        'small'
+      ),
+      feature(
+        'Tool approval',
+        'Approve and Deny buttons before a tool runs.',
+        'none',
+        'yes',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Step dividers',
+        'A line between the steps of a long agent run.',
+        'none',
+        'partly',
+        'no',
+        'small'
+      ),
+      feature(
+        'Answer versions',
+        'Step back and forth between the versions of a regenerated answer or an edited prompt.',
+        'none',
+        'no',
+        'no',
+        'large'
+      ),
+      feature(
+        'Model picker',
+        'A menu in the composer that picks the model or the mode.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Backend adapter',
+        'A small interface that sends messages and streams answers, so the package holds the state. Today your app does this.',
+        'none',
+        'yes',
+        'no',
+        'large'
+      ),
+    ],
+  },
+  {
+    title: 'Accessibility and keyboard',
+    features: [
+      feature(
+        'Message log',
+        'The list is a named log, so screen readers read new messages as they arrive.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Quiet streaming',
+        'An answer is read once when it is finished, not word by word.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Arrow keys in the conversation list',
+        'The list is one tab stop. Arrow Up and Arrow Down move between rows.',
+        'built',
+        'yes',
+        'no'
+      ),
+      feature(
+        'Unread and muted in words',
+        'Screen readers hear "3 unread" and "Muted" after the row.',
+        'built',
+        'partly',
+        'yes'
+      ),
+      feature(
+        'Never color alone',
+        'Statuses and tool states are words or icons, not only a color.',
+        'built',
+        'partly',
+        'yes'
+      ),
+      feature(
+        'Reduced motion',
+        'Scrolling is instant when the user asks for less motion.',
+        'built',
+        'partly',
+        'yes'
+      ),
+      feature(
+        'Arrow keys between messages',
+        'The message list is one tab stop. Arrow keys move between messages, Enter goes into one and Escape comes back.',
+        'none',
+        'yes',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Named regions',
+        'The list, the messages and the composer are named regions a screen reader can jump between.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Keyboard shortcuts',
+        'Keys for common actions, for example Escape to cancel a reply or R to answer the focused message.',
+        'none',
+        'no',
+        'partly',
+        'small'
+      ),
+    ],
+  },
+  {
+    title: 'Theming and i18n',
+    features: [
+      feature(
+        'Styles API',
+        'Every part takes classNames, styles, vars, attributes and unstyled, as Mantine components do.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Light and dark',
+        'Both color schemes work without extra code.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Color and radius',
+        'Props for the color and the corner radius, with text that keeps its contrast.',
+        'built',
+        'partly',
+        'yes'
+      ),
+      feature(
+        'Labels',
+        'Every word people see or hear comes from a labels prop, for translation.',
+        'built',
+        'yes',
+        'yes'
+      ),
+      feature(
+        'Locale and time zone',
+        'Dates, times and file sizes follow a locale. Days start in the time zone you set.',
+        'built',
+        'partly',
+        'yes'
+      ),
+      feature(
+        'Right to left',
+        'The layout flips for right-to-left languages.',
+        'built',
+        'no',
+        'no'
+      ),
+      feature(
+        'Shared settings',
+        'One provider sets the locale, the time zone and the labels for every component below it.',
+        'none',
+        'yes',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Time format',
+        'Pick how times look, for example a 24-hour clock.',
+        'none',
+        'partly',
+        'yes',
+        'small'
+      ),
+      feature(
+        'Density',
+        'A setting for tighter or looser spacing between messages.',
+        'none',
+        'yes',
+        'partly',
+        'small'
+      ),
+      feature(
+        'Language packs',
+        'Ready-made labels for languages other than English.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+    ],
+  },
+];
