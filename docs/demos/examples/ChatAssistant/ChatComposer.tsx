@@ -10,7 +10,7 @@ import {
   IconWorld,
   IconX,
 } from '@tabler/icons-react';
-import { Composer, type ComposerProps } from 'mantine-chat';
+import { Composer, type ComposerProps, useComposerContext } from 'mantine-chat';
 import React, { useRef, useState } from 'react';
 import classes from './ChatAssistant.module.css';
 import { TEXT, type ToolId, TOOLS } from './text';
@@ -76,6 +76,21 @@ function AddMenu({ tools, onToolsChange, onAddFiles }: AddMenuProps) {
   );
 }
 
+/** Send or Stop, or the voice button while there is nothing to send */
+function SendOrVoice({ onVoice }: Pick<ChatComposerProps, 'onVoice'>) {
+  const { canSend, streaming } = useComposerContext();
+
+  return canSend || streaming ? (
+    <Composer.Send />
+  ) : (
+    <Tooltip label={TEXT.voice}>
+      <ActionIcon size="lg" radius="xl" aria-label={TEXT.voice} onClick={onVoice}>
+        <IconWaveSine size={20} />
+      </ActionIcon>
+    </Tooltip>
+  );
+}
+
 /** The prompt box, a large pill: "+" before the text, the microphone and Send after it, the chosen tools under it */
 export function ChatComposer(props: ChatComposerProps) {
   const { tools, onToolsChange, onVoice, ...composer } = props;
@@ -100,7 +115,7 @@ export function ChatComposer(props: ChatComposerProps) {
           onAddFiles={() => openPicker.current?.()}
         />
       }
-      rightSection={({ canSend }) => (
+      rightSection={
         <>
           {dictation.supported && (
             <Tooltip label={dictate}>
@@ -122,17 +137,9 @@ export function ChatComposer(props: ChatComposerProps) {
               </ActionIcon>
             </Tooltip>
           )}
-          {canSend || props.streaming ? (
-            <Composer.Send />
-          ) : (
-            <Tooltip label={TEXT.voice}>
-              <ActionIcon size="lg" radius="xl" aria-label={TEXT.voice} onClick={onVoice}>
-                <IconWaveSine size={20} />
-              </ActionIcon>
-            </Tooltip>
-          )}
+          <SendOrVoice onVoice={onVoice} />
         </>
-      )}
+      }
       bottomSection={
         tools.length > 0 &&
         TOOLS.filter(({ id }) => tools.includes(id)).map(({ id, name, chip }) => {

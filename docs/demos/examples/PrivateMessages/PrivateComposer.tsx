@@ -1,7 +1,7 @@
 import data from '@emoji-mart/data';
 import { ActionIcon, Text, Tooltip } from '@mantine/core';
 import { emojiMartAdapter, EmojiPickerPopover } from '@mantine/emoji';
-import { getHotkeyHandler, useDidUpdate, useInterval } from '@mantine/hooks';
+import { getHotkeyHandler, useInterval } from '@mantine/hooks';
 import {
   IconMicrophone,
   IconMoodSmile,
@@ -9,7 +9,12 @@ import {
   IconSend2,
   IconTrash,
 } from '@tabler/icons-react';
-import { type ChatReply, Composer, type ComposerSendPayload } from 'mantine-chat';
+import {
+  type ChatReply,
+  Composer,
+  type ComposerSendPayload,
+  useComposerContext,
+} from 'mantine-chat';
 import React, { useRef, useState } from 'react';
 import classes from './PrivateMessages.module.css';
 import { text } from './private-messages-text';
@@ -34,6 +39,17 @@ interface PrivateComposerProps {
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
+/** Send once there is something to send, and the children until then */
+function SendOr({ children }: { children: React.ReactNode }) {
+  return useComposerContext().canSend ? (
+    <Composer.Send className={classes.round} size={44} radius="xl">
+      <IconSend2 size={22} />
+    </Composer.Send>
+  ) : (
+    children
+  );
+}
+
 /**
  * The field with the emoji and attach buttons in it, and a round button after it: the microphone
  * while there is nothing to send, Send once there is. A recording takes the place of the text
@@ -46,12 +62,6 @@ export function PrivateComposer(props: PrivateComposerProps) {
   const [seconds, setSeconds] = useState(0);
   const timer = useInterval(() => setSeconds((current) => current + 1), 1000);
   const insert = useRef<(text: string) => void>(null);
-
-  useDidUpdate(() => {
-    if (!recording) {
-      inputRef.current?.focus();
-    }
-  }, [recording]);
 
   const record = () => {
     setSeconds(0);
@@ -167,17 +177,7 @@ export function PrivateComposer(props: PrivateComposerProps) {
         )
       }
       // The round button stands after the field: the microphone while there is nothing to send
-      outsideSection={({ canSend }) =>
-        recording ? (
-          sendRecording
-        ) : canSend ? (
-          <Composer.Send className={classes.round} size={44} radius="xl">
-            <IconSend2 size={22} />
-          </Composer.Send>
-        ) : (
-          microphone
-        )
-      }
+      outsideSection={recording ? sendRecording : <SendOr>{microphone}</SendOr>}
     />
   );
 }

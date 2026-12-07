@@ -2,12 +2,7 @@ import { Box, type GetStylesApi } from '@mantine/core';
 import { assignRef, useMergedRef } from '@mantine/hooks';
 import React, { useRef } from 'react';
 import { isSubmitKey } from '../utils/keys';
-import type {
-  ComposerFactory,
-  ComposerProps,
-  ComposerSection,
-  ComposerSectionState,
-} from './Composer';
+import type { ComposerFactory, ComposerProps } from './Composer';
 import { ComposerProvider } from './Composer.context';
 import type { ComposerLabels } from './Composer.labels';
 import { ComposerAttach } from './ComposerAttach';
@@ -17,6 +12,7 @@ import { ComposerInput } from './ComposerInput';
 import { ComposerReply } from './ComposerReply';
 import { ComposerSend } from './ComposerSend';
 import { useComposer } from './use-composer';
+import { useFocusFallback } from './use-focus-fallback';
 
 export interface ComposerViewProps extends Omit<ComposerProps, 'labels'> {
   getStyles: GetStylesApi<ComposerFactory>;
@@ -26,17 +22,22 @@ export interface ComposerViewProps extends Omit<ComposerProps, 'labels'> {
 interface SectionProps extends Pick<ComposerViewProps, 'getStyles'> {
   position: 'left' | 'right' | 'bottom' | 'outside' | 'input';
   onSend: () => void;
-  state: ComposerSectionState;
-  children: ComposerSection;
+  children: React.ReactNode;
+  ref?: React.Ref<HTMLDivElement>;
+  focusHandlers?: ReturnType<typeof useFocusFallback>;
 }
 
 /** A section of `Composer`. Enter on a checkbox, switch or radio in it sends, as it submits the form they are in */
-function Section({ position, onSend, state, children, getStyles }: SectionProps) {
+function Section({ position, onSend, children, getStyles, ref, focusHandlers }: SectionProps) {
   return (
     <div
+      ref={ref}
       // The keys of the controls pass through: the section is no control itself
       role="presentation"
+      // In place of the text box, the section takes focus from code when nothing in it does
+      tabIndex={position === 'input' ? -1 : undefined}
       data-position={position}
+      {...focusHandlers}
       onKeyDown={(event) => {
         const choice = (event.target as HTMLElement).matches(
           'input:is([type=checkbox], [type=radio])'
@@ -49,7 +50,7 @@ function Section({ position, onSend, state, children, getStyles }: SectionProps)
       }}
       {...getStyles('section')}
     >
-      {typeof children === 'function' ? children(state) : children}
+      {children}
     </div>
   );
 }
@@ -71,17 +72,19 @@ export function ComposerView(props: ComposerViewProps) {
     addFiles: composer.addFiles,
     openPicker,
   };
-  const section = { onSend: composer.send, state: { canSend: composer.canSend }, getStyles };
+  const section = { onSend: composer.send, getStyles };
+  const focusHandlers = useFocusFallback(composer.focusInput);
 
   const cancelReply = () => {
     props.onCancelReply?.();
-    composer.inputRef.current?.focus();
+    composer.focusInput();
   };
 
   return (
     <ComposerProvider value={context}>
       <Box
         mod={{ box: !!outsideSection, disabled, variant: props.variant }}
+        {...focusHandlers}
         {...getStyles('field')}
       >
         {props.replyTo && (
@@ -98,7 +101,7 @@ export function ComposerView(props: ComposerViewProps) {
           </Section>
         )}
         {props.inputSection ? (
-          <Section position="input" {...section}>
+          <Section position="input" ref={composer.inputSectionRef} {...section}>
             {props.inputSection}
           </Section>
         ) : (
@@ -125,7 +128,7 @@ export function ComposerView(props: ComposerViewProps) {
         )}
       </Box>
       {outsideSection && (
-        <Section position="outside" {...section}>
+        <Section position="outside" focusHandlers={focusHandlers} {...section}>
           {outsideSection}
         </Section>
       )}

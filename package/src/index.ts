@@ -83,8 +83,11 @@ export { createReactMarkdownAdapter } from './Markdown/react-markdown-adapter';
 export type { ReactMarkdownAdapterOptions } from './Markdown/react-markdown-adapter';
 
 export { Composer } from './Composer/Composer';
+export { useComposerContext } from './Composer/Composer.context';
 export type {
   ComposerProps,
+  ComposerVariant,
+  ComposerContextValue,
   ComposerFactory,
   ComposerStylesNames,
   ComposerCssVariables,

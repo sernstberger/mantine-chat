@@ -10,7 +10,7 @@ import {
   IconSend2,
   IconUserCircle,
 } from '@tabler/icons-react';
-import { Composer, type ComposerProps } from 'mantine-chat';
+import { Composer, type ComposerProps, useComposerContext } from 'mantine-chat';
 import React, { useRef } from 'react';
 import classes from './MaterialMessages.module.css';
 import { text } from './material-messages-text';
@@ -26,6 +26,19 @@ interface MaterialComposerProps extends ComposerProps {
 
   /** The text box, which gets the focus back from the emoji picker */
   input: React.RefObject<HTMLTextAreaElement | null>;
+}
+
+/** Send, or the microphone while there is nothing to send */
+function SendOrMic() {
+  return useComposerContext().canSend ? (
+    <Composer.Send size={48}>
+      <IconSend2 size={24} />
+    </Composer.Send>
+  ) : (
+    <span className={classes.send} data-mic aria-hidden>
+      <IconMicrophone size={24} />
+    </span>
+  );
 }
 
 /** Smart replies, then a row: "+", the pill with the emoji and attach buttons, and Send or the microphone */
@@ -118,17 +131,7 @@ export function MaterialComposer({
             </Composer.Attach>
           }
           // After the pill: Send, or the microphone while there is nothing to send
-          outsideSection={({ canSend }) =>
-            canSend ? (
-              <Composer.Send size={48}>
-                <IconSend2 size={24} />
-              </Composer.Send>
-            ) : (
-              <span className={classes.send} data-mic aria-hidden>
-                <IconMicrophone size={24} />
-              </span>
-            )
-          }
+          outsideSection={<SendOrMic />}
           {...others}
         />
       </div>

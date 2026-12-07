@@ -8,6 +8,7 @@ import {
   type ComposerSendPayload,
   MessageList,
   type MessageListItemContext,
+  useComposerContext,
 } from 'mantine-chat';
 import React, { useCallback, useRef, useState } from 'react';
 import { editText, me, replyTo, toggleReaction } from '../../data';
@@ -52,6 +53,17 @@ function preview(conversation: PhoneConversation, last?: PhoneMessage) {
         ? `${last?.author?.name.split(' ')[0]}: `
         : '';
   return body ? `${sender}${body}` : undefined;
+}
+
+/** Send, or the microphone while there is nothing to send */
+function SendOrMic() {
+  return useComposerContext().canSend ? (
+    <Composer.Send size={28}>
+      <IconArrowUp size={18} stroke={2.5} />
+    </Composer.Send>
+  ) : (
+    <IconMicrophone size={20} className={classes.mic} aria-hidden />
+  );
 }
 
 export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
@@ -361,15 +373,7 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
                   <IconPlus size={18} />
                 </Composer.Attach>
               }
-              rightSection={({ canSend }) =>
-                canSend ? (
-                  <Composer.Send size={28}>
-                    <IconArrowUp size={18} stroke={2.5} />
-                  </Composer.Send>
-                ) : (
-                  <IconMicrophone size={20} className={classes.mic} aria-hidden />
-                )
-              }
+              rightSection={<SendOrMic />}
             />
           </div>
         </AppShell.Main>

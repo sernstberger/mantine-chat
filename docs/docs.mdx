@@ -1277,10 +1277,11 @@ text box, with a model picker between them:
 
 <Demo data={demos.composerBottomRow} />
 
-To show another button while there is nothing to send, as messengers do with a microphone, make
-the section a function. It gets `{ canSend }`, which is true when there is text or a file and
-the composer is neither disabled nor streaming, so it needs no controlled `value`. Every section
-takes a function. Enter sends either way:
+To show another button while there is nothing to send, as messengers do with a microphone, read
+`canSend` from `useComposerContext` in a component of your own and put it in the section.
+`canSend` is true when there is text or a file and the composer is neither disabled nor
+streaming, so it needs no controlled `value`. The hook works in every section, and gives the
+props of the composer as well. Enter sends either way:
 
 <Demo data={demos.composerVoice} />
 
@@ -1292,22 +1293,25 @@ the section, so the button needs no positioning. Classes and styles for the bord
 `field` selector in this layout:
 
 ```tsx
-<Composer
-  withSendButton={false}
-  outsideSection={({ canSend }) => (canSend ? <Composer.Send size={44} /> : <RecordButton />)}
-/>
+function SendOrRecord() {
+  const { canSend } = useComposerContext();
+  return canSend ? <Composer.Send size={44} /> : <RecordButton />;
+}
+
+<Composer withSendButton={false} outsideSection={<SendOrRecord />} />
 ```
 
 ### In place of the text box
 
 `inputSection` shows your content in place of the text box, for example the timer of a voice
 recording with a button that discards it. The composer stays mounted, so the text, the attached
-files and the reply are all there when the text box comes back. The text box is gone meanwhile:
-move focus to a control of yours, and back to the box (`inputRef`) afterwards.
+files and the reply are all there when the text box comes back. Focus stays in the composer
+meanwhile: Send, Stop and a control of the composer that goes away while it has focus move it to
+the first control of the section, or to the section itself when it has none, and to the text box
+once the section is gone. Name what the section shows, for example with `labels.composer`.
 
 ```tsx
 <Composer
-  inputRef={input}
   inputSection={recording && <RecordingBar seconds={seconds} onDiscard={discard} />}
   outsideSection={recording ? <SendRecordingButton /> : <Composer.Send />}
 />

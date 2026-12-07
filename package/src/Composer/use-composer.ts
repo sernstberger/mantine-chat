@@ -5,6 +5,7 @@ import { validateFiles } from '../utils/files';
 import { formatBytes } from '../utils/format';
 import type { ComposerProps } from './Composer';
 import type { ComposerLabels } from './Composer.labels';
+import { focusTargetIn } from './use-focus-fallback';
 
 type Options = Pick<
   ComposerProps,
@@ -79,8 +80,10 @@ export function useComposer(options: Options) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const canSend = !disabled && !streaming && (text.trim().length > 0 || files.length > 0);
 
-  // Each action would leave focus on a button that goes away or is disabled; keep it in the box
-  const focusInput = () => inputRef.current?.focus();
+  const inputSectionRef = useRef<HTMLDivElement>(null);
+
+  // Each action would leave focus on a button that goes away or is disabled; keep it in the box, or in the section that stands in for it
+  const focusInput = () => (inputRef.current ?? focusTargetIn(inputSectionRef.current))?.focus();
 
   const addFiles = (added: File[]) => {
     const result = validateFiles(added, options, files.length);
@@ -131,6 +134,8 @@ export function useComposer(options: Options) {
     files,
     errors: rejectionErrors(rejections, options),
     inputRef,
+    inputSectionRef,
+    focusInput,
     canSend,
     addFiles,
     removeFile,

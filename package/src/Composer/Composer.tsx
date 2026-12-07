@@ -17,6 +17,7 @@ import {
 import type { DropzoneFullScreenProps, DropzoneProps, FileRejection } from '@mantine/dropzone';
 import React from 'react';
 import type { ChatReply } from '../types';
+import type { ComposerContextValue } from './Composer.context';
 import { ComposerLabels, defaultLabels } from './Composer.labels';
 import classes from './Composer.module.css';
 import { ComposerAttach } from './ComposerAttach';
@@ -29,6 +30,7 @@ export type { ComposerAttachProps, ComposerAttachFactory } from './ComposerAttac
 export type { ComposerSendProps, ComposerSendFactory } from './ComposerSend';
 
 export type { ComposerLabels };
+export type { ComposerContextValue } from './Composer.context';
 
 export type ComposerStylesNames =
   | 'root'
@@ -64,15 +66,6 @@ export interface ComposerSendPayload {
 }
 
 export type ComposerVariant = 'default' | 'filled';
-
-/** What a section that is a function gets */
-export interface ComposerSectionState {
-  /** There is text or a file to send, and the composer is neither disabled nor streaming */
-  canSend: boolean;
-}
-
-/** Content of a section, or a function that returns it, for example to show another button in place of `Composer.Send` while there is nothing to send */
-export type ComposerSection = React.ReactNode | ((state: ComposerSectionState) => React.ReactNode);
 
 export interface ComposerProps
   extends
@@ -140,16 +133,16 @@ export interface ComposerProps
   onStop?: () => void;
 
   /** Content before the text box, for example an attach button */
-  leftSection?: ComposerSection;
+  leftSection?: React.ReactNode;
 
   /** Content between the text box and the send button */
-  rightSection?: ComposerSection;
+  rightSection?: React.ReactNode;
 
   /** Content in a row under the text box, for example a checkbox that belongs to the message. Enter on a checkbox, switch or radio in a section sends, as it submits a form */
-  bottomSection?: ComposerSection;
+  bottomSection?: React.ReactNode;
 
   /** Content after the field, outside its border, for example a round `Composer.Send` or microphone button: the field is the box then, and the root a row of the two */
-  outsideSection?: ComposerSection;
+  outsideSection?: React.ReactNode;
 
   /** Content in place of the text box, for example the timer of a voice recording; the composer keeps its text, files and reply meanwhile */
   inputSection?: React.ReactNode;
@@ -311,8 +304,7 @@ export namespace Composer {
   export type Labels = ComposerLabels;
   export type SendPayload = ComposerSendPayload;
   export type Variant = ComposerVariant;
-  export type Section = ComposerSection;
-  export type SectionState = ComposerSectionState;
+  export type ContextValue = ComposerContextValue;
 
   export namespace Send {
     export type Props = SendTypes.ComposerSendProps;

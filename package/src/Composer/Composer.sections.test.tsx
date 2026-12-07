@@ -2,6 +2,7 @@ import { render, screen, userEvent } from '@mantine-tests/core';
 import { act, fireEvent } from '@testing-library/react';
 import React, { useState } from 'react';
 import { Composer, ComposerProps } from './Composer';
+import { useComposerContext } from './Composer.context';
 
 const box = () => screen.getByRole('textbox', { name: 'Message' });
 const root = () => document.querySelector<HTMLElement>('.mantine-Composer-root')!;
@@ -53,11 +54,18 @@ describe('Composer sections', () => {
     });
   });
 
-  describe('a section as a function', () => {
+  describe('useComposerContext in a section', () => {
+    function SendOrVoice() {
+      const { canSend } = useComposerContext();
+      return canSend ? <Composer.Send /> : <button type="button">Voice</button>;
+    }
+
+    function Says({ name }: { name: string }) {
+      return `${name}:${useComposerContext().canSend}`;
+    }
+
     it('says whether there is something to send, so another button can stand in for Send', async () => {
-      const voice = ({ canSend }: { canSend: boolean }) =>
-        canSend ? <Composer.Send /> : <button type="button">Voice</button>;
-      render(<Composer withSendButton={false} withAttachments rightSection={voice} />);
+      render(<Composer withSendButton={false} withAttachments rightSection={<SendOrVoice />} />);
       expect(screen.getByRole('button', { name: 'Voice' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Send' })).not.toBeInTheDocument();
 
@@ -70,17 +78,17 @@ describe('Composer sections', () => {
       expect(await screen.findByRole('button', { name: 'Send' })).toBeInTheDocument();
     });
 
-    it('is taken by every section, and is false while disabled or streaming', () => {
-      const says = (name: string) => (state: { canSend: boolean }) => `${name}:${state.canSend}`;
+    it('is read in every section, and canSend is false while disabled or streaming', () => {
       const props: ComposerProps = {
         defaultValue: 'Hi',
-        leftSection: says('left'),
-        rightSection: says('right'),
-        bottomSection: says('bottom'),
-        outsideSection: says('outside'),
+        leftSection: <Says name="left" />,
+        rightSection: <Says name="right" />,
+        bottomSection: <Says name="bottom" />,
+        outsideSection: <Says name="outside" />,
+        inputSection: <Says name="input" />,
       };
       const { rerender } = render(<Composer {...props} />);
-      ['left', 'right', 'bottom', 'outside'].forEach((position) =>
+      ['left', 'right', 'bottom', 'outside', 'input'].forEach((position) =>
         expect(section(position)).toHaveTextContent(`${position}:true`)
       );
 
@@ -166,6 +174,131 @@ describe('Composer sections', () => {
       rerender(<Composer {...props} streaming />);
       await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
       expect(onStop).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('focus without a text box', () => {
+    const body = () => expect(document.body).not.toHaveFocus();
+
+    function Voice({ withDiscard = true }: { withDiscard?: boolean }) {
+      const [step, setStep] = useState<'idle' | 'recording' | 'preview'>('recording');
+      const bar =
+        step === 'recording' ? (
+          <>
+            {withDiscard && (
+              <button type="button" onClick={() => setStep('idle')}>
+                Discard
+              </button>
+            )}
+            <button type="button" onClick={() => setStep('preview')}>
+              Pause
+            </button>
+          </>
+        ) : (
+          <button type="button" disabled>
+            Play
+          </button>
+        );
+
+      return (
+        <Composer
+          defaultValue="Hi"
+          withSendButton={false}
+          inputSection={step !== 'idle' && bar}
+          onSend={() => setStep('idle')}
+          onStop={() => setStep('idle')}
+          outsideSection={
+            step === 'idle' ? (
+              <button type="button" onClick={() => setStep('recording')}>
+                Record
+              </button>
+            ) : (
+              <Composer.Send />
+            )
+          }
+        />
+      );
+    }
+
+    it('goes to the text box when the section unmounts after Send', async () => {
+      render(<Voice />);
+      await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+      expect(box()).toHaveFocus();
+    });
+
+    it('goes to the text box when the control that had focus leaves with the section', async () => {
+      render(<Voice />);
+      await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+      expect(box()).toHaveFocus();
+    });
+
+    it('goes to the first control of the section while it shows, after Stop', async () => {
+      const onStop = jest.fn();
+      render(
+        <Composer streaming onStop={onStop} inputSection={<button type="button">Discard</button>} />
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+      expect(onStop).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('button', { name: 'Discard' })).toHaveFocus();
+    });
+
+    it('goes to the section itself when its content swaps and nothing in it takes focus', async () => {
+      render(<Voice />);
+      await userEvent.click(screen.getByRole('button', { name: 'Pause' }));
+      expect(section('input')).toHaveFocus();
+      body();
+    });
+
+    it('goes to the first control that is left when the one that had focus is swapped out', async () => {
+      function Swap() {
+        const [paused, setPaused] = useState(false);
+        return (
+          <Composer
+            inputSection={
+              <>
+                <button type="button">Discard</button>
+                {!paused && (
+                  <button type="button" onClick={() => setPaused(true)}>
+                    Pause
+                  </button>
+                )}
+              </>
+            }
+          />
+        );
+      }
+      render(<Swap />);
+      await userEvent.click(screen.getByRole('button', { name: 'Pause' }));
+      expect(screen.getByRole('button', { name: 'Discard' })).toHaveFocus();
+    });
+
+    it('stays where the reader put it: outside the composer, or on a control that is still there', async () => {
+      function Outside() {
+        const [recording, setRecording] = useState(true);
+        return (
+          <>
+            <button type="button" onClick={() => setRecording(false)}>
+              End
+            </button>
+            <Composer
+              inputSection={recording && <button type="button">Discard</button>}
+              rightSection={<button type="button">Emoji</button>}
+            />
+          </>
+        );
+      }
+      render(<Outside />);
+      await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
+      await userEvent.click(screen.getByRole('button', { name: 'End' }));
+      expect(screen.getByRole('button', { name: 'End' })).toHaveFocus();
+    });
+
+    it('does not take focus that was never in the composer', () => {
+      const { rerender } = render(
+        <Composer inputSection={<button type="button">Discard</button>} />
+      );
+      rerender(<Composer />);
+      expect(document.body).toHaveFocus();
     });
   });
 
