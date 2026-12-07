@@ -162,10 +162,22 @@
   gap: var(--mantine-spacing-xs);
 }
 
+/* Picked in a multi-select mode: a tint, and an edge that does not depend on color */
+.root:where([data-selected]) {
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--mantine-primary-color-light);
+  box-shadow: inset rem(3px) 0 0 var(--mantine-primary-color-filled);
+
+  [dir='rtl'] & {
+    box-shadow: inset rem(-3px) 0 0 var(--mantine-primary-color-filled);
+  }
+}
+
 /* Beside the body, on its free side: centered on a bubble, at the top of a row */
 .actions {
   display: flex;
   grid-column: 3;
+  align-items: center;
   align-self: start;
   gap: rem(2px);
   margin-inline-start: var(--mantine-spacing-xs);

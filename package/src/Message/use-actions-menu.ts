@@ -24,7 +24,11 @@ export function useActionsMenu({ message, actionsDisplay, actionsRef, editing }:
   const auto: MessageActionsDisplay = touch && message.role !== 'assistant' ? 'menu' : 'bar';
   const display = actionsDisplay === 'auto' ? auto : actionsDisplay!;
   const pressable = display === 'menu' && !editing && !message.deleted;
-  const longPress = useLongPress(() => setActionsOpened(true), { cancelOnMove: true });
+  const longPress = useLongPress(() => setActionsOpened(true), {
+    cancelOnMove: true,
+    // No mouse events after the touch: the press they would make outside the menu closes it
+    onFinish: (event) => event.preventDefault(),
+  });
 
   useImperativeHandle(
     actionsRef,

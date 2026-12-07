@@ -83,6 +83,19 @@ describe('Message actions on touch', () => {
     expect(await screen.findByRole('menu')).toBeInTheDocument();
   });
 
+  it('opens the menu on a long touch, and keeps the mouse events that follow a touch away', async () => {
+    render(<Message {...props} actionsDisplay="menu" />);
+    const text = screen.getByText('Launch is on');
+    expect(fireEvent.touchEnd(text)).toBe(true);
+
+    jest.useFakeTimers();
+    fireEvent.touchStart(text, { touches: [{ clientX: 10, clientY: 10 }] });
+    act(() => jest.advanceTimersByTime(500));
+    expect(fireEvent.touchEnd(text)).toBe(false);
+    jest.useRealTimers();
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
+  });
+
   it('keeps the bar, and the long press and the context menu to the app, with actionsDisplay="bar"', () => {
     setTouchScreen();
     const { container } = render(<Message {...props} actionsDisplay="bar" />);
