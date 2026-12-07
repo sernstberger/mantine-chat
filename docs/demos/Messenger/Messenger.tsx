@@ -49,12 +49,16 @@ const REPLIES = ['Sounds good!', 'Got it, thanks.', 'Let me check and get back t
 export function Messenger({ headerSection }: MessengerProps) {
   const { listOpen, showThread, showList } = useListScreen();
   const navbar = useRef<HTMLDivElement>(null);
+  const focusOpenRow = () =>
+    navbar.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
   // Back from a conversation on a phone: focus goes to its row, not to the page
   useDidUpdate(() => {
     if (listOpen) {
-      navbar.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
+      focusOpenRow();
     }
   }, [listOpen]);
+  // Set while a new message is dropped: its fields go away, and focus goes to the open conversation
+  const dropping = useRef(false);
   const [active, setActive] = useState('maya');
   const [query, setQuery] = useState('');
   const [pinned, setPinned] = useState(['maya']);
@@ -63,6 +67,16 @@ export function Messenger({ headerSection }: MessengerProps) {
   // People picked in the To field while a new message is written; `null` when none is
   const [to, setTo] = useState<string[] | null>(null);
   const [toSearch, setToSearch] = useState('');
+  const dropDraft = () => {
+    dropping.current = true;
+    setTo(null);
+  };
+  useDidUpdate(() => {
+    if (dropping.current) {
+      dropping.current = false;
+      focusOpenRow();
+    }
+  }, [to]);
   const [unread, setUnread] = useState<Record<string, number>>(() =>
     Object.fromEntries(initialConversations.map((item) => [item.id, item.unreadCount ?? 0]))
   );
@@ -316,7 +330,7 @@ export function Messenger({ headerSection }: MessengerProps) {
         // The first Escape closes the suggestions, the next one drops the new message
         onKeyDown={(event) => {
           if (to && event.key === 'Escape') {
-            toSearch ? setToSearch('') : setTo(null);
+            toSearch ? setToSearch('') : dropDraft();
           }
         }}
       >
@@ -327,7 +341,7 @@ export function Messenger({ headerSection }: MessengerProps) {
             search={toSearch}
             onSearchChange={setToSearch}
             onCancel={() => {
-              setTo(null);
+              dropDraft();
               showList();
             }}
           />
