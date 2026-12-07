@@ -137,6 +137,7 @@ export namespace Message {
   export type ActionsDisplay = Types.MessageActionsDisplay;
   export type ActionsHandle = Types.MessageActionsHandle;
   export type TimePosition = Types.MessageTimePosition;
+  export type TimeDisplay = Types.MessageTimeDisplay;
   export type EditedPosition = Types.MessageEditedPosition;
   export type ActionsPosition = Types.MessageActionsPosition;
   export type AvatarPosition = Types.MessageAvatarPosition;

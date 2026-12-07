@@ -1,4 +1,5 @@
 import type { GetStylesApi } from '@mantine/core';
+import React, { useState } from 'react';
 import { useMessageListItem } from '../MessageList/MessageList.context';
 import { isEmojiOnlyMessage } from '../utils/message';
 import type { MessageContextValue } from './Message.context';
@@ -42,6 +43,25 @@ export function useResolvedProps(props: WithDefaults): ResolvedProps {
   };
 }
 
+const CONTROLS = 'a, button, summary, input, textarea, select, audio, video';
+
+/** `timeDisplay="click"`: the time is hidden as it is without `withTime`, until the body is pressed */
+function useTimeDisplay({ timeDisplay, withTime }: ResolvedProps) {
+  const [shown, setShown] = useState(false);
+  const onClick = timeDisplay === 'click';
+  const timeShown = onClick && shown && Boolean(withTime);
+
+  return {
+    timeShown,
+    withTime: onClick ? timeShown : withTime,
+    onBodyClick: (event: React.MouseEvent<HTMLElement>) => {
+      if (onClick && !(event.target as Element).closest(CONTROLS)) {
+        setShown(!shown);
+      }
+    },
+  };
+}
+
 /** What the compound parts read from the context, and what the root needs for screen readers and a long press */
 export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<MessageFactory>) {
   const labels = { ...defaultLabels, ...props.labels };
@@ -50,8 +70,10 @@ export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<Me
   const editing = useEditing(feedback.focusItem);
   const actions = useMessageActions({ ...props, ...editing, ...spoken, labels });
   const { pressProps, ...menu } = useActionsMenu({ ...props, ...editing });
+  const time = useTimeDisplay(props);
   const context: MessageContextValue = {
     ...props,
+    ...time,
     ...editing,
     ...spoken,
     ...actions,
@@ -78,6 +100,8 @@ export function getMessageMods(ctx: MessageContextValue) {
     deleted: message.deleted,
     'emoji-only': !message.deleted && !editing && isEmojiOnlyMessage(message),
     'time-position': ctx.timePosition,
+    'time-display': ctx.timeDisplay === 'always' ? undefined : ctx.timeDisplay,
+    'time-shown': ctx.timeShown,
     'actions-position': ctx.actionsPosition,
     'avatar-position': ctx.avatarPosition,
     'reactions-position': ctx.reactionsPosition,
@@ -102,6 +126,7 @@ export function getRootProps(props: ResolvedProps) {
     lastInGroup,
     avatarPosition,
     timePosition,
+    timeDisplay,
     editedPosition,
     actionsPosition,
     reactionsPosition,

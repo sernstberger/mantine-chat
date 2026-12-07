@@ -24,6 +24,12 @@ export interface MessageContextValue extends Omit<
   own: boolean;
   withAuthor: boolean;
 
+  /** The time shows after a press on the body, with `timeDisplay="click"` */
+  timeShown: boolean;
+
+  /** A press on the body: shows and hides the time with `timeDisplay="click"`, unless it was on a control */
+  onBodyClick: (event: React.MouseEvent<HTMLElement>) => void;
+
   /** `isMentioned` says the message mentions the current user */
   mentioned: boolean;
 

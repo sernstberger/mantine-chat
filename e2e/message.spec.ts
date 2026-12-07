@@ -251,3 +251,35 @@ for (const theme of ['light', 'dark'] as const) {
     await expectNoAxeViolations(page, 'author colors and a mention');
   });
 }
+
+test('timeDisplay="hover" shows the time in its place while the message is hovered or has focus', async ({
+  page,
+}) => {
+  await openStory(page, 'message--time-display', { reducedMotion: true });
+  const message = part(page, 'root').first();
+  const time = part(message, 'time');
+  const height = (await rect(message)).bottom - (await rect(message)).top;
+  await expect(time).toHaveCSS('opacity', '0');
+
+  await message.hover();
+  await expect(time).toHaveCSS('opacity', '1');
+  expect((await rect(message)).bottom - (await rect(message)).top).toBe(height);
+});
+
+test('timeDisplay="click" opens the time under the message on a press, and closes it on the next', async ({
+  page,
+}) => {
+  await openStory(page, 'message--time-display');
+  const message = part(page, 'root').nth(1);
+  const time = message.getByText('9:41 AM');
+  const closed = await rect(message);
+  expect((await rect(time)).width).toBeLessThanOrEqual(1);
+
+  await part(message, 'body').click();
+  await expect(time).toBeVisible();
+  expect((await rect(time)).top).toBeGreaterThanOrEqual((await rect(part(message, 'body'))).bottom);
+  expect((await rect(message)).bottom).toBeGreaterThan(closed.bottom);
+
+  await part(message, 'body').click();
+  await expect.poll(async () => (await rect(message)).bottom).toBe(closed.bottom);
+});

@@ -27,7 +27,7 @@ export type MessageBodyFactory = Factory<{
 
 /** The bubble or row that holds `Message.Parts`, or its children; with `reactionsPosition="corner"` it holds `Message.Reactions` as well, and with `timePosition="inline"` `Message.Meta` */
 export const MessageBody = factory<MessageBodyFactory>((_props) => {
-  const { classNames, className, style, styles, vars, children, ...others } = useProps(
+  const { classNames, className, style, styles, vars, children, onClick, ...others } = useProps(
     'MessageBody',
     null,
     _props
@@ -40,6 +40,10 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
       id={ctx.ids.body}
       title={ctx.withTime ? undefined : formatTime(ctx.message.createdAt, ctx) || undefined}
       {...ctx.getStyles('body', { className, style, classNames, styles })}
+      onClick={(event) => {
+        onClick?.(event);
+        ctx.onBodyClick(event);
+      }}
       {...others}
     >
       <MessageBodyContext value>

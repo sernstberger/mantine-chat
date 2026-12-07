@@ -81,6 +81,17 @@
   :where([data-continued]):focus-within > & {
     opacity: 1;
   }
+
+  /* timeDisplay="hover": in its place, shown while the message is hovered or has focus */
+  :where([data-time-display='hover']) & {
+    opacity: 0;
+  }
+
+  :where([data-time-display='hover']):hover &,
+  :focus-visible > :where([data-time-display='hover']) &,
+  :where([data-time-display='hover']):focus-within & {
+    opacity: 1;
+  }
 }
 
 .status,

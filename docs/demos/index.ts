@@ -48,6 +48,7 @@ export { messageSelected } from './Message.demo.selected';
 export { messageTails } from './Message.demo.tails';
 export { messageThread } from './Message.demo.thread';
 export { messageThreadUnread } from './Message.demo.threadUnread';
+export { messageTimeDisplay } from './Message.demo.timeDisplay';
 export { messageVariants } from './Message.demo.variants';
 export { messageVersions } from './Message.demo.versions';
 export { messageWithAuthor } from './Message.demo.withAuthor';

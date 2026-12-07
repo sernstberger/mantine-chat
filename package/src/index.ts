@@ -28,6 +28,7 @@ export type {
   MessageLabels,
   MessageVariant,
   MessageTimePosition,
+  MessageTimeDisplay,
   MessageEditedPosition,
   MessageActionsPosition,
   MessageAvatarPosition,

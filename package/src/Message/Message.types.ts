@@ -107,6 +107,9 @@ export type MessageVariant = 'bubble' | 'row';
 
 /** Where a part of a message is placed */
 export type MessageTimePosition = 'bottom' | 'top' | 'inline';
+
+/** When the time of a message shows */
+export type MessageTimeDisplay = 'always' | 'hover' | 'click';
 export type MessageEditedPosition = 'status' | 'text';
 export type MessageActionsPosition = 'side' | 'bottom' | 'floating';
 export type MessageAvatarPosition = 'top' | 'bottom';
@@ -171,6 +174,9 @@ export interface MessageProps
 
   /** `'bottom'` shows the time in `Message.Meta`, under the message; `'top'` shows it after the author, and in the gutter of a `continued` message while it is hovered or has focus; `'inline'` puts `Message.Meta` in the body, where it shares the last line of the text when they fit @default 'bottom' */
   timePosition?: MessageTimePosition;
+
+  /** `'always'` shows the time; `'hover'` keeps its place and shows it while the message is hovered or has focus; `'click'` shows it, where `timePosition` puts it, after a press on the body, and hides it on the next. Screen readers hear the time either way @default 'always' */
+  timeDisplay?: MessageTimeDisplay;
 
   /** `'status'` shows the edited note in `Message.Status`, next to the time; `'text'` shows it in the line of the last text part @default 'status' */
   editedPosition?: MessageEditedPosition;
