@@ -29,7 +29,7 @@ test('a row, a message and the composer read as docs/a11y.md says', async ({
       - article "Nov 12 4:20 PM Maya Chen 4:20 PM Did you get a chance to look at the launch plan?"
       - article "You 4:24 PM Reading it now. The timeline looks tight but doable."
       - article /Maya Chen 4:25 PM Agreed/
-      - article "Nov 13 9:40 AM Maya Chen 9:40 AM Morning! Here is the updated plan. Open image launch-timeline.svg launch-plan-v2.pdf 470.7 kB"
+      - article "Nov 13 9:40 AM Maya Chen 9:40 AM Morning! Here is the updated plan. Open image launch-timeline.svg Open file launch-plan-v2.pdf 3.3 kB Download launch-plan-v2.pdf"
       - article "You 9:44 AM Looks great. Want to walk through it at 10? Read"
       - article /Maya Chen 9:47 AM Voice message/
       - article /Maya Chen 9:48 AM Perfect, see you at 10 👍 1. You/:
