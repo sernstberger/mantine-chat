@@ -71,5 +71,5 @@ export const MessageAction = factory<MessageActionFactory>((_props) => {
   );
 });
 
-MessageAction.displayName = 'MessageAction';
+MessageAction.displayName = 'mantine-chat/MessageAction';
 MessageAction.classes = classes;

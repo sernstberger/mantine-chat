@@ -40,4 +40,4 @@ export function MessageParts() {
   );
 }
 
-MessageParts.displayName = 'MessageParts';
+MessageParts.displayName = 'mantine-chat/MessageParts';

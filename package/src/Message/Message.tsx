@@ -113,7 +113,7 @@ export const Message = factory<MessageFactory>((_props) => {
   );
 });
 
-Message.displayName = 'Message';
+Message.displayName = 'mantine-chat/Message';
 Message.classes = classes;
 Message.varsResolver = varsResolver;
 Message.Avatar = MessageAvatar;

@@ -142,9 +142,9 @@ describe('Message time and status', () => {
   });
 
   it('exposes the parts as static components', () => {
-    expect(Message.Time.displayName).toBe('MessageTime');
-    expect(Message.Status.displayName).toBe('MessageStatus');
-    expect(Message.Parts.displayName).toBe('MessageParts');
+    expect(Message.Time.displayName).toBe('mantine-chat/MessageTime');
+    expect(Message.Status.displayName).toBe('mantine-chat/MessageStatus');
+    expect(Message.Parts.displayName).toBe('mantine-chat/MessageParts');
     expect(Message.Time.classes).toBe(Message.classes);
     expect(Message.Status.classes).toBe(Message.classes);
   });

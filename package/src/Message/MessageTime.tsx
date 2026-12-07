@@ -50,5 +50,5 @@ export const MessageTime = factory<MessageTimeFactory>((_props) => {
   );
 });
 
-MessageTime.displayName = 'MessageTime';
+MessageTime.displayName = 'mantine-chat/MessageTime';
 MessageTime.classes = classes;

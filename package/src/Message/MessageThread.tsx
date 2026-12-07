@@ -85,5 +85,5 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
   );
 });
 
-MessageThread.displayName = 'MessageThread';
+MessageThread.displayName = 'mantine-chat/MessageThread';
 MessageThread.classes = classes;

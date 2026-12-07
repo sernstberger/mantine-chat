@@ -68,5 +68,5 @@ export const ComposerAttach = factory<ComposerAttachFactory>((_props) => {
   );
 });
 
-ComposerAttach.displayName = 'ComposerAttach';
+ComposerAttach.displayName = 'mantine-chat/ComposerAttach';
 ComposerAttach.classes = classes;

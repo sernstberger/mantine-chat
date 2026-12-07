@@ -50,5 +50,5 @@ export const MessageAvatar = factory<MessageAvatarFactory>((_props) => {
   );
 });
 
-MessageAvatar.displayName = 'MessageAvatar';
+MessageAvatar.displayName = 'mantine-chat/MessageAvatar';
 MessageAvatar.classes = classes;
