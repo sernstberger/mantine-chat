@@ -31,8 +31,9 @@ const nextConfig = {
   pageExtensions: ['ts', 'tsx', 'mdx'],
   // Stated so Next.js does not guess the workspace root from lockfiles (a git worktree has two)
   turbopack: { root: fileURLToPath(new URL('..', import.meta.url)) },
-  // react-pdf's fix for the Pages Router with webpack: the server build refuses the url of the pdf.js worker otherwise
-  experimental: { esmExternals: 'loose' },
+  // react-pdf's fix for the Pages Router, for webpack only: its server build refuses the url of the
+  // pdf.js worker otherwise, and Turbopack, which needs no fix, refuses the option
+  experimental: process.env.TURBOPACK ? undefined : { esmExternals: 'loose' },
 };
 
 export default withMDX(nextConfig);
