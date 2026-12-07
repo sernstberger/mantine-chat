@@ -174,6 +174,7 @@ export function MessageListView(props: MessageListViewProps) {
           onFocus={navigation.onFocus}
           onBlur={navigation.onBlur}
           onKeyDown={navigation.onKeyDown}
+          onKeyDownCapture={navigation.onKeyDownCapture}
           {...getStyles('list')}
         >
           <Items {...props} highlighted={highlighted} announce={announce} />

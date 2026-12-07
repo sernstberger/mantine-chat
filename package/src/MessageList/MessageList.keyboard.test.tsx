@@ -134,6 +134,24 @@ describe('MessageList keyboard', () => {
     expect(button('Reply d')).toHaveFocus();
   });
 
+  it('goes back to the message with Escape from a control that keeps the key to itself', async () => {
+    const selfish = [
+      note('s', {
+        controls: (
+          <button type="button" onKeyDown={(event) => event.stopPropagation()}>
+            Keeps keys
+          </button>
+        ),
+      }),
+    ];
+    setup({ messages: selfish });
+    await userEvent.tab();
+    await press('{Enter}');
+    expect(button('Keeps keys')).toHaveFocus();
+    await press('{Escape}');
+    expect(item('s')).toHaveFocus();
+  });
+
   it('keeps focus on a message without controls for Enter, and ignores other keys', async () => {
     setup();
     await userEvent.tab();
