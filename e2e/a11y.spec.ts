@@ -77,6 +77,8 @@ for (const theme of THEMES) {
       }
 
       await expect(page.getByRole('button', { name: 'Cancel reply' })).toBeVisible();
+      // The tooltip of Reply fades out once the focus is in the composer: half gone, it has no contrast
+      await expect(page.getByRole('tooltip')).toHaveCount(0);
       await expectNoAxeViolations(page, 'the reply bar');
       await page.getByRole('button', { name: 'Cancel reply' }).click();
 
