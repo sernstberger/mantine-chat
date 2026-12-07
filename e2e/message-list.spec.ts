@@ -72,6 +72,8 @@ test('lets the reader move up a little while an answer streams, without pulling 
 
   await addText.click();
   await addText.click();
-  await expect.poll(async () => (await scrollMetrics(log)).scrollHeight).toBeGreaterThan(scrollHeight);
+  await expect
+    .poll(async () => (await scrollMetrics(log)).scrollHeight)
+    .toBeGreaterThan(scrollHeight);
   expect((await scrollMetrics(log)).scrollTop).toBe(scrollTop);
 });
