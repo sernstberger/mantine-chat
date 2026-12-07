@@ -224,7 +224,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Large emoji-only messages',
         'A message of one to three emoji and nothing else shows them big, without a bubble, as iMessage does.',
-        'none',
+        'built',
         'no',
         'no',
         'small'

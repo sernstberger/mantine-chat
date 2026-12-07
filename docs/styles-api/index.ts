@@ -95,6 +95,11 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     { modifier: 'data-continued', selector: 'root', condition: '`continued` is set' },
     { modifier: 'data-role', selector: 'root', value: 'Value of `message.role`' },
     { modifier: 'data-status', selector: 'root', value: 'Value of `message.status`' },
+    {
+      modifier: 'data-emoji-only',
+      selector: 'root',
+      condition: 'The message is one to three emoji and nothing else',
+    },
     { modifier: 'data-state', selector: 'tool', value: 'State of the tool part' },
     {
       modifier: 'data-active',

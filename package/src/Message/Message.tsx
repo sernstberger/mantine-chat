@@ -15,6 +15,7 @@ import {
 import type { EmojiPickerData } from '@mantine/emoji';
 import React from 'react';
 import type { ChatMessage, ChatMessagePart } from '../types';
+import { isEmojiOnly } from '../utils/emoji';
 import classes from './Message.module.css';
 import { MessageProvider } from './Message.context';
 import { defaultLabels, type MessageLabels } from './Message.labels';
@@ -219,13 +220,18 @@ export const Message = factory<MessageFactory>((_props) => {
     varsResolver,
   });
   const withAuthor = !continued && !(own && variant === 'bubble');
+  const [only] = message.parts;
+  const emojiOnly = message.parts.length === 1 && only.type === 'text' && isEmojiOnly(only.text);
 
   return (
     <MessageProvider value={{ ...props, own, getStyles, labels: { ...defaultLabels, ...labels } }}>
       <Box
         ref={ref}
         variant={variant}
-        mod={[{ own, continued, role: message.role, status: message.status }, mod]}
+        mod={[
+          { own, continued, role: message.role, status: message.status, 'emoji-only': emojiOnly },
+          mod,
+        ]}
         {...getStyles('root')}
         {...others}
       >

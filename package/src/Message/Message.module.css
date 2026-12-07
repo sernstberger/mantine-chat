@@ -75,6 +75,16 @@
   :where([data-variant='row']) & {
     justify-self: stretch;
   }
+
+  /* One to three emoji and nothing else: large, without the bubble */
+  :where([data-emoji-only]) & {
+    padding: 0;
+    border-color: transparent;
+    background-color: transparent;
+    color: inherit;
+    font-size: var(--mantine-h1-font-size);
+    line-height: var(--mantine-h1-line-height);
+  }
 }
 
 .meta {

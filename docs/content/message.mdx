@@ -32,6 +32,12 @@ package ships no markdown engine, so that choice stays with your app.
 
 <Demo data={demos.messageParts} />
 
+## Emoji-only messages
+
+A message whose only part is text of one to three emoji shows them large and without a bubble,
+as iMessage does; four or more, or emoji next to words or a file, stay a normal message. The
+root gets `data-emoji-only`, and the size is the theme's `h1`.
+
 ## Links
 
 Web addresses in a text part (`https://`, `http://` and `www.`) become links that open in a new

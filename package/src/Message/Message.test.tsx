@@ -96,6 +96,27 @@ describe('Message', () => {
     );
   });
 
+  it('marks a message of one to three emoji and nothing else, so they show large without a bubble', () => {
+    const { container, rerender } = render(
+      <Message {...defaultProps} message={withParts({ type: 'text', text: '🎉 🚀' })} />
+    );
+    expect(getRoot(container)).toHaveAttribute('data-emoji-only', 'true');
+
+    for (const parts of [
+      [{ type: 'text', text: '🎉🎉🎉🎉' }],
+      [{ type: 'text', text: 'Done 🎉' }],
+      [
+        { type: 'text', text: '🎉' },
+        { type: 'file', name: 'plan.pdf', url: '/plan.pdf' },
+      ],
+      [{ type: 'file', name: 'plan.pdf', url: '/plan.pdf' }],
+      [],
+    ] as ChatMessage['parts'][]) {
+      rerender(<Message {...defaultProps} message={withParts(...parts)} />);
+      expect(getRoot(container)).not.toHaveAttribute('data-emoji-only');
+    }
+  });
+
   it('shows the avatar, author, parts and time of a message', () => {
     const { container } = render(<Message {...defaultProps} />);
     expect(screen.getByText('MC')).toBeInTheDocument();

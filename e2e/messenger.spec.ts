@@ -506,3 +506,23 @@ test('reacts to a message with a quick reaction, the emoji picker and the keyboa
   await expect(target.getByRole('button', { name: '🚀 1: You' })).toBeVisible();
   await expect(page.getByRole('grid')).toBeHidden();
 });
+
+test('a message of only a few emoji shows them large, without a bubble', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Design team/ }).click();
+  const log = page.getByRole('log');
+  const body = (text: string) =>
+    log.locator('[data-message-id]', { hasText: text }).locator('.mantine-Message-body');
+  const fontSize = (text: string) =>
+    body(text).evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+
+  expect(await fontSize('🎉 👏')).toBeGreaterThan(1.5 * (await fontSize('New mockups')));
+  await expect(body('🎉 👏')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(body('🎉 👏')).toHaveCSS('padding-left', '0px');
+
+  const composer = page.getByRole('textbox', { name: 'Message' });
+  await composer.fill('👍👍👍👍');
+  await composer.press('Enter');
+  expect(await fontSize('👍👍👍👍')).toBe(await fontSize('New mockups'));
+  await expect(body('👍👍👍👍')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});

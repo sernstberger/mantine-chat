@@ -141,7 +141,7 @@ export const threads: Record<string, ChatMessage[]> = {
         { type: 'file', name: 'logo-contrast-report.pdf', url: '#', size: 96_000 },
       ],
     }),
-    text(jonas, '2026-11-13T08:14:00Z', 'Nice work!'),
+    text(jonas, '2026-11-13T08:14:00Z', '🎉 👏'),
     text(omar, '2026-11-13T08:15:00Z', 'New mockups are in the folder'),
   ],
   omar: [
