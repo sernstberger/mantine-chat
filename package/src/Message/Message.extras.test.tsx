@@ -102,7 +102,13 @@ describe('Message extras', () => {
   });
 
   it('takes own and currentUserId from the item of a MessageList, unless it has its own', () => {
-    const item = { setLabelledBy: jest.fn(), focus: jest.fn(), announce: jest.fn(), own: false };
+    const item = {
+      setLabelledBy: jest.fn(),
+      setKeyDown: jest.fn(),
+      focus: jest.fn(),
+      announce: jest.fn(),
+      own: false,
+    };
     const inList = (value: Partial<MessageListItemValue>, ui: React.ReactNode) => (
       <MessageListItemProvider value={{ ...item, ...value }}>{ui}</MessageListItemProvider>
     );

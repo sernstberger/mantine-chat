@@ -12,7 +12,8 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     search: 'Wrapper of `searchSection`',
     list: 'Group that holds the rows',
     group: 'Rows under one heading, see `conversations`',
-    groupLabel: 'Heading of a group',
+    groupLabel: 'Heading of a group; a button when the group has `collapsed`',
+    groupChevron: 'Chevron of a heading that is a button',
     row: 'Wrapper of one conversation: its button and its menu button',
     item: 'Button for one conversation',
     menuControl: 'Menu button of a row, see `renderMenu`',
@@ -50,6 +51,8 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     { modifier: 'data-muted', selector: 'item', condition: 'The conversation is muted' },
     { modifier: 'data-draft', selector: 'item', condition: 'The conversation has a `draft`' },
     { modifier: 'data-compact', selector: 'item', condition: '`withPreview` is `false`' },
+    { modifier: 'data-disabled', selector: 'item', condition: 'The conversation is `disabled`' },
+    { modifier: 'data-collapsed', selector: 'groupLabel', condition: 'The group is `collapsed`' },
     { modifier: 'data-with-menu', selector: 'row', condition: 'The row has a menu button' },
     {
       modifier: 'data-expanded',
@@ -73,7 +76,7 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
     typingLabel: 'The words that say who is typing',
     loader: 'Loader shown while older messages load',
     item: 'Wrapper of one message',
-    jump: 'Jump to latest button',
+    jump: 'Jump to latest button, a `Button` that takes `jumpProps`',
   },
   vars: {},
   modifiers: [
@@ -89,6 +92,17 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
       value: '`inside` or `below`, from `typingPosition`',
     },
     { modifier: 'data-empty', selector: 'root', condition: '`messages` is empty' },
+    { modifier: 'data-selecting', selector: 'root', condition: '`selectedIds` is not empty' },
+    {
+      modifier: 'data-new',
+      selector: 'jump',
+      condition: 'Messages arrived since the reader left the newest one: the button counts them',
+    },
+    {
+      modifier: 'data-block',
+      selector: 'jump',
+      condition: '`fullWidth` is set in `jumpProps`: the button is a bar',
+    },
     {
       modifier: 'data-highlighted',
       selector: 'item',
@@ -272,8 +286,11 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
 
 export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
   selectors: {
-    root: 'Root element',
-    section: 'Wrapper of `leftSection`, `rightSection` and `bottomSection`',
+    root: 'Root element: the box, or with `outsideSection` a row of the field and that section',
+    field:
+      'Everything but `outsideSection`. It makes no box of its own (`display: contents`) unless there is an `outsideSection`: then it is the box',
+    section:
+      'Wrapper of `leftSection`, `rightSection`, `bottomSection`, `outsideSection` and `inputSection`',
     input: 'The `Textarea`',
     send: 'Send and stop button, `Composer.Send`',
     attach:
@@ -299,8 +316,19 @@ export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
     },
   },
   modifiers: [
-    { modifier: 'data-disabled', selector: 'root', condition: '`disabled` is set' },
-    { modifier: 'data-position', selector: 'section', value: '`left`, `right` or `bottom`' },
+    { modifier: 'data-disabled', selector: ['root', 'field'], condition: '`disabled` is set' },
+    {
+      modifier: 'data-box',
+      selector: ['root', 'field'],
+      condition:
+        'The element is the box with the border: the field with `outsideSection`, else the root',
+    },
+    { modifier: 'data-variant', selector: ['root', 'field'], value: '`default` or `filled`' },
+    {
+      modifier: 'data-position',
+      selector: 'section',
+      value: '`left`, `right`, `bottom`, `outside` or `input`',
+    },
     { modifier: 'data-streaming', selector: 'send', condition: '`streaming` is set' },
   ],
 };
