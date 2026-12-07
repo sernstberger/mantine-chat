@@ -1,6 +1,13 @@
 import { Code, Stack } from '@mantine/core';
 import React from 'react';
 import { assistantMessages, DEMO_TIME_ZONE, threads } from '../../../docs/demos/data';
+import { messageActionsPosition } from '../../../docs/demos/Message.demo.actionsPosition';
+import { messageBottomSection } from '../../../docs/demos/Message.demo.bottomSection';
+import { messageGroupBubbles } from '../../../docs/demos/Message.demo.groupBubbles';
+import { messageQuoteLines } from '../../../docs/demos/Message.demo.quoteLines';
+import { messageReadTime } from '../../../docs/demos/Message.demo.readTime';
+import { messageRowLayout } from '../../../docs/demos/Message.demo.rowLayout';
+import { messageSystem } from '../../../docs/demos/Message.demo.system';
 import { logoImages, logoVideo, voiceMessage } from '../../../docs/demos/media';
 import type { ChatMessage } from '../types';
 import { Message } from './Message';
@@ -111,3 +118,21 @@ export function Media() {
     </Stack>
   );
 }
+
+/** The docs demos of the placement options, so the browser tests see them */
+const demoStory = ({ component: Demo }: { component: React.ComponentType }) =>
+  function DemoStory() {
+    return (
+      <Stack p={40} maw={640}>
+        <Demo />
+      </Stack>
+    );
+  };
+
+export const RowLayout = demoStory(messageRowLayout);
+export const GroupBubbles = demoStory(messageGroupBubbles);
+export const BottomSection = demoStory(messageBottomSection);
+export const ActionsPosition = demoStory(messageActionsPosition);
+export const SystemMessage = demoStory(messageSystem);
+export const ReadTime = demoStory(messageReadTime);
+export const QuoteLines = demoStory(messageQuoteLines);
