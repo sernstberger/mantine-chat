@@ -633,4 +633,49 @@ test.describe('on a touch screen', () => {
     await expect(row).not.toHaveAccessibleName(/unread/);
     await expect(page.getByRole('heading', { name: 'Design team' })).toBeHidden();
   });
+
+  test('the attach button offers the camera, the photo library and the file picker', async ({
+    page,
+  }) => {
+    await openStory(page, 'apps-messenger--messenger');
+    await page.getByRole('button', { name: /Maya Chen/ }).tap();
+    const attach = page.getByRole('button', { name: 'Attach files' });
+    const choose = async (name: string) => {
+      await attach.tap();
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByRole('menuitem', { name }).tap();
+      return chooser;
+    };
+
+    await attach.tap();
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitem')).toHaveText(['Take photo', 'Photo library', 'Files']);
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+
+    const camera = await choose('Take photo');
+    expect(camera.isMultiple()).toBe(false);
+    expect(await camera.element().getAttribute('capture')).toBe('environment');
+    expect(await camera.element().getAttribute('accept')).toBe('image/*');
+    await camera.setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('1') });
+    const chips = page.getByRole('list', { name: 'Attached files' }).getByRole('listitem');
+    await expect(chips).toHaveText([/photo\.jpg/]);
+
+    const library = await choose('Photo library');
+    expect(library.isMultiple()).toBe(true);
+    expect(await library.element().getAttribute('accept')).toBe('image/*,video/*');
+    await library.setFiles({ name: 'clip.mp4', mimeType: 'video/mp4', buffer: Buffer.from('2') });
+    await expect(chips).toHaveText([/photo\.jpg/, /clip\.mp4/]);
+
+    const files = await choose('Files');
+    await files.setFiles({
+      name: 'plan.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('3'),
+    });
+    await expect(chips).toHaveText([/photo\.jpg/, /clip\.mp4/, /plan\.pdf/]);
+  });
 });

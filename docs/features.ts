@@ -528,7 +528,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Camera and photos on phones',
         'On a touch screen the attach button offers Take photo, Photo library and Files.',
-        'none',
+        'built',
         'no',
         'no',
         'small'
