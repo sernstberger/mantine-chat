@@ -1,9 +1,9 @@
 import { AppShell, Checkbox, CloseButton, Divider, Group, Title } from '@mantine/core';
-import { useFocusReturn } from '@mantine/hooks';
 import { ChatMessage, Composer, ComposerSendPayload, Message, MessageList } from 'mantine-chat';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { DEMO_TIME_ZONE, me } from '../data';
 import classes from './Messenger.module.css';
+import { useThreadFocus } from './use-thread-focus';
 
 interface ThreadPanelProps {
   /** The message the thread hangs on; the panel is closed without one */
@@ -21,12 +21,7 @@ const replyProps = { withTime: false };
 /** A thread beside the conversation: the first message, its replies and a composer of its own */
 export function ThreadPanel({ parent, replies, conversation, onSend, onClose }: ThreadPanelProps) {
   const [alsoSend, setAlsoSend] = useState(false);
-  // Closing puts focus back on the thread summary that opened the panel
-  useFocusReturn({ opened: parent !== undefined });
-  const input = useRef<HTMLTextAreaElement>(null);
-  const parentId = parent?.id;
-  // After the hook above has noted where focus was
-  useEffect(() => input.current?.focus(), [parentId]);
+  const input = useThreadFocus(parent?.id);
 
   if (!parent) {
     return null;

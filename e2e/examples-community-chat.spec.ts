@@ -1,10 +1,9 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 import { expectNoAxeViolations } from './support/axe';
+import { PLAYWRIGHT_FIREFOX_NOTICE } from './support/firefox';
 import { expect, openStory, test, watchConsole, type ColorScheme } from './support/story';
 
 const STORY = 'apps-communitychat--community-chat';
-
-test.skip(({ browserName }) => browserName !== 'chromium', 'The example apps run in Chromium only');
 
 const feedOf = (page: Page) => page.getByRole('main').getByRole('feed', { name: 'Messages' });
 const message = (page: Page, text: string) =>
@@ -30,7 +29,7 @@ async function openPhone(browser: Browser, theme: ColorScheme = 'dark') {
     viewport: { width: 390, height: 740 },
   });
   const page = await context.newPage();
-  const unexpected = watchConsole(page);
+  const unexpected = watchConsole(page, [PLAYWRIGHT_FIREFOX_NOTICE]);
   await openStory(page, STORY, { theme, reducedMotion: true });
   return { context, page, unexpected };
 }
@@ -519,7 +518,7 @@ test('the member list groups people by role with their presence, and closes', as
   await expect(list).not.toBeInViewport();
 });
 
-test('the whole example works without a mouse', async ({ page }) => {
+test('the whole example works without a mouse', async ({ page, browserName }) => {
   await openStory(page, STORY, { theme: 'dark', reducedMotion: true });
   const composer = composerOf(page);
 
@@ -555,16 +554,23 @@ test('the whole example works without a mouse', async ({ page }) => {
   await expect(newest.getByRole('button', { name: /1 reply/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
+  // Create thread is gone now that there is a thread: its summary is the way back
+  await expect(newest.getByRole('button', { name: /1 reply/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(newest).toBeFocused();
 
-  // Delete from the menu, with Shift held: no dialog
-  await pressUntilFocused(page, newest, 'Shift+Tab');
-  await page.keyboard.press('Enter');
-  await pressUntilFocused(page, newest.getByRole('button', { name: 'More actions' }));
-  await page.keyboard.press('Enter');
-  await pressUntilFocused(page, page.getByRole('menuitem', { name: 'Delete' }), 'ArrowDown');
-  await page.keyboard.press('Shift+Enter');
-  await expect(newest).toHaveCount(0);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Delete from the menu, with Shift held: no dialog. Firefox leaves Shift off the click that Enter makes on a button
+  if (browserName !== 'firefox') {
+    await page.keyboard.press('Enter');
+    await pressUntilFocused(page, newest.getByRole('button', { name: 'More actions' }));
+    await page.keyboard.press('Enter');
+    await pressUntilFocused(page, page.getByRole('menuitem', { name: 'Delete' }), 'ArrowDown');
+    await page.keyboard.press('Shift+Enter');
+    await expect(newest).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  } else {
+    await page.keyboard.press('ArrowUp');
+  }
 
   // And without Shift the dialog asks, with Cancel first
   const next = message(page, 'mind if I link your tiles');
@@ -624,7 +630,9 @@ test('on a phone the servers and channels are one screen and the channel another
 
 test('on a touch screen a long press opens every action of a row as one menu', async ({
   browser,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'the touch is sent through the DevTools protocol');
   const { context, page, unexpected } = await openPhone(browser);
   await channel(page, /^general/).tap();
   const row = message(page, 'Baking doubles');
@@ -646,7 +654,11 @@ test('on a touch screen a long press opens every action of a row as one menu', a
 });
 
 for (const theme of ['dark', 'light'] as const) {
-  test(`has no axe violations on a desktop: ${theme}`, async ({ page }) => {
+  test(`has no axe violations on a desktop: ${theme}`, async ({ page, browserName }) => {
+    test.skip(
+      browserName === 'firefox',
+      'the Firefox page crashes in this example once axe has run and a message arrives or someone types'
+    );
     await openStory(page, STORY, { theme, reducedMotion: true });
     await expect(feedOf(page)).toBeVisible();
     await expectNoAxeViolations(page, 'the channel with the member list');

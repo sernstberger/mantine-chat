@@ -1,10 +1,9 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 import { expectNoAxeViolations } from './support/axe';
+import { PLAYWRIGHT_FIREFOX_NOTICE } from './support/firefox';
 import { expect, openStory, test, watchConsole, type ColorScheme } from './support/story';
 
 const STORY = 'apps-teamchat--team-chat';
-
-test.skip(({ browserName }) => browserName !== 'chromium', 'The example apps run in Chromium only');
 
 const feedOf = (page: Page) => page.getByRole('feed', { name: 'Messages' });
 const message = (page: Page, text: string) =>
@@ -28,7 +27,7 @@ async function openPhone(browser: Browser, theme: ColorScheme = 'light') {
     viewport: { width: 390, height: 740 },
   });
   const page = await context.newPage();
-  const unexpected = watchConsole(page);
+  const unexpected = watchConsole(page, [PLAYWRIGHT_FIREFOX_NOTICE]);
   await openStory(page, STORY, { theme, reducedMotion: true });
   return { context, page, unexpected };
 }
@@ -269,8 +268,12 @@ test('Share sends the message to another channel with a note', async ({ page }) 
   await expect(shared.locator('.mantine-Message-quote')).toContainText('Standup moves to 9:30');
 });
 
-test('the More menu copies a link and pins', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('the More menu copies a link and pins', async ({ page, context, browserName }) => {
+  // Only Chromium lets a test read the clipboard
+  const readsClipboard = browserName === 'chromium';
+  if (readsClipboard) {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
   await openStory(page, STORY, { reducedMotion: true });
   const row = message(page, 'Standup moves to 9:30');
   await openMenu(page, row);
@@ -278,7 +281,9 @@ test('the More menu copies a link and pins', async ({ page, context }) => {
   await page.getByRole('menuitem', { name: 'Copy link' }).click();
   await expect(toast(page, 'Link copied')).toBeVisible();
   const id = await row.getAttribute('data-message-id');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`message=${id}`);
+  if (readsClipboard) {
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`message=${id}`);
+  }
 
   await expect(page.getByText('1 pinned')).toBeVisible();
   await openMenu(page, row);
@@ -474,7 +479,9 @@ test('on a phone the sidebar, the channel and the thread are three screens', asy
 
 test('on a touch screen a long press opens every action of a row as one menu', async ({
   browser,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'the touch is sent through the DevTools protocol');
   const { context, page, unexpected } = await openPhone(browser);
   await channel(page, /launch/).tap();
   const row = message(page, 'Two items are still open');

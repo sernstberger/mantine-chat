@@ -169,6 +169,19 @@ test('a reaction hangs under the corner of the bubble', async ({ page }) => {
   await expect(badge).toHaveCount(0);
 });
 
+test('a recording ends when you open another chat: it is never sent there', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Record a voice message' }).click();
+  const recorder = page.getByRole('group', { name: 'Recording a voice message' });
+  await expect(recorder.getByRole('timer')).toBeVisible();
+
+  await row(page, 'Book club').click();
+  await expect(recorder).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Send the voice message' })).toHaveCount(0);
+  await expect(composer(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Record a voice message' })).toBeVisible();
+});
+
 test('a voice message plays in the bubble, and the microphone records one of your own', async ({
   page,
 }) => {

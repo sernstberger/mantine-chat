@@ -250,6 +250,8 @@ export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
 
           <div className={classes.composerRow}>
             <PrivateComposer
+              // A recording belongs to the chat it started in: another chat starts without one
+              key={active}
               draft={draft}
               onDraftChange={setDraft}
               onSend={send}

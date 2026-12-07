@@ -259,6 +259,11 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
   };
 
   const remove = () => {
+    // A second press while the dialog fades out has nothing left to delete
+    if (!confirming) {
+      return;
+    }
+
     setThreads((current) => ({
       ...current,
       [active]: current[active].filter((item) => !selected.includes(item.id)),

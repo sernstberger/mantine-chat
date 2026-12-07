@@ -1,7 +1,7 @@
 import { AppShell, Checkbox, CloseButton, Divider, Group, Text, Title } from '@mantine/core';
-import { useFocusReturn } from '@mantine/hooks';
 import { Composer, ComposerSendPayload, MessageList, MessageListItemContext } from 'mantine-chat';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { useThreadFocus } from '../../Messenger/use-thread-focus';
 import { me, TeamMessage } from './team-chat-data';
 import { text } from './team-chat-text';
 import classes from './TeamChat.module.css';
@@ -24,12 +24,7 @@ interface TeamChatThreadProps {
 export function TeamChatThread(props: TeamChatThreadProps) {
   const { parent, replies, channel, actions, onSend, onClose } = props;
   const [alsoSend, setAlsoSend] = useState(false);
-  // Closing puts focus back on what opened the panel
-  useFocusReturn({ opened: parent !== undefined });
-  const input = useRef<HTMLTextAreaElement>(null);
-  const parentId = parent?.id;
-  // After the hook above has noted where focus was
-  useEffect(() => input.current?.focus(), [parentId]);
+  const input = useThreadFocus(parent?.id);
   const renderReply = useCallback(
     (message: TeamMessage, { continued }: MessageListItemContext<TeamMessage>) => (
       <TeamChatMessage message={message} continued={continued} actions={actions} inThread />

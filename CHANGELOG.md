@@ -11,6 +11,7 @@ Breaking changes, with what to write instead:
 - `ConversationList`: the menu button of a row is no tab stop of its own. Arrow Right moves from the row to its menu button and Arrow Left back (swapped in a right-to-left page)
 - `MessageList.Typing`: the `label` function is `labels={{ typing }}`, the same key as in `labels` of `MessageList`
 - `MessageList`: the tab stop and the controls of messages are synced once a frame, and for a change inside messages, as each chunk of a streaming answer, in those messages only
+- Examples: thread panels return focus to what opened them, in Safari too; a voice recording in Private messages ends when another chat opens; a second press on Delete in Material messages deletes nothing more
 - New exports: `useComposerContext`, `ComposerContextValue`, `ComposerVariant`, `MessageListTypingPosition`, `MessageListTypingLabels`
 
 ## 0.1.0

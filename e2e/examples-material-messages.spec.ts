@@ -88,6 +88,21 @@ test('the time of a message shows when its bubble is pressed, and Read stays und
   await expect(time).toHaveAttribute('data-hidden', 'true');
 });
 
+test('a second press on Delete while the dialog fades out deletes nothing more', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 13, 15, 30));
+  await openStory(page, STORY);
+  await bubble(page, 'Doors open at 7.').click({ button: 'right' });
+  await bar(page).getByRole('button', { name: 'Delete' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete message?' });
+  await dialog.getByRole('button', { name: 'Delete' }).dblclick();
+  await expect(message(page, 'Doors open at 7.')).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText('Message deleted')).toBeAttached();
+  await expect(page.getByText('0 messages deleted')).toHaveCount(0);
+});
+
 test('a right-click picks a message, presses pick more, and Delete asks before it removes them', async ({
   page,
 }) => {

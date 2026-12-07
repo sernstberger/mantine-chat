@@ -1,5 +1,4 @@
 import { CloseButton, Group, Text, Title } from '@mantine/core';
-import { useFocusReturn } from '@mantine/hooks';
 import {
   ChatMessage,
   Composer,
@@ -7,7 +6,8 @@ import {
   MessageList,
   MessageListItemContext,
 } from 'mantine-chat';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback } from 'react';
+import { useThreadFocus } from '../../Messenger/use-thread-focus';
 import { me } from './community-chat-data';
 import { text } from './community-chat-text';
 import { attachButton } from './community-chat-theme';
@@ -27,12 +27,7 @@ interface CommunityChatThreadProps {
 /** A thread in the side panel: the first message scrolls with its replies */
 export function CommunityChatThread(props: CommunityChatThreadProps) {
   const { parent, replies, actions, onSend, onClose } = props;
-  // Closing puts focus back on what opened the panel
-  useFocusReturn({ opened: parent !== undefined });
-  const input = useRef<HTMLTextAreaElement>(null);
-  // After the hook above has noted where focus was
-  const parentId = parent?.id;
-  useEffect(() => input.current?.focus(), [parentId]);
+  const input = useThreadFocus(parent?.id);
   const renderReply = useCallback(
     (message: ChatMessage, { continued }: MessageListItemContext) => (
       <CommunityChatMessage message={message} continued={continued} actions={actions} inThread />
