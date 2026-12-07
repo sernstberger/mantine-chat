@@ -1,4 +1,4 @@
-.root {
+:where(.root) {
   --message-avatar-size: rem(38px);
 
   /* Room kept free beside a bubble for the action bar, so the bar never covers it */
@@ -13,9 +13,14 @@
     var(--mantine-primary-color-light-color)
   );
 
+  /* As wide as the avatar and the space after it: what a message without an avatar keeps free */
+  --message-gutter-size: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
+
   /* The column of the avatar: as wide as the avatar, and kept free where a message has none */
   --message-gutter: auto;
+}
 
+.root {
   display: grid;
   /* Avatar, body, action bar; the other parts span the body and the bar */
   grid-template-columns: var(--message-gutter) minmax(0, 1fr) auto;
@@ -28,7 +33,7 @@
   position: relative;
 
   &:where([data-continued], [data-avatar-position='bottom']) {
-    --message-gutter: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
+    --message-gutter: var(--message-gutter-size);
   }
 
   &:where([data-variant='bubble']) {
