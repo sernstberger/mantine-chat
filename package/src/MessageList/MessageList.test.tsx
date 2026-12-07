@@ -86,6 +86,7 @@ describe('MessageList', () => {
       continued: false,
       lastInGroup: false,
       lastOwn: false,
+      selected: false,
     });
     expect(renderMessage).toHaveBeenCalledWith(
       messages[2],

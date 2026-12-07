@@ -76,7 +76,11 @@
   gap: var(--mantine-spacing-xs);
   padding-inline: var(--mantine-spacing-md);
   font-size: var(--mantine-font-size-xs);
-  color: var(--message-list-dimmed);
+  /* The fallbacks are for `MessageList.Typing`, which is outside the root */
+  color: var(
+    --message-list-dimmed,
+    light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1))
+  );
 
   &:where([data-active][data-position='inside']) {
     margin-top: calc(var(--mantine-spacing-xs) * -1);
@@ -86,7 +90,7 @@
   /* A line that is always there, so the messages do not move when someone starts to type */
   &:where([data-position='below']) {
     flex-shrink: 0;
-    min-height: var(--message-list-typing-height);
+    min-height: var(--message-list-typing-height, rem(24px));
   }
 }
 
@@ -145,6 +149,12 @@
   width: fit-content;
   margin-inline: auto;
   box-shadow: var(--mantine-shadow-sm);
+
+  /* `fullWidth` in `jumpProps`: a bar over the width of the messages */
+  &:where([data-block]) {
+    inset-inline: var(--mantine-spacing-md);
+    width: auto;
+  }
 
   @media (pointer: coarse) {
     min-height: rem(44px);

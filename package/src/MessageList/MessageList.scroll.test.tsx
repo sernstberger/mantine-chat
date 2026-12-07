@@ -413,6 +413,24 @@ describe('MessageList scrolling', () => {
     expect(screen.getByRole('button')).toHaveTextContent('Jump to latest');
   });
 
+  it('marks the jump button while it counts new messages, and passes jumpProps to it', () => {
+    const { userScrollsTo, rerender } = setup({
+      jumpProps: { fullWidth: true, variant: 'filled' },
+    });
+    userScrollsTo(300);
+    const jump = screen.getByRole('button', { name: 'Jump to latest' });
+    expect(jump).not.toHaveAttribute('data-new');
+    expect(jump).toHaveAttribute('data-block', 'true');
+    expect(jump).toHaveAttribute('data-variant', 'filled');
+    expect(jump).toHaveClass('mantine-MessageList-jump');
+
+    rerender([...start, item('d')]);
+    expect(screen.getByRole('button', { name: '1 new message' })).toHaveAttribute(
+      'data-new',
+      'true'
+    );
+  });
+
   it('scrolls to a message by id through scrollToMessageRef, focuses it and flashes it briefly', () => {
     jest.useFakeTimers();
     const scrollIntoView = jest.spyOn(Element.prototype, 'scrollIntoView');

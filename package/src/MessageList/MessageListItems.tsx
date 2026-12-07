@@ -21,7 +21,18 @@ interface RenderedProps
 const Rendered = memo(function Rendered(props: RenderedProps) {
   const { message, renderMessage, messageProps, currentUserId, locale, timeZone, withTime } = props;
   const { index, previous, next, afterDivider, own, continued, lastInGroup, lastOwn } = props;
-  const context = { index, previous, next, afterDivider, own, continued, lastInGroup, lastOwn };
+  const { selected } = props;
+  const context = {
+    index,
+    previous,
+    next,
+    afterDivider,
+    own,
+    continued,
+    lastInGroup,
+    lastOwn,
+    selected,
+  };
 
   return renderMessage ? (
     renderMessage(message, context)
@@ -31,6 +42,7 @@ const Rendered = memo(function Rendered(props: RenderedProps) {
       own={own}
       continued={continued}
       lastInGroup={lastInGroup}
+      selected={selected}
       currentUserId={currentUserId}
       locale={locale}
       timeZone={timeZone}
@@ -53,9 +65,19 @@ function Item(props: ItemProps) {
   const { dividerIds, highlighted, setSize, announce, getStyles, ...rendered } = props;
   const [labelledBy, setLabelledBy] = useState<string>();
   const ref = useRef<HTMLDivElement>(null);
+  const keyDown = useRef<React.KeyboardEventHandler<HTMLElement>>(undefined);
   const { currentUserId, own } = rendered;
   const value = useMemo(
-    () => ({ setLabelledBy, announce, focus: () => ref.current!.focus(), currentUserId, own }),
+    () => ({
+      setLabelledBy,
+      setKeyDown: (handler?: React.KeyboardEventHandler<HTMLElement>) => {
+        keyDown.current = handler;
+      },
+      announce,
+      focus: () => ref.current!.focus(),
+      currentUserId,
+      own,
+    }),
     [announce, currentUserId, own]
   );
 
@@ -70,6 +92,7 @@ function Item(props: ItemProps) {
         data-message-id={rendered.message.id}
         tabIndex={-1}
         mod={{ highlighted }}
+        onKeyDown={(event) => event.target === event.currentTarget && keyDown.current?.(event)}
         {...getStyles('item', { focusable: true })}
       >
         <Rendered {...rendered} />
@@ -143,6 +166,7 @@ export function Items(props: ItemsProps) {
           continued={isContinued(message, messages[index - 1], afterDivider)}
           lastInGroup={!next || !isContinued(next, message, afterDividers[index + 1])}
           lastOwn={index === lastOwn}
+          selected={!!props.selectedIds?.includes(message.id)}
           dividerIds={`${dividers[index] ? `${dividerId} ` : ''}${unread ? `${unreadId} ` : ''}`}
           highlighted={message.id === props.highlighted}
           // The feed pattern: the size is not known while older messages can still load
