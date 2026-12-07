@@ -1,4 +1,4 @@
-import { acceptTokens, validateFiles } from './files';
+import { acceptTokens, mediaTokens, validateFiles } from './files';
 
 const file = (name: string, type: string, size = 4) => new File(['x'.repeat(size)], name, { type });
 
@@ -57,5 +57,19 @@ describe('validateFiles', () => {
       ['b.zip', 'file-invalid-type'],
       ['d.png', 'too-many-files'],
     ]);
+  });
+});
+
+describe('mediaTokens', () => {
+  it('is every image or video type without accept', () => {
+    expect(mediaTokens(undefined, ['image'])).toEqual(['image/*']);
+    expect(mediaTokens(undefined, ['image', 'video'])).toEqual(['image/*', 'video/*']);
+  });
+
+  it('keeps the types of accept of those kinds, and no extensions', () => {
+    const accept = { 'image/*': ['.png'], 'video/mp4': [], 'application/pdf': ['.pdf'] };
+    expect(mediaTokens(accept, ['image'])).toEqual(['image/*']);
+    expect(mediaTokens(accept, ['image', 'video'])).toEqual(['image/*', 'video/mp4']);
+    expect(mediaTokens(['application/pdf'], ['image', 'video'])).toEqual([]);
   });
 });

@@ -139,7 +139,7 @@ export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
     section: 'Wrapper of `leftSection` and `rightSection`',
     input: 'The `Textarea`',
     send: 'Send and stop button',
-    attach: 'Attach button, with `withAttachments`',
+    attach: 'Attach button, with `withAttachments`; the target of a menu on touch screens',
     reply: 'Bar above the text box that says which message is answered',
     replyAuthor: '"Replying to" and the name of the author',
     replyText: 'First line of the message that is answered',

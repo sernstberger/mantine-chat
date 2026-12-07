@@ -17,6 +17,15 @@ export interface ComposerLabels {
   /** Accessible label of the attach button */
   attach: string;
 
+  /** Entry of the attach menu on touch screens that opens the camera */
+  takePhoto: string;
+
+  /** Entry of the attach menu on touch screens that picks pictures and videos */
+  photoLibrary: string;
+
+  /** Entry of the attach menu on touch screens that opens the file picker */
+  chooseFiles: string;
+
   /** Accessible name of the list of attached files */
   files: string;
 
@@ -43,6 +52,9 @@ export const defaultLabels: ComposerLabels = {
   replyingTo: 'Replying to',
   cancelReply: 'Cancel reply',
   attach: 'Attach files',
+  takePhoto: 'Take photo',
+  photoLibrary: 'Photo library',
+  chooseFiles: 'Files',
   files: 'Attached files',
   removeFile: (name) => `Remove ${name}`,
   drop: 'Drop files to attach',

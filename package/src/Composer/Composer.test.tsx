@@ -1,5 +1,6 @@
 import { render, screen, tests, userEvent } from '@mantine-tests/core';
 import { fireEvent, within } from '@testing-library/react';
+import { Menu } from '@mantine/core';
 import React, { useState } from 'react';
 import { Composer, ComposerProps, ComposerStylesNames } from './Composer';
 import { itHasStaticVarsResolver } from '../../../test-utils/it-has-static-vars-resolver';
@@ -431,6 +432,140 @@ describe('Composer', () => {
       for (const name of ['files', 'file', 'fileName', 'fileSize', 'fileRemove', 'error']) {
         expect(container.querySelector(`.mantine-Composer-${name}`)).toBeInTheDocument();
       }
+    });
+  });
+
+  describe('attachments on a touch screen', () => {
+    const { matchMedia } = window;
+    const picker = () => document.querySelector<HTMLInputElement>('input[type="file"][tabindex]')!;
+    const camera = () => document.querySelector<HTMLInputElement>('input[capture]')!;
+    const library = () =>
+      document.querySelector<HTMLInputElement>('input[type="file"]:not([capture], [tabindex])')!;
+    const openMenu = () => userEvent.click(screen.getByRole('button', { name: 'Attach files' }));
+    const item = (name: string) => screen.findByRole('menuitem', { name });
+
+    beforeEach(() => {
+      window.matchMedia = ((query: string) => ({
+        ...matchMedia(query),
+        matches: query === '(pointer: coarse)',
+      })) as typeof matchMedia;
+    });
+
+    afterEach(() => {
+      window.matchMedia = matchMedia;
+    });
+
+    tests.axe([<Composer withAttachments />]);
+
+    it('opens a menu with Take photo, Photo library and Files, not the file picker', async () => {
+      render(<Composer withAttachments />);
+      const click = jest.spyOn(picker(), 'click');
+      expect(screen.getByRole('button', { name: 'Attach files' })).toHaveAttribute(
+        'aria-haspopup',
+        'menu'
+      );
+      await openMenu();
+      expect((await screen.findAllByRole('menuitem')).map((node) => node.textContent)).toEqual([
+        'Take photo',
+        'Photo library',
+        'Files',
+      ]);
+      expect(click).not.toHaveBeenCalled();
+      await userEvent.click(await item('Files'));
+      expect(click).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes one photo with the camera on the back and attaches it', async () => {
+      render(<Composer withAttachments />);
+      expect(camera()).toHaveAttribute('capture', 'environment');
+      expect(camera()).toHaveAttribute('accept', 'image/*');
+      expect(camera()).not.toHaveAttribute('multiple');
+      const click = jest.spyOn(camera(), 'click');
+      await openMenu();
+      await userEvent.click(await item('Take photo'));
+      expect(click).toHaveBeenCalledTimes(1);
+      fireEvent.change(camera(), { target: { files: [] } });
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+      fireEvent.change(camera(), { target: { files: [png] } });
+      expect(chips().map((chip) => chip.textContent)).toEqual(['photo.png2 kB']);
+      expect(box()).toHaveFocus();
+    });
+
+    it('picks pictures and videos from the photo library, one when maxFiles is 1', async () => {
+      const { rerender } = render(<Composer withAttachments />);
+      expect(library()).toHaveAttribute('accept', 'image/*,video/*');
+      expect(library()).toHaveAttribute('multiple');
+      const click = jest.spyOn(library(), 'click');
+      await openMenu();
+      await userEvent.click(await item('Photo library'));
+      expect(click).toHaveBeenCalledTimes(1);
+      fireEvent.change(library(), { target: { files: [png, file('clip.mp4', 'video/mp4')] } });
+      expect(chips()).toHaveLength(2);
+      fireEvent.change(library(), { target: { files: null } });
+      expect(chips()).toHaveLength(2);
+
+      rerender(<Composer withAttachments maxFiles={1} />);
+      expect(library()).not.toHaveAttribute('multiple');
+    });
+
+    it('checks a photo against the limits as any other file', () => {
+      render(<Composer withAttachments maxSize={1024} />);
+      fireEvent.change(camera(), { target: { files: [png] } });
+      expect(screen.getByRole('alert')).toHaveTextContent('photo.png is larger than 1 kB');
+    });
+
+    it('leaves out the entries that accept rules out', async () => {
+      const { rerender } = render(
+        <Composer withAttachments accept={['image/png', 'application/pdf']} />
+      );
+      expect(camera()).toHaveAttribute('accept', 'image/png');
+      expect(library()).toHaveAttribute('accept', 'image/png');
+
+      rerender(<Composer withAttachments accept={['video/mp4', 'application/pdf']} />);
+      expect(camera()).toBeNull();
+      expect(library()).toHaveAttribute('accept', 'video/mp4');
+      await openMenu();
+      expect(await item('Photo library')).toBeInTheDocument();
+      expect(screen.queryByRole('menuitem', { name: 'Take photo' })).not.toBeInTheDocument();
+    });
+
+    it('stays one button that opens the file picker when accept has no pictures or videos', async () => {
+      render(<Composer withAttachments accept={['application/pdf']} />);
+      const click = jest.spyOn(picker(), 'click');
+      await openMenu();
+      expect(click).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Attach files' })).not.toHaveAttribute(
+        'aria-haspopup'
+      );
+    });
+
+    it('takes the text of the entries from labels', async () => {
+      render(
+        <Composer
+          withAttachments
+          labels={{
+            takePhoto: 'Foto aufnehmen',
+            photoLibrary: 'Fotomediathek',
+            chooseFiles: 'Dateien',
+          }}
+        />
+      );
+      await openMenu();
+      expect((await screen.findAllByRole('menuitem')).map((node) => node.textContent)).toEqual([
+        'Foto aufnehmen',
+        'Fotomediathek',
+        'Dateien',
+      ]);
+    });
+
+    it('does not open the menu when disabled, and passes unstyled to it', async () => {
+      const { rerender } = render(<Composer withAttachments disabled />);
+      expect(screen.getByRole('button', { name: 'Attach files' })).toBeDisabled();
+
+      rerender(<Composer withAttachments unstyled />);
+      await openMenu();
+      expect(await item('Files')).not.toHaveClass(Menu.classes.item);
     });
   });
 });
