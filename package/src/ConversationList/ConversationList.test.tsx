@@ -78,6 +78,11 @@ describe('ConversationList', () => {
     expect(screen.getByRole('group', { name: 'Conversations' })).toBeInTheDocument();
   });
 
+  it('names a row by its title, not by the initials in its avatar', () => {
+    render(<ConversationList {...defaultProps} />);
+    expect(row(/Maya Chen/)).toHaveAccessibleName(expect.stringMatching(/^Maya Chen/));
+  });
+
   it('opens a conversation on click, uncontrolled', async () => {
     const onChange = jest.fn();
     render(<ConversationList {...defaultProps} defaultValue="maya" onChange={onChange} />);

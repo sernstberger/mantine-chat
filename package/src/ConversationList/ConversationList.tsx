@@ -218,6 +218,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
           src={conversation.avatar}
           name={conversation.title}
           alt=""
+          aria-hidden
           unstyled={unstyled}
           {...getStyles('avatar')}
         />
