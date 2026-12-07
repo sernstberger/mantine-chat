@@ -23,7 +23,13 @@ const emojiData: EmojiPickerData = {
   categories: [{ id: 'people', label: 'Smileys', emojis: ['grinning'] }],
   emojis: { grinning: { id: 'grinning', name: 'Grinning Face', keywords: ['smile'], emoji: '😀' } },
 };
-const props: MessageProps = { message, own: false, timeZone: 'UTC', currentUserId: 'me' };
+const props: MessageProps = {
+  message,
+  own: false,
+  timeZone: 'UTC',
+  withCopyButton: false,
+  currentUserId: 'me',
+};
 const row = (container: HTMLElement) => container.querySelector('.mantine-Message-reactions');
 
 describe('Message reactions', () => {

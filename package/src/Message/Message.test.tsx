@@ -20,7 +20,7 @@ const message: ChatMessage = {
   ],
 };
 const prompt: ChatMessage = { ...message, id: '2', role: 'user', parts: [message.parts[2]] };
-const defaultProps: MessageProps = { message, timeZone: 'UTC' };
+const defaultProps: MessageProps = { message, timeZone: 'UTC', withCopyButton: false };
 
 const getRoot = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('.mantine-Message-root')!;

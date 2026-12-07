@@ -15,7 +15,7 @@ const message: ChatMessage = {
     text: '\nAre we still on?\nI can move it.',
   },
 };
-const props: MessageProps = { message, own: false, timeZone: 'UTC' };
+const props: MessageProps = { message, own: false, timeZone: 'UTC', withCopyButton: false };
 const quote = (container: HTMLElement) => container.querySelector('.mantine-Message-quote');
 
 describe('Message quote', () => {

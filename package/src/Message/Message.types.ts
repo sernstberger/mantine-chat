@@ -10,7 +10,10 @@ import type { EmojiPickerData } from '@mantine/emoji';
 import type React from 'react';
 import type { ChatFilePart, ChatMessage, ChatMessagePart } from '../types';
 import type { MessageLabels } from './Message.labels';
+import type { MessageAction, MessageActionFactory, MessageActionProps } from './MessageAction';
 import type { MessageActions, MessageActionsFactory, MessageActionsProps } from './MessageActions';
+import type * as BuiltIn from './MessageBuiltInActions';
+import type { MessageBuiltInActionProps, MessageMoreActionProps } from './MessageBuiltInActions';
 import type { MessageAuthor, MessageAuthorFactory, MessageAuthorProps } from './MessageAuthor';
 import type { MessageAvatar, MessageAvatarFactory, MessageAvatarProps } from './MessageAvatar';
 import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './MessageBody';
@@ -72,6 +75,9 @@ export type MessageStylesNames =
   | 'toolState';
 
 export type MessageVariant = 'bubble' | 'row';
+
+/** Who a message is deleted for */
+export type MessageDeleteScope = 'me' | 'everyone';
 export type {
   MessageLabels,
   MessageAvatarProps,
@@ -88,6 +94,10 @@ export type {
   MessageQuoteFactory,
   MessageActionsProps,
   MessageActionsFactory,
+  MessageActionProps,
+  MessageActionFactory,
+  MessageBuiltInActionProps,
+  MessageMoreActionProps,
   MessageThreadProps,
   MessageThreadFactory,
 };
@@ -124,13 +134,22 @@ export interface MessageProps
   /** Called with the message when the user presses Reply in the action bar; set `replyTo` of `Composer` here */
   onReply?: (message: ChatMessage) => void;
 
-  /** Called with the message and its new text when the user saves an edit; adds Edit to the menu of own messages. Set the text and `edited` on the message here */
+  /** Called with the message and its new text when the user saves an edit; adds Edit to the menu of the messages `canEdit` allows. Set the text and `edited` on the message here */
   onEdit?: (message: ChatMessage, text: string) => void;
 
-  /** Called with the message when the user presses Delete in the menu of own messages; set `deleted` on the message or remove it here */
-  onDelete?: (message: ChatMessage) => void;
+  /** Called with the message and the scope when the user deletes it; adds Delete to the menu of the messages `canDelete` allows. Set `deleted` on the message or remove it here */
+  onDelete?: (message: ChatMessage, scope: MessageDeleteScope) => void;
 
-  /** Shows Copy in the action bar of a message with text */
+  /** Whether Edit shows for a message, for example for a moderator; own messages by default */
+  canEdit?: (message: ChatMessage) => boolean;
+
+  /** Whether Delete shows for a message, for example for an admin; own messages by default */
+  canDelete?: (message: ChatMessage) => boolean;
+
+  /** Content of the "More actions" menu, for example `Message.Action` and the built-in actions; messages it returns nothing for have no menu. `Message.EditAction` and `Message.DeleteAction` by default */
+  renderMenu?: (message: ChatMessage) => React.ReactNode;
+
+  /** Shows Copy in the action bar of a message with text @default true */
   withCopyButton?: boolean;
 
   /** Called with the file part and the message when an image, or the button on a video, is pressed, for example to open it in `Lightbox` of `@mantine/lightbox`. Makes an image a button, and adds the button to a video; without it an image is a link that opens in a new tab */
@@ -191,6 +210,14 @@ export type MessageFactory = Factory<{
     Reactions: typeof MessageReactions;
     Quote: typeof MessageQuote;
     Actions: typeof MessageActions;
+    Action: typeof MessageAction;
+    ReplyAction: typeof BuiltIn.MessageReplyAction;
+    ReactAction: typeof BuiltIn.MessageReactAction;
+    CopyAction: typeof BuiltIn.MessageCopyAction;
+    EditAction: typeof BuiltIn.MessageEditAction;
+    DeleteAction: typeof BuiltIn.MessageDeleteAction;
+    RegenerateAction: typeof BuiltIn.MessageRegenerateAction;
+    MoreAction: typeof BuiltIn.MessageMoreAction;
     Thread: typeof MessageThread;
   };
 }>;

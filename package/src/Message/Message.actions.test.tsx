@@ -15,7 +15,7 @@ const message: ChatMessage = {
     { type: 'text', text: 'See the plan' },
   ],
 };
-const props: MessageProps = { message, own: true, timeZone: 'UTC' };
+const props: MessageProps = { message, own: true, timeZone: 'UTC', withCopyButton: false };
 const bar = (container: HTMLElement) => container.querySelector('.mantine-Message-actions');
 const button = (name: string) => screen.getByRole('button', { name });
 const editBox = () => screen.getByRole('textbox', { name: 'Edit message' });
@@ -95,7 +95,7 @@ describe('Message actions', () => {
     await openMenu();
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Delete']);
     await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-    expect(onDelete).toHaveBeenCalledWith(message);
+    expect(onDelete).toHaveBeenCalledWith(message, 'everyone');
   });
 
   it('edits the text in place: Enter saves the trimmed text and focus returns to the menu button', async () => {

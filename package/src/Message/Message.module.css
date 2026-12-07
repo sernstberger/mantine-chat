@@ -37,7 +37,7 @@
   }
 
   @media (hover: hover) {
-    &:where([data-variant='bubble']:not([data-role='assistant']):has(> .actions)) {
+    &:where([data-variant='bubble']:not([data-role='assistant']):has(> .actions:not(:empty))) {
       --message-bubble-max: min(
         85%,
         rem(640px),
@@ -161,6 +161,11 @@
   margin-inline-start: var(--mantine-spacing-xs);
   opacity: 0;
   pointer-events: none;
+
+  /* Children that all render nothing leave no bar */
+  &:empty {
+    display: none;
+  }
 
   :where([data-variant='bubble']) & {
     align-self: center;

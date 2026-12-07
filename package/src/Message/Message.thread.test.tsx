@@ -18,7 +18,7 @@ const message: ChatMessage = {
     ],
   },
 };
-const props: MessageProps = { message, own: false, timeZone: 'UTC' };
+const props: MessageProps = { message, own: false, timeZone: 'UTC', withCopyButton: false };
 const summary = (container: HTMLElement) => container.querySelector('.mantine-Message-thread');
 const withThread = (thread: ChatMessage['thread']) => ({ ...message, thread });
 

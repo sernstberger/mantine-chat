@@ -1,4 +1,4 @@
-import { ActionIcon, Popover } from '@mantine/core';
+import { ActionIcon, Menu, Popover } from '@mantine/core';
 import { EmojiPickerPopover } from '@mantine/emoji';
 import React, { useState } from 'react';
 import { IconTooltip } from '../utils/IconTooltip';
@@ -79,5 +79,20 @@ export function MessageReactButton() {
         )}
       </Popover.Dropdown>
     </Popover>
+  );
+}
+
+/** The quick reactions as a row of items at the top of a menu */
+export function MessageQuickReactions() {
+  const { getStyles, labels, react, quickReactions } = useMessageContext();
+
+  return (
+    <div role="group" aria-label={labels.react} {...getStyles('quickReactions')}>
+      {quickReactions.map((emoji) => (
+        <Menu.Item key={emoji} onClick={() => react(emoji)} {...getStyles('quickReaction')}>
+          {emoji}
+        </Menu.Item>
+      ))}
+    </div>
   );
 }

@@ -7,19 +7,19 @@ import { useMessageContext } from './Message.context';
 
 /**
  * Whether the text is edited in place. When editing ends focus goes to the message in a
- * `MessageList`, and to the "More actions" button that started it outside one
+ * `MessageList`, and to the button that started it outside one
  */
 export function useEditing(focusItem?: () => void) {
   const [editing, setEditing] = useState(false);
-  const moreRef = useRef<HTMLButtonElement>(null);
+  const focusRef = useRef<HTMLButtonElement>(null);
 
   useDidUpdate(() => {
     if (!editing) {
-      (focusItem ?? (() => moreRef.current!.focus()))();
+      (focusItem ?? (() => focusRef.current?.focus()))();
     }
   }, [editing]);
 
-  return { editing, setEditing, moreRef };
+  return { editing, setEditing, focusRef };
 }
 
 /** The text of the message in a text box, in place of its parts: Enter saves, Escape cancels */

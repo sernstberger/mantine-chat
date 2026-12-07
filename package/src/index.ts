@@ -40,6 +40,11 @@ export type {
   MessageQuoteFactory,
   MessageActionsProps,
   MessageActionsFactory,
+  MessageActionProps,
+  MessageActionFactory,
+  MessageBuiltInActionProps,
+  MessageMoreActionProps,
+  MessageDeleteScope,
   MessageThreadProps,
   MessageThreadFactory,
 } from './Message/Message';

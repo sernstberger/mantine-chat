@@ -7,7 +7,9 @@ import { type MessageContextValue, MessageProvider } from './Message.context';
 import { defaultLabels } from './Message.labels';
 import type * as Types from './Message.types';
 import type { MessageFactory, MessageProps } from './Message.types';
+import { MessageAction } from './MessageAction';
 import { MessageActions } from './MessageActions';
+import * as BuiltIn from './MessageBuiltInActions';
 import { MessageAnswerError } from './MessageAnswerError';
 import { MessageAuthor } from './MessageAuthor';
 import { MessageAvatar } from './MessageAvatar';
@@ -17,6 +19,7 @@ import { MessageMeta } from './MessageMeta';
 import { MessageQuote } from './MessageQuote';
 import { MessageReactions } from './MessageReactions';
 import { MessageThread } from './MessageThread';
+import { useMessageActions } from './use-message-actions';
 import { useMessageFeedback } from './use-message-feedback';
 
 export type * from './Message.types';
@@ -25,6 +28,7 @@ const defaultProps = {
   quickReactions: ['👍', '❤️', '😂', '😮', '😢', '🙏'],
   variant: 'bubble',
   withTime: true,
+  withCopyButton: true,
   locale: 'en',
 } satisfies Partial<MessageProps>;
 
@@ -99,6 +103,9 @@ export const Message = factory<MessageFactory>((_props) => {
     onReply,
     onEdit,
     onDelete,
+    canEdit,
+    canDelete,
+    renderMenu,
     withCopyButton,
     onMediaClick,
     currentUserId,
@@ -134,7 +141,16 @@ export const Message = factory<MessageFactory>((_props) => {
   const feedback = useMessageFeedback({ ...props, own, labels: allLabels });
   const { article, who, region, ...spoken } = feedback;
   const editing = useEditing(feedback.focusItem);
-  const context = { ...props, ...editing, ...spoken, own, getStyles, labels: allLabels };
+  const actions = useMessageActions({ ...props, own }, spoken.announce, allLabels);
+  const context = {
+    ...props,
+    ...editing,
+    ...spoken,
+    ...actions,
+    own,
+    getStyles,
+    labels: allLabels,
+  };
 
   return (
     <MessageProvider value={context}>
@@ -165,6 +181,14 @@ Message.Meta = MessageMeta;
 Message.Reactions = MessageReactions;
 Message.Quote = MessageQuote;
 Message.Actions = MessageActions;
+Message.Action = MessageAction;
+Message.ReplyAction = BuiltIn.MessageReplyAction;
+Message.ReactAction = BuiltIn.MessageReactAction;
+Message.CopyAction = BuiltIn.MessageCopyAction;
+Message.EditAction = BuiltIn.MessageEditAction;
+Message.DeleteAction = BuiltIn.MessageDeleteAction;
+Message.RegenerateAction = BuiltIn.MessageRegenerateAction;
+Message.MoreAction = BuiltIn.MessageMoreAction;
 Message.Thread = MessageThread;
 
 export namespace Message {
@@ -174,10 +198,16 @@ export namespace Message {
   export type CssVariables = Types.MessageCssVariables;
   export type Labels = Types.MessageLabels;
   export type Variant = Types.MessageVariant;
+  export type DeleteScope = Types.MessageDeleteScope;
 
   export namespace Actions {
     export type Props = Types.MessageActionsProps;
     export type Factory = Types.MessageActionsFactory;
+  }
+
+  export namespace Action {
+    export type Props = Types.MessageActionProps;
+    export type Factory = Types.MessageActionFactory;
   }
 
   export namespace Avatar {

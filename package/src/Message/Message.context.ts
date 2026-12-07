@@ -26,8 +26,20 @@ export interface MessageContextValue extends Omit<MessageProps, 'labels'> {
   /** Calls `onReact` and says whether the reaction was added or removed */
   react: (emoji: string) => void;
 
-  /** The "More actions" button, which gets focus back when editing ends */
-  moreRef: React.RefObject<HTMLButtonElement | null>;
+  /** The text parts of the message: what Copy copies and Edit edits */
+  text: string;
+
+  /** Edit applies: `onEdit` is set, the message has text and `canEdit` allows it */
+  editable: boolean;
+
+  /** Delete applies: `onDelete` is set and `canDelete` allows it */
+  deletable: boolean;
+
+  /** Deletes the message through `onDelete` */
+  requestDelete: (skipConfirm?: boolean) => void;
+
+  /** The button that gets focus back when editing ends outside a list: "More actions", or Edit in the bar */
+  focusRef: React.RefObject<HTMLButtonElement | null>;
 }
 
 export const [MessageProvider, useMessageContext] = createSafeContext<MessageContextValue>(

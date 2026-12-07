@@ -15,7 +15,7 @@ const answer: ChatMessage = {
   ],
 };
 const failed: ChatMessage = { ...answer, status: 'error' };
-const defaultProps: MessageProps = { message: answer, timeZone: 'UTC' };
+const defaultProps: MessageProps = { message: answer, timeZone: 'UTC', withCopyButton: false };
 
 const button = (name: string) => screen.queryByRole('button', { name });
 const bar = (container: HTMLElement) => container.querySelector('.mantine-Message-actions');

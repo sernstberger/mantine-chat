@@ -99,6 +99,13 @@
 
 .quickReaction {
   font-size: var(--mantine-font-size-lg);
+
+  /* In a menu each one is an item: as wide as its emoji, in one row */
+  &:where([role='menuitem']) {
+    justify-content: center;
+    width: auto;
+    padding: rem(4px) rem(8px);
+  }
 }
 
 button.quickReaction {
