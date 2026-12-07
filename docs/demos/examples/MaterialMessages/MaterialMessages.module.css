@@ -1,0 +1,409 @@
+/* The tonal colors of the app, on the app and on the portals of its menus and dialogs */
+.material {
+  --md-primary: light-dark(#3f5da6, #b4c5ff);
+  --md-primary-hover: light-dark(#35509a, #c6d3ff);
+  --md-on-primary: light-dark(#fff, #082b72);
+  --md-primary-container: light-dark(#dbe1ff, #2a468c);
+  --md-primary-container-hover: light-dark(#cdd6ff, #33509a);
+  --md-on-primary-container: light-dark(#001a4b, #dbe1ff);
+  --md-surface: light-dark(#fbf8ff, #121318);
+  --md-surface-container: light-dark(#f1eff7, #1e1f25);
+  --md-surface-container-high: light-dark(#e8e7ef, #292a30);
+  --md-surface-container-highest: light-dark(#dddce5, #36373e);
+  --md-on-surface: light-dark(#1a1b21, #e3e2ea);
+  --md-on-surface-variant: light-dark(#44464f, #c5c6d0);
+  --md-outline-variant: light-dark(#c5c6d0, #44464f);
+
+  --mantine-color-body: var(--md-surface);
+  --mantine-color-text: var(--md-on-surface);
+  --mantine-color-dimmed: var(--md-on-surface-variant);
+  --mantine-color-default: var(--md-surface-container);
+  --mantine-color-default-hover: var(--md-surface-container-high);
+  --mantine-color-default-color: var(--md-on-surface);
+  --mantine-color-default-border: var(--md-outline-variant);
+  --mantine-primary-color-filled: var(--md-primary);
+  --mantine-primary-color-filled-hover: var(--md-primary-hover);
+  --mantine-primary-color-contrast: var(--md-on-primary);
+  --mantine-primary-color-light: var(--md-primary-container);
+  --mantine-primary-color-light-hover: var(--md-primary-container-hover);
+  --mantine-primary-color-light-color: var(--md-on-primary-container);
+  --mantine-primary-color-8: var(--md-primary);
+
+  color: var(--mantine-color-text);
+}
+
+.shell {
+  --message-list-dimmed: var(--md-on-surface-variant);
+  --composer-dimmed: var(--md-on-surface-variant);
+  --conversation-list-dimmed: var(--md-on-surface-variant);
+  --conversation-list-active-bg: var(--md-primary-container);
+  --conversation-list-active-border: var(--md-primary);
+}
+
+.shell {
+  @media (min-width: $mantine-breakpoint-sm) {
+    --mantine-color-body: var(--md-surface-container);
+  }
+}
+
+.main {
+  display: flex;
+  height: 100dvh;
+}
+
+/* Beside the list the conversation is a sheet of its own, with a round corner toward the list */
+.sheet {
+  --mantine-color-body: var(--md-surface);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--md-surface);
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    border-start-start-radius: rem(28px);
+  }
+}
+
+/* Top app bar, and the contextual action bar that takes its place */
+
+.bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  height: rem(64px);
+  padding-inline: var(--mantine-spacing-md);
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    padding-inline: rem(4px) var(--mantine-spacing-xs);
+  }
+
+  &:where([data-selecting]) {
+    gap: 0;
+    padding-inline: rem(4px);
+    background-color: var(--md-surface-container);
+  }
+}
+
+.barTitle {
+  flex: 1;
+  min-width: 0;
+
+  :where([data-selecting]) > & {
+    margin-inline-start: var(--mantine-spacing-xs);
+  }
+}
+
+.barButton {
+  color: var(--md-on-surface-variant);
+}
+
+/* List screen */
+
+.conversations {
+  padding-block-end: rem(88px);
+}
+
+.search {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md) var(--mantine-spacing-sm);
+}
+
+.searchInput {
+  --input-placeholder-color: var(--md-on-surface-variant);
+  --input-bg: var(--md-surface-container-high);
+
+  border-radius: rem(28px);
+}
+
+.row {
+  --conversation-list-radius: rem(28px);
+
+  padding-block: rem(10px);
+}
+
+.rowTitle {
+  font-size: var(--mantine-font-size-md);
+}
+
+/* The count takes the primary color of the theme, which is not the color of this app */
+.count {
+  background-color: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+/* The extended floating action button: a rounded square, larger than a button */
+.fab {
+  position: absolute;
+  inset-block-end: var(--mantine-spacing-md);
+  inset-inline-end: var(--mantine-spacing-md);
+  height: rem(56px);
+  padding-inline: var(--mantine-spacing-md) rem(20px);
+  border-radius: rem(16px);
+  background-color: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-size: var(--mantine-font-size-md);
+  font-weight: 500;
+  box-shadow: var(--mantine-shadow-md);
+
+  &:hover {
+    background-color: var(--md-primary-container-hover);
+  }
+}
+
+/* Messages */
+
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+
+  & > * {
+    flex: 1;
+  }
+}
+
+.list {
+  gap: rem(2px);
+  padding-inline: 0;
+}
+
+/* A picked message is tinted from edge to edge */
+.item {
+  border-radius: 0;
+}
+
+/* The time of a burst: centered words, without the lines of the divider */
+.time {
+  padding-block: var(--mantine-spacing-sm) rem(4px);
+  font-size: var(--mantine-font-size-xs);
+
+  & > :where([data-position])::before,
+  & > :where([data-position])::after {
+    display: none;
+  }
+
+  & > :where([data-position]) {
+    justify-content: center;
+  }
+}
+
+.message {
+  --message-avatar-size: rem(32px);
+  --message-actions-space: rem(48px);
+  --message-bubble-max: min(80%, rem(520px));
+  --message-own-bg: var(--md-primary-container);
+  --message-own-color: var(--md-on-primary-container);
+  --message-dimmed: var(--md-on-surface-variant);
+  --message-small-radius: rem(4px);
+
+  padding-inline: var(--mantine-spacing-md);
+  font-size: var(--mantine-font-size-md);
+  line-height: 1.4;
+
+  /* A new run stands off from the one before */
+  &:where(:not([data-continued])) {
+    margin-block-start: rem(8px);
+  }
+
+  /* Between two people there are no avatars, so a bubble needs no room for one */
+  &:where(:not([data-avatar-position])) {
+    --message-gutter: auto;
+  }
+
+  &:where([data-selected]) {
+    border-radius: 0;
+  }
+
+  /* While messages are picked a press picks one more: the whole row takes it */
+  :where([data-selecting]) & {
+    cursor: pointer;
+  }
+
+  /* A long press picks the message, not its words */
+  @media (hover: none) {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+}
+
+.author {
+  margin-inline-start: var(--mantine-spacing-md);
+}
+
+/* The corners on the side of the sender are small where two bubbles of a run meet */
+.bubble {
+  padding: rem(10px) var(--mantine-spacing-md);
+  border: 0;
+  cursor: pointer;
+
+  :where(.message:not([data-own], [data-emoji-only])) > & {
+    background-color: var(--md-surface-container-high);
+  }
+
+  :where(.message[data-own][data-continued]) > & {
+    border-start-end-radius: var(--message-small-radius);
+  }
+
+  :where(.message[data-own]:not([data-last-in-group])) > & {
+    border-end-end-radius: var(--message-small-radius);
+  }
+
+  :where(.message:not([data-own])[data-continued]) > & {
+    border-start-start-radius: var(--message-small-radius);
+  }
+
+  :where(.message:not([data-own], [data-last-in-group])) > & {
+    border-end-start-radius: var(--message-small-radius);
+  }
+
+  :where([data-selected]) > & {
+    outline: rem(2px) solid var(--md-primary);
+    outline-offset: rem(-2px);
+  }
+}
+
+.quote {
+  margin-block-end: rem(2px);
+  padding: rem(6px) rem(12px);
+  border: 0;
+  border-radius: rem(14px);
+  background-color: var(--md-surface-container);
+}
+
+/* The reactions sit on the lower edge of the bubble */
+.reactions {
+  position: relative;
+  margin-block-start: rem(-8px);
+  padding-inline: var(--mantine-spacing-xs);
+}
+
+.reaction {
+  border: rem(2px) solid var(--md-surface);
+  background-color: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+
+  &[data-active] {
+    border-color: var(--md-primary);
+    background-color: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+  }
+}
+
+/* The react button shows for a pointer only: a touch reacts from the contextual action bar */
+.actions {
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.meta {
+  padding-inline: rem(4px);
+}
+
+/* The dots alone, in a bubble: the words stay for screen readers */
+.typing {
+  &:where([data-active]) {
+    gap: 0;
+    width: fit-content;
+    margin: rem(8px) var(--mantine-spacing-md) var(--mantine-spacing-sm);
+    padding: rem(14px) var(--mantine-spacing-md);
+    border-radius: rem(20px);
+    background-color: var(--md-surface-container-high);
+  }
+}
+
+.typingLabel {
+  position: absolute;
+  width: rem(1px);
+  height: rem(1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Smart replies and the composer */
+
+.composerArea {
+  flex-shrink: 0;
+  padding: rem(4px) var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--mantine-spacing-xs);
+  padding: 0 var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+.suggestion {
+  border-color: var(--md-outline-variant);
+  background-color: transparent;
+  color: var(--md-primary);
+  font-weight: 500;
+
+  &:hover {
+    background-color: var(--md-surface-container);
+  }
+}
+
+.composerRow {
+  display: flex;
+  align-items: flex-end;
+  gap: rem(4px);
+}
+
+/* The send button stands after the pill, not in it: the pill leaves room, and the button sits there */
+.composer {
+  --composer-send-size: rem(48px);
+
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin-inline-end: calc(var(--composer-send-size) + var(--mantine-spacing-xs));
+  padding: rem(4px);
+  border-color: transparent;
+  background-color: var(--md-surface-container-high);
+  gap: 0;
+}
+
+.composerInput {
+  padding-inline: rem(4px);
+  font-size: var(--mantine-font-size-md);
+}
+
+.composerSection {
+  min-height: rem(40px);
+}
+
+.fieldButton {
+  color: var(--md-on-surface-variant);
+}
+
+.send {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: calc(-1 * (var(--composer-send-size) + var(--mantine-spacing-xs)));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--composer-send-size);
+  height: var(--composer-send-size);
+  border-radius: 50%;
+  background-color: var(--md-primary);
+  color: var(--md-on-primary);
+
+  &:hover {
+    background-color: var(--md-primary-hover);
+  }
+
+  /* The microphone, while there is nothing to send */
+  &:where([data-mic]) {
+    background-color: var(--md-surface-container-high);
+    color: var(--md-on-surface-variant);
+  }
+}
