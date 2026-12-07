@@ -59,6 +59,14 @@ describe('Composer', () => {
     expect(onSend).not.toHaveBeenCalled();
   });
 
+  it('does not send on the Enter that ends a composition in Safari, which reports it as key code 229', () => {
+    const onSend = jest.fn();
+    render(<Composer onSend={onSend} defaultValue="に" />);
+    fireEvent.keyDown(box(), { key: 'Enter', keyCode: 229 });
+    expect(onSend).not.toHaveBeenCalled();
+    expect(box()).toHaveValue('に');
+  });
+
   it('sends with the button, which is disabled for empty or blank text', async () => {
     const onSend = jest.fn();
     render(<Composer onSend={onSend} />);

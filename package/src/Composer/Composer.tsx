@@ -222,7 +222,10 @@ export const Composer = factory<ComposerFactory>((_props) => {
           textareaProps?.onChange?.(event);
         }}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+          // Safari ends a composition before the keydown of its Enter, and marks it only with 229
+          const composing = event.nativeEvent.isComposing || event.keyCode === 229;
+
+          if (event.key === 'Enter' && !event.shiftKey && !composing) {
             event.preventDefault();
             send();
           }
