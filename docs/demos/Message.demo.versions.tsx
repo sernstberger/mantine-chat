@@ -13,6 +13,7 @@ import { ChatMessage, Message } from 'mantine-chat';
 
 const versions = ['Refunds are possible within 30 days.', 'You can get a refund for 30 days.'];
 
+// Every version has the same id: it is one message whose parts change
 const answer = (text: string): ChatMessage => ({
   id: '1',
   role: 'assistant',
@@ -32,8 +33,9 @@ function Demo() {
       <Message.Actions>
         <Message.Action
           label="Previous version"
-          disabled={index === 0}
-          onClick={() => setIndex(index - 1)}
+          aria-disabled={index === 0}
+          data-disabled={index === 0 || undefined}
+          onClick={() => index > 0 && setIndex(index - 1)}
         >
           <IconChevronLeft size={16} />
         </Message.Action>
@@ -42,8 +44,9 @@ function Demo() {
         </Text>
         <Message.Action
           label="Next version"
-          disabled={index === versions.length - 1}
-          onClick={() => setIndex(index + 1)}
+          aria-disabled={index === versions.length - 1}
+          data-disabled={index === versions.length - 1 || undefined}
+          onClick={() => index < versions.length - 1 && setIndex(index + 1)}
         >
           <IconChevronRight size={16} />
         </Message.Action>
@@ -57,6 +60,7 @@ function Demo() {
 
 const versions = ['Refunds are possible within 30 days.', 'You can get a refund for 30 days.'];
 
+// Every version has the same id: it is one message whose parts change
 const answer = (text: string): ChatMessage => ({
   id: '1',
   role: 'assistant',
@@ -81,8 +85,9 @@ function Demo() {
       <Message.Actions>
         <Message.Action
           label="Previous version"
-          disabled={index === 0}
-          onClick={() => setIndex(index - 1)}
+          aria-disabled={index === 0}
+          data-disabled={index === 0 || undefined}
+          onClick={() => index > 0 && setIndex(index - 1)}
         >
           <IconChevronLeft size={16} />
         </Message.Action>
@@ -91,8 +96,9 @@ function Demo() {
         </Text>
         <Message.Action
           label="Next version"
-          disabled={index === versions.length - 1}
-          onClick={() => setIndex(index + 1)}
+          aria-disabled={index === versions.length - 1}
+          data-disabled={index === versions.length - 1 || undefined}
+          onClick={() => index < versions.length - 1 && setIndex(index + 1)}
         >
           <IconChevronRight size={16} />
         </Message.Action>

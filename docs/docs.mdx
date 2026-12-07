@@ -442,6 +442,25 @@ For another engine, write the adapter yourself: an object with
 `render(markdown, renderers)`, which returns elements and uses `renderers.a`, `renderers.code`
 and `renderers.pre` for links, inline code and code blocks.
 
+`MarkdownAdapterProvider` is for the text parts of messages. Markdown that is not in a message,
+for example a document an answer links to, needs no adapter: render it with the same engine
+inside Mantine's [Typography](https://mantine.dev/core/typography/), which is what styles the
+markdown of a message.
+
+```tsx
+import { Typography } from '@mantine/core';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+
+function Document({ content }: { content: string }) {
+  return (
+    <Typography>
+      <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
+    </Typography>
+  );
+}
+```
+
 ### Markdown while streaming
 
 While `message.status` is `'streaming'`, the end of the last text part is completed before it is
@@ -591,6 +610,49 @@ with no name above it. Screen readers still hear who wrote the message.
 
 <Demo data={demos.messageWithAuthor} />
 
+Group chats on phones name a person above the first bubble of a run and show the avatar beside
+the last one. `avatarPosition="bottom"` does that: the author stays on the first message, the
+avatar shows on the message with `lastInGroup`, at the lower edge of its bubble, and the
+messages between keep the room of the avatar. With your own children, put `Message.Avatar`
+right before `Message.Body`.
+
+<Demo data={demos.messageGroupBubbles} />
+
+### Row layout
+
+A team chat shows the name and the time on one line and keeps the rows of a run close together.
+Three props do that for the `row` variant, with no CSS of your own:
+
+- `timePosition="top"` puts the time after the author. A `continued` row has no author, so its
+  time shows in the gutter, under the avatar of the run, while the row is hovered or has focus.
+  `Message.Meta` then holds only the status.
+- `editedPosition="text"` puts the edited note in the line of the last text part, after its
+  words, instead of next to the time. Markdown ends in a block, so there the note is a line of
+  its own under it. Word it with `labels.edited`, for example "(edited)".
+- `actionsPosition="floating"` makes the [action bar](#actions) a toolbar over the top corner
+  at the end of the row.
+
+<Demo data={demos.messageRowLayout} />
+
+With your own children, `timePosition="top"` expects `Message.Time` as a child of `Message`,
+after `Message.Author`.
+
+### System messages
+
+A message with `role: 'system'` is a notice, such as "Sam joined the conversation". It shows as
+a centered line of small text, with no bubble, avatar, author or actions. The time stays for
+screen readers. Pass children to `Message` to show it another way.
+
+<Demo data={demos.messageSystem} />
+
+### Content under the message
+
+`bottomSection` is content of your own under the parts of a message, as wide as the message:
+suggested replies, a rating or a notice. It needs no children, so the default parts stay. For
+content inside the bubble, use a [part of your own](#your-own-parts).
+
+<Demo data={demos.messageBottomSection} />
+
 ### Bubble tails
 
 `continued` marks a message that follows one by the same author, and `lastInGroup` marks the
@@ -621,6 +683,13 @@ told apart by color alone, and the word stays as the accessible name and the too
 `Message.Status` takes `icons` to swap any of them; a status without an icon stays in words. The
 [demo above](#compound-parts) uses them.
 
+Set `readAt` on a message with the `read` status and the status says when: "Read 9:44 AM", from
+`labels.readAt`. Phone messengers show the status under your last message only:
+`withStatus={false}` on the others hides Sending, Sent, Delivered and Read. A send that failed
+and an answer that was stopped always show.
+
+<Demo data={demos.messageReadTime} />
+
 ### Failed send
 
 A message with `status: 'error'` says "Not delivered". Pass `onRetry` and a Retry button sits
@@ -643,6 +712,12 @@ Set `replyTo.image` to the url of a picture and the quote shows it small before 
 what it is in `text`, for example "Photo": the picture itself has no words.
 
 <Demo data={demos.messageQuoteImage} />
+
+`Message.Quote` takes `lineClamp` to show more than the first line: that many lines of the
+quoted text, under the author. A quote of a message the current user wrote gets `data-own`, to
+style the two sides apart, as messengers that put the quote on the side of its author do.
+
+<Demo data={demos.messageQuoteLines} />
 
 ### Thread summary
 
@@ -683,6 +758,12 @@ import "@mantine/emoji/styles.css";
 <Demo data={demos.messageReactions} />
 
 `Message.Reactions` is the compound part: place it yourself when you pass children to `Message`.
+Each reaction has `data-count`, the number of people, and `data-active` when the current user is
+one of them.
+
+`reactionsPosition="corner"` puts the reactions on the bubble, at the top corner that faces the
+other person, as tapbacks are. `Message.Body` then holds `Message.Reactions`, and a message with
+reactions keeps room above its bubble. The [group demo](#avatar-and-author) uses it.
 
 With `withAddReactionButton` the row of reactions ends with a button that opens the quick
 reactions, as in Slack and Discord. It shows only on messages that already have a reaction.
@@ -695,7 +776,9 @@ An action bar shows beside a message while the pointer is on it, or the keyboard
 it: on the
 free side of a bubble, centered on it, and at the top right of a row. Room for it is kept free,
 so it never covers the name, the quote, the reactions or another message; set
-`--message-actions-space` on the root to change how much. It holds what you pass:
+`--message-actions-space` on the root to change how much. `actionsPosition` moves it: `'bottom'`
+is a row under the body, at the end of an own bubble, and `'floating'` is a toolbar over the top
+corner at the end, as in the [row layout](#row-layout). It holds what you pass:
 
 - `onReply`: Reply. Set `replyTo` of [Composer](#reply-bar) there.
 - `onReact`: the react button, see [Reactions](#reactions).
@@ -729,11 +812,27 @@ it returns nothing for has no menu. Inside a menu every action is an item with i
 
 <Demo data={demos.messageCustomActions} />
 
+A `Message.Action` with `aria-pressed` is a toggle, such as a thumbs up: while it is pressed it
+has a tint and an edge. `pinned` on `Message.Actions` keeps the bar in view instead of showing
+it on hover and focus. Both prompts and answers of an assistant chat often have their actions
+under them:
+
+<Demo data={demos.messageActionsPosition} />
+
+Escape pressed on a control inside a message of a `MessageList`, a button of the bar, a field of
+a form in a part of your own or an item of a menu, goes back to the message and ends there, and
+so does the Escape that cancels an edit. An `onKeyDown` of a panel around the chat does not get
+it, so the panel stays open; the next Escape, on the message, reaches it. Mantine's `Modal` and
+`Drawer` listen on the window: around a chat, set `closeOnEscape={false}` and close them from
+your own `onKeyDown`.
+
 ### Delete confirmation
 
 Delete asks first: a dialog with Cancel and Delete, built on Mantine's `Modal`, whose words come
-from `labels` (`deleteTitle`, `deleteDescription`, `delete`, `cancel`) and whose props come from
-`deleteModalProps`. `onDelete(message, scope)` is called after Delete is pressed. When the dialog
+from `labels` (`deleteTitle`, `deleteDescription`, `deleteConfirm`, `cancel`, and `close` for
+the name of its close button) and whose props come from `deleteModalProps`. `deleteConfirm` is
+the button of the dialog and `delete` is the item of the menu, so the two can differ: a
+messenger that deletes for you only says "Delete for me" in the dialog. `onDelete(message, scope)` is called after Delete is pressed. When the dialog
 closes, focus goes back to the message in a `MessageList`, and to the menu button outside one.
 
 - `deleteScopes(message)` returns who the message can be deleted for, for example
@@ -791,13 +890,19 @@ alert has the `answerError` selector.
 The package keeps no versions of an answer: your app does. Arrows that step between them are two
 `Message.Action` buttons and the count, in the children of `Message.Actions`.
 
+- Give every version of an answer the same `id`. The list then keeps the message in place, with
+  its focus and its scroll position, while its parts change; a new `id` is a new message.
+- Turn an arrow off with `aria-disabled`, not `disabled`: a button that becomes disabled while
+  it has focus loses the focus, and the keyboard falls out of the message.
+
 <Demo data={demos.messageVersions} />
 
 ### Reasoning and tool steps
 
 A reasoning part with a `duration` in seconds says how long it took, "Thought for 12s"; change
-the words with `labels.reasoningDuration`. A tool part with an `input` or an `output` opens to
-show them, text as it is and anything else as JSON.
+the words with `labels.reasoningDuration`. A tool part shows its `title` in plain words; without
+one it shows the `name` of the tool in a monospace font, as code. A tool part with an `input` or
+an `output` opens to show them, text as it is and anything else as JSON.
 
 <Demo data={demos.messageReasoning} />
 
@@ -805,7 +910,8 @@ show them, text as it is and anything else as JSON.
 
 A chat between people does not need a time under every bubble. With `withTime={false}` the time
 is not shown: it becomes the `title` of the body, so it shows on hover, and it stays in the page
-for screen readers. A message with a status still shows it, followed by the time: "Read 9:44 AM".
+for screen readers. A message with a status still shows the status, without the time: "Read", or
+"Read 9:44 AM" when the message has `readAt`.
 Use it with `withTimeDividers` of `MessageList`, which says when each burst of messages started,
 as the [Messenger demo](/demos/messenger) does.
 
@@ -972,6 +1078,25 @@ selectors, the CSS variables and the `data-*` attributes of all four. Compound p
   vars={() => ({ root: { '--message-actions-space': '120px' } })}
 />
 ```
+
+CSS of your own that has the same specificity as a rule of the package wins, because it loads
+later. That is what lets one class restyle a part, and it also means a property you set on a
+class replaces what the package sets for a state. A `padding` on the root replaces the padding
+a state would add, and a `grid-column` on a part replaces where a position prop puts it. To
+keep a state rule, do not set its property, or set it per state with the `data-*` attribute:
+
+```css
+.message {
+  padding-block: 6px;
+
+  &[data-continued] {
+    padding-block: 2px;
+  }
+}
+```
+
+The placement props (`timePosition`, `actionsPosition`, `avatarPosition`, `reactionsPosition`)
+exist so that an app does not have to override the grid of `Message` for the common layouts.
 
 ### App-wide settings
 
