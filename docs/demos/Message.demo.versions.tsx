@@ -1,0 +1,110 @@
+import { MantineDemo } from '@mantinex/demo';
+import { Text } from '@mantine/core';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { ChatMessage, Message } from 'mantine-chat';
+import React, { useState } from 'react';
+import { DEMO_TIME_ZONE } from './data';
+
+const code = `
+import { useState } from 'react';
+import { Text } from '@mantine/core';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { ChatMessage, Message } from 'mantine-chat';
+
+const versions = ['Refunds are possible within 30 days.', 'You can get a refund for 30 days.'];
+
+const answer = (text: string): ChatMessage => ({
+  id: '1',
+  role: 'assistant',
+  author: { id: 'ai', name: 'Assistant' },
+  createdAt: '2026-11-13T09:41:00Z',
+  parts: [{ type: 'text', text }],
+});
+
+function Demo() {
+  const [index, setIndex] = useState(1);
+
+  return (
+    <Message message={answer(versions[index])} variant="row" onRegenerate={() => {}}>
+      <Message.Avatar />
+      <Message.Author />
+      <Message.Body />
+      <Message.Actions>
+        <Message.Action
+          label="Previous version"
+          disabled={index === 0}
+          onClick={() => setIndex(index - 1)}
+        >
+          <IconChevronLeft size={16} />
+        </Message.Action>
+        <Text size="xs" aria-live="polite">
+          {index + 1}/{versions.length}
+        </Text>
+        <Message.Action
+          label="Next version"
+          disabled={index === versions.length - 1}
+          onClick={() => setIndex(index + 1)}
+        >
+          <IconChevronRight size={16} />
+        </Message.Action>
+        <Message.CopyAction />
+        <Message.RegenerateAction />
+      </Message.Actions>
+    </Message>
+  );
+}
+`;
+
+const versions = ['Refunds are possible within 30 days.', 'You can get a refund for 30 days.'];
+
+const answer = (text: string): ChatMessage => ({
+  id: '1',
+  role: 'assistant',
+  author: { id: 'ai', name: 'Assistant' },
+  createdAt: '2026-11-13T09:41:00Z',
+  parts: [{ type: 'text', text }],
+});
+
+function Demo() {
+  const [index, setIndex] = useState(1);
+
+  return (
+    <Message
+      timeZone={DEMO_TIME_ZONE}
+      message={answer(versions[index])}
+      variant="row"
+      onRegenerate={() => {}}
+    >
+      <Message.Avatar />
+      <Message.Author />
+      <Message.Body />
+      <Message.Actions>
+        <Message.Action
+          label="Previous version"
+          disabled={index === 0}
+          onClick={() => setIndex(index - 1)}
+        >
+          <IconChevronLeft size={16} />
+        </Message.Action>
+        <Text size="xs" aria-live="polite">
+          {index + 1}/{versions.length}
+        </Text>
+        <Message.Action
+          label="Next version"
+          disabled={index === versions.length - 1}
+          onClick={() => setIndex(index + 1)}
+        >
+          <IconChevronRight size={16} />
+        </Message.Action>
+        <Message.CopyAction />
+        <Message.RegenerateAction />
+      </Message.Actions>
+    </Message>
+  );
+}
+
+export const messageVersions: MantineDemo = {
+  type: 'code',
+  component: Demo,
+  code,
+};

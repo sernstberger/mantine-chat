@@ -32,6 +32,15 @@ from `renderPart`; return `undefined` to keep the default.
 
 <Demo data={demos.messageParts} />
 
+## Your own parts
+
+A part whose `type` starts with `data-` is yours: `{ type: 'data-quick-replies', data }`. It
+shows nothing by default, and neither does a type this version does not know; `renderPart` gets
+it and renders it. That is how quick replies, a rating, an email form or a card go inside a
+message. `ChatDataPart<'quick-replies', { options: string[] }>` is the type of yours.
+
+<Demo data={demos.messageDataParts} />
+
 ## Markdown
 
 Text parts render as markdown once your app passes an adapter, the way `@mantine/code-highlight`
@@ -152,6 +161,13 @@ tab with `rel="noopener noreferrer"`. The punctuation of the sentence stays out 
 address between backticks stays text, and a long address wraps inside the bubble. Links are
 always underlined, so they never depend on color alone; style them with the `link` selector.
 
+## Mentions
+
+`renderText` renders the words of a text part between its links, so the links stay as they are.
+Use it to mark @mentions or other tokens in plain text; markdown has its own renderers.
+
+<Demo data={demos.messageMentions} />
+
 ## Compound parts
 
 Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Quote`,
@@ -161,11 +177,49 @@ takes children to replace what it shows.
 
 <Demo data={demos.messageCompound} />
 
+`Message.Body` holds `Message.Parts`, the parts of the message, and `Message.Meta` holds
+`Message.Time` and `Message.Status`. Use them to put the time and the status inside the bubble,
+as phone messengers do; they take the color of the bubble's text there.
+
+<Demo data={demos.messageInsideBubble} />
+
+## Avatar and author
+
+The avatar and the author show on every message except own bubbles and `continued` ones. Set
+`withAuthor` to decide yourself: `withAuthor={false}` on assistant answers gives a plain answer
+with no name above it. Screen readers still hear who wrote the message.
+
+<Demo data={demos.messageWithAuthor} />
+
+## Bubble tails
+
+`continued` marks a message that follows one by the same author, and `lastInGroup` marks the
+last one of such a run with `data-last-in-group`. Style that one to draw a tail or a different
+corner. In a `MessageList`, `renderMessage` gets `previous` and `next` to work both out.
+
+<Demo data={demos.messageTails} />
+
+## Selected messages
+
+`selected` marks a message your app has picked, for example in a mode that forwards or deletes
+several at once. The root gets `data-selected`: a tint and an edge on the start side, so it does
+not depend on color alone, and screen readers hear "Selected" before the message. Your app owns
+the selection and what picks a message.
+
+<Demo data={demos.messageSelected} />
+
 ## Status
 
 `Message.Meta` shows the time and, in words, the status: Sending, Delivered, Read, Not delivered
 or Stopped. `sent` and `streaming` show nothing; an answer that is streaming with no parts yet
 shows a loader. Change every word with `labels`.
+
+Words are the default because they need no learned convention. With `withStatusIcons` the status
+is an icon instead: a clock while sending, one tick when sent, two when delivered, two bold ticks
+when read and an alert when not delivered. The shapes differ, so read and delivered are never
+told apart by color alone, and the word stays as the accessible name and the tooltip of the icon.
+`Message.Status` takes `icons` to swap any of them; a status without an icon stays in words. The
+[demo above](#compound-parts) uses them.
 
 ## Failed send
 
@@ -185,6 +239,11 @@ it and moves focus to it. `Message.Quote` is the compound part.
 
 <Demo data={demos.messageQuote} />
 
+Set `replyTo.image` to the url of a picture and the quote shows it small before the text. Say
+what it is in `text`, for example "Photo": the picture itself has no words.
+
+<Demo data={demos.messageQuoteImage} />
+
 ## Thread summary
 
 A message with `thread` (`{ count, lastReplyAt, participants }`) shows a summary under it: small
@@ -195,6 +254,12 @@ panel of its own: the [Messenger demo](/demos/messenger) builds one from `AppShe
 conversation". `Message.Thread` is the compound part.
 
 <Demo data={demos.messageThread} />
+
+`thread.unread` marks replies the current user has not read: a number shows "2 new" and `true`
+shows "New replies", with a dot and bold words as well as the color. The summary gets
+`data-unread`.
+
+<Demo data={demos.messageThreadUnread} />
 
 ## Reactions
 
@@ -219,36 +284,84 @@ import "@mantine/emoji/styles.css";
 
 `Message.Reactions` is the compound part: place it yourself when you pass children to `Message`.
 
+With `withAddReactionButton` the row of reactions ends with a button that opens the quick
+reactions, as in Slack and Discord. It shows only on messages that already have a reaction.
+
+<Demo data={demos.messageAddReaction} />
+
 ## Actions
 
 An action bar shows beside a message while the pointer is on it or the keyboard is in it: on the
 free side of a bubble, centered on it, and at the top right of a row. Room for it is kept free,
 so it never covers the name, the quote, the reactions or another message; set
-`--message-actions-space` on the root to change how much. On touch screens it is a row of the
-message. It holds what you pass:
+`--message-actions-space` on the root to change how much. It holds what you pass:
 
 - `onReply`: Reply. Set `replyTo` of [Composer](/composer#reply-bar) there.
 - `onReact`: the react button, see [Reactions](#reactions).
-- `withCopyButton`: Copy, which copies the text parts and turns into a check mark for a moment.
+- Copy, which copies the text parts and turns into a check mark for a moment. It shows on every
+  message with text; turn it off with `withCopyButton={false}`.
 - `onRegenerate`: Regenerate, on assistant answers, see [AI answer actions](#ai-answer-actions).
-- `onEdit` and `onDelete`: a "More actions" menu with Edit and Delete, on own messages only.
+- `onEdit` and `onDelete`: a "More actions" menu with Edit and Delete, on own messages. `canEdit`
+  and `canDelete` decide for which messages instead, for example so that a moderator deletes the
+  messages of others.
 
 Edit happens in place, as in iMessage and Slack: the body becomes a text box, Enter or Save calls
 `onEdit(message, text)`, Escape or Cancel leaves the message as it was, and focus returns to the
 menu button. Set the new text and `edited: true` on the message and "Edited" shows next to the
-time. `onDelete` does not ask first; show your own confirmation there if you want one. A message
-with `deleted: true` shows "Message deleted" in place of its parts, quote and reactions, and has
-no actions.
+time. A message with `deleted: true` shows "Message deleted" in place of its parts, quote and
+reactions, and has no actions.
 
 <Demo data={demos.messageActions} />
 
-`Message.Actions` is the compound part.
+## Your own actions
+
+`Message.Actions` is the compound part, and it takes children: the actions in your order.
+`Message.Action` is one of your own, an icon button named by its `label`, which is also its
+tooltip. The built-in ones are parts too: `Message.ReplyAction`, `Message.ReactAction`,
+`Message.CopyAction`, `Message.EditAction`, `Message.DeleteAction`, `Message.RegenerateAction` and
+`Message.MoreAction`. Each shows only where it applies, so the same children work for every
+message.
+
+`renderMenu(message)` fills the "More actions" menu, with Edit and Delete by default; a message
+it returns nothing for has no menu. Inside a menu every action is an item with its label, so
+`Message.Action` and the built-in ones work there as they are.
+
+<Demo data={demos.messageCustomActions} />
+
+## Delete confirmation
+
+Delete asks first: a dialog with Cancel and Delete, built on Mantine's `Modal`, whose words come
+from `labels` (`deleteTitle`, `deleteDescription`, `delete`, `cancel`) and whose props come from
+`deleteModalProps`. `onDelete(message, scope)` is called after Delete is pressed. When the dialog
+closes, focus goes back to the message in a `MessageList`, and to the menu button outside one.
+
+- `deleteScopes(message)` returns who the message can be deleted for, for example
+  `['me', 'everyone']`. With more than one the dialog has a button for each, "Delete for me" and
+  "Delete for everyone", and `onDelete` gets the one picked.
+- `withDeleteConfirm={false}` deletes at once, and so does holding Shift while pressing Delete.
+- `onDeleteRequest(message)` replaces the dialog: show your own confirmation, or delete at once
+  and offer Undo, as the second message below does.
+
+<Demo data={demos.messageDeleteConfirm} />
+
+## Touch screens
+
+Where nothing hovers, `(hover: none)`, the actions are one menu instead of a bar: a long press
+on the message opens it, and so does its context menu. Every action is an item, and the quick
+reactions are a row at its top. The "More actions" button stays in the page for the keyboard and
+shows when it has focus. An assistant answer keeps its row of buttons.
+
+`actionsDisplay` decides: `'auto'` is the default, `'menu'` gives the menu everywhere, and
+`'bar'` keeps the bar, as a row of the message on touch screens. `actionsRef` gets `open`,
+`close` and `toggle`, to show the actions from code, for example after a double tap.
+
+<Demo data={demos.messageLongPress} />
 
 ## AI answer actions
 
 Under an assistant answer (`message.role === 'assistant'`) the [action bar](#actions) is a row
-below the answer, as in ChatGPT and Claude, instead of floating over its top edge. Turn Copy on
-with `withCopyButton`, and pass `onRegenerate` for the last answer only: a Regenerate button
+below the answer, as in ChatGPT and Claude, instead of floating over its top edge. Copy shows once
+the answer is written, and you pass `onRegenerate` for the last answer only: a Regenerate button
 joins the bar, and that bar stays in view without hover. `MessageList` tells `renderMessage`
 which message is last:
 
@@ -256,7 +369,6 @@ which message is last:
 const renderMessage = (message: ChatMessage, { next }: MessageListItemContext) => (
   <Message
     message={message}
-    withCopyButton={message.role === 'assistant'}
     onRetry={answerAgain}
     onRegenerate={next ? undefined : answerAgain}
   />
@@ -272,6 +384,21 @@ is on the `Composer`.
 
 The words come from `labels` (`copy`, `copied`, `regenerate`, `answerError`, `retry`), and the
 alert has the `answerError` selector.
+
+## Answer versions
+
+The package keeps no versions of an answer: your app does. Arrows that step between them are two
+`Message.Action` buttons and the count, in the children of `Message.Actions`.
+
+<Demo data={demos.messageVersions} />
+
+## Reasoning and tool steps
+
+A reasoning part with a `duration` in seconds says how long it took, "Thought for 12s"; change
+the words with `labels.reasoningDuration`. A tool part with an `input` or an `output` opens to
+show them, text as it is and anything else as JSON.
+
+<Demo data={demos.messageReasoning} />
 
 ## Without the time
 

@@ -1,0 +1,13 @@
+.root {
+  padding-inline: 0;
+}
+
+/* The last bubble of a run has a tail: a square corner on its own side */
+.root[data-last-in-group] .body {
+  border-end-start-radius: 0;
+}
+
+.root[data-last-in-group][data-own] .body {
+  border-end-start-radius: var(--message-radius, var(--mantine-radius-lg));
+  border-end-end-radius: 0;
+}

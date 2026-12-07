@@ -335,7 +335,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Message actions',
-        'Reply, React and Copy buttons that show on hover or focus, with a menu for Edit and Delete.',
+        'Reply, React and Copy buttons that show on hover or focus, with a menu for Edit and Delete. Copy is on by default.',
         'built',
         'partly',
         'yes',
@@ -360,6 +360,110 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Delete message',
         'An action that removes a message and leaves "Message deleted" in its place.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Custom actions',
+        'Message.Action adds an action of the app to the bar or the menu, and the built-in ones are parts that can be reordered or left out.',
+        'built',
+        'partly',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Custom message menu',
+        'renderMenu fills the More actions menu of a message.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Edit and delete permissions',
+        'canEdit and canDelete decide which messages have Edit and Delete, so moderators act on the messages of others.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Delete confirmation',
+        'Delete asks in a dialog first. It can be turned off, skipped with Shift, or replaced with onDeleteRequest.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Delete for me or everyone',
+        'deleteScopes gives the dialog a button for each scope, and onDelete gets the one picked.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Long press on touch',
+        'On touch screens a long press or the context menu opens the actions as one menu.',
+        'built',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Open actions from code',
+        'actionsRef opens, closes and toggles the actions of a message.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Time and status parts',
+        'Message.Time, Message.Status and Message.Parts, so the time and the status can sit inside the bubble.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Status icons',
+        'The status as a clock, one tick, two ticks or two bold ticks, named in words for screen readers.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Custom part types',
+        'A data-* part of the app, for quick replies, ratings, forms and cards, rendered by renderPart.',
+        'built',
+        'yes',
+        'no',
+        'small'
+      ),
+      feature(
+        'Selected state',
+        'A message can be marked as selected for multi-select modes of the app.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Last in group',
+        'The last message of a run by one author is marked, for bubble tails.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Hide avatar and author',
+        'withAuthor shows or hides the avatar and the author, for example on assistant answers.',
         'built',
         'no',
         'no',
@@ -391,8 +495,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Mentions in text',
-        'A name such as @Maya stands out in the text, and your own stands out more.',
-        'none',
+        'A name such as @Maya stands out in the text, and your own stands out more. renderText renders the words between links.',
+        'built',
         'no',
         'no',
         'small'
@@ -432,6 +536,22 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'built',
         'no',
         'yes',
+        'small'
+      ),
+      feature(
+        'Unread replies in a thread',
+        'The thread summary marks replies the current user has not read, with a count or "New replies".',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
+        'Picture in a reply quote',
+        'The quote of a reply shows a small picture of the message it answers.',
+        'built',
+        'no',
+        'no',
         'small'
       ),
       feature(
@@ -485,6 +605,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'built',
         'no',
         'yes',
+        'small'
+      ),
+      feature(
+        'Add-reaction chip',
+        'A button at the end of the reactions of a message that adds one.',
+        'built',
+        'no',
+        'no',
         'small'
       ),
       feature(
@@ -909,6 +1037,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'yes'
       ),
       feature(
+        'Reasoning duration',
+        'The label of a reasoning part says how long it took, for example "Thought for 12s".',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
         'Tool steps',
         'A line for each tool call that says Running, Done or Failed.',
         'built',
@@ -918,7 +1054,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Tool details',
         'Open a tool step to see what went in and what came out.',
-        'none',
+        'built',
         'yes',
         'yes',
         'small'
@@ -998,8 +1134,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Answer versions',
-        'Step back and forth between the versions of a regenerated answer or an edited prompt.',
-        'none',
+        'Step back and forth between the versions of a regenerated answer or an edited prompt. A docs recipe with Message.Action; the app keeps the versions.',
+        'built',
         'no',
         'no',
         'large'

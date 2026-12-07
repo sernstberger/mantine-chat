@@ -188,11 +188,10 @@ export function Messenger({ headerSection }: MessengerProps) {
         onReact={({ id, reactions }, emoji) =>
           updateMessage(conversationId!, id, { reactions: toggleReaction(reactions, emoji, me) })
         }
-        withCopyButton
         onOpenThread={({ id }) => setThreadId(id)}
         onReply={(item) => setDraft({ replyTo: replyTo(item) })}
         onEdit={(item, text) => updateMessage(conversationId!, item.id, editText(item, text))}
-        // A real app may ask first; a deleted message stays in the thread as a note
+        // A deleted message stays in the thread as a note
         onDelete={({ id }) => updateMessage(conversationId!, id, { deleted: true })}
       />
     ),

@@ -628,6 +628,10 @@ test('copies, edits and deletes an own message; others have no menu', async ({
   await edited.hover();
   await edited.getByRole('button', { name: 'More actions' }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await page
+    .getByRole('dialog', { name: 'Delete message?' })
+    .getByRole('button', { name: 'Delete' })
+    .click();
   await expect(log.getByText('Message deleted')).toBeVisible();
   await expect(log.locator('[data-message-id]', { hasText: 'Message deleted' })).toBeFocused();
   await expect(log.getByText('Walk through it at 11?')).toBeHidden();

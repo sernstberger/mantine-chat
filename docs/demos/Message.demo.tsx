@@ -353,7 +353,6 @@ function Demo() {
     <Stack>
       <Message
         message={message}
-        withCopyButton
         onReply={() => setLast('Reply pressed')}
         onEdit={(_, text) => {
           setMessage({ ...message, parts: [{ type: 'text', text }], edited: true });
@@ -380,7 +379,6 @@ function ActionsDemo() {
         message={message}
         own
         timeZone={DEMO_TIME_ZONE}
-        withCopyButton
         onReply={() => setLast('Reply pressed')}
         onEdit={(_, text) => {
           setMessage({ ...message, ...editText(message, text) });
