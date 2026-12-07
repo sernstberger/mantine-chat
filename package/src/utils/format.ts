@@ -2,8 +2,12 @@ import type { ChatDate } from '../types';
 
 const DAY = 24 * 60 * 60 * 1000;
 
+/** How dates are written */
 export interface DateSettings {
+  /** Locale, for example `'en'`; the runtime's by default */
   locale?: string;
+
+  /** IANA time zone; the runtime's by default */
   timeZone?: string;
 }
 
@@ -116,7 +120,7 @@ export function formatDayTime(value: ChatDate, settings: DateSettings) {
   return `${day} ${formatTime(date, settings)}`;
 }
 
-/** 9:41 AM today, Mon within a week, Nov 3 before that; nothing when `value` is not a date */
+/** The short date of a `ConversationList` row: 9:41 AM today, Mon within a week, Nov 3 before that; nothing when `value` is not a date */
 export function formatShort(value: ChatDate, settings: DateSettings) {
   if (!isDate(value)) {
     return '';

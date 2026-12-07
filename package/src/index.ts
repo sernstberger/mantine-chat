@@ -17,6 +17,9 @@ export type {
   MessageListStylesNames,
   MessageListLabels,
   MessageListItemContext,
+  MessageListTypingProps,
+  MessageListTypingFactory,
+  MessageListTypingStylesNames,
 } from './MessageList/MessageList';
 
 export { Message } from './Message/Message';
@@ -86,3 +89,5 @@ export type {
 } from './Composer/Composer';
 
 export { readableInitials } from './utils/colors';
+export { formatShort as formatShortDate } from './utils/format';
+export type { DateSettings } from './utils/format';
