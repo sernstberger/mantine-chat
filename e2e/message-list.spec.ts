@@ -77,3 +77,14 @@ test('lets the reader move up a little while an answer streams, without pulling 
     .toBeGreaterThan(scrollHeight);
   expect((await scrollMetrics(log)).scrollTop).toBe(scrollTop);
 });
+
+test('jumps to the latest message when the button is pressed near its edge', async ({ page }) => {
+  await openStory(page, 'messagelist--usage');
+  const log = page.getByRole('log');
+  await log.hover();
+  await page.mouse.wheel(0, -400);
+  const jump = page.getByRole('button', { name: 'Jump to latest' });
+  await jump.click({ position: { x: 8, y: 8 } });
+  await expect(jump).toBeHidden();
+  await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
+});
