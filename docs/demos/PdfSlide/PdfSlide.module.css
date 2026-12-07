@@ -15,7 +15,7 @@
 .control {
   color: var(--mantine-color-white);
 
-  &:disabled {
+  &[data-disabled] {
     background-color: transparent;
     opacity: 0.4;
   }

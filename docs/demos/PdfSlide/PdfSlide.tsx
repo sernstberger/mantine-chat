@@ -42,22 +42,12 @@ export function PdfSlide({ part, active }: PdfSlideProps) {
           </Text>
         )}
         <ActionIcon.Group>
-          <ActionIcon
-            {...control}
-            aria-label="Zoom out"
-            disabled={zoom === 0}
-            onClick={() => setZoom(zoom - 1)}
-          >
+          <ZoomButton label="Zoom out" zoom={zoom - 1} onZoom={setZoom}>
             <IconZoomOut size={20} />
-          </ActionIcon>
-          <ActionIcon
-            {...control}
-            aria-label="Zoom in"
-            disabled={zoom === ZOOMS.length - 1}
-            onClick={() => setZoom(zoom + 1)}
-          >
+          </ZoomButton>
+          <ZoomButton label="Zoom in" zoom={zoom + 1} onZoom={setZoom}>
             <IconZoomIn size={20} />
-          </ActionIcon>
+          </ZoomButton>
         </ActionIcon.Group>
         <Text size="sm" className={classes.count} aria-live="polite">
           {ZOOMS[zoom] * 100}%
@@ -106,6 +96,32 @@ const control = {
   size: 'xl',
   className: classes.control,
 } as const;
+
+interface ZoomButtonProps {
+  label: string;
+
+  /** The zoom a press goes to, an index of `ZOOMS` */
+  zoom: number;
+  onZoom: (zoom: number) => void;
+  children: React.ReactNode;
+}
+
+/** At the end of the range it is dimmed but keeps focus: a disabled button would drop it to the page */
+function ZoomButton({ label, zoom, onZoom, children }: ZoomButtonProps) {
+  const out = zoom < 0 || zoom >= ZOOMS.length;
+
+  return (
+    <ActionIcon
+      {...control}
+      aria-label={label}
+      data-disabled={out || undefined}
+      aria-disabled={out || undefined}
+      onClick={() => !out && onZoom(zoom)}
+    >
+      {children}
+    </ActionIcon>
+  );
+}
 
 /** A PDF file as a custom slide of `Lightbox` */
 export const pdfSlide = (part: ChatFilePart): LightboxSlideData => ({
