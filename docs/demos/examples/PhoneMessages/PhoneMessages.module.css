@@ -1,0 +1,285 @@
+/* Mantine's dimmed text is below 4.5:1 on these surfaces: the example uses a color that meets WCAG AA */
+.shell {
+  --mantine-color-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  --phone-gray: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: rem(2px);
+  min-height: rem(68px);
+  padding-block: rem(6px);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.back {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--mantine-spacing-xs);
+}
+
+.messages {
+  flex: 1;
+}
+
+/* Sidebar */
+
+.search {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}
+
+.searchInput {
+  --input-placeholder-color: var(--mantine-color-dimmed);
+}
+
+.groupLabel {
+  font-weight: 600;
+}
+
+.row {
+  padding-block: rem(6px);
+}
+
+.rowTitle {
+  font-weight: 600;
+}
+
+/* Messages */
+
+.list {
+  gap: rem(2px);
+  padding-inline: var(--mantine-spacing-sm);
+}
+
+/* The time of a group: centered words, without the lines of the divider */
+.time {
+  padding-block: var(--mantine-spacing-sm) rem(4px);
+  font-size: var(--mantine-font-size-xs);
+
+  & > :where([data-position])::before,
+  & > :where([data-position])::after {
+    display: none;
+  }
+
+  & > :where([data-position]) {
+    justify-content: center;
+  }
+}
+
+.message {
+  --message-avatar-size: rem(28px);
+  --message-actions-space: rem(104px);
+  --message-bubble-max: min(75%, rem(480px));
+
+  padding-inline-start: 0;
+  font-size: var(--mantine-font-size-md);
+  line-height: 1.3;
+
+  /* A new group stands off from the one before; a tapback needs the room it rises into */
+  &:where(:not([data-continued])) {
+    margin-block-start: rem(8px);
+  }
+
+  &:where(:has(.tapbacks)) {
+    margin-block-start: rem(18px);
+  }
+
+  /* In a group the avatar sits beside the last bubble of a run, so every bubble keeps its place */
+  &:where([data-named]) {
+    padding-inline-start: calc(var(--message-avatar-size) + rem(6px));
+  }
+}
+
+.avatar {
+  /* Out of the grid, so its box is the whole message */
+  grid-area: auto;
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  margin: 0;
+}
+
+.author {
+  padding-inline-start: var(--mantine-spacing-sm);
+  font-weight: 400;
+}
+
+.bubble {
+  position: relative;
+  padding: rem(7px) rem(13px);
+  border: 0;
+
+  :where(.message:not([data-own], [data-emoji-only])) > & {
+    background-color: var(--phone-gray);
+  }
+
+  /* The tail: one shape in the color of the bubble, under its last corner */
+  :where([data-last-in-group]:not([data-emoji-only], [data-editing], [data-deleted])) > &::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: rem(-6px);
+    width: rem(16px);
+    height: rem(18px);
+    background-color: inherit;
+    clip-path: path('M10 0 C10 9 12 15 16 18 C10 18 5 17 0 12 L0 0 Z');
+    transform: scaleX(-1);
+  }
+
+  :where([data-last-in-group][data-own]) > &::after {
+    inset-inline: auto rem(-6px);
+    transform: none;
+  }
+
+  :where([dir='rtl'] [data-last-in-group]) > &::after {
+    transform: none;
+  }
+
+  :where([dir='rtl'] [data-last-in-group][data-own]) > &::after {
+    transform: scaleX(-1);
+  }
+
+  :where([data-editing], [data-deleted]) > & {
+    border: 1px dashed var(--mantine-color-default-border);
+  }
+}
+
+/* The message that is answered: a faded bubble above the answer */
+.quote {
+  max-width: 100%;
+  margin-block-end: rem(2px);
+  padding: rem(4px) rem(10px);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--message-radius);
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
+}
+
+.quoteAuthor {
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* Tapbacks: small badges on the corner of the bubble that faces the other person */
+.tapbacks {
+  position: absolute;
+  inset-block-start: rem(-18px);
+  inset-inline-end: rem(-14px);
+  flex-wrap: nowrap;
+  gap: rem(2px);
+
+  :where([data-own]) & {
+    inset-inline: rem(-14px) auto;
+  }
+}
+
+.tapback {
+  min-width: rem(28px);
+  min-height: rem(28px);
+  justify-content: center;
+  padding: 0 rem(6px);
+  border: rem(2px) solid var(--mantine-color-body);
+  background-color: var(--phone-gray);
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1;
+  color: var(--mantine-color-text);
+
+  @media (pointer: coarse) {
+    min-width: rem(28px);
+    min-height: rem(28px);
+  }
+
+  /* Yours: filled, with a ring around it as well */
+  &[data-active] {
+    border-color: var(--mantine-color-body);
+    box-shadow: 0 0 0 rem(1.5px) var(--mantine-primary-color-filled);
+    background-color: var(--mantine-primary-color-light);
+  }
+}
+
+/* Between two people a count says nothing; the label and the tooltip of the badge name who reacted */
+.tapbackCount {
+  :where(.message:not([data-group])) & {
+    display: none;
+  }
+}
+
+.meta {
+  gap: rem(4px);
+  padding-inline-end: rem(4px);
+}
+
+.state {
+  font-weight: 600;
+}
+
+/* The dots alone, in a bubble: the words stay for screen readers */
+.typing {
+  &:where([data-active]) {
+    align-self: flex-start;
+    margin: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+    padding: rem(12px) rem(14px);
+    border-radius: rem(18px);
+    background-color: var(--phone-gray);
+    font-size: 0;
+  }
+}
+
+/* Composer */
+
+.composerRow {
+  flex-shrink: 0;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+}
+
+/* The plus button stands before the field, not in it */
+.composer {
+  position: relative;
+  margin-inline-start: rem(42px);
+  padding: rem(3px);
+}
+
+.composerSection {
+  min-height: rem(28px);
+
+  &:where([data-position='left']) {
+    position: absolute;
+    inset-block-end: rem(3px);
+    inset-inline-start: rem(-42px);
+  }
+
+  &:where([data-position='right']) {
+    min-width: rem(28px);
+    justify-content: center;
+  }
+}
+
+.composer :global(.mantine-Composer-input) {
+  padding-inline-start: var(--mantine-spacing-sm);
+}
+
+.attach,
+.send {
+  --ai-size: rem(28px);
+
+  border-radius: 50%;
+}
+
+.attach {
+  color: var(--mantine-color-text);
+  background-color: var(--phone-gray);
+}
+
+.mic {
+  color: var(--mantine-color-dimmed);
+}
