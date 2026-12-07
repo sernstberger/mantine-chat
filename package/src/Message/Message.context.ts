@@ -9,6 +9,8 @@ export interface MessageContextValue {
   message: ChatMessage;
   renderPart: MessageProps['renderPart'];
   onRetry: MessageProps['onRetry'];
+  onRegenerate: MessageProps['onRegenerate'];
+  withCopyButton: boolean | undefined;
   labels: MessageLabels;
   withTime: boolean | undefined;
   locale: string | undefined;

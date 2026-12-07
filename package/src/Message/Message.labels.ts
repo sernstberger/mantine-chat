@@ -10,9 +10,15 @@ export interface MessageLabels {
   toolDone: string;
   toolError: string;
 
-  /** Copy button of a code block in markdown, and what it says for a moment after copying */
+  /** Copy button of an answer and of a code block in markdown, and what it says for a moment after copying */
   copy: string;
   copied: string;
+
+  /** Button under an answer, with `onRegenerate` */
+  regenerate: string;
+
+  /** Alert under an answer with `status: 'error'` */
+  answerError: string;
 
   /** Accessible label of the loader shown while an answer has no parts yet */
   streaming: string;
@@ -24,7 +30,7 @@ export interface MessageLabels {
   error: string;
   cancelled: string;
 
-  /** Button after the `error` status, with `onRetry` */
+  /** Button after the `error` status and in the alert of a failed answer, with `onRetry` */
   retry: string;
 }
 
@@ -36,6 +42,8 @@ export const defaultLabels: MessageLabels = {
   toolError: 'Failed',
   copy: 'Copy',
   copied: 'Copied',
+  regenerate: 'Regenerate',
+  answerError: 'Something went wrong',
   streaming: 'Writing',
   sending: 'Sending',
   delivered: 'Delivered',

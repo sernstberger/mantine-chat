@@ -240,3 +240,40 @@
 .codeBlock {
   margin-bottom: var(--mantine-spacing-md);
 }
+
+.answerActions,
+.answerError {
+  grid-column: 2;
+  min-width: 0;
+
+  :where([data-variant='bubble'][data-own]) & {
+    grid-column: 1;
+  }
+}
+
+.answerActions {
+  display: flex;
+  gap: rem(2px);
+  margin-top: rem(2px);
+
+  /* The icons line up with the text above, not their hover backgrounds */
+  margin-inline-start: rem(-6px);
+
+  /* Quiet until the message is hovered or holds focus; always shown where there is no hover */
+  @media (hover: hover) {
+    &:where(:not([data-pinned])) {
+      opacity: 0;
+    }
+
+    :where(.root:hover) &,
+    &:focus-within {
+      opacity: 1;
+    }
+  }
+}
+
+.answerError {
+  max-width: 100%;
+  margin-top: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}

@@ -17,6 +17,11 @@ import type { ChatMessage, ChatMessagePart } from '../types';
 import classes from './Message.module.css';
 import { MessageProvider } from './Message.context';
 import { defaultLabels, type MessageLabels } from './Message.labels';
+import {
+  MessageAnswerActions,
+  type MessageAnswerActionsFactory,
+  type MessageAnswerActionsProps,
+} from './MessageAnswerActions';
 import { MessageAuthor, type MessageAuthorFactory, type MessageAuthorProps } from './MessageAuthor';
 import { MessageAvatar, type MessageAvatarFactory, type MessageAvatarProps } from './MessageAvatar';
 import { MessageBody, type MessageBodyFactory, type MessageBodyProps } from './MessageBody';
@@ -29,6 +34,9 @@ export type MessageStylesNames =
   | 'body'
   | 'meta'
   | 'retry'
+  | 'answerActions'
+  | 'answerAction'
+  | 'answerError'
   | 'text'
   | 'link'
   | 'markdown'
@@ -56,6 +64,8 @@ export type {
   MessageBodyFactory,
   MessageMetaProps,
   MessageMetaFactory,
+  MessageAnswerActionsProps,
+  MessageAnswerActionsFactory,
 };
 
 export interface MessageProps
@@ -75,8 +85,14 @@ export interface MessageProps
   /** Renders a part yourself; return `undefined` to keep the default */
   renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;
 
-  /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'` */
+  /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'`, and in the alert under an assistant answer that failed */
   onRetry?: (message: ChatMessage) => void;
+
+  /** Called with the message when the user presses Regenerate, which shows under an assistant answer; pass it for the last answer only */
+  onRegenerate?: (message: ChatMessage) => void;
+
+  /** Shows a Copy button under an assistant answer that has text @default true */
+  withCopyButton?: boolean;
 
   /** Key of `theme.colors` or any valid CSS color of own bubbles @default theme.primaryColor */
   color?: MantineColor;
@@ -99,7 +115,7 @@ export interface MessageProps
   /** Text, for translation */
   labels?: Partial<MessageLabels>;
 
-  /** `Message.Avatar`, `Message.Author`, `Message.Body` and `Message.Meta` in your own order; all four by default (no avatar or author on own bubbles and `continued` messages) */
+  /** `Message.Avatar`, `Message.Author`, `Message.Body`, `Message.Meta` and `Message.AnswerActions` in your own order; all five by default (no avatar or author on own bubbles and `continued` messages) */
   children?: React.ReactNode;
 }
 
@@ -118,12 +134,14 @@ export type MessageFactory = Factory<{
     Author: typeof MessageAuthor;
     Body: typeof MessageBody;
     Meta: typeof MessageMeta;
+    AnswerActions: typeof MessageAnswerActions;
   };
 }>;
 
 const defaultProps = {
   variant: 'bubble',
   withTime: true,
+  withCopyButton: true,
   locale: 'en',
 } satisfies Partial<MessageProps>;
 
@@ -146,6 +164,18 @@ const varsResolver = createVarsResolver<MessageFactory>(
   }
 );
 
+function DefaultParts({ withAuthor }: { withAuthor: boolean }) {
+  return (
+    <>
+      {withAuthor && <MessageAvatar />}
+      {withAuthor && <MessageAuthor />}
+      <MessageBody />
+      <MessageMeta />
+      <MessageAnswerActions />
+    </>
+  );
+}
+
 /** One message: an avatar, the author, the parts of the body and the time */
 export const Message = factory<MessageFactory>((_props) => {
   const props = useProps('Message', defaultProps, _props);
@@ -164,6 +194,8 @@ export const Message = factory<MessageFactory>((_props) => {
     continued,
     renderPart,
     onRetry,
+    onRegenerate,
+    withCopyButton,
     color,
     autoContrast,
     radius,
@@ -199,6 +231,8 @@ export const Message = factory<MessageFactory>((_props) => {
         message,
         renderPart,
         onRetry,
+        onRegenerate,
+        withCopyButton,
         labels: { ...defaultLabels, ...labels },
         withTime,
         locale,
@@ -212,14 +246,7 @@ export const Message = factory<MessageFactory>((_props) => {
         {...getStyles('root')}
         {...others}
       >
-        {children ?? (
-          <>
-            {withAuthor && <MessageAvatar />}
-            {withAuthor && <MessageAuthor />}
-            <MessageBody />
-            <MessageMeta />
-          </>
-        )}
+        {children ?? <DefaultParts withAuthor={withAuthor} />}
       </Box>
     </MessageProvider>
   );
@@ -232,6 +259,7 @@ Message.Avatar = MessageAvatar;
 Message.Author = MessageAuthor;
 Message.Body = MessageBody;
 Message.Meta = MessageMeta;
+Message.AnswerActions = MessageAnswerActions;
 
 export namespace Message {
   export type Props = MessageProps;
@@ -259,5 +287,10 @@ export namespace Message {
   export namespace Meta {
     export type Props = MessageMetaProps;
     export type Factory = MessageMetaFactory;
+  }
+
+  export namespace AnswerActions {
+    export type Props = MessageAnswerActionsProps;
+    export type Factory = MessageAnswerActionsFactory;
   }
 }

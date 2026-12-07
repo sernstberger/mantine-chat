@@ -41,7 +41,10 @@ export const MessageMeta = factory<MessageMetaFactory>((_props) => {
     _props
   );
   const ctx = useMessageContext();
-  const { createdAt, status } = ctx.message;
+  const { createdAt, role } = ctx.message;
+  // A failed answer says so in the alert of Message.AnswerActions
+  const status =
+    role === 'assistant' && ctx.message.status === 'error' ? undefined : ctx.message.status;
   const statusLabel = status && STATUS_LABELS[status];
   const text = formatTime(createdAt, ctx);
   const time = text && <time dateTime={toDate(createdAt).toISOString()}>{text}</time>;
