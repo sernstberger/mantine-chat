@@ -68,6 +68,16 @@ export interface MessageLabels {
 
   /** Accessible label of one reaction; `people` is the list of who reacted, for example "Maya Chen and You" */
   reaction: (emoji: string, count: number, people: string) => string;
+
+  /** Accessible label of an image, a button with `onMediaClick`; `name` is the name of the file */
+  openImage: (name: string) => string;
+
+  /** Accessible labels of the players of an audio file and a video file */
+  audio: (name: string) => string;
+  video: (name: string) => string;
+
+  /** Accessible label of the button on a video, shown with `onMediaClick` */
+  openVideo: (name: string) => string;
 }
 
 export const defaultLabels: MessageLabels = {
@@ -103,4 +113,8 @@ export const defaultLabels: MessageLabels = {
   moreEmoji: 'More emoji',
   you: 'You',
   reaction: (emoji, count, people) => `${emoji} ${count}: ${people}`,
+  openImage: (name) => `Open image ${name}`,
+  audio: (name) => `Audio: ${name}`,
+  video: (name) => `Video: ${name}`,
+  openVideo: (name) => `Open video ${name}`,
 };

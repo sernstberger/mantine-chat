@@ -14,7 +14,7 @@ import {
 } from '@mantine/core';
 import type { EmojiPickerData } from '@mantine/emoji';
 import React from 'react';
-import type { ChatMessage, ChatMessagePart } from '../types';
+import type { ChatFilePart, ChatMessage, ChatMessagePart } from '../types';
 import { isEmojiOnlyMessage } from '../utils/message';
 import classes from './Message.module.css';
 import { MessageThread, type MessageThreadFactory, type MessageThreadProps } from './MessageThread';
@@ -74,6 +74,10 @@ export type MessageStylesNames =
   | 'fileSize'
   | 'imageLink'
   | 'image'
+  | 'audio'
+  | 'videoWrapper'
+  | 'video'
+  | 'videoOpen'
   | 'reasoning'
   | 'reasoningLabel'
   | 'reasoningText'
@@ -142,6 +146,9 @@ export interface MessageProps
 
   /** Shows Copy in the action bar of a message with text */
   withCopyButton?: boolean;
+
+  /** Called with the file part and the message when an image, or the button on a video, is pressed, for example to open it in `Lightbox` of `@mantine/lightbox`. Makes an image a button, and adds the button to a video; without it an image is a link that opens in a new tab */
+  onMediaClick?: (part: ChatFilePart, message: ChatMessage) => void;
 
   /** `id` of the current user: their reactions are marked and read as "You" */
   currentUserId?: string;
@@ -280,6 +287,7 @@ export const Message = factory<MessageFactory>((_props) => {
     onEdit,
     onDelete,
     withCopyButton,
+    onMediaClick,
     currentUserId,
     onReact,
     quickReactions,

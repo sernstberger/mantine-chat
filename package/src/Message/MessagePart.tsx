@@ -4,9 +4,11 @@ import type { ChatMessagePart } from '../types';
 import { formatBytes } from '../utils/format';
 import { splitLinks } from '../utils/links';
 import { useMarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
+import { mediaKind } from '../utils/media';
 import { useMessageContext } from './Message.context';
 import { MessageLink } from './MessageLink';
 import { MessageMarkdown } from './MessageMarkdown';
+import { MEDIA_PARTS } from './MessageMedia';
 
 function icon(paths: string[]) {
   return function Icon() {
@@ -68,13 +70,11 @@ function TextPart({ part }: PartProps<'text'>) {
 
 function FilePart({ part }: PartProps<'file'>) {
   const { getStyles, unstyled, locale } = useMessageContext();
+  const kind = mediaKind(part);
 
-  if (part.mediaType?.startsWith('image/')) {
-    return (
-      <Anchor href={part.url} target="_blank" unstyled={unstyled} {...getStyles('imageLink')}>
-        <img src={part.url} alt={part.name} {...getStyles('image')} />
-      </Anchor>
-    );
+  if (kind) {
+    const Media = MEDIA_PARTS[kind];
+    return <Media part={part} />;
   }
 
   return (

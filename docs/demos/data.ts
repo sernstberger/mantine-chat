@@ -1,11 +1,14 @@
+import type { LightboxSlideData } from '@mantine/lightbox';
 import type {
   ChatConversation,
+  ChatFilePart,
   ChatMessage,
   ChatReaction,
   ChatThread,
   ChatUser,
 } from 'mantine-chat';
 import { LONG_THREAD } from './long-thread';
+import { logoImages, logoVideo, mockupImages, timelineImage, voiceMessage } from './media';
 
 /** Fixed, so the server and the browser render the same times */
 export const DEMO_TIME_ZONE = 'UTC';
@@ -134,6 +137,30 @@ export function threadSummary(replies: ChatMessage[]): ChatThread {
   };
 }
 
+const slide = ({
+  url,
+  name,
+  mediaType = '',
+  tracks,
+}: ChatFilePart): LightboxSlideData | undefined =>
+  mediaType.startsWith('image/')
+    ? { src: url, alt: name }
+    : mediaType.startsWith('video/')
+      ? { type: 'video', src: url, label: name, tracks }
+      : undefined;
+
+/** Every image and video of the messages in order, as `Lightbox.open` of `@mantine/lightbox` takes them; the viewer starts at `opened` */
+export function mediaSlides(messages: ChatMessage[], opened: ChatFilePart) {
+  const parts = messages
+    .flatMap((message) => message.parts)
+    .filter((part) => part.type === 'file')
+    .filter((part) => slide(part));
+  return {
+    slides: parts.map((part) => slide(part)!),
+    startIndex: Math.max(parts.indexOf(opened), 0),
+  };
+}
+
 export const threads: Record<string, ChatMessage[]> = {
   maya: [
     text(maya, '2026-11-12T16:20:00Z', 'Did you get a chance to look at the launch plan?'),
@@ -146,12 +173,14 @@ export const threads: Record<string, ChatMessage[]> = {
     text(maya, '2026-11-13T09:40:00Z', 'Morning! Here is the updated plan.', {
       parts: [
         { type: 'text', text: 'Morning! Here is the updated plan.' },
+        timelineImage,
         { type: 'file', name: 'launch-plan-v2.pdf', url: '#', size: 482_000 },
       ],
     }),
     text(me, '2026-11-13T09:44:00Z', 'Looks great. Want to walk through it at 10?', {
       status: 'read',
     }),
+    text(maya, '2026-11-13T09:47:00Z', '', { parts: [voiceMessage] }),
     text(maya, '2026-11-13T09:48:00Z', 'Perfect, see you at 10', {
       reactions: [{ emoji: '👍', users: [me] }],
     }),
@@ -181,16 +210,20 @@ export const threads: Record<string, ChatMessage[]> = {
     text(omar, '2026-11-13T08:10:00Z', 'Yes, it tested better on phones.', {
       replyTo: replyTo(question),
     }),
-    text(lena, '2026-11-13T08:12:00Z', 'Logo fix is done, by the way.'),
+    text(lena, '2026-11-13T08:12:00Z', 'Logo fix is done, by the way.', {
+      parts: [{ type: 'text', text: 'Logo fix is done, by the way.' }, ...logoImages],
+    }),
     text(lena, '2026-11-13T08:12:30Z', 'It now passes contrast in both themes.', {
       parts: [
         { type: 'text', text: 'It now passes contrast in both themes.' },
+        logoVideo,
         { type: 'file', name: 'logo-contrast-report.pdf', url: '#', size: 96_000 },
       ],
     }),
     text(jonas, '2026-11-13T08:14:00Z', '🎉 👏'),
     text(omar, '2026-11-13T08:15:00Z', 'New mockups are in the folder', {
       replyTo: replyTo(poll),
+      parts: [{ type: 'text', text: 'New mockups are in the folder' }, ...mockupImages],
     }),
   ],
   omar: [

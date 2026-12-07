@@ -9,6 +9,8 @@ export {
   messageQuote,
   messageActions,
   messageThread,
+  messageImages,
+  messageMedia,
 } from './Message.demo';
 export { composer, composerAttachments, composerReply } from './Composer.demo';
 export * from './MessageAssistant.demo';

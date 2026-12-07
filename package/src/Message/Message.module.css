@@ -364,6 +364,10 @@
   align-self: flex-start;
   max-width: 100%;
   border-radius: var(--mantine-radius-md);
+
+  &:where(button) {
+    cursor: zoom-in;
+  }
 }
 
 .image {
@@ -371,6 +375,45 @@
   max-width: 100%;
   max-height: rem(240px);
   border-radius: var(--mantine-radius-md);
+}
+
+.audio {
+  display: block;
+  width: rem(320px);
+  max-width: 100%;
+  height: rem(40px);
+}
+
+.videoWrapper {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.video {
+  display: block;
+  max-width: 100%;
+  max-height: rem(240px);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-black);
+}
+
+.videoOpen {
+  position: absolute;
+  inset-block-start: var(--mantine-spacing-xs);
+  inset-inline-end: var(--mantine-spacing-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: rem(28px);
+  height: rem(28px);
+  border-radius: var(--mantine-radius-sm);
+  background-color: alpha(var(--mantine-color-black), 0.65);
+  color: var(--mantine-color-white);
+
+  @mixin hover {
+    background-color: var(--mantine-color-black);
+  }
 }
 
 .reasoning {

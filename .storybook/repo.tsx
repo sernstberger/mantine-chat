@@ -1,6 +1,8 @@
 import '@mantine/dropzone/styles.css';
 import '@mantine/emoji/styles.css';
 import '@mantine/code-highlight/styles.css';
+import '@mantine/lightbox/styles.css';
+import '@gfazioli/mantine-audio/styles.css';
 import React from 'react';
 import type { Decorator } from '@storybook/react-vite';
 import { CodeHighlightAdapterProvider, createShikiAdapter } from '@mantine/code-highlight';
