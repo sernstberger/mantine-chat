@@ -69,6 +69,8 @@ describe('Message reactions', () => {
     await userEvent.unhover(screen.getByRole('button', { name: /^👍/ }));
 
     await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Add reaction' })).toHaveFocus();
+    await userEvent.tab();
     await userEvent.tab();
     expect(screen.getByRole('button', { name: /^🎉/ })).toHaveFocus();
     expect(await screen.findByText('Omar Haddad')).toBeInTheDocument();

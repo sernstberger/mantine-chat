@@ -152,8 +152,11 @@ import "@mantine/emoji/styles.css";
 
 ## Actions
 
-An action bar shows over the top edge of a message while the pointer is on it or the keyboard is
-in it; on touch screens it is a row of the message. It holds what you pass:
+An action bar shows beside a message while the pointer is on it or the keyboard is in it: on the
+free side of a bubble, centered on it, and at the top right of a row. Room for it is kept free,
+so it never covers the name, the quote, the reactions or another message; set
+`--message-actions-space` on the root to change how much. On touch screens it is a row of the
+message. It holds what you pass:
 
 - `onReply`: Reply. Set `replyTo` of [Composer](/composer#reply-bar) there.
 - `onReact`: the react button, see [Reactions](#reactions).

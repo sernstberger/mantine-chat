@@ -247,9 +247,9 @@ function DefaultParts({ withAuthor }: { withAuthor: boolean }) {
       {withAuthor && <MessageAuthor />}
       <MessageQuote />
       <MessageBody />
+      <MessageActions />
       <MessageReactions />
       <MessageThread />
-      <MessageActions />
       <MessageMeta />
     </>
   );

@@ -76,7 +76,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     quoteAuthor: 'Author in the quote',
     quoteText: 'First line of the quoted message',
     deleted: '"Message deleted", in the body of a message with `deleted`',
-    actions: '`Message.Actions`: the action bar shown on hover or focus',
+    actions: '`Message.Actions`: the action bar beside the body, shown on hover or focus',
     action: 'Reply, Copy, Regenerate and "More actions" buttons in the action bar',
     editor: 'Editor in the body while the text is edited',
     editorInput: 'Text box of the editor',
