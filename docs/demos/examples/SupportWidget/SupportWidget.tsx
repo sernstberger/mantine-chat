@@ -102,6 +102,8 @@ function Widget() {
                 shadow="xl"
                 role="dialog"
                 aria-label={TEXT.panel}
+                // As it fades out, a click in it would take focus from the launcher and lose it to the page
+                inert={!opened}
                 onKeyDown={(event) => {
                   // What the panel opens in a portal, as the emoji picker, closes itself first. Escape on a
                   // control inside a message never gets here: it goes back to the message

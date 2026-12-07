@@ -445,6 +445,22 @@ test('the whole example works without a mouse', async ({ page }) => {
   await expect(newest).toHaveCount(0);
 });
 
+test('on a phone the names of a reaction wrap inside the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStory(page, STORY);
+  await channel(page, /general/).click();
+  const reaction = feedOf(page).getByRole('button', { name: /^☕/ });
+  await reaction.click();
+  await expect(reaction).toHaveAccessibleName(/Jonas Berg, and You$/);
+  await page.mouse.move(0, 0);
+  await reaction.hover();
+  const tooltip = page.getByRole('tooltip').filter({ hasText: 'and You' });
+  await expect(tooltip).toHaveCSS('opacity', '1');
+  const box = (await tooltip.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test('on a phone the sidebar, the channel and the thread are three screens', async ({
   browser,
 }) => {

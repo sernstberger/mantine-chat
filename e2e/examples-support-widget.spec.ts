@@ -63,6 +63,22 @@ test('the launcher opens the panel, focus moves in, and Escape gives it back', a
   await expect(open).toBeFocused();
 });
 
+test('the panel takes no click and no focus as it closes', async ({ page }) => {
+  const panel = await openWidget(page);
+  const start = panel.getByRole('button', { name: 'Send us a message' });
+  const box = (await start.boundingBox())!;
+  await page.keyboard.press('Escape');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(panel).toBeHidden();
+  await launcher(page).click();
+  await expect(start).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(launcher(page)).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  expect(await panel.evaluate((node) => node.contains(document.activeElement))).toBe(false);
+});
+
 test('an earlier conversation opens from the home view and its unread count goes', async ({
   page,
 }) => {

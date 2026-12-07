@@ -52,7 +52,14 @@ function Reaction({ emoji, users, own }: ChatReaction & { own: OwnStyles }) {
   );
 
   return (
-    <Tooltip label={people} events={{ hover: true, focus: true, touch: true }} unstyled={unstyled}>
+    <Tooltip
+      label={people}
+      events={{ hover: true, focus: true, touch: true }}
+      unstyled={unstyled}
+      multiline
+      // Many names wrap instead of running past the edge of a phone
+      maw="calc(100vw - var(--mantine-spacing-md))"
+    >
       {onReact ? (
         <UnstyledButton
           aria-pressed={mine}

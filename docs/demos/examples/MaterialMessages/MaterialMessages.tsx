@@ -173,8 +173,9 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
     input.current?.focus();
   };
 
-  // The dialog gives focus back to Start chat as it closes: a chat it started takes it after that
+  // The dialog gives focus back to Start chat as it closes: a chat it started takes it after that, if nothing else did
   const started = useRef(false);
+  const opener = useRef<Element | null>(null);
   const start = (id: string) => {
     started.current = true;
     if (!threads[id]) {
@@ -301,6 +302,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
           onQueryChange={setQuery}
           onStartChat={() => {
             started.current = false;
+            opener.current = document.activeElement;
             setStarting(true);
           }}
         />
@@ -374,10 +376,13 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
           opened={starting}
           onClose={() => setStarting(false)}
           onExitTransitionEnd={() => {
-            if (started.current) {
-              started.current = false;
+            const untouched = [opener.current, document.body].includes(document.activeElement);
+
+            if (started.current && untouched) {
               input.current?.focus();
             }
+
+            started.current = false;
           }}
           title={text.newConversation}
           closeButtonProps={{ 'aria-label': text.close }}

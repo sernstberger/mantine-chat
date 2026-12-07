@@ -288,6 +288,26 @@ test('search filters the conversations, unread ones are bold, and Start chat ope
   await expect(row(page, 'Priya Nair')).toHaveAttribute('aria-current', 'true');
 });
 
+test('a menu opened as the new conversation dialog fades out keeps focus, and Escape closes it', async ({
+  page,
+}) => {
+  await openStory(page, STORY);
+  const share = page.getByRole('button', { name: 'Share a location or a contact' });
+  const box = (await share.boundingBox())!;
+  await page.getByRole('button', { name: 'Start chat' }).click();
+  await page.getByRole('combobox', { name: 'To' }).fill('Lena');
+  await page.getByRole('option', { name: 'Lena Vogel' }).click();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const menu = page.getByRole('menu');
+  await expect(menu).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'New conversation' })).toBeHidden();
+  expect(await menu.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+});
+
 test('the whole example works from the keyboard, selection included', async ({ page }) => {
   await open(page);
   await pressUntilFocused(page, row(page, 'Maya Chen'));
