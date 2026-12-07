@@ -89,7 +89,8 @@ const parts = files.map((file) => ({
 
 ## Accessibility
 
-The text box is labeled by `labels.input`, and the buttons by `labels.send`, `labels.stop` and
+The composer is a group named by `labels.composer` (or `aria-label`), so a screen reader says
+where the reader is. The text box is labeled by `labels.input`, and the buttons by `labels.send`, `labels.stop` and
 `labels.attach`. Send and Stop differ by icon and label, not only by color. Enter does not send
 while an input method editor is composing a character.
 
@@ -97,3 +98,6 @@ The attached files are a list named by `labels.files`, and each remove button is
 file by `labels.removeFile`. Adding or removing a file moves focus to the text box, so Enter sends. Errors are announced
 as an alert, and their text comes from `labels.rejectType`, `labels.rejectSize` and
 `labels.rejectCount`.
+
+Icon-only buttons show a tooltip with their label on hover and on keyboard focus, and are at
+least 44px on a touch screen.

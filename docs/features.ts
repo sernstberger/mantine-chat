@@ -1026,8 +1026,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
     title: 'Accessibility and keyboard',
     features: [
       feature(
-        'Message log',
-        'The list is a named log, so screen readers read new messages as they arrive.',
+        'Message feed',
+        'The list is a named feed of articles. New messages from others are announced politely, once.',
         'built',
         'yes',
         'yes'
@@ -1077,18 +1077,16 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Arrow keys between messages',
         'The message list is one tab stop. Arrow keys move between messages, Enter goes into one and Escape comes back.',
-        'none',
+        'built',
         'yes',
-        'no',
-        'medium'
+        'no'
       ),
       feature(
         'Named regions',
         'The list, the messages and the composer are named regions a screen reader can jump between.',
-        'none',
+        'built',
         'yes',
-        'yes',
-        'small'
+        'yes'
       ),
       feature(
         'Keyboard shortcuts',

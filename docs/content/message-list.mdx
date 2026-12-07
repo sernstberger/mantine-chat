@@ -33,7 +33,7 @@ Pass the people who are typing as `typing` and a line shows under the newest mes
 typing…", "Maya and Omar are typing…" or "Several people are typing…" (`labels.typing` gets the
 users). Your app gets the signal from its server and clears the array when it stops.
 
-The line is a `role="status"` region that is always in the page, outside the log: screen readers
+The line is a `role="status"` region that is always in the page, outside the feed: screen readers
 hear it once when it changes, not with every message. The dots are Mantine's `Loader`, hidden
 from screen readers, and they stand still when the reader prefers reduced motion:
 
@@ -89,11 +89,26 @@ it lets each `Message` drop its own time with `withTime={false}`:
 
 `renderMessage` gets `afterDivider: true` for a message that has a divider above it.
 
-## Screen readers
+## Keyboard and screen readers
 
-The messages sit in an element with `role="log"`, so new messages are read as they arrive. The
-log is `aria-busy` while older messages load and while the last message has
-`status: 'streaming'`, so a streamed answer is read once, when it is complete.
+The list is one tab stop: the message the reader was on last, the newest one at first. Arrow Up
+and Down, Home, End, Page Up and Page Down move between messages. Enter or F2 moves into a
+message, Tab and Shift+Tab go around whatever it holds that takes focus (links, images,
+reactions, the action bar, your own controls), and Escape goes back to the message. When a
+control goes away while it has focus, its message gets the focus, so focus is never lost to the
+page.
+
+The messages sit in an element with `role="feed"`, named by `labels.list` or `aria-label`, and
+each message is an `article` with its position in the list. A message reads as one item: who
+wrote it, the time, what it says, then whether it was edited, its status, its reactions, the
+message it answers and its thread. The feed is `aria-busy` while older messages load.
+
+A feed is not a live region, so the list says what matters itself, politely and once: a message
+from someone else that arrives while the reader is elsewhere or scrolled away
+(`labels.newMessage`, or `labels.newMessages` for several at once), and what `Message` reports:
+copied, a reaction added or removed, a message deleted, a send that failed and an answer that
+finished. It does not say the reader's own messages, messages that arrive while they read at the
+newest message, or the words of an answer while it streams.
 
 ## Keep renderMessage stable
 
