@@ -498,7 +498,7 @@ With `withTimeDividers` the dividers also say the time, and one more sits before
 messages: the first message, and each one that comes more than an hour after the one before.
 They read "Today 9:41 AM", "Yesterday 4:20 PM", "Wed 9:40 AM" within a week and "Nov 3 9:40 AM"
 before that. `timeDividerGap` sets the gap in milliseconds. This is how iMessage shows times, and
-it lets each `Message` drop its own time with `withTime={false}`:
+it lets each `Message` drop its own time with `timeDisplay="never"`:
 
 ```tsx
 <MessageList
@@ -507,7 +507,7 @@ it lets each `Message` drop its own time with `withTime={false}`:
   renderMessage={(message, { previous, afterDivider }) => (
     <Message
       message={message}
-      withTime={false}
+      timeDisplay="never"
       continued={!afterDivider && previous?.author?.id === message.author?.id}
     />
   )}
@@ -810,7 +810,9 @@ tab with `rel="noopener noreferrer"`. The punctuation of the sentence stays out 
 address between backticks stays text, and a long address wraps inside the bubble. Links are
 always underlined, so they never depend on color alone; style them with the `link` selector.
 
-`Message.Link` is that link. It is the `a` of [markdown](#markdown) too, so a markdown engine
+`Message.Link` is that link, an `Anchor`: it takes the props of one and of an `a`, such as
+`title` or `download`, and yours come after its own, so `target` can be changed. It is the `a`
+of [markdown](#markdown) too, so a markdown engine
 with an `a` of your own uses it for the links that are not special. Your `a` renders inside the
 message, where `useMessageContext()` returns the message it belongs to:
 
@@ -851,17 +853,20 @@ takes children to replace what it shows.
 <Demo data={demos.messageCompound} />
 
 `Message.Body` holds `Message.Parts`, the parts of the message, and `Message.Meta` holds
-`Message.Time` and `Message.Status`. Use them to put the time and the status inside the bubble,
-as phone messengers do; they take the color of the bubble's text there.
+`Message.Time`, `Message.Edited` and `Message.Status`. Use them to put the time and the status
+inside the bubble, as phone messengers do; they take the color of the bubble's text there.
+
+Where a part is comes from where you put it, so there is no prop for each place: the order of
+the children decides, and a part inside `Message.Body` is inside the bubble.
 
 <Demo data={demos.messageInsideBubble} />
 
-`timePosition="inline"` does the rest for a phone messenger: the time and the status share the
-last line of the text when they fit, and go under it when they do not. With
-`reactionsPosition="edge"` the reactions hang over the lower edge of the bubble, and with
-`bubbleDisplay="always"` a deleted message and one of only emoji keep the fill of the bubble.
-A `Message.Quote` inside `Message.Body` is as wide as the bubble, on a tint, with its picture
-at the end.
+`Message.Meta` after `Message.Parts` in the body does the rest for a phone messenger: the time
+and the status share the last line of the text when they fit, and go under it when they do not.
+With `keepBubble` a deleted message and one of only emoji keep the fill of the bubble. A
+`Message.Quote` inside `Message.Body` is as wide as the bubble, on a tint, with its picture at
+the end. The reactions hang over the lower edge of the bubble with a few styles on the
+`reactions` selector, as the demo shows.
 
 <Demo data={demos.messageInlineTime} />
 
@@ -892,23 +897,23 @@ for one name, and `rightSection` for what follows the name, for example the badg
 ### Row layout
 
 A team chat shows the name and the time on one line and keeps the rows of a run close together.
-Three props do that for the `row` variant, with no CSS of your own:
+The order of the children does that for the `row` variant, with no CSS of your own:
 
-- `timePosition="top"` puts the time after the author. A `continued` row has no author, so its
-  time shows in the gutter, under the avatar of the run, while the row is hovered or has focus.
-  `Message.Meta` then holds only the status.
-- `editedPosition="text"` puts the edited note in the line of the last text part, after its
-  words, instead of next to the time. Markdown ends in a block, so there the note is a line of
-  its own under it. Word it with `labels.edited`, for example "(edited)".
+- `Message.Time` as a child of `Message`, after `Message.Author`, puts the time after the
+  author. A `continued` row has no author, so its time shows in the gutter, under the avatar of
+  the run, while the row is hovered or has focus. Add
+  `<Message.Meta><Message.Status /></Message.Meta>` where the status should be.
+- `Message.Edited` in `Message.Body`, after `Message.Parts`, puts the edited note in the line
+  of the last text part, after its words, instead of next to the time. Markdown ends in a
+  block, so there the note is a line of its own under it. Word it with `labels.edited`, for
+  example "(edited)".
 - `actionsPosition="floating"` makes the [action bar](#actions) a toolbar above the row, at its
   end, so it never covers the first line.
-- `quotePosition="top"` puts the line of a [reply](#replies) above the avatar and the author,
-  over the whole row.
 
 <Demo data={demos.messageRowLayout} />
 
-With your own children, `timePosition="top"` expects `Message.Time` as a child of `Message`,
-after `Message.Author`.
+`Message.Quote` before `Message.Avatar` puts the line of a [reply](#replies) above the avatar
+and the author, over the whole row.
 
 <Demo data={demos.messageQuoteTop} />
 
@@ -1041,9 +1046,9 @@ import "@mantine/emoji/styles.css";
 Each reaction has `data-count`, the number of people, and `data-active` when the current user is
 one of them.
 
-`reactionsPosition="corner"` puts the reactions on the bubble, at the top corner that faces the
-other person, as tapbacks are. `Message.Body` then holds `Message.Reactions`, and a message with
-reactions keeps room above its bubble. The [group demo](#avatar-and-author) uses it.
+`Message.Reactions` inside `Message.Body` puts the reactions on the bubble, at the top corner
+that faces the other person, as tapbacks are; a message with reactions then keeps room above
+its bubble. The [group demo](#avatar-and-author) uses it.
 
 With `withAddReactionButton` the row of reactions ends with a button that opens the quick
 reactions, as in Slack and Discord. It shows only on messages that already have a reaction.
@@ -1103,6 +1108,23 @@ tooltip. The built-in ones are parts too: `Message.ReplyAction`, `Message.ReactA
 `Message.MoreAction`. Each shows only where it applies, so the same children work for every
 message.
 
+The built-in actions take the props of `Message.Action`, so one of them can have another
+`label` or `color` and keep what it does. Your `onClick` runs first, then the action:
+
+```tsx
+<Message.Actions>
+  <Message.ReplyAction label="Answer" onClick={() => track('reply')} />
+  <Message.CopyAction color="blue" />
+  <Message.DeleteAction />
+</Message.Actions>
+```
+
+`Message.DeleteAction` has `data-danger` and the error color. The `action` selector styles
+every action, in the bar and in a menu; `actionItem` is the item of a menu only.
+
+The bar is a toolbar named by `labels.actions`: the arrow keys, Home and End move between its
+buttons, and Tab still goes through them, as it goes through every control of the message.
+
 `renderMenu(message)` fills the "More actions" menu, with Edit and Delete by default; a message
 it returns nothing for has no menu. Inside a menu every action is an item with its label, so
 `Message.Action` and the built-in ones work there as they are.
@@ -1152,8 +1174,9 @@ picker in the menu; picking an emoji closes both.
 `actionsDisplay` decides: `'auto'` is the default, `'menu'` gives the menu everywhere, and
 `'bar'` keeps the bar. On a touch screen that bar is a row of the message that a long press
 shows and a press outside the message hides; the keyboard shows it too, and an assistant
-answer keeps it in view. `actionsRef` gets `open`, `close` and `toggle`, to show the actions
-from code, for example after a double tap.
+answer keeps it in view. `actionsOpened` and `onActionsOpenedChange` control whether the
+actions are open, to show them from code, for example after a double tap;
+`defaultActionsOpened` sets it once.
 
 `onLongPress(message)` takes the long press for your app instead, for example to pick the
 message in a selection mode: the actions then do not open on a long press. `onKeyDown` of
@@ -1231,17 +1254,21 @@ readers.
 
 ### Without the time
 
-A chat between people does not need a time under every bubble. With `withTime={false}` the time
+`timeDisplay` says when the time of a message shows: `'always'` by default, `'hover'`,
+`'click'` or `'never'`.
+
+A chat between people does not need a time under every bubble. With `timeDisplay="never"` the time
 is not shown: it becomes the `title` of the body, so it shows on hover, and it stays in the page
 for screen readers. A message with a status still shows the status, without the time: "Read", or
 "Read 9:44 AM" when the message has `readAt`.
 Use it with `withTimeDividers` of `MessageList`, which says when each burst of messages started,
 as the [Messenger demo](/demos/messenger) does.
 
-`timeDisplay` shows the time only when it is asked for: `'hover'` while the pointer is on the
-message or the keyboard is on it or in it, and `'click'` after a press on the body, until the
-next press. A press on a link, a button or a player in the body is not a press on the body.
-The time stays in the page for screen readers in both.
+`'hover'` and `'click'` show the time only when it is asked for: `'hover'` while the pointer is
+on the message or the keyboard is on it or in it, and `'click'` after a press on the body, until
+the next press. A press on a link, a button or a player in the body is not a press on the body.
+The keyboard cannot press the body, so with `'click'` the time also shows while the message, or
+a control in it, has keyboard focus. The time stays in the page for screen readers in both.
 
 <Demo data={demos.messageTimeDisplay} />
 
@@ -1524,7 +1551,14 @@ for example `removeFile` of `Composer`, which gets the name of the file:
 />
 ```
 
+`DEFAULT_MESSAGE_LABELS` holds the English words of `Message`, for a translation that starts
+from them or a test that reads them.
+
 ### Styles API
+
+The parts of `Message` take `classNames` and `styles` as objects for their own elements, for
+example `<Message.Status classNames={{ retry: classes.retry }} />` or
+`<Message.Quote styles={{ quoteText: { fontStyle: 'italic' } }} />`.
 
 Each component supports Mantine's [Styles API](https://mantine.dev/styles/styles-api/):
 `classNames`, `styles`, `vars`, `attributes` and `unstyled`. The Styles API tab lists the
@@ -1555,8 +1589,11 @@ keep a state rule, do not set its property, or set it per state with the `data-*
 }
 ```
 
-The placement props (`timePosition`, `actionsPosition`, `avatarPosition`, `reactionsPosition`,
-`quotePosition`) exist so that an app does not have to override the grid of `Message` for the common layouts.
+Where a part sits comes from the order of the [compound parts](#compound-parts). Four props
+cover what the order cannot say: `timeDisplay` and `actionsDisplay` decide when the time and
+the actions show, `actionsPosition` moves the action bar beside, under or above the message
+without moving it in the page, and `avatarPosition` decides which message of a run has the
+avatar.
 
 ### A brand color for the chat only
 

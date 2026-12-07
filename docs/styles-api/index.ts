@@ -119,9 +119,9 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     author: '`Message.Author`',
     body: '`Message.Body`: the bubble in the bubble variant',
     meta: '`Message.Meta`: time and status',
-    time: '`Message.Time`: when the message was sent, a `<time>`; a child of the root with `timePosition="top"`',
-    status: '`Message.Status`: the edited note, the status and Retry',
-    state: 'Whether the message was edited and its status, inside `status`',
+    time: '`Message.Time`: when the message was sent, a `<time>`; in `Message.Meta` by default, or a child of `Message` after `Message.Author`',
+    status: '`Message.Status`: the status and Retry',
+    state: 'The status in words, inside `status`',
     statusIcon: 'Icon of a status, with `withStatusIcons`',
     retry:
       'Retry button after the status of a message that was not delivered, and in the alert of a failed answer',
@@ -131,12 +131,15 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     quoteText: 'First line of the quoted message, or more with `lineClamp` of `Message.Quote`',
     quoteImage: 'Picture of the quoted message, with `replyTo.image`',
     deleted: '"Message deleted", in the body of a message with `deleted`',
-    edited: 'The edited note in the line of the text, with `editedPosition="text"`',
+    edited:
+      '`Message.Edited`: the edited note, in `Message.Meta` by default, or in `Message.Body` after `Message.Parts`',
+    loader: 'Loader of an answer that is streaming and has no parts yet: a `Loader`',
     bottomSection: 'Wrapper of `bottomSection`, under the parts of the message',
     actions:
       '`Message.Actions`: the action bar, shown on hover or focus; where it is comes from `actionsPosition`',
     action:
       '`Message.Action`: a button in the action bar, the built-in ones included; `aria-pressed="true"` gives it a tint and an edge',
+    actionItem: 'An action as an item of the menu of the actions: a `Menu.Item`',
     editor: 'Editor in the body while the text is edited',
     editorInput: 'Text box of the editor',
     editorButtons: 'Cancel and Save of the editor',
@@ -183,6 +186,11 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
       '--message-radius': 'Corner radius of bubbles, from `radius`',
       '--message-own-bg': 'Background of own bubbles, from `color`',
       '--message-own-color': 'Text color of own bubbles, from `color` and `autoContrast`',
+      '--message-avatar-size': 'Size of the avatar; the gutter of a row follows it',
+      '--message-bubble-max':
+        'Widest a bubble gets: 85% of the row and no more than 640px by default',
+      '--message-bubble-room':
+        'Width a row has for a bubble: all of it, less the avatar and the action bar where they sit beside the bubble',
       '--message-actions-space':
         'Room kept free beside a bubble for the action bar on hover devices; set it with `vars` when the bar has more or fewer buttons',
       '--message-gutter-size':
@@ -208,24 +216,15 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
         '`pinned` of `Message.Actions` is set, or `onRegenerate` by default: the bar shows without hover',
     },
     {
-      modifier: 'data-time-position',
-      selector: 'root',
-      value: 'Value of `timePosition`, when it is set',
-    },
-    {
       modifier: 'data-actions-position',
       selector: 'root',
-      value: 'Value of `actionsPosition`, when it is set',
+      value:
+        'Value of `actionsPosition`: `bottom` for an assistant answer and `side` for others by default',
     },
     {
       modifier: 'data-avatar-position',
       selector: 'root',
-      value: 'Value of `avatarPosition`, when it is set',
-    },
-    {
-      modifier: 'data-reactions-position',
-      selector: 'root',
-      value: 'Value of `reactionsPosition`, when it is set',
+      value: 'Value of `avatarPosition`',
     },
     { modifier: 'data-count', selector: 'reaction', value: 'Number of people who reacted with it' },
     {
@@ -247,7 +246,8 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     {
       modifier: 'data-hidden',
       selector: 'time',
-      condition: '`withTime` is `false`: the time stays for screen readers',
+      condition:
+        '`timeDisplay` is `never`, or `click` and the time is closed: the time stays for screen readers',
     },
     {
       modifier: 'data-active',
@@ -262,12 +262,12 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     {
       modifier: 'data-opened',
       selector: 'actions',
-      condition: 'The actions were opened by a long press, the context menu or `actionsRef`',
+      condition: 'The actions were opened by a long press, the context menu or `actionsOpened`',
     },
     {
       modifier: 'data-actions-display',
       selector: 'root',
-      value: 'Value of `actionsDisplay`',
+      value: '`bar` or `menu`: what `actionsDisplay` came to',
     },
     { modifier: 'data-last-in-group', selector: 'root', condition: '`lastInGroup` is set' },
     { modifier: 'data-selected', selector: 'root', condition: '`selected` is set' },
@@ -281,6 +281,12 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     { modifier: 'data-deleted', selector: 'root', condition: '`message.deleted` is set' },
     { modifier: 'data-copied', selector: 'action', condition: 'The text was just copied' },
     {
+      modifier: 'data-danger',
+      selector: 'action',
+      condition:
+        'The action destroys something, as `Message.DeleteAction`; `actionItem` has it too',
+    },
+    {
       modifier: 'data-mentioned',
       selector: 'root',
       condition: '`isMentioned` returns `true` for the message',
@@ -292,14 +298,9 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
       condition: '`timeDisplay="click"` and the body was pressed: the time shows',
     },
     {
-      modifier: 'data-quote-position',
+      modifier: 'data-keep-bubble',
       selector: 'root',
-      value: 'Value of `quotePosition`, when it is set',
-    },
-    {
-      modifier: 'data-bubble-display',
-      selector: 'root',
-      condition: '`bubbleDisplay="always"`: a deleted or emoji-only message keeps the bubble',
+      condition: '`keepBubble` is set: a deleted or emoji-only message keeps the bubble',
     },
     {
       modifier: 'data-long-press',
@@ -326,7 +327,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     {
       modifier: 'data-in-body',
       selector: 'quote',
-      condition: 'The quote is inside `Message.Body`; `meta` has it too',
+      condition: 'The quote is inside `Message.Body`; `meta` and `reactions` have it too',
     },
     {
       modifier: 'data-with-right-section',
@@ -346,7 +347,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     {
       modifier: 'data-hidden',
       selector: 'meta',
-      condition: '`withTime` is `false` and the message has no status to show',
+      condition: 'The time is hidden and the message has no status or edited note to show',
     },
   ],
 };
