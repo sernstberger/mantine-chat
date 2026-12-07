@@ -6,11 +6,6 @@
   background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8));
 }
 
-/* A one-line row has no time or count: the title takes their room */
-.historyBody {
-  column-gap: 0;
-}
-
 .brand {
   padding-inline-start: var(--mantine-spacing-xs);
   font-family: var(--mantine-font-family-headings);

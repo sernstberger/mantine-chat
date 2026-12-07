@@ -1,6 +1,5 @@
 import {
   AppShell,
-  Badge,
   Persona,
   ScrollArea,
   Title,
@@ -24,36 +23,23 @@ interface TeamChatSidebarProps {
   onChange: (id: string) => void;
 }
 
-/** The row of a channel or a direct message: bold while unread, with the count of mentions */
-function ChannelRow({ channel }: { channel: Channel }) {
-  const { person, mentions = 0, unread = 0 } = channel;
-
+/** What stands before the name: a hash for a channel, the person and their presence for a direct message */
+function ChannelIcon({ channel }: { channel: Channel }) {
   return (
-    <>
-      <span className={classes.channelIcon} aria-hidden>
-        {person ? (
-          <Persona
-            component="span"
-            size="xs"
-            className={classes.person}
-            avatar={{ name: person.name, color: channel.color, variant: 'filled', alt: '' }}
-            presence={channel.presence}
-          />
-        ) : (
-          <IconHash size={16} />
-        )}
-      </span>
-      <span className={classes.channelName}>{channel.name}</span>
-      {channel.presence && <VisuallyHidden>{text.presence[channel.presence]}</VisuallyHidden>}
-      {mentions > 0 && (
-        <Badge size="sm" circle className={classes.mentions} aria-hidden>
-          {mentions}
-        </Badge>
+    <span className={classes.channelIcon}>
+      {channel.person ? (
+        <Persona
+          component="span"
+          size="xs"
+          className={classes.person}
+          avatar={{ name: channel.person.name, color: channel.color, variant: 'filled' }}
+          presence={channel.presence}
+          labels={text.presence}
+        />
+      ) : (
+        <IconHash size={16} aria-hidden />
       )}
-      {unread > 0 && (
-        <VisuallyHidden>{mentions > 0 ? text.mentions(mentions) : text.unread}</VisuallyHidden>
-      )}
-    </>
+    </span>
   );
 }
 
@@ -62,9 +48,15 @@ export function TeamChatSidebar({ ref, channels, value, onChange }: TeamChatSide
   const open = channels.find((item) => item.id === value)!;
   const workspace = workspaces.find((item) => item.id === open.workspace)!;
   const own = channels.filter((item) => item.workspace === workspace.id);
-  const byId = new Map(own.map((item) => [item.id, item]));
+  // Bold while unread, and the count of mentions on the badge
   const rows = (items: Channel[]): ChatConversation[] =>
-    items.map(({ id, name, unread }) => ({ id, title: name, unreadCount: unread }));
+    items.map((item) => ({
+      id: item.id,
+      title: item.name,
+      unread: (item.unread ?? 0) > 0,
+      mentionCount: item.mentions,
+      leftSection: <ChannelIcon channel={item} />,
+    }));
   const sections = [
     { group: text.starred, items: rows(own.filter((item) => item.starred)) },
     { group: text.channels, items: rows(own.filter((item) => !item.starred && !item.person)) },
@@ -96,8 +88,8 @@ export function TeamChatSidebar({ ref, channels, value, onChange }: TeamChatSide
             conversations={sections}
             value={value}
             onChange={onChange}
-            labels={{ list: text.sidebar }}
-            renderConversation={({ id }) => <ChannelRow channel={byId.get(id)!} />}
+            labels={{ list: text.sidebar, hasUnread: text.unread, mentions: text.mentions }}
+            withPreview={false}
           />
         </AppShell.Section>
       </div>

@@ -4,7 +4,7 @@ import classes from './PhoneMessages.module.css';
 import { text } from './phone-messages-text';
 
 /** Messages of one person within this time are one group, under one centered time */
-export const GROUP_GAP_MS = 15 * 60_000;
+const GROUP_GAP_MS = 15 * 60_000;
 
 /** The look of the example: default props and Styles API class names, set once for every component */
 export const phoneTheme = createTheme({
@@ -37,7 +37,12 @@ export const phoneTheme = createTheme({
     }),
     MessageList: MessageList.extend({
       defaultProps: { withTimeDividers: true, timeDividerGap: GROUP_GAP_MS },
-      classNames: { list: classes.list, divider: classes.time, typing: classes.typing },
+      classNames: {
+        list: classes.list,
+        divider: classes.time,
+        typing: classes.typing,
+        typingLabel: classes.typingLabel,
+      },
     }),
     Composer: Composer.extend({
       defaultProps: { radius: rem(20), labels: text.composerLabels },

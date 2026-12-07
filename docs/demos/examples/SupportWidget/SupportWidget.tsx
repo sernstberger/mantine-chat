@@ -96,14 +96,10 @@ function Widget() {
                 role="dialog"
                 aria-label={TEXT.panel}
                 onKeyDown={(event) => {
-                  const target = event.target as HTMLElement;
-                  // Escape on a control inside a message goes back to the message; the next one closes
-                  const inMessage = target.closest('[role="article"]') && target.role !== 'article';
-
                   // What the panel opens in a portal, as the emoji picker, closes itself first
-                  const inPanel = event.currentTarget.contains(target);
+                  const inPanel = event.currentTarget.contains(event.target as HTMLElement);
 
-                  if (event.key === 'Escape' && inPanel && !inMessage) {
+                  if (event.key === 'Escape' && inPanel) {
                     setOpened(false);
                   }
                 }}

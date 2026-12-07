@@ -63,7 +63,7 @@ test('the sidebar has sections, bold unread channels and mention counts', async 
   await expect(design).toHaveCSS('font-weight', '700');
   await expect(design.locator('.mantine-Badge-root')).toHaveCount(0);
   await expect(channel(page, /random/)).toHaveCSS('font-weight', '400');
-  await expect(channel(page, /Maya Chen/)).toHaveAccessibleName('Maya Chen Active 1 mention');
+  await expect(channel(page, /Maya Chen/)).toHaveAccessibleName('Active Maya Chen 1 mention');
 
   await design.click();
   await expect(page.getByRole('heading', { name: '#design', exact: true })).toBeVisible();

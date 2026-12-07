@@ -68,9 +68,12 @@ export const teamChatTheme = createTheme({
     ConversationList: ConversationList.extend({
       defaultProps: { radius: 'sm' },
       classNames: {
+        root: classes.channelList,
         list: classes.channels,
         groupLabel: classes.sectionLabel,
         item: classes.channel,
+        title: classes.channelName,
+        unread: classes.mentions,
       },
     }),
   },

@@ -95,11 +95,14 @@
   padding: var(--mantine-spacing-md) var(--mantine-spacing-md) var(--mantine-spacing-xs);
 }
 
-.sidebar .channels {
+/* The colors of the list on the dark sidebar */
+.channelList {
   --conversation-list-dimmed: var(--team-chat-chrome-dimmed);
   --conversation-list-active-bg: var(--team-chat-chrome-active);
   --conversation-list-active-border: var(--team-chat-chrome-text);
+}
 
+.sidebar .channels {
   padding-top: 0;
 }
 
@@ -128,17 +131,18 @@
 
 .channelIcon {
   display: flex;
-  flex-shrink: 0;
   justify-content: center;
   width: rem(20px);
+  color: var(--team-chat-chrome-dimmed);
+
+  :where([data-unread], [data-active]) & {
+    color: var(--team-chat-chrome-text);
+  }
 }
 
-.channelName {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* The weight and the size of the row */
+.channel .channelName {
+  font: inherit;
 }
 
 /* The presence badge sits on the sidebar, not on the page */

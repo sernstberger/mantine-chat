@@ -13,6 +13,12 @@ const getControls = (item: HTMLElement) =>
     (control) => !control.matches(':disabled')
   );
 
+/** The control is in a dialog that the message renders in place: Escape closes that dialog */
+function inDialogOf(item: HTMLElement, control: HTMLElement) {
+  const dialog = control.closest('[aria-modal="true"]');
+  return !!dialog && item.contains(dialog);
+}
+
 /** Focuses the first of `controls` that takes focus: a hidden one does not */
 function focusFirst(controls: HTMLElement[]) {
   return controls.some((control) => {
@@ -94,8 +100,11 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
       item.setAttribute('tabindex', item === stop ? '0' : '-1');
       getControls(item).forEach((control) => {
         control.setAttribute('tabindex', '-1');
-        // Escape on a control goes back to its message: Mantine's Modal and Drawer stay open for it
-        control.setAttribute('data-mantine-stop-propagation', 'true');
+
+        // Escape on a control goes back to its message: a Modal or Drawer around the list stays open for it
+        if (!inDialogOf(item, control)) {
+          control.setAttribute('data-mantine-stop-propagation', 'true');
+        }
       });
     });
 

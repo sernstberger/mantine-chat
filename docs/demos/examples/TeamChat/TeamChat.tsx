@@ -192,6 +192,8 @@ export function TeamChat({ headerSection }: TeamChatProps) {
             currentUserId={me.id}
             unreadFrom={chat.unreadFrom}
             typing={chat.typing ? [chat.typing] : []}
+            // Next to the composer, in a line that is always there: the messages do not move
+            typingPosition="below"
             // A busy channel: screen readers hear only the messages that mention you
             shouldAnnounce={channel.busy ? mentionsMe : undefined}
             topSection={<ChannelIntro channel={channel} />}

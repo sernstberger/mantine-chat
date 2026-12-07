@@ -90,7 +90,6 @@ export const theme = createTheme({
     }),
     ConversationList: ConversationList.extend({
       defaultProps: { withAvatar: false, withPreview: false },
-      classNames: { body: classes.historyBody },
       vars: () => ({
         root: {
           '--conversation-list-active-bg':

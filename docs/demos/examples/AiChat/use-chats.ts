@@ -16,7 +16,6 @@ import {
 
 const TOKEN_MS = 28;
 const PAUSE_MS = 500;
-const LATENCY_MS = 250;
 const TOOL_MS = 1100;
 const TOKENS_BEFORE_FAILURE = 10;
 const TITLE_LENGTH = 48;
@@ -56,13 +55,7 @@ export function useChats() {
     setChats((all) => all.map((chat) => (chat.id === chatId ? change(chat) : chat)));
 
   /** Writes the answer `nodeId` from the start: reasoning, a tool step, the text token by token, then the artifact */
-  const write = async (
-    chatId: string,
-    nodeId: string,
-    prompt: string,
-    version = 0,
-    late?: ChatNode
-  ) => {
+  const write = async (chatId: string, nodeId: string, prompt: string, version = 0) => {
     const script = findScript(prompt);
     const answerText = script.versions[version % script.versions.length];
     const fails = FAILS.test(prompt);
@@ -92,16 +85,6 @@ export function useChats() {
     };
 
     setStreaming(true);
-
-    if (late) {
-      await sleep(LATENCY_MS);
-
-      if (stopped()) {
-        return;
-      }
-
-      changeChat(chatId, (chat) => addNodes(chat, [late]));
-    }
 
     update((node) => ({ ...node, status: 'streaming', parts: [] }));
     await sleep(PAUSE_MS);
@@ -182,12 +165,8 @@ export function useChats() {
     );
   });
 
-  /**
-   * Adds an empty answer after the prompt `parentId` and starts to write it; each version of an
-   * answer differs. After a new prompt the answer comes `late`, as it does from a server:
-   * `MessageList` scrolls to a prompt only while it is the newest message
-   */
-  const answer = (chat: Chat, parentId: string, prompt: string, late = false): Chat => {
+  /** Adds an empty answer after the prompt `parentId` and starts to write it; each version of an answer differs */
+  const answer = (chat: Chat, parentId: string, prompt: string): Chat => {
     const node: ChatNode = {
       id: nextId('answer'),
       parentId,
@@ -197,14 +176,8 @@ export function useChats() {
       status: 'streaming',
       parts: [],
     };
-    void write(
-      chat.id,
-      node.id,
-      prompt,
-      versionsOf(chat, parentId).length,
-      late ? node : undefined
-    );
-    return late ? chat : addNodes(chat, [node]);
+    void write(chat.id, node.id, prompt, versionsOf(chat, parentId).length);
+    return addNodes(chat, [node]);
   };
 
   /** Adds a prompt after `parentId`, as a new version when one is there already, and its answer */
@@ -216,7 +189,7 @@ export function useChats() {
       createdAt: new Date(),
       parts,
     };
-    return answer(addNodes(chat, [prompt]), prompt.id, textOf(prompt), true);
+    return answer(addNodes(chat, [prompt]), prompt.id, textOf(prompt));
   };
 
   const put = (chat: Chat) =>

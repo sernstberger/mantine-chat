@@ -7,19 +7,13 @@ import {
   Select,
   Text,
   VisuallyHidden,
-  type AvatarProps,
 } from '@mantine/core';
 import { IconChevronLeft } from '@tabler/icons-react';
-import type { ChatUser } from 'mantine-chat';
+import { type ChatUser, readableInitials } from 'mantine-chat';
 import React from 'react';
 import classes from './PhoneMessages.module.css';
 import type { PhoneConversation } from './phone-messages-data';
 import { text } from './phone-messages-text';
-
-/** Initials in the text color: Avatar's light variant colors them below 4.5:1 on its tint */
-const readableInitials: AvatarProps['vars'] = () => ({
-  root: { '--avatar-color': 'var(--mantine-color-text)' },
-});
 
 interface ConversationHeaderProps {
   conversation: PhoneConversation;
