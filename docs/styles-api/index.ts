@@ -83,7 +83,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     link: 'Web address in a text part: an `Anchor`',
     file: 'File part: a link',
     fileSize: 'Size of a file part',
-    imageLink: 'Link around the picture of an image file part',
+    imageLink: 'Link around the picture of an image file part; a button with `onMediaClick`',
     image: 'Picture of an image file part',
     reasoning: 'Reasoning part',
     reasoningLabel: 'Summary line of a reasoning part',

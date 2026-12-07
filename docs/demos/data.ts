@@ -1,5 +1,13 @@
-import type { ChatConversation, ChatMessage, ChatReaction, ChatUser } from 'mantine-chat';
+import type { LightboxSlideData } from '@mantine/lightbox';
+import type {
+  ChatConversation,
+  ChatFilePart,
+  ChatMessage,
+  ChatReaction,
+  ChatUser,
+} from 'mantine-chat';
 import { LONG_THREAD } from './long-thread';
+import { logoImages, mockupImages, timelineImage } from './media';
 
 /** Fixed, so the server and the browser render the same times */
 export const DEMO_TIME_ZONE = 'UTC';
@@ -103,6 +111,16 @@ export const replyTo = ({ id, author, parts }: ChatMessage) => ({
   text: parts.find((part) => part.type === 'text')?.text ?? '',
 });
 
+/** Every image of the messages in order, as `Lightbox.open` of `@mantine/lightbox` takes them; the viewer starts at `opened` */
+export function mediaSlides(messages: ChatMessage[], opened: ChatFilePart) {
+  const parts = messages
+    .flatMap((message) => message.parts)
+    .filter((part) => part.type === 'file')
+    .filter((part) => part.mediaType?.startsWith('image/'));
+  const slides: LightboxSlideData[] = parts.map((part) => ({ src: part.url, alt: part.name }));
+  return { slides, startIndex: Math.max(parts.indexOf(opened), 0) };
+}
+
 export const threads: Record<string, ChatMessage[]> = {
   maya: [
     text(maya, '2026-11-12T16:20:00Z', 'Did you get a chance to look at the launch plan?'),
@@ -115,6 +133,7 @@ export const threads: Record<string, ChatMessage[]> = {
     text(maya, '2026-11-13T09:40:00Z', 'Morning! Here is the updated plan.', {
       parts: [
         { type: 'text', text: 'Morning! Here is the updated plan.' },
+        timelineImage,
         { type: 'file', name: 'launch-plan-v2.pdf', url: '#', size: 482_000 },
       ],
     }),
@@ -150,7 +169,9 @@ export const threads: Record<string, ChatMessage[]> = {
     text(omar, '2026-11-13T08:10:00Z', 'Yes, it tested better on phones.', {
       replyTo: replyTo(question),
     }),
-    text(lena, '2026-11-13T08:12:00Z', 'Logo fix is done, by the way.'),
+    text(lena, '2026-11-13T08:12:00Z', 'Logo fix is done, by the way.', {
+      parts: [{ type: 'text', text: 'Logo fix is done, by the way.' }, ...logoImages],
+    }),
     text(lena, '2026-11-13T08:12:30Z', 'It now passes contrast in both themes.', {
       parts: [
         { type: 'text', text: 'It now passes contrast in both themes.' },
@@ -160,6 +181,7 @@ export const threads: Record<string, ChatMessage[]> = {
     text(jonas, '2026-11-13T08:14:00Z', '🎉 👏'),
     text(omar, '2026-11-13T08:15:00Z', 'New mockups are in the folder', {
       replyTo: replyTo(poll),
+      parts: [{ type: 'text', text: 'New mockups are in the folder' }, ...mockupImages],
     }),
   ],
   omar: [

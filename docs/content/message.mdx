@@ -25,12 +25,36 @@ const renderMessage = (message: ChatMessage, { previous, afterDivider }: Message
 
 ## Parts
 
-The body renders `message.parts` in order: text as it is, a file as a link, reasoning collapsed
+The body renders `message.parts` in order: text as it is, a file as a link or a picture, reasoning collapsed
 under a summary and a tool step as its title and state. To render a part yourself, for example
 text as markdown, return it from `renderPart`; return `undefined` to keep the default. The
 package ships no markdown engine, so that choice stays with your app.
 
 <Demo data={demos.messageParts} />
+
+## Images
+
+A file part whose `mediaType` is an image shows as the picture, in a link that opens it in a
+new tab. With `onMediaClick` the picture is a button instead, labeled "Open image" and the file
+name (`labels.openImage`), and your app decides what opens: `onMediaClick(part, message)` gets
+the file part that was pressed.
+
+`Message` ships no viewer. Mantine has one: [Lightbox](https://mantine.dev/x/lightbox/) from
+`@mantine/lightbox`, with zoom, thumbnails, swipe and its own `labels`. It is not a peer
+dependency of `mantine-chat`; install it in your app, import its styles once, mount
+`Lightbox.Provider` and open it from `onMediaClick` with the images of the whole conversation,
+so the arrows step through all of them. The pressed image keeps focus, and Lightbox returns
+focus to it when it closes.
+
+```bash
+yarn add @mantine/lightbox embla-carousel embla-carousel-react
+```
+
+```tsx
+import "@mantine/lightbox/styles.css";
+```
+
+<Demo data={demos.messageImages} />
 
 ## Emoji-only messages
 

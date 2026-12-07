@@ -4,7 +4,17 @@ import { ChatMessage, Message, MessageList } from 'mantine-chat';
 import React, { useRef, useState } from 'react';
 import data from '@emoji-mart/data';
 import { emojiMartAdapter } from '@mantine/emoji';
-import { assistantMessages, DEMO_TIME_ZONE, me, replyTo, threads, toggleReaction } from './data';
+import { Lightbox } from '@mantine/lightbox';
+import {
+  assistantMessages,
+  DEMO_TIME_ZONE,
+  me,
+  mediaSlides,
+  replyTo,
+  threads,
+  toggleReaction,
+} from './data';
+import { logoImages, mockupImages } from './media';
 
 const [, own, , withFile] = threads.maya;
 const [, answer] = assistantMessages;
@@ -163,6 +173,7 @@ const reactionsCode = `
 import { useState } from 'react';
 import data from '@emoji-mart/data';
 import { emojiMartAdapter } from '@mantine/emoji';
+import { Lightbox } from '@mantine/lightbox';
 import { ChatMessage, ChatReaction, ChatUser, Message } from 'mantine-chat';
 
 const emojiData = emojiMartAdapter(data);
@@ -317,4 +328,72 @@ export const messageQuote: MantineDemo = {
   type: 'code',
   component: QuoteDemo,
   code: quoteCode,
+};
+
+const imagesCode = `
+import { Stack } from '@mantine/core';
+import { Lightbox, LightboxSlideData } from '@mantine/lightbox';
+import { ChatFilePart, ChatMessage, Message } from 'mantine-chat';
+import { messages } from './data';
+
+// Every image of the conversation in order; the viewer starts at the one that was pressed
+function mediaSlides(messages: ChatMessage[], opened: ChatFilePart) {
+  const parts = messages
+    .flatMap((message) => message.parts)
+    .filter((part) => part.type === 'file')
+    .filter((part) => part.mediaType?.startsWith('image/'));
+  const slides: LightboxSlideData[] = parts.map((part) => ({ src: part.url, alt: part.name }));
+  return { slides, startIndex: Math.max(parts.indexOf(opened), 0) };
+}
+
+function Demo() {
+  return (
+    <Stack>
+      <Lightbox.Provider withZoom withThumbnails />
+      {messages.map((message) => (
+        <Message
+          key={message.id}
+          message={message}
+          onMediaClick={(part) => Lightbox.open(mediaSlides(messages, part))}
+        />
+      ))}
+    </Stack>
+  );
+}
+`;
+
+const imageMessages: ChatMessage[] = [
+  {
+    ...threads.design[13],
+    id: 'images-1',
+    parts: [{ type: 'text', text: 'The logo on both headers.' }, ...logoImages],
+  },
+  {
+    ...threads.design[4],
+    id: 'images-2',
+    parts: [{ type: 'text', text: 'And the page I tried it on.' }, mockupImages[0]],
+  },
+];
+
+function ImagesDemo() {
+  return (
+    <Stack>
+      <Lightbox.Provider withZoom withThumbnails />
+      {imageMessages.map((message) => (
+        <Message
+          key={message.id}
+          message={message}
+          own={message.author?.id === me.id}
+          timeZone={DEMO_TIME_ZONE}
+          onMediaClick={(part) => Lightbox.open(mediaSlides(imageMessages, part))}
+        />
+      ))}
+    </Stack>
+  );
+}
+
+export const messageImages: MantineDemo = {
+  type: 'code',
+  component: ImagesDemo,
+  code: imagesCode,
 };

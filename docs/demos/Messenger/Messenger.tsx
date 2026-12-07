@@ -15,6 +15,7 @@ import {
 } from '@mantine/core';
 import data from '@emoji-mart/data';
 import { emojiMartAdapter } from '@mantine/emoji';
+import { Lightbox } from '@mantine/lightbox';
 import { IconChevronLeft, IconEdit, IconSearch } from '@tabler/icons-react';
 import {
   ChatConversation,
@@ -32,6 +33,7 @@ import {
   conversations as initialConversations,
   DEMO_TIME_ZONE,
   me,
+  mediaSlides,
   threads as initialThreads,
   toggleReaction,
 } from '../data';
@@ -67,6 +69,8 @@ export function Messenger({ headerSection }: MessengerProps) {
   // Conversations whose other person is typing a reply
   const [typingIn, setTypingIn] = useState<string[]>([]);
   const open = useRef<string | undefined>(undefined);
+  // The messages on screen: the image viewer steps through their images
+  const shownMessages = useRef<ChatMessage[]>([]);
   // `id` of the first message that was unread when the conversation was opened
   const [unreadFrom, setUnreadFrom] = useState<string>();
   // Unsent text and files of each conversation, kept while another one is open
@@ -131,6 +135,7 @@ export function Messenger({ headerSection }: MessengerProps) {
     }));
   const conversationId = conversation?.id;
   open.current = conversationId;
+  shownMessages.current = messages;
   const typist = contacts.find((person) => person.id === conversationId);
 
   // In a real app the typing signal and the reply come from the server
@@ -178,6 +183,7 @@ export function Messenger({ headerSection }: MessengerProps) {
           );
         }}
         onQuoteClick={(id) => scrollToMessage.current?.(id)}
+        onMediaClick={(part) => Lightbox.open(mediaSlides(shownMessages.current, part))}
         currentUserId={me.id}
         emojiData={emojiData}
         onReact={({ id, reactions }, emoji) =>
@@ -425,6 +431,7 @@ export function Messenger({ headerSection }: MessengerProps) {
           />
         </div>
       </AppShell.Main>
+      <Lightbox.Provider withZoom withThumbnails />
     </AppShell>
   );
 }

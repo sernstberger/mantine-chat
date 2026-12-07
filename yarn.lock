@@ -1503,6 +1503,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@gfazioli/mantine-audio@npm:^1.1.14":
+  version: 1.1.14
+  resolution: "@gfazioli/mantine-audio@npm:1.1.14"
+  peerDependencies:
+    "@mantine/core": ">=9.0.0"
+    "@mantine/hooks": ">=9.0.0"
+    "@tabler/icons-react": ">=3.0.0"
+    react: ^18.x || ^19.x
+    react-dom: ^18.x || ^19.x
+  checksum: 10c0/1ae8dc77abcbb6c2af90715bbc17a93751232c44b791b422c1b1d8450cd69d8865581ca988b80f8e5ee47b82917dad269721ec262f8c601e8d0626ea11a90960
+  languageName: node
+  linkType: hard
+
 "@img/colour@npm:^1.0.0":
   version: 1.1.0
   resolution: "@img/colour@npm:1.1.0"
@@ -2263,6 +2276,31 @@ __metadata:
   peerDependencies:
     react: ^19.2.0
   checksum: 10c0/f743d0a2aceac18721265784ec68873e8b2af46e1511f14fc43c7d93f804ddda41dc50353bd20dbda13e0298f13b63681a66f4bba3e3b3687df5eb1d587b39dd
+  languageName: node
+  linkType: hard
+
+"@mantine/lightbox@npm:9.9.0":
+  version: 9.9.0
+  resolution: "@mantine/lightbox@npm:9.9.0"
+  dependencies:
+    "@mantine/store": "npm:9.9.0"
+  peerDependencies:
+    "@mantine/core": 9.9.0
+    "@mantine/hooks": 9.9.0
+    embla-carousel: ">=8.0.0"
+    embla-carousel-react: ">=8.0.0"
+    react: ^19.2.0
+    react-dom: ^19.2.0
+  checksum: 10c0/76697b59b05288b77cb7d19414f21739362896c9f0ea6b0e13e2b3fbe0e12d81c853af624fdacbdc481068ca025d7dbe322f166718e019060c2195102e1f293d
+  languageName: node
+  linkType: hard
+
+"@mantine/store@npm:9.9.0":
+  version: 9.9.0
+  resolution: "@mantine/store@npm:9.9.0"
+  peerDependencies:
+    react: ^19.2.0
+  checksum: 10c0/11ce29734c6b89418285059609903c32e860686d81dd9bb6d32c85c946946514b5b0a4dc2f1139818afadcd9fbf763d22bff8b743a5d1ce6c4b1e1377c8fa2ea
   languageName: node
   linkType: hard
 
@@ -5899,6 +5937,34 @@ __metadata:
   languageName: node
   linkType: hard
 
+"embla-carousel-react@npm:^8.5.2":
+  version: 8.6.0
+  resolution: "embla-carousel-react@npm:8.6.0"
+  dependencies:
+    embla-carousel: "npm:8.6.0"
+    embla-carousel-reactive-utils: "npm:8.6.0"
+  peerDependencies:
+    react: ^16.8.0 || ^17.0.1 || ^18.0.0 || ^19.0.0 || ^19.0.0-rc
+  checksum: 10c0/461b0c427a6fca62e730c7b39d08e9c55b01a2138c173d5b9ebf77ec92092a900b45ac384731c77382b48d5d65946994d3abba6e9899a66d6e16f8ddf191ed1c
+  languageName: node
+  linkType: hard
+
+"embla-carousel-reactive-utils@npm:8.6.0":
+  version: 8.6.0
+  resolution: "embla-carousel-reactive-utils@npm:8.6.0"
+  peerDependencies:
+    embla-carousel: 8.6.0
+  checksum: 10c0/33d07e6df4d8dec9b4fc95858838ea2d5e5df078039c05b2a342c05ba4979d8d18564a1c607da445fed744daf969a0b5a90124ce487a854e86ced6f0458b51e9
+  languageName: node
+  linkType: hard
+
+"embla-carousel@npm:8.6.0, embla-carousel@npm:^8.5.2":
+  version: 8.6.0
+  resolution: "embla-carousel@npm:8.6.0"
+  checksum: 10c0/f4c598e7be28b70340d31ffd2bebb2472db370b0c81d9b089bf9555cf618695f35dc4a0694565c994c9ab972731123063f945aa09ff485df0df761d79c6a08ef
+  languageName: node
+  linkType: hard
+
 "emittery@npm:^0.13.1":
   version: 0.13.1
   resolution: "emittery@npm:0.13.1"
@@ -8829,11 +8895,13 @@ __metadata:
   resolution: "mantine-chat-docs@workspace:docs"
   dependencies:
     "@emoji-mart/data": "npm:^1.2.1"
+    "@gfazioli/mantine-audio": "npm:^1.1.14"
     "@mantine/code-highlight": "npm:9.9.0"
     "@mantine/core": "npm:9.9.0"
     "@mantine/dropzone": "npm:9.9.0"
     "@mantine/emoji": "npm:9.9.0"
     "@mantine/hooks": "npm:9.9.0"
+    "@mantine/lightbox": "npm:9.9.0"
     "@mantinex/demo": "npm:^2.0.0"
     "@mantinex/dev-icons": "npm:^2.0.0"
     "@mantinex/mantine-header": "npm:^2.0.0"
@@ -8847,6 +8915,8 @@ __metadata:
     "@types/node": "npm:^22.15.24"
     "@types/react": "npm:^19"
     "@types/react-dom": "npm:^19"
+    embla-carousel: "npm:^8.5.2"
+    embla-carousel-react: "npm:^8.5.2"
     mantine-chat: "workspace:*"
     next: "npm:16.2.2"
     react: "npm:19.2.4"

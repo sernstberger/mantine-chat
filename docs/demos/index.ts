@@ -7,5 +7,6 @@ export {
   messageRetry,
   messageReactions,
   messageQuote,
+  messageImages,
 } from './Message.demo';
 export { composer, composerAttachments, composerReply } from './Composer.demo';

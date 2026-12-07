@@ -285,8 +285,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Image viewer',
-        'Click a picture to see it large and step through the others.',
-        'none',
+        'Click a picture to see it large and step through the others. With onMediaClick the picture is a button; your app opens Lightbox, as the Messenger demo does.',
+        'built',
         'no',
         'partly',
         'medium'
