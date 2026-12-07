@@ -7,11 +7,13 @@ import {
   Persona,
   Text,
   UnstyledButton,
+  useMantineTheme,
   VisuallyHidden,
 } from '@mantine/core';
 import { useId } from '@mantine/hooks';
 import React from 'react';
 import type { ChatConversation } from '../types';
+import { readableFilled, readableInitials } from '../utils/colors';
 import { formatShort } from '../utils/format';
 import type {
   ConversationListFactory,
@@ -66,6 +68,7 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
             src={person.avatar}
             name={person.name}
             color="initials"
+            vars={readableInitials}
             alt=""
             size={26}
             unstyled={unstyled}
@@ -80,7 +83,7 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
   return (
     <Persona
       component="span"
-      avatar={{ src: conversation.avatar, name: conversation.title }}
+      avatar={{ src: conversation.avatar, name: conversation.title, vars: readableInitials }}
       presence={conversation.presence}
       labels={labels.presence}
       unstyled={unstyled}
@@ -91,6 +94,7 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
 
 function ItemStatus({ conversation, getStyles, unstyled, labels, color }: StatusProps) {
   const unread = conversation.unreadCount ?? 0;
+  const theme = useMantineTheme();
 
   return (
     <>
@@ -105,7 +109,9 @@ function ItemStatus({ conversation, getStyles, unstyled, labels, color }: Status
           <Badge
             size="sm"
             circle={unread < 10}
-            color={conversation.muted ? 'gray' : color}
+            color={
+              conversation.muted ? 'gray.7' : readableFilled(color ?? theme.primaryColor, theme)
+            }
             aria-hidden
             unstyled={unstyled}
             {...getStyles('unread')}
