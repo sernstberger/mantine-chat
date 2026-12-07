@@ -74,6 +74,16 @@ describe('format', () => {
     expect(dayNumber('not a date', 'UTC')).toBeNaN();
   });
 
+  it('falls back to the time zone of the runtime for one it does not know, instead of throwing', () => {
+    const local = formatTime('2026-11-15T09:41:00Z', { locale: 'en' });
+    expect(formatTime('2026-11-15T09:41:00Z', { locale: 'en', timeZone: 'Mars/Olympus' })).toBe(
+      local
+    );
+    expect(dayNumber('2026-11-15T09:41:00Z', 'Mars/Olympus')).toBe(
+      dayNumber('2026-11-15T09:41:00Z')
+    );
+  });
+
   it('formats file sizes', () => {
     expect(formatBytes(512, 'en')).toBe('512 bytes');
     expect(formatBytes(1536, 'en')).toBe('1.5 kB');

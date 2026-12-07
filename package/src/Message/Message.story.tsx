@@ -15,6 +15,7 @@ import { messageSystem } from '../../../docs/demos/Message.demo.system';
 import { messageTimeDisplay } from '../../../docs/demos/Message.demo.timeDisplay';
 import { logoImages, logoVideo, voiceMessage } from '../../../docs/demos/media';
 import type { ChatMessage } from '../types';
+import { MessageList } from '../MessageList/MessageList';
 import { Message } from './Message';
 
 export default { title: 'Message' };
@@ -159,6 +160,28 @@ export function PlainParts() {
     <Stack p={40} maw={640}>
       <Message message={parts} variant="row" toolVariant="plain" timeZone={DEMO_TIME_ZONE} />
       <Message message={{ ...parts, status: undefined }} own={false} timeZone={DEMO_TIME_ZONE} />
+    </Stack>
+  );
+}
+
+/** Messages whose time shows on a press, in a list and on its own with a link, for the keyboard */
+export function ClickTime() {
+  const linked: ChatMessage = {
+    ...own,
+    id: 'linked',
+    parts: [{ type: 'text', text: 'The notes are at https://mantine.dev' }],
+  };
+
+  return (
+    <Stack p={40} maw={640}>
+      <MessageList
+        messages={threads.maya.slice(0, 3)}
+        currentUserId="me"
+        timeZone={DEMO_TIME_ZONE}
+        messageProps={{ timeDisplay: 'click', onReply: () => {}, onReact: () => {} }}
+        h={320}
+      />
+      <Message message={linked} own timeDisplay="click" timeZone={DEMO_TIME_ZONE} />
     </Stack>
   );
 }

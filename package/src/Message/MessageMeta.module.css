@@ -136,6 +136,16 @@
   white-space: nowrap;
 }
 
+/* timeDisplay="click": the keyboard cannot press the body, so the time also shows while the message has keyboard focus, or a control in it */
+:focus-visible > :where([data-time-display='click']) :is(.meta, .time)[data-hidden],
+:where([data-time-display='click']):has(:focus-visible) :is(.meta, .time)[data-hidden] {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
 /* In Message.Body after text, Message.Edited follows in its last line, and Message.Meta shares that line where it fits and goes under it where it does not; large emoji keep them under */
 :where([data-variant]:not([data-emoji-only])) > :has(> :is(.text, .deleted) + :is(.edited, .meta)) {
   display: flow-root;

@@ -1,4 +1,7 @@
 export interface MessageLabels {
+  /** Accessible name of the action bar, a toolbar */
+  actions: string;
+
   /** Summary of a reasoning part */
   reasoning: string;
 
@@ -125,6 +128,7 @@ export interface MessageLabels {
 
 /** The English text of `Message`: spread it to change some of the labels, or to translate from */
 export const DEFAULT_MESSAGE_LABELS: MessageLabels = {
+  actions: 'Message actions',
   reasoning: 'Reasoning',
   reasoningStreaming: 'Thinking',
   reasoningDuration: (seconds) => `Thought for ${seconds}s`,

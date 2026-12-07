@@ -5,6 +5,7 @@ import {
   ElementProps,
   factory,
   Factory,
+  useDirection,
   useProps,
 } from '@mantine/core';
 import React from 'react';
@@ -44,14 +45,39 @@ function isEmpty(ctx: MessageContextValue) {
   return !(ctx.onReply || ctx.onReact || hasCopy(ctx) || hasRegenerate(ctx) || withMenu);
 }
 
+const STEPS: Record<string, (from: number, last: number, forward: 1 | -1) => number> = {
+  ArrowRight: (from, last, forward) => (from + forward + last + 1) % (last + 1),
+  ArrowLeft: (from, last, forward) => (from - forward + last + 1) % (last + 1),
+  Home: () => 0,
+  End: (_from, last) => last,
+};
+
+/**
+ * The keys of a toolbar: the arrow keys, Home and End move between the buttons of the bar. Tab is
+ * not taken: in a `MessageList` it goes around every control of the message, the bar included
+ */
+function moveInBar(event: React.KeyboardEvent<HTMLDivElement>, rtl: boolean) {
+  const bar = event.currentTarget;
+  // The buttons of a menu or a popover that opens inside the bar are not its own
+  const buttons = Array.from(bar.querySelectorAll<HTMLElement>('button:not(:disabled)')).filter(
+    (button) => button.closest('[role="toolbar"], [role="dialog"], [role="menu"]') === bar
+  );
+  const from = buttons.indexOf(event.target as HTMLElement);
+  const step = STEPS[event.key];
+
+  if (from !== -1 && step) {
+    event.preventDefault();
+    buttons[step(from, buttons.length - 1, rtl ? -1 : 1)].focus();
+  }
+}
+
 /** The action bar, shown while the message is hovered or has focus: Reply, React, Copy, Regenerate on an assistant answer and a menu with Edit and Delete, or its children */
 export const MessageActions = factory<MessageActionsFactory>((_props) => {
-  const { classNames, className, style, styles, vars, children, mod, pinned, ...others } = useProps(
-    'MessageActions',
-    null,
-    _props
-  );
+  const props = useProps('MessageActions', null, _props);
+  const { classNames, className, style, styles, vars, children, mod, pinned, ...rest } = props;
+  const { onKeyDown, ...others } = rest;
   const ctx = useMessageContext();
+  const { dir } = useDirection();
   const hidden = ctx.message.deleted || ctx.editing || (children === undefined && isEmpty(ctx));
 
   if (hidden) {
@@ -80,7 +106,15 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
         mod,
       ]}
       {...ctx.getStyles('actions', { className, style, classNames, styles })}
+      {...(!inMenu && { role: 'toolbar', 'aria-label': ctx.labels.actions })}
       {...others}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+
+        if (!inMenu) {
+          moveInBar(event, dir === 'rtl');
+        }
+      }}
     >
       {inMenu ? (
         <MessageActionsMenu
