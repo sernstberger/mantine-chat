@@ -26,8 +26,8 @@ import type {
   MessageMoreActionProps,
   MessageRegenerateActionProps,
 } from './MessageBuiltInActions';
+import type { MessageReactAction } from './MessageReactAction';
 import type {
-  MessageReactAction,
   MessageReactActionFactory,
   MessageReactActionProps,
   MessageReactionPicker,

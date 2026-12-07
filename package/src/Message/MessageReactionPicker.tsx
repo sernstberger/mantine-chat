@@ -20,7 +20,7 @@ import { useMessageContext, useOptionalMessageContext } from './Message.context'
 import { PlusIcon, ReactIcon } from './Message.icons';
 import { DEFAULT_MESSAGE_LABELS, type MessageLabels } from './Message.labels';
 import type { MessageFactory } from './Message.types';
-import { MenuCloseContext, useActionsDisplay } from './MessageAction';
+import { MenuCloseContext } from './MessageAction';
 
 export const DEFAULT_QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
@@ -253,7 +253,7 @@ type QuickReactionsProps = Pick<
 >;
 
 /** The quick reactions as a row of items at the top of a menu, with the emoji picker behind "More emoji" */
-function MessageQuickReactions(props: QuickReactionsProps) {
+export function MessageQuickReactions(props: QuickReactionsProps) {
   const ctx = useMessageContext();
   const { getStyles, labels, react } = ctx;
   const {
@@ -300,23 +300,3 @@ function MessageQuickReactions(props: QuickReactionsProps) {
     </div>
   );
 }
-
-/** The button that opens the quick reactions, with `onReact`; the quick reactions themselves in a menu */
-export const MessageReactAction = factory<MessageReactActionFactory>((_props) => {
-  const { label, ...others } = useProps('MessageReactAction', null, _props);
-  const ctx = useMessageContext();
-  const inMenu = useActionsDisplay() === 'menu';
-
-  if (!ctx.onReact) {
-    return null;
-  }
-
-  return inMenu ? (
-    <MessageQuickReactions {...others} />
-  ) : (
-    <ReactionPickerBase {...others} labels={label === undefined ? undefined : { react: label }} />
-  );
-});
-
-MessageReactAction.displayName = 'mantine-chat/MessageReactAction';
-MessageReactAction.classes = classes;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+<!-- next: 0.1.0 -->
+
 `Message` changes, with what replaces each removed prop:
 
 - `actionsRef` and `MessageActionsHandle` → `actionsOpened`, `defaultActionsOpened` and `onActionsOpenedChange`

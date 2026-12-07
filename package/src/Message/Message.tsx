@@ -23,11 +23,8 @@ import { MessageParts } from './MessageParts';
 import { MessageQuote } from './MessageQuote';
 import { MessageStatus } from './MessageStatus';
 import { MessageTime } from './MessageTime';
-import {
-  DEFAULT_QUICK_REACTIONS,
-  MessageReactAction,
-  MessageReactionPicker,
-} from './MessageReactionPicker';
+import { MessageReactAction } from './MessageReactAction';
+import { DEFAULT_QUICK_REACTIONS, MessageReactionPicker } from './MessageReactionPicker';
 import { MessageReactions } from './MessageReactions';
 import { MessageThread } from './MessageThread';
 import { getMessageMods, getRootProps, useMessageState, useResolvedProps } from './use-message';

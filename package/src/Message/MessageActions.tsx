@@ -21,7 +21,7 @@ import {
   MessageRegenerateAction,
   MessageReplyAction,
 } from './MessageBuiltInActions';
-import { MessageReactAction } from './MessageReactionPicker';
+import { MessageReactAction } from './MessageReactAction';
 
 export interface MessageActionsProps
   extends BoxProps, CompoundStylesApiProps<MessageActionsFactory>, ElementProps<'div'> {
