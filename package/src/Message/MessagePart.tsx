@@ -1,4 +1,4 @@
-import { Anchor, Box, Loader, Text, UnstyledButton } from '@mantine/core';
+import { Anchor, Box, Loader, Text, UnstyledButton, VisuallyHidden } from '@mantine/core';
 import React from 'react';
 import type { ChatMessagePart } from '../types';
 import { formatBytes } from '../utils/format';
@@ -79,20 +79,16 @@ function FilePart({ part }: PartProps<'file'>) {
     return <Media part={part} />;
   }
 
-  const chip = (
-    <>
-      <FileIcon />
-      <span>{part.name}</span>
-      {part.size !== undefined && (
-        <span {...getStyles('fileSize')}>{formatBytes(part.size, locale)}</span>
-      )}
-    </>
+  const size = part.size !== undefined && (
+    <span {...getStyles('fileSize')}>{formatBytes(part.size, locale)}</span>
   );
 
   if (!open) {
     return (
       <Anchor href={part.url} target="_blank" inherit unstyled={unstyled} {...getStyles('file')}>
-        {chip}
+        <FileIcon />
+        <span>{part.name}</span>
+        {size}
       </Anchor>
     );
   }
@@ -101,13 +97,11 @@ function FilePart({ part }: PartProps<'file'>) {
 
   return (
     <Box {...getStyles('fileWrapper')}>
-      <UnstyledButton
-        unstyled={unstyled}
-        aria-label={labels.openFile(part.name)}
-        onClick={open}
-        {...getStyles('file')}
-      >
-        {chip}
+      <UnstyledButton unstyled={unstyled} onClick={open} {...getStyles('file')}>
+        <FileIcon />
+        <VisuallyHidden>{labels.openFile(part.name)}</VisuallyHidden>
+        <span aria-hidden>{part.name}</span>
+        {size}
       </UnstyledButton>
       <IconTooltip label={download} unstyled={unstyled}>
         <Anchor

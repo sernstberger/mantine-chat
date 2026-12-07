@@ -112,9 +112,8 @@ describe('Message media', () => {
     const { container } = render(
       <Message {...props} message={message} onMediaClick={onMediaClick} />
     );
-    const button = screen.getByRole('button', { name: 'Open file plan.pdf' });
+    const button = screen.getByRole('button', { name: 'Open file plan.pdf 2 kB' });
     expect(button).toHaveClass('mantine-Message-file');
-    expect(button).toHaveTextContent('plan.pdf2 kB');
     expect(button.parentElement).toHaveClass('mantine-Message-fileWrapper');
 
     fireEvent.click(button);
@@ -142,7 +141,7 @@ describe('Message media', () => {
         }}
       />
     );
-    expect(screen.getByRole('button', { name: 'plan.pdf öffnen' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'plan.pdf öffnen 2 kB' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'plan.pdf herunterladen' })).toBeInTheDocument();
   });
 
@@ -162,7 +161,7 @@ describe('Message media', () => {
     expect(screen.getByRole('link', { name: 'plan.pdf 2 kB' })).toBeInTheDocument();
     expect(screen.getAllByRole('button')).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open file costs.csv' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open file costs.csv 2 kB' }));
     expect(onMediaClick).toHaveBeenCalledWith(sheet, message);
   });
 

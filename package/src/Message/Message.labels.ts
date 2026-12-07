@@ -89,7 +89,7 @@ export interface MessageLabels {
   /** Accessible label of the button on a video, shown with `onMediaClick` */
   openVideo: (name: string) => string;
 
-  /** Accessible labels of a file that `onMediaClick` can show, a button, and of the download link next to it */
+  /** Said by screen readers in place of the name of a file that `onMediaClick` can show, a button, and the accessible label of the download link next to it */
   openFile: (name: string) => string;
   downloadFile: (name: string) => string;
 }

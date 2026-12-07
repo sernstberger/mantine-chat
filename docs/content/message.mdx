@@ -142,8 +142,8 @@ import { Audio } from "@gfazioli/mantine-audio";
 ## PDFs
 
 Any other file is a link that opens in a new tab. With `onMediaClick`, a file your app can show
-becomes a button instead, labeled "Open file" and the file name (`labels.openFile`), with a
-download link next to it (`labels.downloadFile`), so the download never depends on the viewer.
+becomes a button instead, named "Open file", the file name and its size (`labels.openFile`),
+with a download link next to it (`labels.downloadFile`), so the download never depends on the viewer.
 `isViewable(part)` says which files those are: by default images, videos and PDF files
 (`mediaType: 'application/pdf'`). A file it turns down stays a link, an image too.
 
