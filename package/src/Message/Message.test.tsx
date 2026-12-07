@@ -157,6 +157,18 @@ describe('Message', () => {
     expect(screen.getByText('search_docs')).toBeInTheDocument();
   });
 
+  it('shows nothing for a part of a type it does not know, instead of a failed tool step', () => {
+    const unknown = {
+      type: 'source-url',
+      url: 'https://example.com',
+    } as unknown as ChatMessage['parts'][number];
+    const { container } = render(
+      <Message {...defaultProps} message={withParts(unknown, { type: 'text', text: 'Hi' })} />
+    );
+    expect(container.querySelector('.mantine-Message-tool')).not.toBeInTheDocument();
+    expect(container.querySelector('.mantine-Message-body')).toHaveTextContent(/^Hi$/);
+  });
+
   it('renders a part with renderPart, and keeps the default when it returns undefined', () => {
     render(
       <Message

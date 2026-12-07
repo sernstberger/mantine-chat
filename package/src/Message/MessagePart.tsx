@@ -66,6 +66,11 @@ export function MessagePart({ part }: { part: ChatMessagePart }) {
     );
   }
 
+  // Data from a server can hold part types this version does not know
+  if (part.type !== 'tool') {
+    return null;
+  }
+
   return (
     <Box mod={{ state: part.state }} {...getStyles('tool')}>
       {part.state === 'running' ? (
