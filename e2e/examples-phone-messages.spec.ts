@@ -21,8 +21,17 @@ const composer = (page: Page) => page.getByRole('textbox', { name: 'Text message
 
 async function openMenu(page: Page, item: Locator) {
   await item.hover();
-  await item.getByRole('button', { name: 'More actions' }).click();
+  const more = item.getByRole('button', { name: 'More actions' });
+  await more.click();
   await expect(page.getByRole('menu')).toBeVisible();
+  // The menu takes the focus a moment after it opens: Escape before that would not reach it
+  await expect(more).not.toBeFocused();
+}
+
+/** The next menu opens only once this one is gone: two would be in the page while it leaves */
+async function closeMenu(page: Page) {
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
 }
 
 async function pressUntilFocused(page: Page, target: Locator, key = 'Tab') {
@@ -115,15 +124,15 @@ test('the menu of a message has Undo Send for two minutes and Edit for fifteen',
 
   await openMenu(page, message(page, 'Friday it is.'));
   await expect(items).toHaveText(['Copy', 'Edit', 'Delete']);
-  await page.keyboard.press('Escape');
+  await closeMenu(page);
 
   await openMenu(page, message(page, 'Is 7 too late?'));
   await expect(items).toHaveText(['Copy', 'Delete']);
-  await page.keyboard.press('Escape');
+  await closeMenu(page);
 
   await openMenu(page, message(page, 'Seven works.'));
   await expect(items).toHaveText(['Copy', 'Delete']);
-  await page.keyboard.press('Escape');
+  await closeMenu(page);
 
   await openMenu(page, message(page, NEWEST_OWN));
   await expect(items).toHaveText(['Copy', 'Edit', 'Undo Send', 'Delete']);
@@ -227,6 +236,8 @@ test('the whole example works from the keyboard', async ({ page }) => {
   await pressUntilFocused(page, page.getByRole('button', { name: '👍', exact: true }));
   await page.keyboard.press('Enter');
   await expect(newest.getByRole('button', { name: '👍 1: You' })).toBeVisible();
+  // Mantine gives the focus back a moment after the popover closes, unless Tab is pressed first
+  await expect(newest.getByRole('button', { name: 'Tapback' })).toBeFocused();
 
   await pressUntilFocused(page, newest.getByRole('button', { name: 'More actions' }));
   await page.keyboard.press('Enter');

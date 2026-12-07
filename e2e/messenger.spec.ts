@@ -373,7 +373,8 @@ test('shows a time line before each burst of messages instead of a time under ev
   await expect(meta).toHaveCSS('width', '1px');
 
   const read = log.locator('[data-message-id]', { hasText: 'Looks great' });
-  await expect(read.locator('.mantine-Message-meta')).toHaveText('Read9:44 AM');
+  await expect(read.locator('.mantine-Message-status')).toHaveText('Read');
+  await expect(read.locator('.mantine-Message-time')).toHaveAttribute('data-hidden', 'true');
   await expect(read.locator('.mantine-Message-meta')).toHaveCSS('position', 'static');
 
   const composer = page.getByRole('textbox', { name: 'Message' });
