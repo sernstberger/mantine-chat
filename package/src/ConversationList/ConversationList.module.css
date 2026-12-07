@@ -32,7 +32,10 @@
   &[data-active],
   &[data-active]:hover {
     background-color: var(--conversation-list-active-bg, var(--mantine-primary-color-light));
-    border-inline-start-color: var(--mantine-primary-color-filled);
+    border-inline-start-color: var(
+      --conversation-list-active-border,
+      var(--mantine-primary-color-filled)
+    );
   }
 }
 

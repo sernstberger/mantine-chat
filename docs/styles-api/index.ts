@@ -25,6 +25,7 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     root: {
       '--conversation-list-radius': 'Corner radius of rows, from `radius`',
       '--conversation-list-active-bg': 'Background of the open conversation, from `color`',
+      '--conversation-list-active-border': 'Edge of the open conversation, from `color`',
     },
   },
   modifiers: [

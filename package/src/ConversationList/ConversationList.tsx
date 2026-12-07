@@ -89,7 +89,10 @@ export interface ConversationListProps
 }
 
 export type ConversationListCssVariables = {
-  root: '--conversation-list-radius' | '--conversation-list-active-bg';
+  root:
+    | '--conversation-list-radius'
+    | '--conversation-list-active-bg'
+    | '--conversation-list-active-border';
 };
 
 export type ConversationListFactory = Factory<{
@@ -115,6 +118,9 @@ const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radiu
     '--conversation-list-radius': radius === undefined ? undefined : getRadius(radius),
     '--conversation-list-active-bg': color
       ? theme.variantColorResolver({ color, theme, variant: 'light' }).background
+      : undefined,
+    '--conversation-list-active-border': color
+      ? theme.variantColorResolver({ color, theme, variant: 'filled' }).background
       : undefined,
   },
 }));

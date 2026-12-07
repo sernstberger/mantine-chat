@@ -168,12 +168,16 @@ describe('ConversationList', () => {
     const root = () => container.querySelector<HTMLElement>('.mantine-ConversationList-root')!;
     expect(root().style.getPropertyValue('--conversation-list-radius')).toBe('');
     expect(root().style.getPropertyValue('--conversation-list-active-bg')).toBe('');
+    expect(root().style.getPropertyValue('--conversation-list-active-border')).toBe('');
     rerender(<ConversationList {...defaultProps} radius="xs" color="teal" />);
     expect(root().style.getPropertyValue('--conversation-list-radius')).toBe(
       'var(--mantine-radius-xs)'
     );
     expect(root().style.getPropertyValue('--conversation-list-active-bg')).toBe(
       'var(--mantine-color-teal-light)'
+    );
+    expect(root().style.getPropertyValue('--conversation-list-active-border')).toBe(
+      'var(--mantine-color-teal-filled)'
     );
   });
 
