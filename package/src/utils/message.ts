@@ -11,3 +11,13 @@ export function isEmojiOnlyMessage({ parts }: ChatMessage): boolean {
   const [only] = parts;
   return parts.length === 1 && only.type === 'text' && isEmojiOnly(only.text);
 }
+
+/** An assistant answer that failed: it shows an alert with Retry instead of a status */
+export function isFailedAnswer({ role, status }: ChatMessage): boolean {
+  return role === 'assistant' && status === 'error';
+}
+
+/** An assistant answer that is done, stopped included: Regenerate asks for a new one */
+export function canRegenerate({ role, status }: ChatMessage): boolean {
+  return role === 'assistant' && status !== 'streaming' && status !== 'error';
+}

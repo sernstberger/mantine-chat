@@ -12,7 +12,7 @@ export interface ChatUser {
   avatar?: string;
 }
 
-/** Text of a message, shown as it is unless `renderPart` renders it, for example as markdown */
+/** Text of a message: shown as it is, or as markdown inside a `MarkdownAdapterProvider` */
 export interface ChatTextPart {
   type: 'text';
   text: string;

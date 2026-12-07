@@ -11,10 +11,18 @@ import {
   useProps,
 } from '@mantine/core';
 import React from 'react';
-import { getMessageText } from '../utils/message';
+import { canRegenerate, getMessageText } from '../utils/message';
 import classes from './Message.module.css';
-import { useMessageContext } from './Message.context';
-import { CheckIcon, CopyIcon, DotsIcon, EditIcon, ReplyIcon, TrashIcon } from './Message.icons';
+import { type MessageContextValue, useMessageContext } from './Message.context';
+import {
+  CheckIcon,
+  CopyIcon,
+  DotsIcon,
+  EditIcon,
+  RegenerateIcon,
+  ReplyIcon,
+  TrashIcon,
+} from './Message.icons';
 import { MessageReactButton } from './MessageReactButton';
 
 export interface MessageActionsProps
@@ -67,7 +75,20 @@ function MoreMenu({ canEdit }: { canEdit: boolean }) {
   );
 }
 
-/** The action bar, shown while the message is hovered or has focus: Reply, React, Copy, and a menu with Edit and Delete on own messages */
+/** Which actions the bar of a message holds; a deleted message and one that is edited have none */
+function getActions(ctx: MessageContextValue) {
+  const { message } = ctx;
+  const text = getMessageText(message);
+  const canEdit = Boolean(ctx.onEdit && text);
+  const withMenu = ctx.own && (canEdit || Boolean(ctx.onDelete));
+  const withCopy = Boolean(ctx.withCopyButton && text);
+  const withRegenerate = Boolean(ctx.onRegenerate && canRegenerate(message));
+  const empty = !(ctx.onReply || ctx.onReact || withCopy || withRegenerate || withMenu);
+  const hidden = Boolean(message.deleted) || ctx.editing || empty;
+  return { text, canEdit, withMenu, withCopy, withRegenerate, hidden };
+}
+
+/** The action bar, shown while the message is hovered or has focus: Reply, React, Copy, Regenerate on an assistant answer, and a menu with Edit and Delete on own messages */
 export const MessageActions = factory<MessageActionsFactory>((_props) => {
   const { classNames, className, style, styles, vars, ...others } = useProps(
     'MessageActions',
@@ -76,18 +97,19 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
   );
   const ctx = useMessageContext();
   const { message, labels, unstyled, getStyles } = ctx;
-  const text = getMessageText(message);
-  const canEdit = Boolean(ctx.onEdit && text);
-  const withMenu = ctx.own && (canEdit || Boolean(ctx.onDelete));
-  const withCopy = Boolean(ctx.withCopyButton && text);
+  const { text, canEdit, withMenu, withCopy, withRegenerate, hidden } = getActions(ctx);
   const button = { variant: 'subtle', color: 'gray', size: 'sm', unstyled, ...getStyles('action') };
 
-  if (message.deleted || ctx.editing || !(ctx.onReply || ctx.onReact || withCopy || withMenu)) {
+  if (hidden) {
     return null;
   }
 
   return (
-    <Box {...getStyles('actions', { className, style, classNames, styles })} {...others}>
+    <Box
+      mod={{ pinned: withRegenerate }}
+      {...getStyles('actions', { className, style, classNames, styles })}
+      {...others}
+    >
       {ctx.onReply && (
         <ActionIcon {...button} aria-label={labels.reply} onClick={() => ctx.onReply!(message)}>
           <ReplyIcon />
@@ -107,6 +129,15 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
             </ActionIcon>
           )}
         </CopyButton>
+      )}
+      {withRegenerate && (
+        <ActionIcon
+          {...button}
+          aria-label={labels.regenerate}
+          onClick={() => ctx.onRegenerate!(message)}
+        >
+          <RegenerateIcon />
+        </ActionIcon>
       )}
       {withMenu && <MoreMenu canEdit={canEdit} />}
     </Box>

@@ -17,6 +17,7 @@ export default function Page() {
         'MessageThread',
         'MessageActions',
         'MessageMeta',
+        'MarkdownAdapterProvider',
       ]}
       componentsStyles={['Message']}
     >

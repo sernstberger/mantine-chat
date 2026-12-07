@@ -30,3 +30,5 @@ export const EditIcon = icon('M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4');
 export const TrashIcon = icon(
   'M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3'
 );
+export const RegenerateIcon = icon('M20 11a8 8 0 1 0-2.5 6.5M20 5v6h-6');
+export const ErrorIcon = icon('M12 8v5M12 16.5v.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z');

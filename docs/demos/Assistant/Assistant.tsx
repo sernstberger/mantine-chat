@@ -4,11 +4,17 @@ import {
   ChatMessagePart,
   Composer,
   ComposerSendPayload,
+  createReactMarkdownAdapter,
+  MarkdownAdapterProvider,
   Message,
   MessageList,
+  MessageListItemContext,
 } from 'mantine-chat';
-import React, { useEffect, useRef, useState } from 'react';
-import { assistantMessages, DEMO_TIME_ZONE } from '../data';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { DEMO_TIME_ZONE } from '../data';
+import { ANSWERS, REASONING, seedMessages } from './answers';
 import classes from './Assistant.module.css';
 
 interface AssistantProps {
@@ -16,27 +22,20 @@ interface AssistantProps {
   headerSection?: React.ReactNode;
 }
 
-const REASONING =
-  'The user wants a short answer. Look the topic up in the docs first, then answer in two or three sentences.';
-const ANSWER =
-  'Here is what the docs say. Every Mantine component accepts style props such as w, h, m and p, and each one reads theme tokens, so w="100%" or p="md" works anywhere.\n\nFor anything they do not cover, use the classNames prop with a CSS module.';
+// The app brings the markdown engine: react-markdown here, with tables and bare links from remark-gfm
+const markdown = createReactMarkdownAdapter(Markdown, { remarkPlugins: [remarkGfm] });
+
 const WORD_MS = 45;
 const TOOL_MS = 900;
+const WORDS_BEFORE_FAILURE = 9;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const renderMessage = (message: ChatMessage) => (
-  <Message
-    message={message}
-    variant={message.role === 'user' ? 'bubble' : 'row'}
-    timeZone={DEMO_TIME_ZONE}
-  />
-);
-
 export function Assistant({ headerSection }: AssistantProps) {
-  const [messages, setMessages] = useState(assistantMessages);
+  const [messages, setMessages] = useState(seedMessages);
   const [streaming, setStreaming] = useState(false);
   const run = useRef(0);
+  const answers = useRef(0);
 
   useEffect(
     () => () => {
@@ -45,18 +44,24 @@ export function Assistant({ headerSection }: AssistantProps) {
     []
   );
 
-  const answer = async (id: string) => {
+  /** Writes the answer with this id from the start; `fail` breaks it off with an error */
+  const answer = useCallback(async (id: string, fail = false) => {
     const current = ++run.current;
     const stopped = () => run.current !== current;
-    const setParts = (update: (parts: ChatMessagePart[]) => ChatMessagePart[]) =>
-      setMessages((all) =>
-        all.map((item) => (item.id === id ? { ...item, parts: update(item.parts) } : item))
-      );
+    const update = (change: (message: ChatMessage) => ChatMessage) =>
+      setMessages((all) => all.map((item) => (item.id === id ? change(item) : item)));
+    const setParts = (change: (parts: ChatMessagePart[]) => ChatMessagePart[]) =>
+      update((item) => ({ ...item, parts: change(item.parts) }));
     const replaceLast = (part: ChatMessagePart) =>
       setParts((parts) => [...parts.slice(0, -1), part]);
 
     // Simulated stream: reasoning word by word, one tool call, then the answer word by word
-    setParts(() => [{ type: 'reasoning', text: '', state: 'streaming' }]);
+    setStreaming(true);
+    update((item) => ({
+      ...item,
+      status: 'streaming',
+      parts: [{ type: 'reasoning', text: '', state: 'streaming' }],
+    }));
     const reasoning = REASONING.split(' ');
     for (let index = 1; index <= reasoning.length; index += 1) {
       await sleep(WORD_MS);
@@ -84,8 +89,9 @@ export function Assistant({ headerSection }: AssistantProps) {
     replaceLast({ ...tool, state: 'done' });
 
     setParts((parts) => [...parts, { type: 'text', text: '' }]);
-    const words = ANSWER.split(' ');
-    for (let index = 1; index <= words.length; index += 1) {
+    const words = ANSWERS[fail ? 0 : answers.current++ % ANSWERS.length].split(' ');
+    const end = fail ? WORDS_BEFORE_FAILURE : words.length;
+    for (let index = 1; index <= end; index += 1) {
       await sleep(WORD_MS);
       if (stopped()) {
         return;
@@ -93,9 +99,27 @@ export function Assistant({ headerSection }: AssistantProps) {
       replaceLast({ type: 'text', text: words.slice(0, index).join(' ') });
     }
 
-    setMessages((all) => all.map((item) => (item.id === id ? { ...item, status: 'sent' } : item)));
+    update((item) => ({ ...item, status: fail ? 'error' : 'sent' }));
     setStreaming(false);
-  };
+  }, []);
+
+  // Retry and Regenerate both write the answer again; a real app sends the prompt again
+  const again = useCallback((message: ChatMessage) => answer(message.id), [answer]);
+
+  // Stable, so only the messages that change render again while an answer streams
+  const renderMessage = useCallback(
+    (message: ChatMessage, { next }: MessageListItemContext) => (
+      <Message
+        message={message}
+        variant={message.role === 'user' ? 'bubble' : 'row'}
+        timeZone={DEMO_TIME_ZONE}
+        withCopyButton={message.role === 'assistant'}
+        onRetry={again}
+        onRegenerate={next ? undefined : again}
+      />
+    ),
+    [again]
+  );
 
   const send = ({ text }: ComposerSendPayload) => {
     const id = `answer-${messages.length}`;
@@ -116,8 +140,7 @@ export function Assistant({ headerSection }: AssistantProps) {
         parts: [],
       },
     ]);
-    setStreaming(true);
-    answer(id);
+    answer(id, /\bfail/i.test(text));
   };
 
   const stop = () => {
@@ -150,13 +173,15 @@ export function Assistant({ headerSection }: AssistantProps) {
       </AppShell.Header>
 
       <AppShell.Main className={classes.main}>
-        <MessageList
-          className={classes.messages}
-          classNames={{ list: classes.column }}
-          messages={messages}
-          renderMessage={renderMessage}
-          timeZone={DEMO_TIME_ZONE}
-        />
+        <MarkdownAdapterProvider adapter={markdown}>
+          <MessageList
+            className={classes.messages}
+            classNames={{ list: classes.column }}
+            messages={messages}
+            renderMessage={renderMessage}
+            timeZone={DEMO_TIME_ZONE}
+          />
+        </MarkdownAdapterProvider>
         <Container size="sm" w="100%" pb="md">
           <Composer
             onSend={send}
@@ -166,7 +191,8 @@ export function Assistant({ headerSection }: AssistantProps) {
             labels={{ input: 'Ask the assistant' }}
           />
           <Text size="xs" c="dimmed" ta="center" mt={6}>
-            The answers are simulated. A person should check anything an assistant writes.
+            The answers are simulated, and a prompt with the word "fail" in it fails. A person
+            should check anything an assistant writes.
           </Text>
         </Container>
       </AppShell.Main>

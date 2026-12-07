@@ -44,6 +44,15 @@ export type {
   MessageThreadFactory,
 } from './Message/Message';
 
+export { MarkdownAdapterProvider } from './Markdown/MarkdownAdapterProvider';
+export type {
+  MarkdownAdapter,
+  MarkdownAdapterProviderProps,
+  MarkdownRenderers,
+} from './Markdown/MarkdownAdapterProvider';
+export { createReactMarkdownAdapter } from './Markdown/react-markdown-adapter';
+export type { ReactMarkdownAdapterOptions } from './Markdown/react-markdown-adapter';
+
 export { Composer } from './Composer/Composer';
 export type {
   ComposerProps,

@@ -10,6 +10,9 @@ export interface MessageLabels {
   toolDone: string;
   toolError: string;
 
+  /** Alert under an answer with `status: 'error'` */
+  answerError: string;
+
   /** Accessible label of the loader shown while an answer has no parts yet */
   streaming: string;
 
@@ -20,7 +23,7 @@ export interface MessageLabels {
   error: string;
   cancelled: string;
 
-  /** Button after the `error` status, with `onRetry` */
+  /** Button after the `error` status and in the alert of a failed answer, with `onRetry` */
   retry: string;
 
   /** Shown next to the time of a message with `edited` */
@@ -29,10 +32,11 @@ export interface MessageLabels {
   /** Shown in place of a message with `deleted` */
   deleted: string;
 
-  /** Accessible labels of the buttons in the action bar */
+  /** Accessible labels of the buttons in the action bar; `copy` and `copied` are also the copy button of a code block in markdown */
   reply: string;
   copy: string;
   copied: string;
+  regenerate: string;
   more: string;
 
   /** Items of the menu behind the "More actions" button, on own messages */
@@ -72,6 +76,7 @@ export const defaultLabels: MessageLabels = {
   toolRunning: 'Running',
   toolDone: 'Done',
   toolError: 'Failed',
+  answerError: 'Something went wrong',
   streaming: 'Writing',
   sending: 'Sending',
   delivered: 'Delivered',
@@ -84,6 +89,7 @@ export const defaultLabels: MessageLabels = {
   reply: 'Reply',
   copy: 'Copy',
   copied: 'Copied',
+  regenerate: 'Regenerate',
   more: 'More actions',
   edit: 'Edit',
   delete: 'Delete',

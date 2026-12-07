@@ -37,6 +37,8 @@
     "@types/node": "^22.15.24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "typescript": "6.0.2"
   }
 }

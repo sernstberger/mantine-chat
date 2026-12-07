@@ -25,6 +25,7 @@ import {
   type MessageActionsFactory,
   type MessageActionsProps,
 } from './MessageActions';
+import { MessageAnswerError } from './MessageAnswerError';
 import { MessageAuthor, type MessageAuthorFactory, type MessageAuthorProps } from './MessageAuthor';
 import { MessageAvatar, type MessageAvatarFactory, type MessageAvatarProps } from './MessageAvatar';
 import { useEditing } from './MessageEditor';
@@ -44,6 +45,7 @@ export type MessageStylesNames =
   | 'body'
   | 'meta'
   | 'retry'
+  | 'answerError'
   | 'deleted'
   | 'actions'
   | 'action'
@@ -65,6 +67,9 @@ export type MessageStylesNames =
   | 'quickReaction'
   | 'text'
   | 'link'
+  | 'markdown'
+  | 'code'
+  | 'codeBlock'
   | 'file'
   | 'fileSize'
   | 'imageLink'
@@ -111,11 +116,14 @@ export interface MessageProps
   /** Follows a message by the same author: no avatar or author by default, and the body lines up with the message above */
   continued?: boolean;
 
-  /** Renders a part yourself, for example text as markdown; return `undefined` to keep the default */
+  /** Renders a part yourself; return `undefined` to keep the default */
   renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;
 
-  /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'` */
+  /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'`, and in the alert under an assistant answer that failed */
   onRetry?: (message: ChatMessage) => void;
+
+  /** Called with the message when the user presses Regenerate in the action bar of an assistant answer; pass it for the last answer only */
+  onRegenerate?: (message: ChatMessage) => void;
 
   /** Called with the `id` of the quoted message when the quote of a reply is pressed, for example to scroll to it with `scrollToMessageRef` of `MessageList` */
   onQuoteClick?: (messageId: string) => void;
@@ -265,6 +273,7 @@ export const Message = factory<MessageFactory>((_props) => {
     continued,
     renderPart,
     onRetry,
+    onRegenerate,
     onQuoteClick,
     onOpenThread,
     onReply,
@@ -313,6 +322,7 @@ export const Message = factory<MessageFactory>((_props) => {
         {...others}
       >
         {children ?? <DefaultParts withAuthor={!continued && !(own && variant === 'bubble')} />}
+        <MessageAnswerError />
       </Box>
     </MessageProvider>
   );

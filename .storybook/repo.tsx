@@ -1,6 +1,9 @@
 import '@mantine/dropzone/styles.css';
 import '@mantine/emoji/styles.css';
+import '@mantine/code-highlight/styles.css';
+import React from 'react';
 import type { Decorator } from '@storybook/react-vite';
+import { CodeHighlightAdapterProvider, createShikiAdapter } from '@mantine/code-highlight';
 import { createTheme } from '@mantine/core';
 
 /**
@@ -10,4 +13,17 @@ import { createTheme } from '@mantine/core';
  */
 export const repoTheme = createTheme({});
 
-export const repoDecorators: Decorator[] = [];
+async function loadShiki() {
+  const { createHighlighter } = await import('shiki');
+  return createHighlighter({ langs: ['tsx', 'scss', 'html', 'bash', 'json'], themes: [] });
+}
+
+const shikiAdapter = createShikiAdapter(loadShiki);
+
+export const repoDecorators: Decorator[] = [
+  (renderStory) => (
+    <CodeHighlightAdapterProvider adapter={shikiAdapter}>
+      {renderStory()}
+    </CodeHighlightAdapterProvider>
+  ),
+];

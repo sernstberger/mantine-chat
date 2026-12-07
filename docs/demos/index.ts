@@ -11,3 +11,4 @@ export {
   messageThread,
 } from './Message.demo';
 export { composer, composerAttachments, composerReply } from './Composer.demo';
+export * from './MessageAssistant.demo';

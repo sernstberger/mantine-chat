@@ -195,6 +195,24 @@
       justify-self: end;
     }
   }
+
+  /* Under an assistant answer the bar is a row below it, as in ChatGPT and Claude, not over its top edge */
+  :where([data-role='assistant']) & {
+    position: static;
+    order: 1;
+    translate: none;
+    margin-inline-start: rem(-6px);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  /* The last answer, which has Regenerate, keeps its bar in view */
+  &[data-pinned] {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .meta {
@@ -408,5 +426,43 @@
   :where([data-variant='bubble'][data-own]) & {
     color: inherit;
     opacity: 0.75;
+  }
+}
+
+.markdown {
+  min-width: 0;
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+
+  & :where(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Typography takes the underline off its links and colors them */
+.markdown .link {
+  text-decoration: underline;
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
+.codeBlock {
+  margin-bottom: var(--mantine-spacing-md);
+}
+
+.answerError {
+  grid-column: 2;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+
+  :where([data-variant='bubble'][data-own]) & {
+    grid-column: 1;
   }
 }

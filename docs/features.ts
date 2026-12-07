@@ -193,13 +193,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'yes',
         'partly'
       ),
-      feature(
-        'Custom part rendering',
-        'Render any part your own way, for example text as markdown.',
-        'built',
-        'yes',
-        'partly'
-      ),
+      feature('Custom part rendering', 'Render any part your own way.', 'built', 'yes', 'partly'),
       feature(
         'Compound parts',
         'Place the avatar, the author, the body and the time in your own order.',
@@ -270,15 +264,15 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Markdown',
         'Text shown as markdown: bold, lists, links, headings and tables. Raw HTML stays text.',
-        'none',
+        'built',
         'yes',
         'yes',
         'medium'
       ),
       feature(
         'Code blocks',
-        'Fenced code in a box with the language name and a copy button.',
-        'none',
+        'Fenced code in a box with a copy button, from @mantine/code-highlight.',
+        'built',
         'yes',
         'yes',
         'medium'
@@ -286,7 +280,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Syntax highlighting',
         'Colors in code blocks, from a highlighter your app passes in.',
-        'none',
+        'built',
         'partly',
         'partly',
         'medium'
@@ -932,7 +926,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Markdown while streaming',
         'Half-written markdown, such as an open code fence, never shows as raw symbols.',
-        'none',
+        'built',
         'yes',
         'partly',
         'medium'
@@ -940,7 +934,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Error with Retry',
         'A failed answer shows what went wrong and a Retry button.',
-        'none',
+        'built',
         'yes',
         'yes',
         'small'
@@ -948,7 +942,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Regenerate',
         'An action on the last answer that asks for a new one.',
-        'none',
+        'built',
         'partly',
         'yes',
         'small'
@@ -956,7 +950,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Copy answer',
         'An action that copies the whole answer as text.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
