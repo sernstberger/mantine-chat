@@ -90,6 +90,14 @@ describe('MessageList announcements', () => {
     expect(said()).toHaveTextContent('2 new messages');
   });
 
+  it('says what the app passes to the function of announceRef, in the same live region', () => {
+    const announceRef = React.createRef<(text: string) => void>();
+    setup({ announceRef });
+    act(() => announceRef.current!('Message unsent'));
+    expect(said()).toHaveTextContent('Message unsent');
+    expect(document.querySelectorAll('[data-announcer]')).toHaveLength(1);
+  });
+
   it('takes the words from labels', () => {
     const labels = { newMessage: (author?: string, text?: string) => `${text} von ${author}` };
     const { rerender } = setup({ labels });

@@ -24,6 +24,7 @@ export type MessageListStylesNames =
   | 'unread'
   | 'typing'
   | 'typingDots'
+  | 'typingLabel'
   | 'loader'
   | 'item'
   | 'jump';
@@ -64,6 +65,12 @@ export interface MessageListItemContext<T extends ChatMessage = ChatMessage> {
 
   /** The message before has the same author and role, and no divider sits between; for `continued` of `Message` */
   continued: boolean;
+
+  /** The message ends a run: the next one is not `continued`; for `lastInGroup` of `Message` */
+  lastInGroup: boolean;
+
+  /** The newest message the current user wrote, for example the only one that shows "Delivered" or "Read" */
+  lastOwn: boolean;
 }
 
 export interface MessageListProps<T extends ChatMessage = ChatMessage>
@@ -116,8 +123,14 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   /** People who are typing now: "Maya is typing…" shows under the newest message */
   typing?: ChatUser[];
 
+  /** Where `typing` shows: `'inside'` the scroll area, after the newest message, or `'below'` it, in a line of its own that is always there, next to a composer under the list @default 'inside' */
+  typingPosition?: 'inside' | 'below';
+
   /** Gets a function that scrolls to the message with an `id`, flashes it and moves focus to it; it does nothing for a message that is not in `messages` */
   scrollToMessageRef?: React.Ref<(messageId: string) => void>;
+
+  /** Gets a function that says a text to screen readers in the polite live region of the list, for example "Message unsent" */
+  announceRef?: React.Ref<(text: string) => void>;
 
   /** Keep the newest message in view while the reader is at the bottom @default true */
   autoScroll?: boolean;
@@ -155,6 +168,7 @@ const defaultProps = {
   timeDividerGap: 60 * 60 * 1000,
   autoScroll: true,
   locale: 'en',
+  typingPosition: 'inside',
 } satisfies Partial<MessageListProps>;
 
 const defaultLabels: MessageListLabels = {
@@ -205,7 +219,9 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     onFollowChange,
     unreadFrom,
     typing,
+    typingPosition,
     scrollToMessageRef,
+    announceRef,
     labels,
     'aria-label': ariaLabel,
     mod,
@@ -226,7 +242,12 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
   });
 
   return (
-    <Box ref={ref} mod={[{ empty: messages.length === 0 }, mod]} {...getStyles('root')} {...others}>
+    <Box
+      ref={ref}
+      mod={[{ empty: messages.length === 0, 'typing-position': typingPosition }, mod]}
+      {...getStyles('root')}
+      {...others}
+    >
       <MessageListView {...props} getStyles={getStyles} labels={{ ...defaultLabels, ...labels }} />
     </Box>
   );

@@ -1,11 +1,15 @@
-.root {
+/* Without specificity, so one class of the app sets these */
+:where(.root) {
   /* Mantine's dimmed and primary text colors are below 4.5:1 on these surfaces */
   --message-list-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
   --message-list-accent: light-dark(
     var(--mantine-primary-color-8),
     var(--mantine-primary-color-light-color)
   );
+  --message-list-typing-height: rem(24px);
+}
 
+.root {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -74,9 +78,15 @@
   font-size: var(--mantine-font-size-xs);
   color: var(--message-list-dimmed);
 
-  &:where([data-active]) {
+  &:where([data-active][data-position='inside']) {
     margin-top: calc(var(--mantine-spacing-xs) * -1);
     padding-bottom: var(--mantine-spacing-md);
+  }
+
+  /* A line that is always there, so the messages do not move when someone starts to type */
+  &:where([data-position='below']) {
+    flex-shrink: 0;
+    min-height: var(--message-list-typing-height);
   }
 }
 
@@ -125,6 +135,11 @@
 .jump {
   position: absolute;
   inset-block-end: var(--mantine-spacing-sm);
+
+  :where([data-typing-position='below']) > & {
+    inset-block-end: calc(var(--mantine-spacing-sm) + var(--message-list-typing-height));
+  }
+
   /* Centered without transform: the pressed state of Button sets its own transform */
   inset-inline: 0;
   width: fit-content;

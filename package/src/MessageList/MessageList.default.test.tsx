@@ -62,6 +62,14 @@ describe('MessageList without renderMessage', () => {
     expect(message('e')).not.toHaveAttribute('data-continued');
   });
 
+  it('marks the last message of each run: the next one is not continued', () => {
+    renderList({ currentUserId: 'nobody' });
+    expect(message('a')).not.toHaveAttribute('data-last-in-group');
+    expect(message('b')).toHaveAttribute('data-last-in-group', 'true');
+    expect(message('c')).not.toHaveAttribute('data-last-in-group');
+    expect(message('d')).toHaveAttribute('data-last-in-group', 'true');
+  });
+
   it('gives each Message the locale and time zone of the list, and its time unless the dividers say it', () => {
     const { rerender } = renderList({ locale: 'de', timeZone: 'Asia/Tokyo', currentUserId: 'x' });
     expect(message('a').querySelector('time')).toHaveTextContent('18:00');
@@ -102,6 +110,56 @@ describe('MessageList renderMessage context', () => {
       messages[2],
       expect.objectContaining({ own: false, continued: false })
     );
+  });
+
+  it('says whether the message ends its run, also before a divider or the unread line', () => {
+    const renderMessage = jest.fn((item: ChatMessage, _context: MessageListItemContext) => item.id);
+    const last = () =>
+      renderMessage.mock.calls.map(([item, context]) => [item.id, context.lastInGroup]);
+    const { rerender } = renderList({ renderMessage, currentUserId: 'x' });
+    expect(last()).toEqual([
+      ['a', false],
+      ['b', true],
+      ['c', false],
+      ['d', true],
+    ]);
+
+    renderMessage.mockClear();
+    rerender(
+      <MessageList
+        messages={messages}
+        timeZone="UTC"
+        renderMessage={renderMessage}
+        currentUserId="x"
+        unreadFrom="b"
+        withTimeDividers
+      />
+    );
+    expect(last()).toEqual([
+      ['a', true],
+      ['b', true],
+      ['c', true],
+      ['d', true],
+    ]);
+  });
+
+  it('says which message is the newest one of the current user', () => {
+    const renderMessage = jest.fn((item: ChatMessage, _context: MessageListItemContext) => item.id);
+    const lastOwn = () =>
+      renderMessage.mock.calls.filter(([, context]) => context.lastOwn).map(([item]) => item.id);
+    const { rerender } = renderList({ renderMessage, currentUserId: 'maya' });
+    expect(lastOwn()).toEqual(['b']);
+
+    renderMessage.mockClear();
+    rerender(
+      <MessageList
+        messages={messages}
+        timeZone="UTC"
+        renderMessage={renderMessage}
+        currentUserId="nobody"
+      />
+    );
+    expect(lastOwn()).toEqual([]);
   });
 
   it('gives the item of a custom message currentUserId and own', () => {

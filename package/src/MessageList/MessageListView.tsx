@@ -15,6 +15,7 @@ export interface MessageListViewProps extends Omit<MessageListProps, 'labels'> {
   labels: MessageListLabels;
   timeDividerGap: number;
   autoScroll: boolean;
+  typingPosition: 'inside' | 'below';
 }
 
 function ArrowDownIcon() {
@@ -32,11 +33,12 @@ function ArrowDownIcon() {
 }
 
 /** Always there, so the words are announced once when they change */
-function Typing({ typing = [], labels, getStyles, unstyled }: MessageListViewProps) {
+function Typing(props: MessageListViewProps) {
+  const { typing = [], typingPosition, labels, getStyles, unstyled } = props;
   const active = typing.length > 0;
 
   return (
-    <Box role="status" mod={{ active }} {...getStyles('typing')}>
+    <Box role="status" mod={{ active, position: typingPosition }} {...getStyles('typing')}>
       {active && (
         <>
           <Loader
@@ -47,7 +49,7 @@ function Typing({ typing = [], labels, getStyles, unstyled }: MessageListViewPro
             unstyled={unstyled}
             {...getStyles('typingDots')}
           />
-          {labels.typing(typing)}
+          <span {...getStyles('typingLabel')}>{labels.typing(typing)}</span>
         </>
       )}
     </Box>
@@ -133,12 +135,16 @@ export function MessageListView(props: MessageListViewProps) {
   const [away, setAway] = useState<{ lastId?: string } | null>(null);
   const last = messages.at(-1);
   const isOwn = (message: ChatMessage) => isOwnMessage(message, currentUserId);
-  const empty = messages.length === 0 && !!props.emptySection;
+  const below = props.typingPosition === 'below';
   const list = useMessageList({
     ...props,
     firstId: messages[0]?.id,
     lastId: last?.id,
-    lastIsOwn: !!last && isOwn(last),
+    // A message that is not there any more was removed: only the newest one counts then
+    ownSince: (id) => {
+      const from = messages.findIndex((message) => message.id === id);
+      return from === -1 ? !!last && isOwn(last) : messages.slice(from + 1).some(isOwn);
+    },
     onFollowChange: (following) => {
       setAway(following ? null : { lastId: last?.id });
       onFollowChange?.(following);
@@ -152,6 +158,7 @@ export function MessageListView(props: MessageListViewProps) {
   assignRef(props.scrollToMessageRef, scrollToMessage);
   const navigation = useMessageNavigation(viewportRef);
   const { announce, region } = useAnnouncer();
+  assignRef(props.announceRef, announce);
   useArrivalAnnouncement({
     messages,
     isOwn,
@@ -172,8 +179,9 @@ export function MessageListView(props: MessageListViewProps) {
         {...getStyles('scrollArea')}
       >
         {props.topSection && <div {...getStyles('topSection')}>{props.topSection}</div>}
-        {empty ? (
-          <div {...getStyles('emptySection')}>{props.emptySection}</div>
+        {messages.length === 0 ? (
+          // No empty feed: a feed without an article is not valid
+          props.emptySection && <div {...getStyles('emptySection')}>{props.emptySection}</div>
         ) : (
           <Box
             role="feed"
@@ -188,9 +196,10 @@ export function MessageListView(props: MessageListViewProps) {
             <Items {...props} highlighted={highlighted} announce={announce} />
           </Box>
         )}
-        <Typing {...props} />
+        {!below && <Typing {...props} />}
         {region}
       </ScrollArea>
+      {below && <Typing {...props} />}
       {loadingOlder && <OlderLoader {...props} />}
       {away && (
         <Jump

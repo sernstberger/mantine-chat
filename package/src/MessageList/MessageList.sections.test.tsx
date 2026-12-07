@@ -24,6 +24,7 @@ describe('MessageList sections', () => {
   tests.axe([
     <MessageList messages={messages} topSection={<p>The start of the conversation</p>} />,
     <MessageList messages={[]} emptySection={<p>No messages yet</p>} />,
+    <MessageList messages={[]} />,
   ]);
 
   it('renders topSection in the scroll area above the first message, outside the feed', () => {
@@ -60,10 +61,15 @@ describe('MessageList sections', () => {
     expect(screen.getByRole('feed')).toHaveTextContent('note a');
   });
 
-  it('keeps the empty feed when no emptySection is set', () => {
-    const { container } = renderList({ messages: [] });
-    expect(screen.getByRole('feed')).toBeEmptyDOMElement();
+  it('renders no feed without messages and without emptySection: a feed needs an article', () => {
+    const { container, rerender } = renderList({ messages: [] });
+    expect(screen.queryByRole('feed')).toBeNull();
+    expect(section(container, 'emptySection')).toBeNull();
+    expect(section(container, 'typing')).toBeInTheDocument();
     expect(section(container, 'root')).toHaveAttribute('data-empty', 'true');
+
+    rerender(<MessageList messages={messages} timeZone="UTC" />);
+    expect(screen.getByRole('feed')).toHaveTextContent('note a');
   });
 
   it('shows topSection above emptySection, for a thread without replies', () => {

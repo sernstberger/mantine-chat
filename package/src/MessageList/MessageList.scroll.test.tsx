@@ -103,6 +103,33 @@ describe('MessageList scrolling', () => {
     expect(scrollTo).toHaveBeenCalledTimes(1);
   });
 
+  it('scrolls to an own item that arrives together with an answer after it', () => {
+    const { rerender, userScrollsTo } = setup({ currentUserId: 'me' });
+    userScrollsTo(0);
+    scrollTo.mockClear();
+    rerender([...start, item('d', 'me'), item('e')]);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+
+    userScrollsTo(0);
+    rerender([...start, item('d', 'me'), item('e'), item('f')]);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays with the reader when the newest item is removed, unless the new newest one is their own', () => {
+    const { rerender, userScrollsTo } = setup({ currentUserId: 'me' }, [
+      item('a', 'me'),
+      ...start,
+      item('d'),
+    ]);
+    userScrollsTo(0);
+    scrollTo.mockClear();
+    rerender([item('a', 'me'), ...start]);
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    rerender([item('a', 'me')]);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
   describe('when sizes change without a render', () => {
     // ScrollArea observes sizes too, so keep every observer and fire them all
     let callbacks: (() => void)[];

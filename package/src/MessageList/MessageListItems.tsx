@@ -20,15 +20,17 @@ interface RenderedProps
 
 const Rendered = memo(function Rendered(props: RenderedProps) {
   const { message, renderMessage, messageProps, currentUserId, locale, timeZone, withTime } = props;
-  const { index, previous, next, afterDivider, own, continued } = props;
+  const { index, previous, next, afterDivider, own, continued, lastInGroup, lastOwn } = props;
+  const context = { index, previous, next, afterDivider, own, continued, lastInGroup, lastOwn };
 
   return renderMessage ? (
-    renderMessage(message, { index, previous, next, afterDivider, own, continued })
+    renderMessage(message, context)
   ) : (
     <Message
       message={message}
       own={own}
       continued={continued}
+      lastInGroup={lastInGroup}
       currentUserId={currentUserId}
       locale={locale}
       timeZone={timeZone}
@@ -87,12 +89,19 @@ export function Items(props: ItemsProps) {
   const dividers = getDividers(messages, props);
   const formatDivider = withTimeDividers ? formatDayTime : formatDay;
   const listId = useId();
+  const afterDividers = messages.map(
+    (message, index) => dividers[index] || message.id === unreadFrom
+  );
+  const lastOwn = messages
+    .map((message) => isOwnMessage(message, props.currentUserId))
+    .lastIndexOf(true);
 
   return messages.map((message, index) => {
     const unread = message.id === unreadFrom;
     const dividerId = `${listId}-divider-${index}`;
     const unreadId = `${listId}-unread`;
-    const afterDivider = dividers[index] || unread;
+    const afterDivider = afterDividers[index];
+    const next = messages[index + 1];
 
     return (
       <React.Fragment key={message.id}>
@@ -128,10 +137,12 @@ export function Items(props: ItemsProps) {
           withTime={!withTimeDividers}
           index={index}
           previous={messages[index - 1]}
-          next={messages[index + 1]}
+          next={next}
           afterDivider={afterDivider}
           own={isOwnMessage(message, props.currentUserId)}
           continued={isContinued(message, messages[index - 1], afterDivider)}
+          lastInGroup={!next || !isContinued(next, message, afterDividers[index + 1])}
+          lastOwn={index === lastOwn}
           dividerIds={`${dividers[index] ? `${dividerId} ` : ''}${unread ? `${unreadId} ` : ''}`}
           highlighted={message.id === props.highlighted}
           // The feed pattern: the size is not known while older messages can still load
