@@ -1,6 +1,6 @@
 # mantine-chat
 
-A Mantine 9 extension: chat UI for people-to-people chat and AI assistant chat. Local only: never
+A Mantine 9 extension (latest stable 9.x): chat UI for people-to-people chat and AI assistant chat. Local only: never
 push, publish or add CI without Steve's go.
 
 The aim is that Mantine could merge it, in part or in full: wherever Mantine core or an official
