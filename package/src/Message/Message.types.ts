@@ -1,0 +1,195 @@
+import type {
+  BoxProps,
+  ElementProps,
+  Factory,
+  MantineColor,
+  MantineRadius,
+  StylesApiProps,
+} from '@mantine/core';
+import type { EmojiPickerData } from '@mantine/emoji';
+import type React from 'react';
+import type { ChatFilePart, ChatMessage, ChatMessagePart } from '../types';
+import type { MessageLabels } from './Message.labels';
+import type { MessageActions, MessageActionsFactory, MessageActionsProps } from './MessageActions';
+import type { MessageAuthor, MessageAuthorFactory, MessageAuthorProps } from './MessageAuthor';
+import type { MessageAvatar, MessageAvatarFactory, MessageAvatarProps } from './MessageAvatar';
+import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './MessageBody';
+import type { MessageMeta, MessageMetaFactory, MessageMetaProps } from './MessageMeta';
+import type { MessageQuote, MessageQuoteFactory, MessageQuoteProps } from './MessageQuote';
+import type {
+  MessageReactions,
+  MessageReactionsFactory,
+  MessageReactionsProps,
+} from './MessageReactions';
+import type { MessageThread, MessageThreadFactory, MessageThreadProps } from './MessageThread';
+
+export type MessageStylesNames =
+  | 'root'
+  | 'avatar'
+  | 'author'
+  | 'body'
+  | 'meta'
+  | 'retry'
+  | 'answerError'
+  | 'deleted'
+  | 'actions'
+  | 'action'
+  | 'editor'
+  | 'editorInput'
+  | 'editorButtons'
+  | 'quote'
+  | 'quoteAuthor'
+  | 'quoteText'
+  | 'thread'
+  | 'threadAvatars'
+  | 'threadCount'
+  | 'threadTime'
+  | 'reactions'
+  | 'reaction'
+  | 'reactionCount'
+  | 'react'
+  | 'quickReactions'
+  | 'quickReaction'
+  | 'text'
+  | 'link'
+  | 'markdown'
+  | 'code'
+  | 'codeBlock'
+  | 'file'
+  | 'fileSize'
+  | 'imageLink'
+  | 'image'
+  | 'audio'
+  | 'videoWrapper'
+  | 'video'
+  | 'videoOpen'
+  | 'reasoning'
+  | 'reasoningLabel'
+  | 'reasoningText'
+  | 'tool'
+  | 'toolTitle'
+  | 'toolState';
+
+export type MessageVariant = 'bubble' | 'row';
+export type {
+  MessageLabels,
+  MessageAvatarProps,
+  MessageAvatarFactory,
+  MessageAuthorProps,
+  MessageAuthorFactory,
+  MessageBodyProps,
+  MessageBodyFactory,
+  MessageMetaProps,
+  MessageMetaFactory,
+  MessageReactionsProps,
+  MessageReactionsFactory,
+  MessageQuoteProps,
+  MessageQuoteFactory,
+  MessageActionsProps,
+  MessageActionsFactory,
+  MessageThreadProps,
+  MessageThreadFactory,
+};
+
+export interface MessageProps
+  extends BoxProps, StylesApiProps<MessageFactory>, ElementProps<'div'> {
+  /** The message to show */
+  message: ChatMessage;
+
+  /** `'bubble'` puts own messages on the right in a filled bubble, `'row'` shows every message as a full-width row @default 'bubble' */
+  variant?: MessageVariant;
+
+  /** The current user wrote the message; `message.role === 'user'` by default */
+  own?: boolean;
+
+  /** Follows a message by the same author: no avatar or author by default, and the body lines up with the message above */
+  continued?: boolean;
+
+  /** Renders a part yourself; return `undefined` to keep the default */
+  renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;
+
+  /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'`, and in the alert under an assistant answer that failed */
+  onRetry?: (message: ChatMessage) => void;
+
+  /** Called with the message when the user presses Regenerate in the action bar of an assistant answer; pass it for the last answer only */
+  onRegenerate?: (message: ChatMessage) => void;
+
+  /** Called with the `id` of the quoted message when the quote of a reply is pressed, for example to scroll to it with `scrollToMessageRef` of `MessageList` */
+  onQuoteClick?: (messageId: string) => void;
+
+  /** Called with the message when its thread summary is pressed; open the thread there */
+  onOpenThread?: (message: ChatMessage) => void;
+
+  /** Called with the message when the user presses Reply in the action bar; set `replyTo` of `Composer` here */
+  onReply?: (message: ChatMessage) => void;
+
+  /** Called with the message and its new text when the user saves an edit; adds Edit to the menu of own messages. Set the text and `edited` on the message here */
+  onEdit?: (message: ChatMessage, text: string) => void;
+
+  /** Called with the message when the user presses Delete in the menu of own messages; set `deleted` on the message or remove it here */
+  onDelete?: (message: ChatMessage) => void;
+
+  /** Shows Copy in the action bar of a message with text */
+  withCopyButton?: boolean;
+
+  /** Called with the file part and the message when an image, or the button on a video, is pressed, for example to open it in `Lightbox` of `@mantine/lightbox`. Makes an image a button, and adds the button to a video; without it an image is a link that opens in a new tab */
+  onMediaClick?: (part: ChatFilePart, message: ChatMessage) => void;
+
+  /** `id` of the current user: their reactions are marked and read as "You" */
+  currentUserId?: string;
+
+  /** Called with the message and an emoji when the user presses a reaction or picks one; your app adds the user to the reaction or removes them. Adds the button that opens the quick reactions */
+  onReact?: (message: ChatMessage, emoji: string) => void;
+
+  /** Emoji shown when the react button is pressed @default ['👍', '❤️', '😂', '😮', '😢', '🙏'] */
+  quickReactions?: string[];
+
+  /** Data for the emoji picker of `@mantine/emoji`, opened from the quick reactions: `emojiMartAdapter(data)` or `emojibaseAdapter(data)`. Without it only the quick reactions show */
+  emojiData?: EmojiPickerData;
+
+  /** Key of `theme.colors` or any valid CSS color of own bubbles @default theme.primaryColor */
+  color?: MantineColor;
+
+  /** Adjusts the text color of own bubbles based on their background */
+  autoContrast?: boolean;
+
+  /** Key of `theme.radius` or any valid CSS value to set the `border-radius` of bubbles @default 'lg' */
+  radius?: MantineRadius;
+
+  /** Shows the time under the message. Without it the time is the `title` of the body and is still read by screen readers, and only a status shows: "Read 9:44 AM" @default true */
+  withTime?: boolean;
+
+  /** Locale for the time @default 'en' */
+  locale?: string;
+
+  /** IANA time zone for the time; the runtime's by default */
+  timeZone?: string;
+
+  /** Text, for translation */
+  labels?: Partial<MessageLabels>;
+
+  /** `Message.Avatar`, `Message.Author`, `Message.Quote`, `Message.Body`, `Message.Reactions`, `Message.Thread`, `Message.Actions` and `Message.Meta` in your own order; all of them by default (no avatar or author on own bubbles and `continued` messages) */
+  children?: React.ReactNode;
+}
+
+export type MessageCssVariables = {
+  root: '--message-radius' | '--message-own-bg' | '--message-own-color' | '--message-actions-space';
+};
+
+export type MessageFactory = Factory<{
+  props: MessageProps;
+  ref: HTMLDivElement;
+  stylesNames: MessageStylesNames;
+  vars: MessageCssVariables;
+  variant: MessageVariant;
+  staticComponents: {
+    Avatar: typeof MessageAvatar;
+    Author: typeof MessageAuthor;
+    Body: typeof MessageBody;
+    Meta: typeof MessageMeta;
+    Reactions: typeof MessageReactions;
+    Quote: typeof MessageQuote;
+    Actions: typeof MessageActions;
+    Thread: typeof MessageThread;
+  };
+}>;

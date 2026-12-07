@@ -1,4 +1,5 @@
 import { render, screen, tests, userEvent } from '@mantine-tests/core';
+import { Code } from '@mantine/core';
 import React from 'react';
 import { MarkdownAdapterProvider, type MarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
 import type { ChatMessage } from '../types';
@@ -146,6 +147,6 @@ describe('Message with a markdown adapter', () => {
     expect(container.querySelector('.mantine-Message-markdown')).not.toHaveClass(
       Message.classes.markdown
     );
-    expect(screen.getByText('useState')).not.toHaveClass(Message.classes.code);
+    expect(screen.getByText('useState')).not.toHaveClass(Code.classes.root);
   });
 });

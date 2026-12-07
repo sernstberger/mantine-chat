@@ -1,0 +1,306 @@
+.quote,
+.reactions,
+.thread,
+.answerError {
+  grid-column: 2 / -1;
+  min-width: 0;
+
+  :where([data-variant='bubble'][data-own]) & {
+    grid-column: 1 / 3;
+  }
+}
+
+.quote {
+  display: flex;
+  gap: rem(4px);
+  max-width: min(85%, rem(640px));
+  padding-inline-start: var(--mantine-spacing-xs);
+  border-inline-start: rem(3px) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xs);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  text-align: start;
+
+  &:where(button) {
+    @mixin hover {
+      border-inline-start-color: var(--mantine-primary-color-filled);
+      color: var(--mantine-color-text);
+    }
+  }
+}
+
+.quoteAuthor {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.quoteText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(4px);
+
+  :where([data-variant='bubble'][data-own]) & {
+    justify-content: flex-end;
+  }
+}
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4px);
+  padding: rem(1px) rem(8px);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  background-color: var(--mantine-color-body);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-sm);
+
+  /* Yours: a thicker edge and a bold count as well as the tint */
+  &[data-active] {
+    border-color: var(--mantine-primary-color-filled);
+    box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
+    background-color: var(--mantine-primary-color-light);
+    font-weight: 700;
+  }
+}
+
+.reactionCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.quickReactions {
+  display: flex;
+  gap: rem(2px);
+  padding: rem(4px);
+}
+
+.quickReaction {
+  font-size: var(--mantine-font-size-lg);
+}
+
+.thread {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding: rem(2px) var(--mantine-spacing-xs) rem(2px) rem(2px);
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-xs);
+  text-align: start;
+
+  &:where(button) {
+    @mixin hover {
+      background-color: var(--mantine-color-default-hover);
+    }
+  }
+}
+
+.threadCount {
+  font-weight: 600;
+  color: var(--mantine-primary-color-light-color);
+
+  :where(button) > & {
+    text-decoration: underline;
+  }
+}
+
+.threadTime {
+  color: var(--mantine-color-dimmed);
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  /* The link color is unreadable on the filled bubble; the underline marks the link */
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
+.file {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: rem(6px);
+  max-width: 100%;
+  padding: rem(4px) var(--mantine-spacing-xs);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+  }
+}
+
+.fileSize {
+  flex-shrink: 0;
+  font-size: var(--mantine-font-size-xs);
+  opacity: 0.75;
+}
+
+.imageLink {
+  display: block;
+  align-self: flex-start;
+  max-width: 100%;
+  border-radius: var(--mantine-radius-md);
+
+  &:where(button) {
+    cursor: zoom-in;
+  }
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  max-height: rem(240px);
+  border-radius: var(--mantine-radius-md);
+}
+
+.audio {
+  display: block;
+  width: rem(320px);
+  max-width: 100%;
+  height: rem(40px);
+}
+
+.videoWrapper {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.video {
+  display: block;
+  max-width: 100%;
+  max-height: rem(240px);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-black);
+}
+
+.videoOpen {
+  position: absolute;
+  inset-block-start: var(--mantine-spacing-xs);
+  inset-inline-end: var(--mantine-spacing-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: rem(28px);
+  height: rem(28px);
+  border-radius: var(--mantine-radius-sm);
+  background-color: alpha(var(--mantine-color-black), 0.65);
+  color: var(--mantine-color-white);
+
+  @mixin hover {
+    background-color: var(--mantine-color-black);
+  }
+}
+
+.reasoning {
+  padding-inline-start: var(--mantine-spacing-sm);
+  border-inline-start: 2px solid var(--mantine-color-default-border);
+  color: var(--mantine-color-dimmed);
+
+  /* Dimmed text and the default border are unreadable on the filled bubble */
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+    color: inherit;
+  }
+}
+
+.reasoningLabel {
+  width: fit-content;
+  border-radius: var(--mantine-radius-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.reasoningText {
+  margin-top: rem(4px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: rem(6px);
+  max-width: 100%;
+  padding: rem(4px) var(--mantine-spacing-xs);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+
+  & > :where(svg, span:first-child) {
+    flex-shrink: 0;
+  }
+
+  &:where([data-state='error']) {
+    border-color: var(--mantine-color-error);
+  }
+
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+  }
+}
+
+.toolTitle {
+  min-width: 0;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.toolState {
+  flex-shrink: 0;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+    opacity: 0.75;
+  }
+}
+
+.markdown {
+  min-width: 0;
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+
+  & :where(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Typography takes the underline off its links and colors them */
+.markdown .link {
+  text-decoration: underline;
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
+.codeBlock {
+  margin-bottom: var(--mantine-spacing-md);
+}
+
+.answerError {
+  max-width: 100%;
+  margin-top: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}

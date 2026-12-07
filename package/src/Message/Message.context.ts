@@ -1,6 +1,6 @@
 import { createSafeContext, GetStylesApi } from '@mantine/core';
 import type React from 'react';
-import type { MessageFactory, MessageProps } from './Message';
+import type { MessageFactory, MessageProps } from './Message.types';
 import type { MessageLabels } from './Message.labels';
 
 /** The props of `Message` after defaults, for its compound parts */

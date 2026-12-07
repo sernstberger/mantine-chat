@@ -12,7 +12,7 @@ import {
 } from '@mantine/core';
 import React from 'react';
 import { canRegenerate, getMessageText } from '../utils/message';
-import classes from './Message.module.css';
+import { classes } from './Message.classes';
 import { type MessageContextValue, useMessageContext } from './Message.context';
 import {
   CheckIcon,

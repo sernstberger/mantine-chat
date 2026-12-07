@@ -9,7 +9,7 @@ import {
   useProps,
 } from '@mantine/core';
 import React from 'react';
-import classes from './Message.module.css';
+import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 import type { ChatMessage, ChatMessageStatus } from '../types';
 import { formatTime, toDate } from '../utils/format';

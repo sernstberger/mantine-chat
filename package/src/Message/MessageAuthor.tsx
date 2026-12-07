@@ -8,7 +8,7 @@ import {
   useProps,
 } from '@mantine/core';
 import React from 'react';
-import classes from './Message.module.css';
+import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 
 export interface MessageAuthorProps

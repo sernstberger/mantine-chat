@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import React from 'react';
 import { formatShort, toDate } from '../utils/format';
-import classes from './Message.module.css';
+import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 
 export interface MessageThreadProps
