@@ -152,6 +152,7 @@ export function getRootProps(props: ResolvedProps) {
     renderText,
     withAddReactionButton,
     renderPart,
+    toolVariant,
     onRetry,
     onRegenerate,
     onQuoteClick,

@@ -53,6 +53,13 @@ button.reactionAdd {
   :where([data-variant='bubble'][data-own]) & {
     border-color: currentColor;
   }
+
+  /* toolVariant="plain": a line of the answer, without the box */
+  &:where([data-variant='plain']) {
+    padding: 0;
+    border: 0;
+    border-radius: var(--mantine-radius-xs);
+  }
 }
 
 .toolTitle {
@@ -73,6 +80,16 @@ button.reactionAdd {
 
   :where([data-variant='bubble'][data-own]) & {
     color: inherit;
+  }
+
+  /* toolVariant="plain": the icon shows the state, and the words stay for screen readers */
+  &[data-hidden] {
+    position: absolute;
+    width: rem(1px);
+    height: rem(1px);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

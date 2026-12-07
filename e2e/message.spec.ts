@@ -316,3 +316,38 @@ test('where nothing hovers, the row of actionsDisplay="bar" takes no room until 
   await expect(bar).toBeHidden();
   await context.close();
 });
+
+test('an SVG image without a width and a height still shows, in a row and in a bubble', async ({
+  page,
+}) => {
+  await openStory(page, 'message--plain-parts');
+  for (const image of await page.getByRole('img', { name: 'no-size.svg' }).all()) {
+    const { top, bottom, width } = await rect(image);
+    expect(width).toBeGreaterThan(100);
+    expect(bottom - top).toBeGreaterThan(60);
+    expect(bottom - top).toBeLessThanOrEqual(240);
+    // A data: address is no link: a tab cannot open it
+    await expect(image.locator('xpath=ancestor::a')).toHaveCount(0);
+  }
+});
+
+test('toolVariant="plain" shows a tool step as a line: no box, and the state only for screen readers', async ({
+  page,
+}) => {
+  await openStory(page, 'message--plain-parts');
+  const [plain, boxed] = await part(page, 'root').all();
+  const edge = (tool: Locator) =>
+    tool.evaluate((element) => {
+      const { borderTopWidth, paddingLeft } = getComputedStyle(element);
+      return { borderTopWidth, paddingLeft };
+    });
+  expect(await edge(part(plain, 'tool').first())).toEqual({
+    borderTopWidth: '0px',
+    paddingLeft: '0px',
+  });
+  expect((await edge(part(boxed, 'tool').first())).borderTopWidth).toBe('1px');
+  expect((await rect(part(plain, 'toolState').first())).width).toBeLessThanOrEqual(1);
+  await expect(part(plain, 'tool').first()).toHaveText('Searching the docsRunning');
+  await expect(part(plain, 'text')).toHaveAttribute('data-streaming', 'true');
+  await expectNoAxeViolations(page, 'plain tool steps');
+});

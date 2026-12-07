@@ -28,10 +28,20 @@ export function useMediaOpen(part: ChatFilePart) {
 function ImagePart({ part }: MediaProps) {
   const { getStyles, unstyled, labels } = useMessageContext();
   const open = useMediaOpen(part);
-  const image = <img src={part.url} alt={part.name} {...getStyles('image')} />;
+  const image = (
+    <img
+      src={part.url}
+      alt={part.name}
+      data-vector={part.mediaType === 'image/svg+xml' || undefined}
+      {...getStyles('image')}
+    />
+  );
 
   if (!open) {
-    return (
+    // A tab cannot open a data: address: the browser shows a blank page
+    return part.url.startsWith('data:') ? (
+      <Box {...getStyles('imageLink')}>{image}</Box>
+    ) : (
       <Anchor href={part.url} target="_blank" unstyled={unstyled} {...getStyles('imageLink')}>
         {image}
       </Anchor>

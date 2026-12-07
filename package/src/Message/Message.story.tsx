@@ -139,6 +139,30 @@ export function TouchBar() {
   );
 }
 
+const NO_SIZE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320"><rect width="480" height="320" fill="#1c7ed6"/></svg>'
+)}`;
+
+export function PlainParts() {
+  const parts: ChatMessage = {
+    ...answer,
+    status: 'streaming',
+    parts: [
+      { type: 'tool', name: 'search_docs', title: 'Searching the docs', state: 'running' },
+      { type: 'tool', name: 'read_file', title: 'Read theme.ts', state: 'done', output: 'ok' },
+      { type: 'tool', name: 'run_tests', title: 'Ran the tests', state: 'error' },
+      { type: 'file', name: 'no-size.svg', mediaType: 'image/svg+xml', url: NO_SIZE },
+      { type: 'text', text: 'Being written' },
+    ],
+  };
+  return (
+    <Stack p={40} maw={640}>
+      <Message message={parts} variant="row" toolVariant="plain" timeZone={DEMO_TIME_ZONE} />
+      <Message message={{ ...parts, status: undefined }} own={false} timeZone={DEMO_TIME_ZONE} />
+    </Stack>
+  );
+}
+
 /** The docs demos of the placement options, so the browser tests see them */
 const demoStory = ({ component: Demo }: { component: React.ComponentType }) =>
   function DemoStory() {

@@ -23,6 +23,8 @@ export type {
 } from './MessageList/MessageList';
 
 export { Message } from './Message/Message';
+export { useMessageContext } from './Message/Message.context';
+export type { MessageContextValue } from './Message/Message.context';
 export type {
   MessageProps,
   MessageFactory,
@@ -64,6 +66,7 @@ export type {
   MessageRegenerateActionProps,
   MessageReactionPickerProps,
   MessageDeleteScope,
+  MessageToolVariant,
   MessageActionsDisplay,
   MessageActionsHandle,
   MessageThreadProps,

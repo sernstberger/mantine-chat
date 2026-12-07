@@ -75,10 +75,13 @@ interface MessageMarkdownProps {
 
   /** The text is still being written, or broke off: markdown that is open at its end is completed */
   streaming: boolean;
+
+  /** The text is being written right now: `data-streaming`, for example for a cursor after it */
+  writing: boolean;
 }
 
 /** A text part as markdown, block by block, so a streaming answer parses only its last block again */
-export function MessageMarkdown({ text, adapter, streaming }: MessageMarkdownProps) {
+export function MessageMarkdown({ text, adapter, streaming, writing }: MessageMarkdownProps) {
   const { getStyles, unstyled } = useMessageContext();
   const blocks = useMemo(
     () => (adapter.splitBlocks === false ? [text] : splitMarkdownBlocks(text)),
@@ -86,7 +89,12 @@ export function MessageMarkdown({ text, adapter, streaming }: MessageMarkdownPro
   );
 
   return (
-    <Typography dir="auto" unstyled={unstyled} {...getStyles('markdown')}>
+    <Typography
+      dir="auto"
+      unstyled={unstyled}
+      mod={{ streaming: writing }}
+      {...getStyles('markdown')}
+    >
       {blocks.map((block, index) => (
         <MarkdownSegment
           key={index}

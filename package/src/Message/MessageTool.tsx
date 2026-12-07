@@ -16,7 +16,9 @@ const asText = (value: unknown) =>
 
 /** A tool an assistant called: one line with its state, which opens to show the input and the output when the part has them */
 export function ToolPart({ part }: { part: ChatToolPart }) {
-  const { getStyles, unstyled, labels } = useMessageContext();
+  const { getStyles, unstyled, labels, toolVariant } = useMessageContext();
+  const plain = toolVariant === 'plain';
+  const mod = { state: part.state, variant: plain ? 'plain' : undefined };
   const results = [
     { label: labels.toolInput, value: part.input },
     { label: labels.toolOutput, value: part.output },
@@ -28,14 +30,16 @@ export function ToolPart({ part }: { part: ChatToolPart }) {
       <Box component="span" mod={{ code: part.title === undefined }} {...getStyles('toolTitle')}>
         {part.title ?? part.name}
       </Box>
-      <span {...getStyles('toolState')}>{labels[TOOL_LABELS[part.state]]}</span>
+      <Box component="span" mod={{ hidden: plain }} {...getStyles('toolState')}>
+        {labels[TOOL_LABELS[part.state]]}
+      </Box>
       {expands && <ChevronIcon />}
     </>
   );
 
   if (!expands) {
     return (
-      <Box mod={{ state: part.state }} {...getStyles('tool')}>
+      <Box mod={mod} {...getStyles('tool')}>
         {line}
       </Box>
     );
@@ -43,11 +47,7 @@ export function ToolPart({ part }: { part: ChatToolPart }) {
 
   return (
     <details {...getStyles('toolDetails')}>
-      <Box
-        component="summary"
-        mod={{ state: part.state }}
-        {...getStyles('tool', { focusable: true })}
-      >
+      <Box component="summary" mod={mod} {...getStyles('tool', { focusable: true })}>
         {line}
       </Box>
       <div {...getStyles('toolResult')}>

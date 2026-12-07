@@ -41,6 +41,8 @@ type PartProps<T extends ChatMessagePart['type']> = { part: Extract<ChatMessageP
 function TextPart({ part, suffix }: PartProps<'text'> & { suffix?: React.ReactNode }) {
   const { getStyles, unstyled, message, renderText } = useMessageContext();
   const adapter = useMarkdownAdapter();
+  const last = part === message.parts.at(-1);
+  const writing = last && message.status === 'streaming';
 
   if (adapter) {
     return (
@@ -48,7 +50,8 @@ function TextPart({ part, suffix }: PartProps<'text'> & { suffix?: React.ReactNo
         <MessageMarkdown
           text={part.text}
           adapter={adapter}
-          streaming={isUnfinished(message) && part === message.parts.at(-1)}
+          streaming={isUnfinished(message) && last}
+          writing={writing}
         />
         {suffix}
       </>
@@ -56,7 +59,13 @@ function TextPart({ part, suffix }: PartProps<'text'> & { suffix?: React.ReactNo
   }
 
   return (
-    <Text component="div" inherit unstyled={unstyled} {...getStyles('text')}>
+    <Text
+      component="div"
+      inherit
+      unstyled={unstyled}
+      mod={{ streaming: writing }}
+      {...getStyles('text')}
+    >
       <bdi>
         {splitLinks(part.text).map((piece, index) =>
           typeof piece === 'string' ? (
@@ -137,7 +146,7 @@ function ReasoningPart({ part }: PartProps<'reasoning'>) {
   const streaming = part.state === 'streaming';
 
   return (
-    <details open={streaming} {...getStyles('reasoning')}>
+    <details open={streaming} data-streaming={streaming || undefined} {...getStyles('reasoning')}>
       <summary {...getStyles('reasoningLabel', { focusable: true })}>
         {reasoningLabel(part, labels)}
       </summary>

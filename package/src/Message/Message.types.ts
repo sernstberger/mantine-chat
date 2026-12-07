@@ -29,6 +29,7 @@ import type { MessageReactionPicker, MessageReactionPickerProps } from './Messag
 import type { MessageAuthor, MessageAuthorFactory, MessageAuthorProps } from './MessageAuthor';
 import type { MessageAvatar, MessageAvatarFactory, MessageAvatarProps } from './MessageAvatar';
 import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './MessageBody';
+import type { MessageLink } from './MessageLink';
 import type { MessageMeta, MessageMetaFactory, MessageMetaProps } from './MessageMeta';
 import type { MessageParts } from './MessageParts';
 import type {
@@ -124,6 +125,9 @@ export type MessageQuotePosition = 'body' | 'top';
 /** Which messages are in a bubble */
 export type MessageBubbleDisplay = 'auto' | 'always';
 
+/** How a tool step looks: in a box with its state in words, or as a plain line */
+export type MessageToolVariant = 'default' | 'plain';
+
 /** Who a message is deleted for */
 export type MessageDeleteScope = 'me' | 'everyone';
 export type {
@@ -217,6 +221,9 @@ export interface MessageProps
 
   /** Renders a part yourself, for example your own `data-*` parts; return `undefined` to keep the default */
   renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;
+
+  /** `'default'` shows a tool step in a box with its state in words; `'plain'` shows it as a line with the icon of its state, and the words stay for screen readers @default 'default' */
+  toolVariant?: MessageToolVariant;
 
   /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'`, and in the alert under an assistant answer that failed */
   onRetry?: (message: ChatMessage) => void;
@@ -348,6 +355,7 @@ export type MessageFactory = Factory<{
     Reactions: typeof MessageReactions;
     ReactionPicker: typeof MessageReactionPicker;
     Quote: typeof MessageQuote;
+    Link: typeof MessageLink;
     Actions: typeof MessageActions;
     Action: typeof MessageAction;
     ReplyAction: typeof BuiltIn.MessageReplyAction;
