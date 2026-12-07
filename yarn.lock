@@ -2190,24 +2190,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mantine/code-highlight@npm:9.8.0":
-  version: 9.8.0
-  resolution: "@mantine/code-highlight@npm:9.8.0"
+"@mantine/code-highlight@npm:9.9.0":
+  version: 9.9.0
+  resolution: "@mantine/code-highlight@npm:9.9.0"
   dependencies:
     clsx: "npm:^2.1.1"
     diff: "npm:^9.0.0"
   peerDependencies:
-    "@mantine/core": 9.8.0
-    "@mantine/hooks": 9.8.0
+    "@mantine/core": 9.9.0
+    "@mantine/hooks": 9.9.0
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10c0/2d9dad230a0828a26d33361cee91fcb4b9cc9fdf35b806a04f7a0d3bf294227ca671b16d3dcf3529a3ad56cbd4b397291f6fbb9b8f2388d6e3d3129abd5970b8
+  checksum: 10c0/69faacf1ad32604272b8cc22ecb0aac4df22fc7ca483fe9e5c79be457e3307177a3172ba93621c8912c7e3ec6f26a24901be981e7f61bad0390696172e82c7e6
   languageName: node
   linkType: hard
 
-"@mantine/core@npm:9.8.0":
-  version: 9.8.0
-  resolution: "@mantine/core@npm:9.8.0"
+"@mantine/core@npm:9.9.0":
+  version: 9.9.0
+  resolution: "@mantine/core@npm:9.9.0"
   dependencies:
     "@floating-ui/react": "npm:^0.27.20"
     clsx: "npm:^2.1.1"
@@ -2215,33 +2215,33 @@ __metadata:
     react-remove-scroll: "npm:^2.7.2"
     type-fest: "npm:^5.10.0"
   peerDependencies:
-    "@mantine/hooks": 9.8.0
+    "@mantine/hooks": 9.9.0
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10c0/3f7738bd71df2e40354d589fb389e1886d7198e5d9302db31ac1f084e911e32b4facbd5f35e75a15241bcea242dcea5b0f99ea5a00586353d13f9423c012795d
+  checksum: 10c0/cdba3fb23578a1524eb13aeb3c494e89b360265a9b40c05e8c34a5b429b4a8737a6a88c62c76448ae9137bee869896f0ab1a4dfe5e2aac700653637389a0df48
   languageName: node
   linkType: hard
 
-"@mantine/dropzone@npm:9.8.0":
-  version: 9.8.0
-  resolution: "@mantine/dropzone@npm:9.8.0"
+"@mantine/dropzone@npm:9.9.0":
+  version: 9.9.0
+  resolution: "@mantine/dropzone@npm:9.9.0"
   dependencies:
-    react-dropzone: "npm:20.1.4"
+    react-dropzone: "npm:20.2.1"
   peerDependencies:
-    "@mantine/core": 9.8.0
-    "@mantine/hooks": 9.8.0
+    "@mantine/core": 9.9.0
+    "@mantine/hooks": 9.9.0
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10c0/dd3226e78ad9de78384e1718ae06b53498c66a214afc0d1c635b319203fbbd3d7947c2bd108fc7ae52d25511b5de66d5b92e07d2d0d774969dfc38fbec29a615
+  checksum: 10c0/2b25d4928b533c87dc09da18344e13ced7655cc743a66e2702a032411a2be1ba50597eb979904dbe61bee379e71c6fd4da8616052e1e284b4d93a3ff968ad342
   languageName: node
   linkType: hard
 
-"@mantine/hooks@npm:9.8.0":
-  version: 9.8.0
-  resolution: "@mantine/hooks@npm:9.8.0"
+"@mantine/hooks@npm:9.9.0":
+  version: 9.9.0
+  resolution: "@mantine/hooks@npm:9.9.0"
   peerDependencies:
     react: ^19.2.0
-  checksum: 10c0/ba53b359c0564e3bf2c6e3506b538b569620f7459c806d7853a821bb7718594e3a27e1a62e1c35a21f1fe1b33a1c5c77d5604146578cf99eec405b61b29eded4
+  checksum: 10c0/f743d0a2aceac18721265784ec68873e8b2af46e1511f14fc43c7d93f804ddda41dc50353bd20dbda13e0298f13b63681a66f4bba3e3b3687df5eb1d587b39dd
   languageName: node
   linkType: hard
 
@@ -4446,7 +4446,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"attr-accept@npm:^4.0.0":
+"attr-accept@npm:^4.0.1":
   version: 4.0.1
   resolution: "attr-accept@npm:4.0.1"
   checksum: 10c0/a97d7a188a461edaf4584322c33103d8cbdfde6b1465f92e0a7a93fe354fde9764e9e491720dbd4bacc0e7bcc6ec21c6b93eac5d7b9982fb57a922c15256e62a
@@ -6551,7 +6551,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"file-selector@npm:^5.0.1":
+"file-selector@npm:^5.0.2":
   version: 5.0.3
   resolution: "file-selector@npm:5.0.3"
   checksum: 10c0/fd225c1038f56d25562fae203fe3262828ea72d7e81553a58f486d976c6f1a34bb8c74b8a89ea2c3a720cc25d9d2bcd77fd017a299ee6e1b3b3814c97ebe3704
@@ -8788,10 +8788,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "mantine-chat-docs@workspace:docs"
   dependencies:
-    "@mantine/code-highlight": "npm:9.8.0"
-    "@mantine/core": "npm:9.8.0"
-    "@mantine/dropzone": "npm:9.8.0"
-    "@mantine/hooks": "npm:9.8.0"
+    "@mantine/code-highlight": "npm:9.9.0"
+    "@mantine/core": "npm:9.9.0"
+    "@mantine/dropzone": "npm:9.9.0"
+    "@mantine/hooks": "npm:9.9.0"
     "@mantinex/demo": "npm:^2.0.0"
     "@mantinex/dev-icons": "npm:^2.0.0"
     "@mantinex/mantine-header": "npm:^2.0.0"
@@ -8822,9 +8822,9 @@ __metadata:
   dependencies:
     "@arethetypeswrong/cli": "npm:^0.18.5"
     "@mantine-tests/core": "npm:^2.0.0"
-    "@mantine/core": "npm:9.8.0"
-    "@mantine/dropzone": "npm:9.8.0"
-    "@mantine/hooks": "npm:9.8.0"
+    "@mantine/core": "npm:9.9.0"
+    "@mantine/dropzone": "npm:9.9.0"
+    "@mantine/hooks": "npm:9.9.0"
     "@playwright/test": "npm:^1.65.1"
     "@rollup/plugin-node-resolve": "npm:^16.0.1"
     "@rollup/plugin-replace": "npm:^6.0.2"
@@ -8885,9 +8885,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "mantine-chat@workspace:package"
   peerDependencies:
-    "@mantine/core": ^9.8.0
-    "@mantine/dropzone": ^9.8.0
-    "@mantine/hooks": ^9.8.0
+    "@mantine/core": ^9.9.0
+    "@mantine/dropzone": ^9.9.0
+    "@mantine/hooks": ^9.9.0
     react: ^19.2.0
     react-dom: ^19.2.0
   languageName: unknown
@@ -11517,19 +11517,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-dropzone@npm:20.1.4":
-  version: 20.1.4
-  resolution: "react-dropzone@npm:20.1.4"
+"react-dropzone@npm:20.2.1":
+  version: 20.2.1
+  resolution: "react-dropzone@npm:20.2.1"
   dependencies:
-    attr-accept: "npm:^4.0.0"
-    file-selector: "npm:^5.0.1"
+    attr-accept: "npm:^4.0.1"
+    file-selector: "npm:^5.0.2"
   peerDependencies:
     "@types/react": "*"
     react: ">= 18"
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/7a7db2101054d3f2aec404f28fc97a57b236691c97b02096cf2c5849c258b642c776674e8ebcf302ecfb7638ef7be6f602d9abde963e65fd7037ac78d85c90fe
+  checksum: 10c0/698bc4711c205c60693597d63176bbff0a7621361855e6f15c96a56e8aedfb0b8276fe18e4ae949d2e58b4a8fd69bb8e88e97bb857b2307a60380368ebbd9a02
   languageName: node
   linkType: hard
 

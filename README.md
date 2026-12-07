@@ -12,7 +12,7 @@ Your app keeps the state. There is no data store, transport or markdown engine i
 yarn add mantine-chat @mantine/core @mantine/hooks @mantine/dropzone react react-dom
 ```
 
-Peers: `@mantine/core`, `@mantine/hooks` and `@mantine/dropzone` ^9.8.0, `react` and `react-dom` ^19.2.0.
+Peers: `@mantine/core`, `@mantine/hooks` and `@mantine/dropzone` ^9.9.0, `react` and `react-dom` ^19.2.0.
 
 ## Components
 

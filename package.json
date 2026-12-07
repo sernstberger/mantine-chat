@@ -44,9 +44,9 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@mantine-tests/core": "^2.0.0",
-    "@mantine/core": "9.8.0",
-    "@mantine/dropzone": "9.8.0",
-    "@mantine/hooks": "9.8.0",
+    "@mantine/core": "9.9.0",
+    "@mantine/dropzone": "9.9.0",
+    "@mantine/hooks": "9.9.0",
     "@playwright/test": "^1.65.1",
     "@rollup/plugin-node-resolve": "^16.0.1",
     "@rollup/plugin-replace": "^6.0.2",
