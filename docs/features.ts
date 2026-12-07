@@ -220,14 +220,6 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'yes'
       ),
       feature(
-        'Run rule',
-        'A helper that decides where a run ends, for example after five minutes.',
-        'none',
-        'yes',
-        'yes',
-        'small'
-      ),
-      feature(
         'Edited label',
         'The word "edited" after a message that was changed.',
         'none',
@@ -1062,14 +1054,6 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'none',
         'yes',
         'partly',
-        'small'
-      ),
-      feature(
-        'Language packs',
-        'Ready-made labels for languages other than English.',
-        'none',
-        'no',
-        'no',
         'small'
       ),
     ],

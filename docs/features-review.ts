@@ -30,10 +30,6 @@ export const SUGGESTED_REMOVALS: ReviewItem[] = [
     reason: "The app can add them with Mantine's Combobox.",
   },
   {
-    name: 'Language packs, Run rule',
-    reason: 'The labels props cover languages, and the run rule is an internal detail.',
-  },
-  {
     name: 'Keyboard shortcuts',
     reason: 'Too vague to build; the useful keys are listed with their features.',
   },
