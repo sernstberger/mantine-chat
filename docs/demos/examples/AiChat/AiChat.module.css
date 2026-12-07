@@ -1,0 +1,139 @@
+.header {
+  background-color: var(--mantine-color-body);
+}
+
+.navbar {
+  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8));
+}
+
+.brand {
+  padding-inline-start: var(--mantine-spacing-xs);
+  font-family: var(--mantine-font-family-headings);
+  font-size: var(--mantine-font-size-xl);
+  font-weight: 500;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.messages {
+  flex: 1;
+}
+
+/* The readable column: the messages, the greeting and the prompt box share its width */
+.column,
+.empty,
+.dock {
+  width: 100%;
+  max-width: rem(768px);
+  margin-inline: auto;
+}
+
+.column {
+  gap: var(--mantine-spacing-lg);
+  padding-block: var(--mantine-spacing-lg) var(--mantine-spacing-xl);
+}
+
+.empty {
+  gap: var(--mantine-spacing-lg);
+}
+
+.greeting {
+  font-size: var(--mantine-h1-font-size);
+  text-wrap: balance;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    font-size: var(--mantine-h2-font-size);
+  }
+}
+
+.emptyComposer {
+  align-self: stretch;
+  text-align: start;
+}
+
+.dock {
+  padding: 0 var(--mantine-spacing-md) var(--mantine-spacing-xs);
+}
+
+.composer {
+  padding: var(--mantine-spacing-xs);
+  background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  box-shadow: var(--mantine-shadow-sm);
+}
+
+.composerSection {
+  gap: var(--mantine-spacing-xs);
+  padding-inline: 0;
+}
+
+.send {
+  margin-inline-start: auto;
+}
+
+.message {
+  font-size: var(--mantine-font-size-md);
+  line-height: 1.6;
+}
+
+/* Under a prompt, at its end, in place of beside it */
+.message[data-own] > .actions {
+  grid-column: 1 / 3;
+  align-self: start;
+  margin: 0;
+}
+
+.version {
+  font-variant-numeric: tabular-nums;
+}
+
+.reasoning {
+  font-size: var(--mantine-font-size-sm);
+}
+
+.toolTitle {
+  font-family: inherit;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.artifact {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  max-width: rem(420px);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md) var(--mantine-spacing-xs)
+    var(--mantine-spacing-xs);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background-color: var(--mantine-color-default);
+  font-size: var(--mantine-font-size-sm);
+  line-height: var(--mantine-line-height-sm);
+
+  @mixin hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  /* An edge as well as the tint, so the open card does not depend on color alone */
+  &[data-opened] {
+    border-color: var(--mantine-primary-color-filled);
+    box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
+  }
+}
+
+.artifactOpen {
+  flex-shrink: 0;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+}
+
+.panelHeader {
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
