@@ -604,16 +604,16 @@ export const FEATURE_AREAS: FeatureArea[] = [
     features: [
       feature(
         'Message status',
-        'Sending, Read, Not sent or Stopped, in words after the time.',
+        'Sending, Delivered, Read, Not delivered or Stopped, in words after the time.',
         'built',
         'yes',
         'yes'
       ),
-      feature('Delivered', 'A status between sent and read.', 'none', 'no', 'yes', 'small'),
+      feature('Delivered', 'A status between sent and read.', 'built', 'no', 'yes', 'small'),
       feature(
         'Retry a failed message',
         'A button on a message that was not sent, to send it again.',
-        'none',
+        'built',
         'yes',
         'partly',
         'small'

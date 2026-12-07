@@ -57,8 +57,15 @@ export interface ChatToolPart {
 /** One piece of a message; parts render in order */
 export type ChatMessagePart = ChatTextPart | ChatFilePart | ChatReasoningPart | ChatToolPart;
 
-/** `'streaming'` while an answer is written, `'cancelled'` when the user stopped it */
-export type ChatMessageStatus = 'sending' | 'streaming' | 'sent' | 'read' | 'error' | 'cancelled';
+/** `'streaming'` while an answer is written, `'cancelled'` when the user stopped it, `'error'` when it was not delivered */
+export type ChatMessageStatus =
+  | 'sending'
+  | 'streaming'
+  | 'sent'
+  | 'delivered'
+  | 'read'
+  | 'error'
+  | 'cancelled';
 
 /** A message in a conversation between people, or with an assistant */
 export interface ChatMessage {

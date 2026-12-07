@@ -25,7 +25,7 @@ import {
   MessageList,
   MessageListItemContext,
 } from 'mantine-chat';
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   contacts,
   conversations as initialConversations,
@@ -43,18 +43,7 @@ interface MessengerProps {
 /** `id` of the row shown while a new message is written */
 const DRAFT = 'draft';
 
-const renderMessage = (
-  message: ChatMessage,
-  { previous, afterDivider }: MessageListItemContext
-) => (
-  <Message
-    message={message}
-    own={message.author?.id === me.id}
-    continued={!afterDivider && previous?.author?.id === message.author?.id}
-    withTime={false}
-    timeZone={DEMO_TIME_ZONE}
-  />
-);
+const DELIVERY_MS = 900;
 
 export function Messenger({ headerSection }: MessengerProps) {
   const [opened, { toggle, close }] = useDisclosure();
@@ -115,6 +104,33 @@ export function Messenger({ headerSection }: MessengerProps) {
   const firstNames = recipients.map((person) => person.name.split(' ')[0]).join(', ');
   const shown = list.filter((item) =>
     item.title.toLowerCase().includes(query.trim().toLowerCase())
+  );
+
+  const setStatus = (conversationId: string, id: string, status: ChatMessage['status']) =>
+    setThreads((current) => ({
+      ...current,
+      [conversationId]: current[conversationId].map((item) =>
+        item.id === id ? { ...item, status } : item
+      ),
+    }));
+  const conversationId = conversation?.id;
+
+  const renderMessage = useCallback(
+    (message: ChatMessage, { previous, afterDivider }: MessageListItemContext) => (
+      <Message
+        message={message}
+        own={message.author?.id === me.id}
+        continued={!afterDivider && previous?.author?.id === message.author?.id}
+        withTime={false}
+        timeZone={DEMO_TIME_ZONE}
+        // A real app sends the message again; here the second try always arrives
+        onRetry={({ id }) => {
+          setStatus(conversationId!, id, 'sending');
+          setTimeout(() => setStatus(conversationId!, id, 'delivered'), DELIVERY_MS);
+        }}
+      />
+    ),
+    [conversationId]
   );
 
   const select = (id: string) => {

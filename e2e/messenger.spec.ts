@@ -409,3 +409,14 @@ test('keeps the unsent text of each conversation and shows it in its row', async
   await page.getByRole('button', { name: /Sam Rivera/ }).click();
   await expect(maya).toContainText('You: Running five minutes late');
 });
+
+test('a message that was not delivered can be sent again', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Priya Nair/ }).click();
+  const failed = page.locator('[data-message-id]', { hasText: 'Sure, here it is.' });
+  await expect(failed.getByText('Not delivered')).toBeVisible();
+  await failed.getByRole('button', { name: 'Retry' }).click();
+  await expect(failed.getByText('Sending')).toBeVisible();
+  await expect(failed.getByText('Delivered')).toBeVisible();
+  await expect(failed.getByRole('button', { name: 'Retry' })).toBeHidden();
+});

@@ -49,8 +49,8 @@ export const conversations: ChatConversation[] = [
   {
     id: 'priya',
     title: priya.name,
-    preview: 'Can you send the invoice again?',
-    lastMessageAt: '2026-11-10T11:30:00Z',
+    preview: 'You: Sure, here it is.',
+    lastMessageAt: '2026-11-10T11:42:00Z',
     muted: true,
   },
 ];
@@ -124,7 +124,16 @@ export const threads: Record<string, ChatMessage[]> = {
     }),
     text(omar, '2026-11-12T17:02:00Z', 'Thanks for the review!'),
   ],
-  priya: [text(priya, '2026-11-10T11:30:00Z', 'Can you send the invoice again?')],
+  priya: [
+    text(priya, '2026-11-10T11:30:00Z', 'Can you send the invoice again?'),
+    text(me, '2026-11-10T11:42:00Z', 'Sure, here it is.', {
+      status: 'error',
+      parts: [
+        { type: 'text', text: 'Sure, here it is.' },
+        { type: 'file', name: 'invoice-1042.pdf', url: '#', size: 64_000 },
+      ],
+    }),
+  ],
   sam: LONG_THREAD.map(([who, day, time, body, file]) =>
     text(who === 'me' ? me : sam, `2026-11-${String(day).padStart(2, '0')}T${time}:00Z`, body, {
       parts: [

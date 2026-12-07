@@ -5,12 +5,16 @@ import path from 'path';
 const getComponentPath = (componentPath: string) =>
   path.join(process.cwd(), 'package/src', componentPath);
 
-// Every package/src/<Name>/<Name>.tsx, so the same file works in every lib
+// Every package/src/<Name>/<Name>.tsx and its compound parts in <Name><Part>.tsx
 const componentsPaths = fs
   .readdirSync(path.join(process.cwd(), 'package/src'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
-  .map((entry) => getComponentPath(`${entry.name}/${entry.name}.tsx`))
-  .filter((file) => fs.existsSync(file));
+  .flatMap((entry) =>
+    fs
+      .readdirSync(getComponentPath(entry.name))
+      .filter((file) => new RegExp(`^${entry.name}([A-Z][A-Za-z]*)?\\.tsx$`).test(file))
+      .map((file) => getComponentPath(`${entry.name}/${file}`))
+  );
 
 async function main() {
   // react-docgen-typescript names every component of a file after the first factory in it (the

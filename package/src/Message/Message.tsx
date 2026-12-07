@@ -1,15 +1,11 @@
 import {
-  Avatar,
-  AvatarProps,
   Box,
   BoxProps,
-  CompoundStylesApiProps,
   createVarsResolver,
   ElementProps,
   factory,
   Factory,
   getRadius,
-  Loader,
   MantineColor,
   MantineRadius,
   StylesApiProps,
@@ -17,12 +13,14 @@ import {
   useStyles,
 } from '@mantine/core';
 import React from 'react';
-import type { ChatMessage, ChatMessagePart, ChatMessageStatus } from '../types';
-import { formatTime, toDate } from '../utils/format';
+import type { ChatMessage, ChatMessagePart } from '../types';
 import classes from './Message.module.css';
-import { MessageProvider, useMessageContext } from './Message.context';
+import { MessageProvider } from './Message.context';
 import { defaultLabels, type MessageLabels } from './Message.labels';
-import { MessagePart } from './MessagePart';
+import { MessageAuthor, type MessageAuthorFactory, type MessageAuthorProps } from './MessageAuthor';
+import { MessageAvatar, type MessageAvatarFactory, type MessageAvatarProps } from './MessageAvatar';
+import { MessageBody, type MessageBodyFactory, type MessageBodyProps } from './MessageBody';
+import { MessageMeta, type MessageMetaFactory, type MessageMetaProps } from './MessageMeta';
 
 export type MessageStylesNames =
   | 'root'
@@ -30,6 +28,7 @@ export type MessageStylesNames =
   | 'author'
   | 'body'
   | 'meta'
+  | 'retry'
   | 'text'
   | 'link'
   | 'file'
@@ -44,177 +43,17 @@ export type MessageStylesNames =
   | 'toolState';
 
 export type MessageVariant = 'bubble' | 'row';
-export type { MessageLabels };
-
-export interface MessageAvatarProps
-  extends
-    Omit<AvatarProps, 'classNames' | 'styles' | 'vars' | 'variant'>,
-    CompoundStylesApiProps<MessageAvatarFactory>,
-    ElementProps<'div', 'color'> {}
-
-export type MessageAvatarFactory = Factory<{
-  props: MessageAvatarProps;
-  ref: HTMLDivElement;
-  stylesNames: 'avatar';
-  compound: true;
-}>;
-
-/** Avatar of the author: the image, or initials of the name */
-export const MessageAvatar = factory<MessageAvatarFactory>((_props) => {
-  const { classNames, className, style, styles, vars, ...others } = useProps(
-    'MessageAvatar',
-    null,
-    _props
-  );
-  const ctx = useMessageContext();
-  const author = ctx.message.author;
-
-  return (
-    <Avatar
-      src={author?.avatar}
-      name={author?.name}
-      color="initials"
-      alt={author?.name}
-      size="var(--message-avatar-size)"
-      unstyled={ctx.unstyled}
-      {...ctx.getStyles('avatar', { className, style, classNames, styles })}
-      {...others}
-    />
-  );
-});
-
-MessageAvatar.displayName = 'MessageAvatar';
-MessageAvatar.classes = classes;
-
-export interface MessageAuthorProps
-  extends BoxProps, CompoundStylesApiProps<MessageAuthorFactory>, ElementProps<'div'> {}
-
-export type MessageAuthorFactory = Factory<{
-  props: MessageAuthorProps;
-  ref: HTMLDivElement;
-  stylesNames: 'author';
-  compound: true;
-}>;
-
-/** Name of the author, or its children */
-export const MessageAuthor = factory<MessageAuthorFactory>((_props) => {
-  const { classNames, className, style, styles, vars, children, ...others } = useProps(
-    'MessageAuthor',
-    null,
-    _props
-  );
-  const ctx = useMessageContext();
-
-  return (
-    <Box {...ctx.getStyles('author', { className, style, classNames, styles })} {...others}>
-      {children ?? ctx.message.author?.name}
-    </Box>
-  );
-});
-
-MessageAuthor.displayName = 'MessageAuthor';
-MessageAuthor.classes = classes;
-
-export interface MessageBodyProps
-  extends BoxProps, CompoundStylesApiProps<MessageBodyFactory>, ElementProps<'div'> {}
-
-export type MessageBodyFactory = Factory<{
-  props: MessageBodyProps;
-  ref: HTMLDivElement;
-  stylesNames: 'body';
-  compound: true;
-}>;
-
-/** The parts of the message in order, or its children */
-export const MessageBody = factory<MessageBodyFactory>((_props) => {
-  const { classNames, className, style, styles, vars, children, ...others } = useProps(
-    'MessageBody',
-    null,
-    _props
-  );
-  const ctx = useMessageContext();
-  const { parts, status, createdAt } = ctx.message;
-
-  return (
-    <Box
-      title={ctx.withTime ? undefined : formatTime(createdAt, ctx) || undefined}
-      {...ctx.getStyles('body', { className, style, classNames, styles })}
-      {...others}
-    >
-      {children ??
-        parts.map((part, index) => {
-          const custom = ctx.renderPart?.(part, index);
-          return (
-            <React.Fragment key={index}>
-              {custom === undefined ? <MessagePart part={part} /> : custom}
-            </React.Fragment>
-          );
-        })}
-      {children === undefined && status === 'streaming' && parts.length === 0 && (
-        <Loader
-          type="dots"
-          size="sm"
-          unstyled={ctx.unstyled}
-          role="status"
-          aria-label={ctx.labels.streaming}
-        />
-      )}
-    </Box>
-  );
-});
-
-MessageBody.displayName = 'MessageBody';
-MessageBody.classes = classes;
-
-export interface MessageMetaProps
-  extends BoxProps, CompoundStylesApiProps<MessageMetaFactory>, ElementProps<'div'> {}
-
-export type MessageMetaFactory = Factory<{
-  props: MessageMetaProps;
-  ref: HTMLDivElement;
-  stylesNames: 'meta';
-  compound: true;
-}>;
-
-const STATUS_LABELS: Partial<Record<ChatMessageStatus, keyof MessageLabels>> = {
-  sending: 'sending',
-  read: 'read',
-  error: 'error',
-  cancelled: 'cancelled',
+export type {
+  MessageLabels,
+  MessageAvatarProps,
+  MessageAvatarFactory,
+  MessageAuthorProps,
+  MessageAuthorFactory,
+  MessageBodyProps,
+  MessageBodyFactory,
+  MessageMetaProps,
+  MessageMetaFactory,
 };
-
-/** Time of the message and its status in words, or its children; without `withTime` only a status shows, with its time */
-export const MessageMeta = factory<MessageMetaFactory>((_props) => {
-  const { classNames, className, style, styles, vars, children, ...others } = useProps(
-    'MessageMeta',
-    null,
-    _props
-  );
-  const ctx = useMessageContext();
-  const { createdAt, status } = ctx.message;
-  const statusLabel = status && STATUS_LABELS[status];
-  const text = formatTime(createdAt, ctx);
-  const time = text && <time dateTime={toDate(createdAt).toISOString()}>{text}</time>;
-
-  return (
-    <Box
-      mod={{ hidden: !ctx.withTime && !statusLabel && children === undefined }}
-      {...ctx.getStyles('meta', { className, style, classNames, styles })}
-      {...others}
-    >
-      {children ?? (
-        <>
-          {ctx.withTime && time}
-          {statusLabel && <span data-status={status}>{ctx.labels[statusLabel]}</span>}
-          {!ctx.withTime && time}
-        </>
-      )}
-    </Box>
-  );
-});
-
-MessageMeta.displayName = 'MessageMeta';
-MessageMeta.classes = classes;
 
 export interface MessageProps
   extends BoxProps, StylesApiProps<MessageFactory>, ElementProps<'div'> {
@@ -232,6 +71,9 @@ export interface MessageProps
 
   /** Renders a part yourself, for example text as markdown; return `undefined` to keep the default */
   renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;
+
+  /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'` */
+  onRetry?: (message: ChatMessage) => void;
 
   /** Key of `theme.colors` or any valid CSS color of own bubbles @default theme.primaryColor */
   color?: MantineColor;
@@ -318,6 +160,7 @@ export const Message = factory<MessageFactory>((_props) => {
     own = message.role === 'user',
     continued,
     renderPart,
+    onRetry,
     color,
     autoContrast,
     radius,
@@ -352,6 +195,7 @@ export const Message = factory<MessageFactory>((_props) => {
         unstyled,
         message,
         renderPart,
+        onRetry,
         labels: { ...defaultLabels, ...labels },
         withTime,
         locale,

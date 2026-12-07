@@ -8,6 +8,7 @@ export interface MessageContextValue {
   unstyled: boolean | undefined;
   message: ChatMessage;
   renderPart: MessageProps['renderPart'];
+  onRetry: MessageProps['onRetry'];
   labels: MessageLabels;
   withTime: boolean | undefined;
   locale: string | undefined;

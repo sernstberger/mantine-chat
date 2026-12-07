@@ -50,9 +50,17 @@ takes children to replace what it shows.
 
 ## Status
 
-`Message.Meta` shows the time and, in words, the status: Sending, Read, Not sent or Stopped.
-`sent` and `streaming` show nothing; an answer that is streaming with no parts yet shows a
-loader. Change every word with `labels`.
+`Message.Meta` shows the time and, in words, the status: Sending, Delivered, Read, Not delivered
+or Stopped. `sent` and `streaming` show nothing; an answer that is streaming with no parts yet
+shows a loader. Change every word with `labels`.
+
+## Failed send
+
+A message with `status: 'error'` says "Not delivered". Pass `onRetry` and a Retry button sits
+next to it; it is called with the message, and your app sends it again and sets the status. The
+status is words and a button, so a failure never depends on color alone:
+
+<Demo data={demos.messageRetry} />
 
 ## Without the time
 

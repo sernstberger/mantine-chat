@@ -59,6 +59,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     author: '`Message.Author`',
     body: '`Message.Body`: the bubble in the bubble variant',
     meta: '`Message.Meta`: time and status',
+    retry: 'Retry button after the status of a message that was not delivered',
     text: 'Text part',
     link: 'Web address in a text part: an `Anchor`',
     file: 'File part: a link',

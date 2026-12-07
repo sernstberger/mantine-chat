@@ -15,9 +15,13 @@ export interface MessageLabels {
 
   /** Statuses shown after the time; `sent` and `streaming` show nothing */
   sending: string;
+  delivered: string;
   read: string;
   error: string;
   cancelled: string;
+
+  /** Button after the `error` status, with `onRetry` */
+  retry: string;
 }
 
 export const defaultLabels: MessageLabels = {
@@ -28,7 +32,9 @@ export const defaultLabels: MessageLabels = {
   toolError: 'Failed',
   streaming: 'Writing',
   sending: 'Sending',
+  delivered: 'Delivered',
   read: 'Read',
-  error: 'Not sent',
+  error: 'Not delivered',
   cancelled: 'Stopped',
+  retry: 'Retry',
 };

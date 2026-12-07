@@ -240,11 +240,32 @@ describe('Message', () => {
   it.each([
     ['sending', 'Sending'],
     ['read', 'Read'],
-    ['error', 'Not sent'],
+    ['delivered', 'Delivered'],
+    ['error', 'Not delivered'],
     ['cancelled', 'Stopped'],
   ] as const)('says a %s status in words after the time', (status, label) => {
     render(<Message {...defaultProps} message={{ ...prompt, status }} />);
     expect(screen.getByText(label)).toHaveAttribute('data-status', status);
+  });
+
+  it('offers Retry on a message that was not delivered, and calls onRetry with the message', async () => {
+    const failed = { ...prompt, status: 'error' } as const;
+    const onRetry = jest.fn();
+    const { rerender } = render(<Message {...defaultProps} message={failed} onRetry={onRetry} />);
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    expect(retry).toHaveClass('mantine-Message-retry');
+    await userEvent.click(retry);
+    expect(onRetry).toHaveBeenCalledWith(failed);
+
+    rerender(
+      <Message {...defaultProps} message={failed} onRetry={onRetry} labels={{ retry: 'Nochmal' }} />
+    );
+    expect(screen.getByRole('button', { name: 'Nochmal' })).toBeInTheDocument();
+
+    rerender(<Message {...defaultProps} message={failed} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    rerender(<Message {...defaultProps} message={prompt} onRetry={onRetry} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('shows no status for sent messages, and takes labels', () => {
