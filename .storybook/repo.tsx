@@ -5,8 +5,10 @@ import '@mantine/lightbox/styles.css';
 import '@gfazioli/mantine-audio/styles.css';
 import React from 'react';
 import type { Decorator } from '@storybook/react-vite';
-import { CodeHighlightAdapterProvider, createShikiAdapter } from '@mantine/code-highlight';
+import { CodeHighlightAdapterProvider } from '@mantine/code-highlight';
 import { createTheme } from '@mantine/core';
+// The docs and Storybook highlight code the same way
+import { shikiAdapter } from '../docs/shiki-adapter';
 
 /**
  * This repo's part of the shared preview (templates/storybook/preview.tsx in mantine-lib-harness):
@@ -14,13 +16,6 @@ import { createTheme } from '@mantine/core';
  * decorators do), and side-effect imports such as self-hosted fonts.
  */
 export const repoTheme = createTheme({});
-
-async function loadShiki() {
-  const { createHighlighter } = await import('shiki');
-  return createHighlighter({ langs: ['tsx', 'scss', 'html', 'bash', 'json'], themes: [] });
-}
-
-const shikiAdapter = createShikiAdapter(loadShiki);
 
 export const repoDecorators: Decorator[] = [
   (renderStory) => (

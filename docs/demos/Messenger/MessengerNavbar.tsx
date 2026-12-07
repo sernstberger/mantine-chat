@@ -1,0 +1,78 @@
+import { ActionIcon, AppShell, Group, Menu, ScrollArea, TextInput, Tooltip } from '@mantine/core';
+import { IconEdit, IconMail, IconMailOpened, IconSearch } from '@tabler/icons-react';
+import { ChatConversation, ConversationList } from 'mantine-chat';
+import React from 'react';
+import { DEMO_TIME_ZONE } from '../data';
+
+/** `id` of the row shown while a new message is written */
+export const DRAFT = 'draft';
+
+interface MessengerNavbarProps {
+  ref: React.Ref<HTMLDivElement>;
+  conversations: ChatConversation[];
+  value: string;
+  onChange: (id: string) => void;
+  query: string;
+  onQueryChange: (query: string) => void;
+  onNewMessage: () => void;
+
+  /** Called with the unread count a conversation gets from the menu of its row: 0 or 1 */
+  onMarkUnread: (id: string, count: number) => void;
+}
+
+/** The conversations in the navbar, with a search box and the button that starts a new message */
+export function MessengerNavbar(props: MessengerNavbarProps) {
+  const { conversations, value, onChange, query, onQueryChange, onNewMessage, onMarkUnread } =
+    props;
+
+  return (
+    <AppShell.Navbar ref={props.ref} aria-label="Conversations">
+      <AppShell.Section grow component={ScrollArea}>
+        <ConversationList
+          conversations={conversations}
+          value={value}
+          onChange={onChange}
+          timeZone={DEMO_TIME_ZONE}
+          labels={{ empty: 'No conversations match' }}
+          // As in iOS Messages, an open conversation that is marked as unread stays open, and is read when it is opened again
+          renderMenu={({ id, unreadCount }) =>
+            id === DRAFT ? null : unreadCount ? (
+              <Menu.Item
+                leftSection={<IconMailOpened size={16} />}
+                onClick={() => onMarkUnread(id, 0)}
+              >
+                Mark as read
+              </Menu.Item>
+            ) : (
+              <Menu.Item leftSection={<IconMail size={16} />} onClick={() => onMarkUnread(id, 1)}>
+                Mark as unread
+              </Menu.Item>
+            )
+          }
+          searchSection={
+            <Group gap="xs" wrap="nowrap">
+              <TextInput
+                flex={1}
+                placeholder="Search conversations"
+                aria-label="Search conversations"
+                leftSection={<IconSearch size={16} />}
+                value={query}
+                onChange={(event) => onQueryChange(event.currentTarget.value)}
+              />
+              <Tooltip label="New message">
+                <ActionIcon
+                  variant="default"
+                  size="input-sm"
+                  aria-label="New message"
+                  onClick={onNewMessage}
+                >
+                  <IconEdit size={18} />
+                </ActionIcon>
+              </Tooltip>
+            </Group>
+          }
+        />
+      </AppShell.Section>
+    </AppShell.Navbar>
+  );
+}

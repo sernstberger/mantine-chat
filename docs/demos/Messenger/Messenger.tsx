@@ -1,36 +1,14 @@
-import {
-  ActionIcon,
-  AppShell,
-  Badge,
-  Button,
-  Group,
-  Menu,
-  MultiSelect,
-  Persona,
-  ScrollArea,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-  Tooltip,
-} from '@mantine/core';
+import { AppShell, Group, Stack, Text, Title } from '@mantine/core';
 import data from '@emoji-mart/data';
 import { emojiMartAdapter } from '@mantine/emoji';
+import { useDidUpdate } from '@mantine/hooks';
 import { Lightbox } from '@mantine/lightbox';
-import {
-  IconChevronLeft,
-  IconEdit,
-  IconMail,
-  IconMailOpened,
-  IconSearch,
-} from '@tabler/icons-react';
 import {
   ChatConversation,
   ChatMessage,
   ChatReply,
   Composer,
   ComposerSendPayload,
-  ConversationList,
   Message,
   MessageList,
   MessageListItemContext,
@@ -49,7 +27,10 @@ import {
   threadReplies,
   threadSummary,
 } from '../data';
+import { conversationRows, newMessage } from './messenger-data';
 import classes from './Messenger.module.css';
+import { ConversationHeader, NewMessageHeader } from './MessengerHeader';
+import { DRAFT, MessengerNavbar } from './MessengerNavbar';
 import { ThreadPanel } from './ThreadPanel';
 import { useListScreen } from './use-list-screen';
 import { VoiceMessage } from './VoiceMessage';
@@ -59,9 +40,6 @@ interface MessengerProps {
   headerSection?: React.ReactNode;
 }
 
-/** `id` of the row shown while a new message is written */
-const DRAFT = 'draft';
-
 const emojiData = emojiMartAdapter(data);
 const DELIVERY_MS = 900;
 const TYPING_AFTER_MS = 700;
@@ -70,6 +48,13 @@ const REPLIES = ['Sounds good!', 'Got it, thanks.', 'Let me check and get back t
 
 export function Messenger({ headerSection }: MessengerProps) {
   const { listOpen, showThread, showList } = useListScreen();
+  const navbar = useRef<HTMLDivElement>(null);
+  // Back from a conversation on a phone: focus goes to its row, not to the page
+  useDidUpdate(() => {
+    if (listOpen) {
+      navbar.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
+    }
+  }, [listOpen]);
   const [active, setActive] = useState('maya');
   const [query, setQuery] = useState('');
   const [conversations, setConversations] = useState(initialConversations);
@@ -95,28 +80,9 @@ export function Messenger({ headerSection }: MessengerProps) {
   const scrollToMessage = useRef<(messageId: string) => void>(null);
   const [replies, setReplies] = useState(threadReplies);
   const [threadId, setThreadId] = useState<string | null>(null);
-  // The row of each conversation follows its last message
-  const list = conversations.map((item) => {
-    const last = threads[item.id].at(-1)!;
-    const body =
-      (last.deleted ? 'Message deleted' : undefined) ??
-      last.parts.find((part) => part.type === 'text')?.text ??
-      last.parts.find((part) => part.type === 'file')?.name;
-    const sender =
-      last.author?.id === me.id
-        ? 'You: '
-        : item.participants
-          ? `${last.author?.name.split(' ')[0]}: `
-          : '';
-    const unsent = item.id === active && !to ? undefined : drafts[item.id];
-    return {
-      ...item,
-      draft: unsent?.text || unsent?.files[0]?.name,
-      preview: `${sender}${body}`,
-      lastMessageAt: last.createdAt,
-      unreadCount: unread[item.id],
-    };
-  });
+  const list = conversationRows(conversations, threads, unread, (id) =>
+    id === active && !to ? undefined : drafts[id]
+  );
   const recipients = contacts.filter((person) => to?.includes(person.id));
   // The conversation these people already have: its history shows while the message is written
   const existing =
@@ -148,7 +114,6 @@ export function Messenger({ headerSection }: MessengerProps) {
   const otherUnread = list
     .filter((item) => item.id !== conversation?.id && !item.muted)
     .reduce((total, item) => total + (item.unreadCount ?? 0), 0);
-  const people = conversation?.participants?.map((person) => person.name).join(', ');
   const firstNames = recipients.map((person) => person.name.split(' ')[0]).join(', ');
   const shown = list.filter((item) =>
     item.title.toLowerCase().includes(query.trim().toLowerCase())
@@ -255,7 +220,7 @@ export function Messenger({ headerSection }: MessengerProps) {
     showThread();
   };
 
-  const send = ({ text, files, replyTo: answered }: ComposerSendPayload) => {
+  const send = (payload: ComposerSendPayload) => {
     const target: ChatConversation =
       conversation ??
       (recipients.length === 1
@@ -274,28 +239,7 @@ export function Messenger({ headerSection }: MessengerProps) {
       ...current,
       [target.id]: [
         ...(current[target.id] ?? []),
-        {
-          id: `new-${(current[target.id] ?? []).length}`,
-          role: 'user',
-          author: me,
-          createdAt: new Date(),
-          status: 'sent',
-          replyTo: answered,
-          // A real app uploads each file and uses the url the server returns
-          parts: [
-            ...(text ? [{ type: 'text', text } as const] : []),
-            ...files.map(
-              (file) =>
-                ({
-                  type: 'file',
-                  name: file.name,
-                  size: file.size,
-                  mediaType: file.type,
-                  url: URL.createObjectURL(file),
-                }) as const
-            ),
-          ],
-        },
+        newMessage(`new-${(current[target.id] ?? []).length}`, payload),
       ],
     }));
     setDraft({ replyTo: null });
@@ -327,6 +271,7 @@ export function Messenger({ headerSection }: MessengerProps) {
 
   return (
     <AppShell
+      className={classes.shell}
       header={{ height: 60 }}
       navbar={{ width: 320, breakpoint: 'sm', collapsed: { mobile: !listOpen } }}
       aside={{
@@ -344,61 +289,20 @@ export function Messenger({ headerSection }: MessengerProps) {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar>
-        <AppShell.Section grow component={ScrollArea}>
-          <ConversationList
-            conversations={
-              to
-                ? [{ id: DRAFT, title: 'New message', preview: firstNames || undefined }, ...shown]
-                : shown
-            }
-            value={to ? DRAFT : active}
-            onChange={select}
-            timeZone={DEMO_TIME_ZONE}
-            labels={{ empty: 'No conversations match' }}
-            // As in iOS Messages, an open conversation that is marked as unread stays open, and is read when it is opened again
-            renderMenu={({ id, unreadCount }) =>
-              id === DRAFT ? null : unreadCount ? (
-                <Menu.Item
-                  leftSection={<IconMailOpened size={16} />}
-                  onClick={() => setUnread((current) => ({ ...current, [id]: 0 }))}
-                >
-                  Mark as read
-                </Menu.Item>
-              ) : (
-                <Menu.Item
-                  leftSection={<IconMail size={16} />}
-                  onClick={() => setUnread((current) => ({ ...current, [id]: 1 }))}
-                >
-                  Mark as unread
-                </Menu.Item>
-              )
-            }
-            searchSection={
-              <Group gap="xs" wrap="nowrap">
-                <TextInput
-                  flex={1}
-                  placeholder="Search conversations"
-                  aria-label="Search conversations"
-                  leftSection={<IconSearch size={16} />}
-                  value={query}
-                  onChange={(event) => setQuery(event.currentTarget.value)}
-                />
-                <Tooltip label="New message">
-                  <ActionIcon
-                    variant="default"
-                    size="input-sm"
-                    aria-label="New message"
-                    onClick={startDraft}
-                  >
-                    <IconEdit size={18} />
-                  </ActionIcon>
-                </Tooltip>
-              </Group>
-            }
-          />
-        </AppShell.Section>
-      </AppShell.Navbar>
+      <MessengerNavbar
+        ref={navbar}
+        conversations={
+          to
+            ? [{ id: DRAFT, title: 'New message', preview: firstNames || undefined }, ...shown]
+            : shown
+        }
+        value={to ? DRAFT : active}
+        onChange={select}
+        query={query}
+        onQueryChange={setQuery}
+        onNewMessage={startDraft}
+        onMarkUnread={(id, count) => setUnread((current) => ({ ...current, [id]: count }))}
+      />
 
       <AppShell.Main
         className={classes.main}
@@ -412,73 +316,22 @@ export function Messenger({ headerSection }: MessengerProps) {
         }}
       >
         {to ? (
-          <div className={classes.contact}>
-            <Group px="md" h={56} justify="space-between">
-              <Text component="h2" size="sm" fw={600}>
-                New message
-              </Text>
-              <Button
-                variant="subtle"
-                size="compact-sm"
-                onClick={() => {
-                  setTo(null);
-                  showList();
-                }}
-              >
-                Cancel
-              </Button>
-            </Group>
-            <MultiSelect
-              autoFocus
-              variant="unstyled"
-              px="md"
-              pb={6}
-              aria-label="To"
-              leftSection={<Text c="dimmed">To:</Text>}
-              leftSectionWidth={36}
-              leftSectionPointerEvents="none"
-              data={contacts.map((person) => ({ value: person.id, label: person.name }))}
-              value={to}
-              onChange={setTo}
-              searchable
-              searchValue={toSearch}
-              onSearchChange={setToSearch}
-              // As in iOS Messages, suggestions show only while a name is typed
-              dropdownOpened={toSearch.trim().length > 0}
-              rightSection={<span />}
-              placeholder={to.length > 0 ? undefined : 'Type a name'}
-              hidePickedOptions
-              nothingFoundMessage="Nobody found"
-            />
-          </div>
+          <NewMessageHeader
+            to={to}
+            onChange={setTo}
+            search={toSearch}
+            onSearchChange={setToSearch}
+            onCancel={() => {
+              setTo(null);
+              showList();
+            }}
+          />
         ) : (
-          <Group px="md" h={56} gap="xs" wrap="nowrap" className={classes.contact}>
-            <Button
-              hiddenFrom="sm"
-              variant="subtle"
-              size="compact-md"
-              px={4}
-              leftSection={<IconChevronLeft size={20} />}
-              aria-label={
-                otherUnread > 0 ? `Conversations, ${otherUnread} unread` : 'Conversations'
-              }
-              onClick={showList}
-            >
-              {otherUnread > 0 && (
-                <Badge size="sm" circle={otherUnread < 10}>
-                  {otherUnread}
-                </Badge>
-              )}
-            </Button>
-            <Persona size="sm" name={conversation!.title}>
-              <Persona.Avatar src={conversation!.avatar} />
-              <Persona.Presence presence={conversation!.presence} />
-              <Persona.Text component="h2" m={0}>
-                {conversation!.title}
-              </Persona.Text>
-              {people && <Persona.Text level={2}>{people}</Persona.Text>}
-            </Persona>
-          </Group>
+          <ConversationHeader
+            conversation={conversation!}
+            otherUnread={otherUnread}
+            onBack={showList}
+          />
         )}
 
         {messages.length > 0 ? (

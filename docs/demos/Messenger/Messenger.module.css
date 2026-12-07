@@ -1,3 +1,9 @@
+/* Mantine's dimmed text is below 4.5:1 on these surfaces: the demo uses a color that meets WCAG AA */
+.shell,
+.thread {
+  --mantine-color-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
 .main {
   display: flex;
   flex-direction: column;

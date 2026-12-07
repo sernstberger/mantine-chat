@@ -1,4 +1,7 @@
 .main {
+  /* Mantine's dimmed text is below 4.5:1 here: the demo uses a color that meets WCAG AA */
+  --mantine-color-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+
   display: flex;
   flex-direction: column;
   height: 100dvh;
