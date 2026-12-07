@@ -31,6 +31,7 @@ export type ConversationListStylesNames =
   | 'row'
   | 'item'
   | 'menuControl'
+  | 'leftSection'
   | 'avatar'
   | 'body'
   | 'title'
@@ -64,6 +65,11 @@ export interface ConversationListLabels {
   presence: PersonaPresenceLabels;
 }
 
+export interface ConversationListItemContext {
+  /** The conversation is the open one */
+  selected: boolean;
+}
+
 export interface ConversationListProps
   extends
     BoxProps,
@@ -86,6 +92,18 @@ export interface ConversationListProps
 
   /** Content of the menu of a row, for example `Menu.Item` components; rows it returns nothing for have no menu button */
   renderMenu?: (conversation: ChatConversation) => React.ReactNode;
+
+  /** Content of a row in place of the avatar, title, preview and status. The list keeps the button of the row, its keyboard, its `data-*` attributes and its menu */
+  renderConversation?: (
+    conversation: ChatConversation,
+    context: ConversationListItemContext
+  ) => React.ReactNode;
+
+  /** Avatar in each row; a conversation with a `leftSection` shows that in either case @default true */
+  withAvatar?: boolean;
+
+  /** Second line of each row: the preview or draft, and the time. Without it rows are one line with the title, the muted icon and the unread count @default true */
+  withPreview?: boolean;
 
   /** Props passed down to the `Menu` of each row */
   menuProps?: Partial<MenuProps>;
@@ -122,6 +140,8 @@ export type ConversationListFactory = Factory<{
 
 const defaultProps = {
   locale: 'en',
+  withAvatar: true,
+  withPreview: true,
 } satisfies Partial<ConversationListProps>;
 
 const defaultLabels: ConversationListLabels = {
@@ -188,6 +208,9 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
     searchSection,
     renderMenu,
     menuProps,
+    renderConversation,
+    withAvatar,
+    withPreview,
     color,
     radius,
     locale,
@@ -269,4 +292,5 @@ export namespace ConversationList {
   export type Factory = ConversationListFactory;
   export type CssVariables = ConversationListCssVariables;
   export type Labels = ConversationListLabels;
+  export type ItemContext = ConversationListItemContext;
 }

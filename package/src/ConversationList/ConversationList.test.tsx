@@ -507,4 +507,130 @@ describe('ConversationList', () => {
       expect(screen.getByText('No conversations')).toBeInTheDocument();
     });
   });
+
+  describe('renderConversation', () => {
+    const renderConversation: ConversationListProps['renderConversation'] = (
+      conversation,
+      { selected }
+    ) => (
+      <span data-testid={conversation.id}>
+        # {conversation.title}
+        {selected && ' (open)'}
+      </span>
+    );
+
+    tests.axe([
+      <ConversationList
+        conversations={conversations}
+        renderConversation={renderConversation}
+        renderMenu={renderMenu}
+        defaultValue="maya"
+      />,
+    ]);
+
+    it('puts its content in the row in place of the avatar, title, preview and status', () => {
+      const { container } = render(
+        <ConversationList {...defaultProps} renderConversation={renderConversation} />
+      );
+      expect(row(/Maya Chen/)).toHaveTextContent(/^# Maya Chen$/);
+      expect(row(/Design team/)).toHaveAccessibleName('# Design team');
+      expect(container.querySelector('.mantine-ConversationList-avatar')).toBeNull();
+      expect(container.querySelector('.mantine-ConversationList-body')).toBeNull();
+    });
+
+    it('says which row is open, and the row still opens, moves with the arrow keys and keeps its state attributes', async () => {
+      const onChange = jest.fn();
+      render(
+        <ConversationList
+          conversations={conversations}
+          renderConversation={renderConversation}
+          defaultValue="maya"
+          onChange={onChange}
+        />
+      );
+      expect(row(/Maya Chen/)).toHaveTextContent('# Maya Chen (open)');
+      expect(row(/Maya Chen/)).toHaveAttribute('aria-current', 'true');
+      expect(row(/Design team/)).toHaveAttribute('data-unread', 'true');
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      expect(onChange).toHaveBeenCalledWith('team');
+      expect(row(/Design team/)).toHaveTextContent('# Design team (open)');
+    });
+
+    it('keeps the row menu, described by the row', async () => {
+      render(
+        <ConversationList
+          conversations={conversations}
+          renderConversation={renderConversation}
+          renderMenu={renderMenu}
+        />
+      );
+      await userEvent.tab();
+      await userEvent.tab();
+      expect(
+        screen.getByRole('button', { name: 'More actions', description: '# Maya Chen' })
+      ).toHaveFocus();
+    });
+  });
+
+  describe('smaller rows', () => {
+    const avatars = (container: HTMLElement) =>
+      container.querySelectorAll('.mantine-ConversationList-avatar');
+    const draft: ChatConversation = { id: 'lena', title: 'Lena', draft: 'Running late' };
+
+    tests.axe([
+      <ConversationList
+        conversations={[{ ...conversations[1], leftSection: <span aria-hidden>#</span> }]}
+        withAvatar={false}
+        withPreview={false}
+        renderMenu={renderMenu}
+      />,
+    ]);
+
+    it('shows no avatars with withAvatar={false}', () => {
+      const { container, rerender } = render(<ConversationList {...defaultProps} />);
+      expect(avatars(container)).toHaveLength(3);
+      rerender(<ConversationList {...defaultProps} withAvatar={false} />);
+      expect(avatars(container)).toHaveLength(0);
+      expect(row(/Design team/)).not.toHaveAttribute('data-group');
+      expect(row(/Maya Chen/)).toHaveTextContent('Maya ChenNov 13See you at 10');
+    });
+
+    it('shows the leftSection of a conversation in place of its avatar, with or without avatars', () => {
+      const hash = <span data-testid="hash">#</span>;
+      const list = [{ ...conversations[1], leftSection: hash }, conversations[0]];
+      const { container, rerender } = render(<ConversationList conversations={list} />);
+      expect(row(/Design team/)).toContainElement(screen.getByTestId('hash'));
+      expect(screen.getByTestId('hash').parentElement).toHaveClass(
+        'mantine-ConversationList-leftSection'
+      );
+      expect(row(/Design team/)).not.toHaveAttribute('data-group');
+      expect(avatars(container)).toHaveLength(1);
+
+      rerender(<ConversationList conversations={list} withAvatar={false} />);
+      expect(row(/Design team/)).toContainElement(screen.getByTestId('hash'));
+      expect(avatars(container)).toHaveLength(0);
+    });
+
+    it('shows one-line rows with withPreview={false}: no preview, time or draft, and the status stays', () => {
+      const { container } = render(
+        <ConversationList
+          conversations={[...conversations, draft]}
+          withAvatar={false}
+          withPreview={false}
+        />
+      );
+      expect(row(/Maya Chen/)).toHaveTextContent(/^Maya Chen$/);
+      expect(row(/Lena/)).toHaveTextContent(/^Lena$/);
+      expect(container.querySelector('.mantine-ConversationList-preview')).toBeNull();
+      expect(container.querySelector('.mantine-ConversationList-time')).toBeNull();
+      expect(row(/Omar Haddad/)).toHaveAccessibleName(expect.stringMatching(/Muted.*120 unread/));
+      expect(row(/Maya Chen/)).toHaveAttribute('data-compact', 'true');
+    });
+
+    it('keeps two-line rows by default', () => {
+      render(<ConversationList conversations={conversations} />);
+      expect(row(/Maya Chen/)).not.toHaveAttribute('data-compact');
+    });
+  });
 });

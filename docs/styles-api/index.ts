@@ -16,6 +16,7 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     row: 'Wrapper of one conversation: its button and its menu button',
     item: 'Button for one conversation',
     menuControl: 'Menu button of a row, see `renderMenu`',
+    leftSection: 'Wrapper of the `leftSection` of a conversation, in place of its avatar',
     avatar: 'Conversation avatar: a `Persona`, or the `Avatar.Group` of a group',
     body: 'Grid holding the title, time, preview, muted icon and unread count',
     title: 'Conversation title',
@@ -39,6 +40,7 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     { modifier: 'data-unread', selector: 'item', condition: '`unreadCount` is above 0' },
     { modifier: 'data-muted', selector: 'item', condition: 'The conversation is muted' },
     { modifier: 'data-draft', selector: 'item', condition: 'The conversation has a `draft`' },
+    { modifier: 'data-compact', selector: 'item', condition: '`withPreview` is `false`' },
     { modifier: 'data-with-menu', selector: 'row', condition: 'The row has a menu button' },
     {
       modifier: 'data-expanded',

@@ -7,6 +7,7 @@ export type {
   ConversationListStylesNames,
   ConversationListCssVariables,
   ConversationListLabels,
+  ConversationListItemContext,
 } from './ConversationList/ConversationList';
 
 export { MessageList } from './MessageList/MessageList';

@@ -64,6 +64,15 @@
     }
   }
 
+  /* One line, see `withPreview` */
+  &:where([data-compact]) {
+    padding-block: calc(var(--mantine-spacing-xs) / 2);
+
+    @media (pointer: coarse) {
+      min-height: rem(44px);
+    }
+  }
+
   /* not :where(), so it beats the hover background above */
   &[data-active],
   &[data-active]:hover {
@@ -107,6 +116,18 @@ button.menuControl {
   @media (pointer: coarse) {
     width: rem(44px);
     height: rem(44px);
+  }
+}
+
+.leftSection {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--conversation-list-dimmed);
+
+  :where([data-unread], [data-active]) & {
+    color: var(--mantine-color-text);
   }
 }
 
@@ -181,6 +202,10 @@ button.menuControl {
 .muted {
   grid-column: 2;
   grid-row: 2;
+
+  :where([data-compact]) & {
+    grid-row: 1;
+  }
   display: flex;
   color: var(--conversation-list-dimmed);
 }
@@ -188,6 +213,10 @@ button.menuControl {
 .unread {
   grid-column: 3;
   grid-row: 2;
+
+  :where([data-compact]) & {
+    grid-row: 1;
+  }
 
   /* Forced colors drop the fill of the count */
   @media (forced-colors: active) {
