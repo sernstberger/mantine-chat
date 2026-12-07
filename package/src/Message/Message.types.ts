@@ -16,6 +16,7 @@ import type {
   MessageActionFactory,
   MessageActionProps,
   MessageActionsDisplay,
+  MessageActionStylesNames,
 } from './MessageAction';
 import type { MessageActions, MessageActionsFactory, MessageActionsProps } from './MessageActions';
 import type * as BuiltIn from './MessageBuiltInActions';
@@ -32,12 +33,13 @@ import type {
   MessageReactionPicker,
   MessageReactionPickerFactory,
   MessageReactionPickerProps,
+  MessageReactionPickerStylesNames,
 } from './MessageReactionPicker';
 import type { MessageAuthor, MessageAuthorFactory, MessageAuthorProps } from './MessageAuthor';
 import type { MessageAvatar, MessageAvatarFactory, MessageAvatarProps } from './MessageAvatar';
 import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './MessageBody';
 import type { MessageEdited, MessageEditedFactory, MessageEditedProps } from './MessageEdited';
-import type { MessageLink } from './MessageLink';
+import type { MessageLink, MessageLinkFactory, MessageLinkProps } from './MessageLink';
 import type { MessageMeta, MessageMetaFactory, MessageMetaProps } from './MessageMeta';
 import type { MessageParts } from './MessageParts';
 import type {
@@ -45,15 +47,27 @@ import type {
   MessageStatusFactory,
   MessageStatusIcons,
   MessageStatusProps,
+  MessageStatusStylesNames,
 } from './MessageStatus';
 import type { MessageTime, MessageTimeFactory, MessageTimeProps } from './MessageTime';
-import type { MessageQuote, MessageQuoteFactory, MessageQuoteProps } from './MessageQuote';
+import type {
+  MessageQuote,
+  MessageQuoteFactory,
+  MessageQuoteProps,
+  MessageQuoteStylesNames,
+} from './MessageQuote';
 import type {
   MessageReactions,
   MessageReactionsFactory,
   MessageReactionsProps,
+  MessageReactionsStylesNames,
 } from './MessageReactions';
-import type { MessageThread, MessageThreadFactory, MessageThreadProps } from './MessageThread';
+import type {
+  MessageThread,
+  MessageThreadFactory,
+  MessageThreadProps,
+  MessageThreadStylesNames,
+} from './MessageThread';
 
 export type MessageStylesNames =
   | 'root'
@@ -68,6 +82,7 @@ export type MessageStylesNames =
   | 'retry'
   | 'answerError'
   | 'deleted'
+  | 'loader'
   | 'edited'
   | 'bottomSection'
   | 'actions'
@@ -151,14 +166,20 @@ export type {
   MessageStatusProps,
   MessageStatusFactory,
   MessageStatusIcons,
+  MessageStatusStylesNames,
   MessageReactionsProps,
   MessageReactionsFactory,
+  MessageReactionsStylesNames,
   MessageQuoteProps,
   MessageQuoteFactory,
+  MessageQuoteStylesNames,
   MessageActionsProps,
   MessageActionsFactory,
   MessageActionProps,
   MessageActionFactory,
+  MessageActionStylesNames,
+  MessageLinkProps,
+  MessageLinkFactory,
   MessageBuiltInActionProps,
   MessageBuiltInActionFactory,
   MessageMoreActionProps,
@@ -167,9 +188,11 @@ export type {
   MessageReactActionFactory,
   MessageReactionPickerProps,
   MessageReactionPickerFactory,
+  MessageReactionPickerStylesNames,
   MessageActionsDisplay,
   MessageThreadProps,
   MessageThreadFactory,
+  MessageThreadStylesNames,
 };
 
 export interface MessageProps
@@ -339,6 +362,9 @@ export type MessageCssVariables = {
     | '--message-radius'
     | '--message-own-bg'
     | '--message-own-color'
+    | '--message-avatar-size'
+    | '--message-bubble-max'
+    | '--message-bubble-room'
     | '--message-actions-space'
     | '--message-gutter-size';
 };

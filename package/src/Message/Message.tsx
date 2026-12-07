@@ -65,6 +65,9 @@ const varsResolver = createVarsResolver<MessageFactory>(
         '--message-radius': radius === undefined ? undefined : getRadius(radius),
         '--message-own-bg': color ? colors.background : undefined,
         '--message-own-color': color || autoContrast !== undefined ? colors.color : undefined,
+        '--message-avatar-size': undefined,
+        '--message-bubble-max': undefined,
+        '--message-bubble-room': undefined,
         '--message-actions-space': undefined,
         '--message-gutter-size': undefined,
       },
@@ -172,6 +175,47 @@ export namespace Message {
   export namespace Action {
     export type Props = Types.MessageActionProps;
     export type Factory = Types.MessageActionFactory;
+    export type StylesNames = Types.MessageActionStylesNames;
+  }
+
+  export namespace ReplyAction {
+    export type Props = Types.MessageBuiltInActionProps;
+    export type Factory = Types.MessageBuiltInActionFactory;
+  }
+
+  export namespace CopyAction {
+    export type Props = Types.MessageBuiltInActionProps;
+    export type Factory = Types.MessageBuiltInActionFactory;
+  }
+
+  export namespace EditAction {
+    export type Props = Types.MessageBuiltInActionProps;
+    export type Factory = Types.MessageBuiltInActionFactory;
+  }
+
+  export namespace DeleteAction {
+    export type Props = Types.MessageBuiltInActionProps;
+    export type Factory = Types.MessageBuiltInActionFactory;
+  }
+
+  export namespace RegenerateAction {
+    export type Props = Types.MessageRegenerateActionProps;
+    export type Factory = Types.MessageBuiltInActionFactory<Props>;
+  }
+
+  export namespace MoreAction {
+    export type Props = Types.MessageMoreActionProps;
+    export type Factory = Types.MessageBuiltInActionFactory<Props>;
+  }
+
+  export namespace ReactAction {
+    export type Props = Types.MessageReactActionProps;
+    export type Factory = Types.MessageReactActionFactory;
+  }
+
+  export namespace Link {
+    export type Props = Types.MessageLinkProps;
+    export type Factory = Types.MessageLinkFactory;
   }
 
   export namespace Avatar {
@@ -208,24 +252,30 @@ export namespace Message {
     export type Props = Types.MessageStatusProps;
     export type Factory = Types.MessageStatusFactory;
     export type Icons = Types.MessageStatusIcons;
+    export type StylesNames = Types.MessageStatusStylesNames;
   }
 
   export namespace Quote {
     export type Props = Types.MessageQuoteProps;
     export type Factory = Types.MessageQuoteFactory;
+    export type StylesNames = Types.MessageQuoteStylesNames;
   }
 
   export namespace Thread {
     export type Props = Types.MessageThreadProps;
     export type Factory = Types.MessageThreadFactory;
+    export type StylesNames = Types.MessageThreadStylesNames;
   }
 
   export namespace ReactionPicker {
     export type Props = Types.MessageReactionPickerProps;
+    export type Factory = Types.MessageReactionPickerFactory;
+    export type StylesNames = Types.MessageReactionPickerStylesNames;
   }
 
   export namespace Reactions {
     export type Props = Types.MessageReactionsProps;
     export type Factory = Types.MessageReactionsFactory;
+    export type StylesNames = Types.MessageReactionsStylesNames;
   }
 }

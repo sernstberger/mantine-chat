@@ -24,6 +24,7 @@ export type {
 
 export { Message } from './Message/Message';
 export { useMessageContext } from './Message/Message.context';
+export { DEFAULT_MESSAGE_LABELS } from './Message/Message.labels';
 export type { MessageContextValue } from './Message/Message.context';
 export type {
   MessageProps,
@@ -50,23 +51,35 @@ export type {
   MessageStatusProps,
   MessageStatusFactory,
   MessageStatusIcons,
+  MessageStatusStylesNames,
   MessageReactionsProps,
   MessageReactionsFactory,
+  MessageReactionsStylesNames,
   MessageQuoteProps,
   MessageQuoteFactory,
+  MessageQuoteStylesNames,
   MessageActionsProps,
   MessageActionsFactory,
   MessageActionProps,
   MessageActionFactory,
+  MessageActionStylesNames,
+  MessageLinkProps,
+  MessageLinkFactory,
   MessageBuiltInActionProps,
+  MessageBuiltInActionFactory,
   MessageMoreActionProps,
   MessageRegenerateActionProps,
+  MessageReactActionProps,
+  MessageReactActionFactory,
   MessageReactionPickerProps,
+  MessageReactionPickerFactory,
+  MessageReactionPickerStylesNames,
   MessageDeleteScope,
   MessageToolVariant,
   MessageActionsDisplay,
   MessageThreadProps,
   MessageThreadFactory,
+  MessageThreadStylesNames,
 } from './Message/Message';
 
 export { MarkdownAdapterProvider } from './Markdown/MarkdownAdapterProvider';

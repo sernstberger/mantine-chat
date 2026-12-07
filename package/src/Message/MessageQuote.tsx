@@ -21,10 +21,12 @@ export interface MessageQuoteProps
   lineClamp?: number;
 }
 
+export type MessageQuoteStylesNames = 'quote' | 'quoteAuthor' | 'quoteText' | 'quoteImage';
+
 export type MessageQuoteFactory = Factory<{
   props: MessageQuoteProps;
   ref: HTMLDivElement;
-  stylesNames: 'quote';
+  stylesNames: MessageQuoteStylesNames;
   compound: true;
 }>;
 
@@ -49,6 +51,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   const clamped = lineClamp > 1;
   const own = replyTo.author !== undefined && replyTo.author.id === ctx.currentUserId;
   const color = replyTo.author && ctx.getAuthorColor?.(replyTo.author);
+  const partStyles = { classNames, styles };
   const root = {
     id: ids.quote,
     'data-own': own || undefined,
@@ -71,15 +74,16 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
           { '--message-quote-color': readableText(color, theme) },
           style,
         ],
-        classNames,
-        styles,
+        ...partStyles,
       })}
       {...others}
     >
       <VisuallyHidden>{labels.inReplyTo}</VisuallyHidden>
-      {replyTo.image && <img src={replyTo.image} alt="" {...getStyles('quoteImage')} />}
-      {replyTo.author && <span {...getStyles('quoteAuthor')}>{replyTo.author.name}</span>}
-      <bdi {...getStyles('quoteText')}>{clamped ? text : text.split('\n')[0]}</bdi>
+      {replyTo.image && <img src={replyTo.image} alt="" {...getStyles('quoteImage', partStyles)} />}
+      {replyTo.author && (
+        <span {...getStyles('quoteAuthor', partStyles)}>{replyTo.author.name}</span>
+      )}
+      <bdi {...getStyles('quoteText', partStyles)}>{clamped ? text : text.split('\n')[0]}</bdi>
     </Box>
   );
 });

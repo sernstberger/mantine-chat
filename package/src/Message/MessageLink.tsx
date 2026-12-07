@@ -1,24 +1,49 @@
-import { Anchor } from '@mantine/core';
+import {
+  Anchor,
+  type AnchorProps,
+  type CompoundStylesApiProps,
+  type ElementProps,
+  factory,
+  type Factory,
+  useProps,
+} from '@mantine/core';
 import React from 'react';
+import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 
+export interface MessageLinkProps
+  extends
+    Omit<AnchorProps, 'classNames' | 'styles' | 'vars' | 'variant'>,
+    CompoundStylesApiProps<MessageLinkFactory>,
+    ElementProps<'a', 'color'> {}
+
+export type MessageLinkFactory = Factory<{
+  props: MessageLinkProps;
+  ref: HTMLAnchorElement;
+  stylesNames: 'link';
+  compound: true;
+}>;
+
 /** A link in the text of a message: opens in a new tab and is always underlined. The `a` of markdown by default; use it in a renderer of your own for the links that are not special */
-export function MessageLink({ href, children }: React.ComponentPropsWithoutRef<'a'>) {
+export const MessageLink = factory<MessageLinkFactory>((_props) => {
+  const props = useProps('MessageLink', null, _props);
+  // react-markdown passes the syntax node to its renderers: it is not an attribute
+  const { node: _, ...rest } = props as MessageLinkProps & { node?: unknown };
+  const { classNames, className, style, styles, vars, ...others } = rest;
   const { getStyles, unstyled } = useMessageContext();
 
   return (
     <Anchor
-      href={href}
       target="_blank"
       rel="noopener noreferrer"
       inherit
       underline="always"
       unstyled={unstyled}
-      {...getStyles('link')}
-    >
-      {children}
-    </Anchor>
+      {...getStyles('link', { className, style, classNames, styles })}
+      {...others}
+    />
   );
-}
+});
 
 MessageLink.displayName = 'mantine-chat/MessageLink';
+MessageLink.classes = classes;

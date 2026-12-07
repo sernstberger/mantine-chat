@@ -33,6 +33,7 @@ export function MessageParts() {
           type="dots"
           size="sm"
           unstyled={ctx.unstyled}
+          {...ctx.getStyles('loader')}
           role="status"
           aria-label={ctx.labels.streaming}
         />
