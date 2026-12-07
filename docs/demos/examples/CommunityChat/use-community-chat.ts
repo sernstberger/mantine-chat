@@ -159,14 +159,9 @@ export function useCommunityChat() {
 
     if (next.busy && !chatterStarted.current) {
       chatterStarted.current = true;
-      chatter.forEach((line, index) => {
-        const at = CHATTER_EVERY_MS * (index + 1);
-        later(() => setTyping((current) => ({ ...current, [id]: line.author })), at - 500);
-        later(() => {
-          setTyping((current) => ({ ...current, [id]: undefined }));
-          receive(id, line.author, line.text);
-        }, at);
-      });
+      chatter.forEach((line, index) =>
+        later(() => receive(id, line.author, line.text), CHATTER_EVERY_MS * (index + 1))
+      );
     }
   };
 

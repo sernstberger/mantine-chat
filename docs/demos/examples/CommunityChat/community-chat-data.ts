@@ -217,6 +217,16 @@ export const initialMessages: Record<string, ChatMessage[]> = {
     }),
   ],
   'game-jam': [
+    say(juno, '12T17:00', 'Jam week! Sign-ups are open until Friday noon.'),
+    say(kai, '12T17:06', 'Signed up. Solo this time.'),
+    say(pia, '12T17:10', 'Same. Last jam I spent a day on the menu alone.'),
+    say(mika, '12T17:12', 'The menu was the best part, to be fair.', {
+      reactions: [{ emoji: '😂', users: [pia, kai, alex] }],
+    }),
+    say(odin, '12T17:30', 'Can I join from another time zone? I would start six hours late.'),
+    say(juno, '12T17:34', 'Yes. The clock is the same for everyone, the sleep is up to you.'),
+    say(alex, '12T17:40', 'I will post a template for the submission page tonight.'),
+    say(tess, '12T18:05', 'Thank you, Alex. The last one saved me an hour.'),
     say(
       juno,
       '13T08:00',

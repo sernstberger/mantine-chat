@@ -238,6 +238,10 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
         <AppShell.Aside
           className={classes.aside}
           aria-label={thread ? text.thread : text.members}
+          mod={{
+            'narrow-closed': !thread && !narrowMembers,
+            'wide-closed': !thread && !wideMembers,
+          }}
           onKeyDown={(event) => {
             if (event.key === 'Escape' && !event.defaultPrevented && thread) {
               chat.closeThread();

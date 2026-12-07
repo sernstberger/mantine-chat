@@ -86,7 +86,7 @@ export function CommunityChatMessage(props: CommunityChatMessageProps) {
       <Message.Actions>
         <Message.ReactAction />
         <Message.ReplyAction />
-        {!inThread && (
+        {!inThread && !message.thread && (
           <Message.Action label={text.createThread} onClick={() => actions.openThread(message)}>
             <IconMessageCirclePlus size={16} />
           </Message.Action>
