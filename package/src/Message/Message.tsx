@@ -218,12 +218,13 @@ export const MessageMeta = factory<MessageMetaFactory>((_props) => {
   const ctx = useMessageContext();
   const { createdAt, status } = ctx.message;
   const statusLabel = status && STATUS_LABELS[status];
+  const time = formatTime(createdAt, ctx);
 
   return (
     <Box {...ctx.getStyles('meta', { className, style, classNames, styles })} {...others}>
       {children ?? (
         <>
-          <time dateTime={toDate(createdAt).toISOString()}>{formatTime(createdAt, ctx)}</time>
+          {time && <time dateTime={toDate(createdAt).toISOString()}>{time}</time>}
           {statusLabel && <span data-status={status}>{ctx.labels[statusLabel]}</span>}
         </>
       )}

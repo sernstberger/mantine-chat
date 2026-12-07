@@ -155,6 +155,14 @@ describe('ConversationList', () => {
     expect(row(/Maya Chen/)).toHaveTextContent('13. Nov');
   });
 
+  it('shows a conversation whose lastMessageAt is not a date, without a time', () => {
+    const { container } = render(
+      <ConversationList conversations={[{ ...conversations[0], lastMessageAt: 'not a date' }]} />
+    );
+    expect(row(/Maya Chen/)).toHaveTextContent('Maya ChenSee you at 10');
+    expect(container.querySelector('.mantine-ConversationList-time')).not.toBeInTheDocument();
+  });
+
   it('sets the radius and active color variables', () => {
     const { container, rerender } = render(<ConversationList {...defaultProps} />);
     const root = () => container.querySelector<HTMLElement>('.mantine-ConversationList-root')!;

@@ -210,6 +210,12 @@ describe('Message', () => {
     expect(screen.getByText('10:41')).toBeInTheDocument();
   });
 
+  it('shows a message whose createdAt is not a date, without a time', () => {
+    render(<Message {...defaultProps} message={{ ...message, createdAt: 'not a date' }} />);
+    expect(screen.getByText('Hello there')).toBeInTheDocument();
+    expect(screen.queryByRole('time')).not.toBeInTheDocument();
+  });
+
   it('renders its parts as children in any order, each with its own children', () => {
     const { container } = render(
       <Message {...defaultProps}>

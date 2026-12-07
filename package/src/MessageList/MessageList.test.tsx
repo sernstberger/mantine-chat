@@ -119,6 +119,23 @@ describe('MessageList', () => {
     );
   });
 
+  it('shows messages whose createdAt is not a date, in the day of the message above', () => {
+    const broken = [
+      { ...messages[0], createdAt: 'not a date' },
+      messages[1],
+      { ...messages[1], id: 'broken', createdAt: 'not a date' },
+      messages[2],
+    ];
+    const renderMessage = jest.fn(renderText);
+    const { container } = renderList({ messages: broken, renderMessage, timeZone: 'UTC' });
+    expect(screen.getByRole('log')).toHaveTextContent('note aNovember 15, 2025note bnote bnote c');
+    expect(container.querySelectorAll('.mantine-MessageList-divider')).toHaveLength(1);
+    expect(renderMessage).toHaveBeenCalledWith(
+      broken[2],
+      expect.objectContaining({ newDay: false })
+    );
+  });
+
   it('names the log, from labels or aria-label', () => {
     const { rerender } = renderList();
     expect(screen.getByRole('log', { name: 'Messages' })).toBeInTheDocument();

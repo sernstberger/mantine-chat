@@ -187,6 +187,9 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
   const items = conversations.map((conversation) => {
     const active = conversation.id === selected;
     const unread = conversation.unreadCount ?? 0;
+    const time =
+      conversation.lastMessageAt !== undefined &&
+      formatShort(conversation.lastMessageAt, { locale, timeZone });
 
     return (
       <UnstyledButton
@@ -216,11 +219,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
           <Text component="span" truncate unstyled={unstyled} {...getStyles('title')}>
             {conversation.title}
           </Text>
-          {conversation.lastMessageAt !== undefined && (
-            <span {...getStyles('time')}>
-              {formatShort(conversation.lastMessageAt, { locale, timeZone })}
-            </span>
-          )}
+          {time && <span {...getStyles('time')}>{time}</span>}
           <Text component="span" truncate unstyled={unstyled} {...getStyles('preview')}>
             {conversation.preview}
           </Text>
