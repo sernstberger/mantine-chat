@@ -2,6 +2,8 @@ import { ActionIcon } from '@mantine/core';
 import { Dropzone } from '@mantine/dropzone';
 import { useMediaQuery } from '@mantine/hooks';
 import React, { useRef } from 'react';
+import { IconTooltip } from '../utils/IconTooltip';
+
 import { acceptTokens, mediaTokens } from '../utils/files';
 import { AttachIcon } from './Composer.icons';
 import { ComposerAttachMenu } from './ComposerAttachMenu';
@@ -43,7 +45,9 @@ export function ComposerAttach(props: ComposerAttachProps) {
           {button}
         </ComposerAttachMenu>
       ) : (
-        button
+        <IconTooltip label={labels.attach} unstyled={unstyled}>
+          {button}
+        </IconTooltip>
       )}
       <Dropzone.FullScreen
         active={!disabled}

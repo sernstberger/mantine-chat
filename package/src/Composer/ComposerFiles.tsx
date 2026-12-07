@@ -1,5 +1,7 @@
 import { CloseButton, GetStylesApi, Input } from '@mantine/core';
 import React from 'react';
+import { IconTooltip } from '../utils/IconTooltip';
+
 import { formatBytes } from '../utils/format';
 import type { ComposerFactory } from './Composer';
 import type { ComposerLabels } from './Composer.labels';
@@ -26,14 +28,16 @@ export function ComposerFiles(props: ComposerFilesProps) {
             <div key={index} role="listitem" {...getStyles('file')}>
               <span {...getStyles('fileName')}>{file.name}</span>
               <span {...getStyles('fileSize')}>{formatBytes(file.size, locale)}</span>
-              <CloseButton
-                size="xs"
-                radius="xl"
-                unstyled={unstyled}
-                aria-label={labels.removeFile(file.name)}
-                onClick={() => onRemove(index)}
-                {...getStyles('fileRemove')}
-              />
+              <IconTooltip label={labels.removeFile(file.name)} unstyled={unstyled}>
+                <CloseButton
+                  size="sm"
+                  radius="xl"
+                  unstyled={unstyled}
+                  aria-label={labels.removeFile(file.name)}
+                  onClick={() => onRemove(index)}
+                  {...getStyles('fileRemove')}
+                />
+              </IconTooltip>
             </div>
           ))}
         </div>

@@ -1,5 +1,7 @@
 import { CloseButton } from '@mantine/core';
 import React from 'react';
+import { IconTooltip } from '../utils/IconTooltip';
+
 import type { ChatReply } from '../types';
 import { ReplyIcon } from './Composer.icons';
 import type { ComposerViewProps } from './ComposerView';
@@ -26,14 +28,16 @@ export function ComposerReply(props: ComposerReplyProps) {
         </div>
         <bdi {...getStyles('replyText')}>{firstLine}</bdi>
       </div>
-      <CloseButton
-        size="sm"
-        radius="xl"
-        unstyled={unstyled}
-        aria-label={labels.cancelReply}
-        onClick={onCancel}
-        {...getStyles('replyCancel')}
-      />
+      <IconTooltip label={labels.cancelReply} unstyled={unstyled}>
+        <CloseButton
+          size="md"
+          radius="xl"
+          unstyled={unstyled}
+          aria-label={labels.cancelReply}
+          onClick={onCancel}
+          {...getStyles('replyCancel')}
+        />
+      </IconTooltip>
     </div>
   );
 }

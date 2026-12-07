@@ -1,4 +1,7 @@
 .root {
+  /* Mantine's dimmed and placeholder colors are below 4.5:1 on these surfaces */
+  --composer-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -10,6 +13,10 @@
 
   &:focus-within {
     border-color: var(--composer-color, var(--mantine-primary-color-filled));
+
+    @media (forced-colors: active) {
+      border-color: Highlight;
+    }
   }
 
   &:where([data-disabled]) {
@@ -18,6 +25,8 @@
 }
 
 .input {
+  --input-placeholder-color: var(--composer-dimmed);
+
   flex: 1;
   min-width: 0;
   padding-inline: var(--mantine-spacing-xs);
@@ -46,6 +55,17 @@
 
 .attach {
   flex-shrink: 0;
+}
+
+/* 44px to touch, where a finger is the pointer */
+button.send,
+button.attach,
+button.replyCancel,
+button.fileRemove {
+  @media (pointer: coarse) {
+    width: rem(44px);
+    height: rem(44px);
+  }
 }
 
 /* A header of the composer, not a box in it: it spans the root, and a hairline parts it from the rest */
@@ -79,7 +99,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--mantine-color-dimmed);
+  color: var(--composer-dimmed);
 }
 
 .replyAuthor {
@@ -131,11 +151,13 @@
 .fileSize {
   flex-shrink: 0;
   font-size: var(--mantine-font-size-xs);
-  color: var(--mantine-color-dimmed);
+  color: var(--composer-dimmed);
 }
 
 .fileRemove {
   flex-shrink: 0;
+  min-width: rem(24px);
+  min-height: rem(24px);
 }
 
 .error {
