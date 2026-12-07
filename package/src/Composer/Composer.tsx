@@ -166,6 +166,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
     inputRef,
     textareaProps,
     labels,
+    mod,
     ...others
   } = props;
 
@@ -205,7 +206,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
   };
 
   return (
-    <Box ref={ref} mod={{ disabled }} {...getStyles('root')} {...others}>
+    <Box ref={ref} mod={[{ disabled }, mod]} {...getStyles('root')} {...others}>
       {leftSection && (
         <div data-position="left" {...getStyles('section')}>
           {leftSection}

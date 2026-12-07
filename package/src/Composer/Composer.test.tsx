@@ -17,6 +17,9 @@ describe('Composer', () => {
     component: Composer,
     props: defaultProps,
     styleProps: true,
+    mod: true,
+    withProps: true,
+    id: true,
     extend: true,
     variant: true,
     size: true,
@@ -137,6 +140,12 @@ describe('Composer', () => {
     expect(box()).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
     expect(getRoot(container)).toHaveAttribute('data-disabled', 'true');
+  });
+
+  it('keeps its own data attributes next to the ones from mod', () => {
+    const { container } = render(<Composer disabled mod={{ pinned: true }} />);
+    expect(getRoot(container)).toHaveAttribute('data-disabled', 'true');
+    expect(getRoot(container)).toHaveAttribute('data-pinned', 'true');
   });
 
   it('renders the sections around the box, only when set', () => {
