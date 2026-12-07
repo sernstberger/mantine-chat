@@ -51,8 +51,52 @@ interface ViewProps extends PickerProps {
   onReact: (emoji: string) => void;
 }
 
+/** The quick reactions, and "More emoji" with the emoji picker when there is emoji data */
+function PickerButtons(props: ViewProps & { quickReactions: string[]; labels: MessageLabels }) {
+  const { getStyles, unstyled, onReact, emojiData, quickReactions, labels } = props;
+
+  return (
+    <>
+      {quickReactions.map((emoji) => (
+        <ActionIcon
+          key={emoji}
+          variant="subtle"
+          color="gray"
+          size="lg"
+          radius="xl"
+          unstyled={unstyled}
+          onClick={() => onReact(emoji)}
+          {...getStyles('quickReaction')}
+        >
+          {emoji}
+        </ActionIcon>
+      ))}
+      {emojiData && (
+        <EmojiPickerPopover
+          data={emojiData}
+          onEmojiSelect={({ emoji }) => onReact(emoji)}
+          // Inside the quick reactions, so a press in the picker does not close them as a press outside
+          popoverProps={{ withinPortal: false }}
+        >
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="lg"
+            radius="xl"
+            unstyled={unstyled}
+            aria-label={labels.moreEmoji}
+            {...getStyles('quickReaction')}
+          >
+            <PlusIcon />
+          </ActionIcon>
+        </EmojiPickerPopover>
+      )}
+    </>
+  );
+}
+
 function PickerView(props: ViewProps) {
-  const { getStyles, unstyled, onReact, emojiData, children, stylesName = 'react' } = props;
+  const { getStyles, unstyled, onReact, children, stylesName = 'react' } = props;
   const { quickReactions = DEFAULT_QUICK_REACTIONS } = props;
   const labels = { ...defaultLabels, ...props.labels };
   const [opened, setOpened] = useState(false);
@@ -101,40 +145,7 @@ function PickerView(props: ViewProps) {
         <Popover.Target>{target}</Popover.Target>
       </IconTooltip>
       <Popover.Dropdown {...getStyles('quickReactions')}>
-        {quickReactions.map((emoji) => (
-          <ActionIcon
-            key={emoji}
-            variant="subtle"
-            color="gray"
-            size="lg"
-            radius="xl"
-            unstyled={unstyled}
-            onClick={() => pick(emoji)}
-            {...getStyles('quickReaction')}
-          >
-            {emoji}
-          </ActionIcon>
-        ))}
-        {emojiData && (
-          <EmojiPickerPopover
-            data={emojiData}
-            onEmojiSelect={({ emoji }) => pick(emoji)}
-            // Inside the quick reactions, so a press in the picker does not close them as a press outside
-            popoverProps={{ withinPortal: false }}
-          >
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              size="lg"
-              radius="xl"
-              unstyled={unstyled}
-              aria-label={labels.moreEmoji}
-              {...getStyles('quickReaction')}
-            >
-              <PlusIcon />
-            </ActionIcon>
-          </EmojiPickerPopover>
-        )}
+        <PickerButtons {...props} quickReactions={quickReactions} labels={labels} onReact={pick} />
       </Popover.Dropdown>
     </Popover>
   );

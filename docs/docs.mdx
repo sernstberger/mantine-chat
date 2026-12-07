@@ -618,6 +618,12 @@ message. `ChatDataPart<'quick-replies', { options: string[] }>` is the type of y
 
 <Demo data={demos.messageDataParts} />
 
+A part does not have to show where it is in `parts`. For sources that show as citations in the
+text and as a button under it, return `null` from `renderPart` for the part and render it where
+it belongs: read it from `message.parts` in your own children of `Message`, or in a part that
+you render inside the message, which gets the message from `useMessageContext()`. The
+[Chat assistant example](/examples/chat-assistant) does both.
+
 ### Markdown
 
 Text parts render as markdown once your app passes an adapter, the way `@mantine/code-highlight`
@@ -676,10 +682,28 @@ a marker with nothing after it yet (a `#`, a `-`, a fence) waits for its text. A
 broke off, with the status `'cancelled'` or `'error'`, stays completed the same way. Send a prompt in
 the [Assistant demo](/demos/assistant) to see it.
 
+The part that is being written has `data-streaming`: the last text part of a message with the
+status `'streaming'`, as text or as markdown, and a reasoning part while it streams. Use it for
+a cursor after the words:
+
+```css
+.markdown[data-streaming] > :last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-inline-start: 0.3em;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+```
+
 ### Images
 
 A file part whose `mediaType` is an image shows as the picture, in a link that opens it in a
-new tab. With `onMediaClick` the picture is a button instead, labeled "Open image" and the file
+new tab. A picture with a `data:` address has no link, because a browser tab cannot open one,
+and an SVG is given a width, because one without a `width` and a `height` has no size of its
+own. With `onMediaClick` the picture is a button instead, labeled "Open image" and the file
 name (`labels.openImage`), and your app decides what opens: `onMediaClick(part, message)` gets
 the file part that was pressed.
 
@@ -786,12 +810,36 @@ tab with `rel="noopener noreferrer"`. The punctuation of the sentence stays out 
 address between backticks stays text, and a long address wraps inside the bubble. Links are
 always underlined, so they never depend on color alone; style them with the `link` selector.
 
+`Message.Link` is that link. It is the `a` of [markdown](#markdown) too, so a markdown engine
+with an `a` of your own uses it for the links that are not special. Your `a` renders inside the
+message, where `useMessageContext()` returns the message it belongs to:
+
+```tsx
+import { Message, useMessageContext } from 'mantine-chat';
+
+function MarkdownLink({ href = '', children }: React.ComponentPropsWithoutRef<'a'>) {
+  const { message } = useMessageContext();
+  const source = findSource(message, href);
+
+  return source ? (
+    <SourceButton source={source} />
+  ) : (
+    <Message.Link href={href}>{children}</Message.Link>
+  );
+}
+```
+
 ### Mentions
 
 `renderText` renders the words of a text part between its links, so the links stay as they are.
 Use it to mark @mentions or other tokens in plain text; markdown has its own renderers.
 
 <Demo data={demos.messageMentions} />
+
+`isMentioned(message, currentUserId)` says whether a message mentions the current user. Such a
+message gets `data-mentioned`: a tint and an edge at its start, and screen readers hear
+"Mentions you" (`labels.mentioned`) with it. Set `--message-mark` on the root for the color of
+the edge.
 
 ### Compound parts
 
@@ -807,6 +855,15 @@ takes children to replace what it shows.
 as phone messengers do; they take the color of the bubble's text there.
 
 <Demo data={demos.messageInsideBubble} />
+
+`timePosition="inline"` does the rest for a phone messenger: the time and the status share the
+last line of the text when they fit, and go under it when they do not. With
+`reactionsPosition="edge"` the reactions hang over the lower edge of the bubble, and with
+`bubbleDisplay="always"` a deleted message and one of only emoji keep the fill of the bubble.
+A `Message.Quote` inside `Message.Body` is as wide as the bubble, on a tint, with its picture
+at the end.
+
+<Demo data={demos.messageInlineTime} />
 
 ### Avatar and author
 
@@ -824,6 +881,14 @@ right before `Message.Body`.
 
 <Demo data={demos.messageGroupBubbles} />
 
+`getAuthorColor(author)` gives each person a color, a color of the theme or any CSS color: the
+name, and the bar and the name of a quote of that person, take it. A color of the theme is
+darkened in the light scheme and lightened in the dark one, so the name stays readable; the
+name is always there as text, so nothing depends on the color. `Message.Author` takes `color`
+for one name, and `rightSection` for what follows the name, for example the badge of a role.
+
+<Demo data={demos.messageAuthorColors} />
+
 ### Row layout
 
 A team chat shows the name and the time on one line and keeps the rows of a run close together.
@@ -835,13 +900,20 @@ Three props do that for the `row` variant, with no CSS of your own:
 - `editedPosition="text"` puts the edited note in the line of the last text part, after its
   words, instead of next to the time. Markdown ends in a block, so there the note is a line of
   its own under it. Word it with `labels.edited`, for example "(edited)".
-- `actionsPosition="floating"` makes the [action bar](#actions) a toolbar over the top corner
-  at the end of the row.
+- `actionsPosition="floating"` makes the [action bar](#actions) a toolbar above the row, at its
+  end, so it never covers the first line.
+- `quotePosition="top"` puts the line of a [reply](#replies) above the avatar and the author,
+  over the whole row.
 
 <Demo data={demos.messageRowLayout} />
 
 With your own children, `timePosition="top"` expects `Message.Time` as a child of `Message`,
 after `Message.Author`.
+
+<Demo data={demos.messageQuoteTop} />
+
+The gutter of a row, the avatar and the gap after it, is `--message-gutter-size`: use it to
+line your own content up with the text.
 
 ### System messages
 
@@ -978,6 +1050,23 @@ reactions, as in Slack and Discord. It shows only on messages that already have 
 
 <Demo data={demos.messageAddReaction} />
 
+`Message.ReactionPicker` is the react button with its quick reactions and the emoji picker.
+Inside a `Message` it reacts to that message. It works outside one too, for a bar of your app
+that acts on the message that is picked: pass `onReact(emoji)`, and `quickReactions`,
+`emojiData` and `labels` as `Message` takes them. Its child, if you pass one, is the button.
+
+```tsx
+<Message.ReactionPicker
+  quickReactions={['👍', '❤️', '😂']}
+  onReact={(emoji) => react(picked, emoji)}
+  popoverProps={{ position: 'bottom' }}
+>
+  <ActionIcon aria-label="React">
+    <IconMoodPlus />
+  </ActionIcon>
+</Message.ReactionPicker>
+```
+
 ### Actions
 
 An action bar shows beside a message while the pointer is on it, or the keyboard is on it or in
@@ -985,8 +1074,8 @@ it: on the
 free side of a bubble, centered on it, and at the top right of a row. Room for it is kept free,
 so it never covers the name, the quote, the reactions or another message; set
 `--message-actions-space` on the root to change how much. `actionsPosition` moves it: `'bottom'`
-is a row under the body, at the end of an own bubble, and `'floating'` is a toolbar over the top
-corner at the end, as in the [row layout](#row-layout). It holds what you pass:
+is a row under the body, at the end of an own bubble, and `'floating'` is a toolbar above the
+message, at its end, as in the [row layout](#row-layout). It holds what you pass:
 
 - `onReply`: Reply. Set `replyTo` of [Composer](#reply-bar) there.
 - `onReact`: the react button, see [Reactions](#reactions).
@@ -1042,7 +1131,8 @@ closes, focus goes back to the message in a `MessageList`, and to the menu butto
 
 - `deleteScopes(message)` returns who the message can be deleted for, for example
   `['me', 'everyone']`. With more than one the dialog has a button for each, "Delete for me" and
-  "Delete for everyone", and `onDelete` gets the one picked.
+  "Delete for everyone", and `onDelete` gets the one picked. The buttons stack, each as wide as
+  the dialog, when they do not fit in a row; the `deleteButtons` selector is their group.
 - `withDeleteConfirm={false}` deletes at once, and so does holding Shift while pressing Delete.
 - `onDeleteRequest(message)` replaces the dialog: show your own confirmation, or delete at once
   and offer Undo, as the second message below does.
@@ -1056,9 +1146,19 @@ on the message opens it, and so does its context menu. Every action is an item, 
 reactions are a row at its top. The "More actions" button stays in the page for the keyboard and
 shows when it has focus. An assistant answer keeps its row of buttons.
 
+With `emojiData` the row of quick reactions ends with "More emoji", which opens the emoji
+picker in the menu; picking an emoji closes both.
+
 `actionsDisplay` decides: `'auto'` is the default, `'menu'` gives the menu everywhere, and
-`'bar'` keeps the bar, as a row of the message on touch screens. `actionsRef` gets `open`,
-`close` and `toggle`, to show the actions from code, for example after a double tap.
+`'bar'` keeps the bar. On a touch screen that bar is a row of the message that a long press
+shows and a press outside the message hides; the keyboard shows it too, and an assistant
+answer keeps it in view. `actionsRef` gets `open`, `close` and `toggle`, to show the actions
+from code, for example after a double tap.
+
+`onLongPress(message)` takes the long press for your app instead, for example to pick the
+message in a selection mode: the actions then do not open on a long press. `onKeyDown` of
+`Message` gets the keys pressed on the message while it has focus in a `MessageList`, before
+the list moves; call `event.stopPropagation()` to keep a key from the list.
 
 <Demo data={demos.messageLongPress} />
 
@@ -1090,6 +1190,20 @@ is on the `Composer`.
 The words come from `labels` (`copy`, `copied`, `regenerate`, `answerError`, `retry`), and the
 alert has the `answerError` selector.
 
+`Message.RegenerateAction` with children is a menu instead: the button opens them, and
+`onRegenerate` is not called by it but still decides which answers have the button and keep
+their bar in view. The children are items of Mantine's `Menu`, or `Message.Action` components.
+
+```tsx
+<Message.Actions>
+  <Message.CopyAction />
+  <Message.RegenerateAction label="Try again with…">
+    <Menu.Item onClick={() => answerAgain(message)}>Try again</Menu.Item>
+    <Menu.Item onClick={() => answerAgain(message, 'pro')}>A larger model</Menu.Item>
+  </Message.RegenerateAction>
+</Message.Actions>
+```
+
 ### Answer versions
 
 The package keeps no versions of an answer: your app does. Arrows that step between them are two
@@ -1111,6 +1225,10 @@ an `output` opens to show them, text as it is and anything else as JSON.
 
 <Demo data={demos.messageReasoning} />
 
+`toolVariant="plain"` shows a tool step as a line of the answer, without the box: the icon
+shows its state, and the word for the state ("Running", "Done", "Failed") stays for screen
+readers.
+
 ### Without the time
 
 A chat between people does not need a time under every bubble. With `withTime={false}` the time
@@ -1119,6 +1237,13 @@ for screen readers. A message with a status still shows the status, without the 
 "Read 9:44 AM" when the message has `readAt`.
 Use it with `withTimeDividers` of `MessageList`, which says when each burst of messages started,
 as the [Messenger demo](/demos/messenger) does.
+
+`timeDisplay` shows the time only when it is asked for: `'hover'` while the pointer is on the
+message or the keyboard is on it or in it, and `'click'` after a press on the body, until the
+next press. A press on a link, a button or a player in the body is not a press on the body.
+The time stays in the page for screen readers in both.
+
+<Demo data={demos.messageTimeDisplay} />
 
 ## Composer
 
@@ -1430,8 +1555,8 @@ keep a state rule, do not set its property, or set it per state with the `data-*
 }
 ```
 
-The placement props (`timePosition`, `actionsPosition`, `avatarPosition`, `reactionsPosition`)
-exist so that an app does not have to override the grid of `Message` for the common layouts.
+The placement props (`timePosition`, `actionsPosition`, `avatarPosition`, `reactionsPosition`,
+`quotePosition`) exist so that an app does not have to override the grid of `Message` for the common layouts.
 
 ### A brand color for the chat only
 

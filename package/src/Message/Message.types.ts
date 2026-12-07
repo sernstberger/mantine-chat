@@ -335,7 +335,12 @@ export interface MessageProps
 }
 
 export type MessageCssVariables = {
-  root: '--message-radius' | '--message-own-bg' | '--message-own-color' | '--message-actions-space';
+  root:
+    | '--message-radius'
+    | '--message-own-bg'
+    | '--message-own-color'
+    | '--message-actions-space'
+    | '--message-gutter-size';
 };
 
 export type MessageFactory = Factory<{

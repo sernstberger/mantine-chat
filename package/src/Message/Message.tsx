@@ -55,6 +55,7 @@ const varsResolver = createVarsResolver<MessageFactory>(
         '--message-own-bg': color ? colors.background : undefined,
         '--message-own-color': color || autoContrast !== undefined ? colors.color : undefined,
         '--message-actions-space': undefined,
+        '--message-gutter-size': undefined,
       },
     };
   }

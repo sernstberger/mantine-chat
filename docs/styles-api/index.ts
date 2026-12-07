@@ -140,6 +140,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     editor: 'Editor in the body while the text is edited',
     editorInput: 'Text box of the editor',
     editorButtons: 'Cancel and Save of the editor',
+    deleteButtons: 'Buttons of the delete dialog: they stack when they do not fit in a row',
     thread: '`Message.Thread`: the summary of the thread, a button with `onOpenThread`',
     threadAvatars: 'Avatars of the last repliers in the thread summary',
     threadCount: 'Number of replies in the thread summary',
@@ -184,6 +185,8 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
       '--message-own-color': 'Text color of own bubbles, from `color` and `autoContrast`',
       '--message-actions-space':
         'Room kept free beside a bubble for the action bar on hover devices; set it with `vars` when the bar has more or fewer buttons',
+      '--message-gutter-size':
+        'Width of the gutter of a row: the avatar and the gap after it. Read it to line your own content up with the text',
     },
   },
   modifiers: [
@@ -277,6 +280,69 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     { modifier: 'data-editing', selector: 'root', condition: 'The text is being edited' },
     { modifier: 'data-deleted', selector: 'root', condition: '`message.deleted` is set' },
     { modifier: 'data-copied', selector: 'action', condition: 'The text was just copied' },
+    {
+      modifier: 'data-mentioned',
+      selector: 'root',
+      condition: '`isMentioned` returns `true` for the message',
+    },
+    { modifier: 'data-time-display', selector: 'root', value: 'Value of `timeDisplay`' },
+    {
+      modifier: 'data-time-shown',
+      selector: 'root',
+      condition: '`timeDisplay="click"` and the body was pressed: the time shows',
+    },
+    {
+      modifier: 'data-quote-position',
+      selector: 'root',
+      value: 'Value of `quotePosition`, when it is set',
+    },
+    {
+      modifier: 'data-bubble-display',
+      selector: 'root',
+      condition: '`bubbleDisplay="always"`: a deleted or emoji-only message keeps the bubble',
+    },
+    {
+      modifier: 'data-long-press',
+      selector: 'root',
+      condition:
+        'A long press on the message does something: it opens the actions or calls `onLongPress`',
+    },
+    {
+      modifier: 'data-streaming',
+      selector: 'text',
+      condition:
+        'The part is being written: the last text part of a streaming message. `markdown` and `reasoning` have it too',
+    },
+    {
+      modifier: 'data-variant',
+      selector: 'tool',
+      value: '`plain` with `toolVariant="plain"`',
+    },
+    {
+      modifier: 'data-hidden',
+      selector: 'toolState',
+      condition: '`toolVariant="plain"`: the state stays for screen readers',
+    },
+    {
+      modifier: 'data-in-body',
+      selector: 'quote',
+      condition: 'The quote is inside `Message.Body`; `meta` has it too',
+    },
+    {
+      modifier: 'data-with-right-section',
+      selector: 'author',
+      condition: '`Message.Author` has a `rightSection`',
+    },
+    {
+      modifier: 'data-scopes',
+      selector: 'deleteButtons',
+      value: 'Number of choices in the delete dialog',
+    },
+    {
+      modifier: 'data-vector',
+      selector: 'image',
+      condition: 'The picture is an SVG, which may have no size of its own',
+    },
     {
       modifier: 'data-hidden',
       selector: 'meta',
