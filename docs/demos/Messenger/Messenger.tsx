@@ -42,14 +42,34 @@ export function Messenger({ headerSection }: MessengerProps) {
   const [active, setActive] = useState('maya');
   const [query, setQuery] = useState('');
   const [threads, setThreads] = useState(initialThreads);
+  const [read, setRead] = useState([active]);
   const input = useRef<HTMLTextAreaElement>(null);
-  const conversation = conversations.find((item) => item.id === active)!;
-  const shown = conversations.filter((item) =>
+  // The row of each conversation follows its last message
+  const list = conversations.map((item) => {
+    const last = threads[item.id][threads[item.id].length - 1];
+    const body = last.parts.find((part) => part.type === 'text')?.text;
+    const sender =
+      last.author?.id === me.id
+        ? 'You: '
+        : item.participants
+          ? `${last.author?.name.split(' ')[0]}: `
+          : '';
+    return {
+      ...item,
+      preview: `${sender}${body}`,
+      lastMessageAt: last.createdAt,
+      unreadCount: read.includes(item.id) ? 0 : item.unreadCount,
+    };
+  });
+  const conversation = list.find((item) => item.id === active)!;
+  const people = conversation.participants?.map((person) => person.name).join(', ');
+  const shown = list.filter((item) =>
     item.title.toLowerCase().includes(query.trim().toLowerCase())
   );
 
   const select = (id: string) => {
     setActive(id);
+    setRead((current) => [...current, id]);
     close();
     input.current?.focus();
   };
@@ -120,9 +140,16 @@ export function Messenger({ headerSection }: MessengerProps) {
       <AppShell.Main className={classes.main}>
         <Group px="md" h={56} gap="sm" className={classes.contact}>
           <Avatar name={conversation.title} size="sm" alt="" />
-          <Text component="h2" size="sm" fw={600}>
-            {conversation.title}
-          </Text>
+          <div>
+            <Text component="h2" size="sm" fw={600}>
+              {conversation.title}
+            </Text>
+            {people && (
+              <Text size="xs" c="dimmed">
+                {people}
+              </Text>
+            )}
+          </div>
         </Group>
 
         <MessageList

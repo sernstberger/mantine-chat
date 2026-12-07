@@ -187,13 +187,15 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
   const items = conversations.map((conversation) => {
     const active = conversation.id === selected;
     const unread = conversation.unreadCount ?? 0;
+    const people = conversation.participants ?? [];
+    const group = !conversation.avatar && people.length > 1;
 
     return (
       <UnstyledButton
         key={conversation.id}
         aria-current={active ? 'true' : undefined}
         tabIndex={conversation.id === tabStop ? 0 : -1}
-        mod={{ active, unread: unread > 0, muted: conversation.muted }}
+        mod={{ active, group, unread: unread > 0, muted: conversation.muted }}
         unstyled={unstyled}
         onClick={() => setSelected(conversation.id)}
         onKeyDown={createScopedKeydownHandler({
@@ -205,13 +207,28 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
         })}
         {...getStyles('item')}
       >
-        <Avatar
-          src={conversation.avatar}
-          name={conversation.title}
-          alt=""
-          unstyled={unstyled}
-          {...getStyles('avatar')}
-        />
+        {group ? (
+          <Avatar.Group unstyled={unstyled} {...getStyles('avatar')}>
+            {people.slice(0, 2).map((person) => (
+              <Avatar
+                key={person.id}
+                src={person.avatar}
+                name={person.name}
+                alt=""
+                size="var(--conversation-list-group-avatar-size)"
+                unstyled={unstyled}
+              />
+            ))}
+          </Avatar.Group>
+        ) : (
+          <Avatar
+            src={conversation.avatar}
+            name={conversation.title}
+            alt=""
+            unstyled={unstyled}
+            {...getStyles('avatar')}
+          />
+        )}
         <span {...getStyles('body')}>
           <Text component="span" truncate unstyled={unstyled} {...getStyles('title')}>
             {conversation.title}

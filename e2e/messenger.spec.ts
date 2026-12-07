@@ -19,12 +19,43 @@ test('moves through the conversations with the arrow keys', async ({ page }) => 
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: /Maya Chen/ }).focus();
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('button', { name: /Design team/ })).toBeFocused();
+  await expect(page.getByRole('button', { name: /Sam Rivera/ })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: /Design team/ })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: /Sam Rivera/ })).toHaveAttribute(
     'aria-current',
     'true'
   );
+});
+
+test('a group shows each sender above their run of messages, and the sender in its row', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const row = page.getByRole('button', { name: /Design team/ });
+  await expect(row).toContainText('Omar: New mockups are in the folder');
+  await expect(row).toHaveAccessibleName(/3 unread/);
+  await row.click();
+  await expect(row).not.toHaveAccessibleName(/unread/);
+
+  const log = page.getByRole('log');
+  const names = log.locator('.mantine-Message-author');
+  await expect(names.filter({ hasText: 'Lena Vogel' })).toHaveCount(3);
+  await expect(names.last()).toHaveText('Omar Haddad');
+
+  const composer = page.getByRole('textbox', { name: 'Message' });
+  await composer.fill('Thanks, all!');
+  await composer.press('Enter');
+  await expect(row).toContainText('You: Thanks, all!');
+});
+
+test('opens a long conversation at its newest message', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await page.getByRole('button', { name: /Sam Rivera/ }).click();
+  const log = page.getByRole('log');
+  await expect(log.locator('[data-message-id]')).toHaveCount(100);
+  await expect(log.getByText('Anytime. See you in Golden!')).toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => (await scrollMetrics(log)).fromBottom).toBeLessThanOrEqual(1);
+  await expect(page.getByRole('button', { name: 'Jump to latest' })).toBeHidden();
 });
 
 test('filters the conversations with the search box', async ({ page }) => {

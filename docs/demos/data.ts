@@ -9,7 +9,8 @@ const maya: ChatUser = { id: 'maya', name: 'Maya Chen' };
 const omar: ChatUser = { id: 'omar', name: 'Omar Haddad' };
 const priya: ChatUser = { id: 'priya', name: 'Priya Nair' };
 const sam: ChatUser = { id: 'sam', name: 'Sam Rivera' };
-const design: ChatUser = { id: 'design', name: 'Design team' };
+const lena: ChatUser = { id: 'lena', name: 'Lena Vogel' };
+const jonas: ChatUser = { id: 'jonas', name: 'Jonas Berg' };
 
 export const conversations: ChatConversation[] = [
   {
@@ -26,7 +27,8 @@ export const conversations: ChatConversation[] = [
   },
   {
     id: 'design',
-    title: design.name,
+    title: 'Design team',
+    participants: [omar, priya, lena, jonas, me],
     preview: 'Omar: New mockups are in the folder',
     lastMessageAt: '2026-11-13T08:15:00Z',
     unreadCount: 3,
@@ -80,8 +82,31 @@ export const threads: Record<string, ChatMessage[]> = {
     text(maya, '2026-11-13T09:48:00Z', 'Perfect, see you at 10'),
   ],
   design: [
+    text(lena, '2026-11-12T14:02:00Z', 'Quick poll: does the new header feel too dark to anyone?'),
+    text(jonas, '2026-11-12T14:05:00Z', 'A bit, on my laptop. Fine on my phone.'),
+    text(priya, '2026-11-12T14:06:00Z', 'Same here.'),
+    text(priya, '2026-11-12T14:06:30Z', 'The logo gets lost in the corner.'),
+    text(me, '2026-11-12T14:10:00Z', 'What if we lighten it one step and keep the dark footer?'),
+    text(lena, '2026-11-12T14:12:00Z', 'I can try that this afternoon.'),
+    text(omar, '2026-11-12T14:15:00Z', 'Before you do: the usability test finished an hour ago.'),
+    text(
+      omar,
+      '2026-11-12T14:16:00Z',
+      'Seven of eight people found the menu faster with the dark header, and nobody mentioned the logo. I would not lighten it without testing again.'
+    ),
+    text(jonas, '2026-11-12T14:18:00Z', 'Good to know. Then I take back my vote.'),
+    text(lena, '2026-11-12T14:19:00Z', 'OK, the header stays. I will only fix the logo contrast.'),
+    text(me, '2026-11-12T14:20:00Z', 'Works for me.', { status: 'read' }),
     text(priya, '2026-11-13T08:02:00Z', 'Are we still going with the darker header?'),
     text(omar, '2026-11-13T08:10:00Z', 'Yes, it tested better on phones.'),
+    text(lena, '2026-11-13T08:12:00Z', 'Logo fix is done, by the way.'),
+    text(lena, '2026-11-13T08:12:30Z', 'It now passes contrast in both themes.', {
+      parts: [
+        { type: 'text', text: 'It now passes contrast in both themes.' },
+        { type: 'file', name: 'logo-contrast-report.pdf', url: '#', size: 96_000 },
+      ],
+    }),
+    text(jonas, '2026-11-13T08:14:00Z', 'Nice work!'),
     text(omar, '2026-11-13T08:15:00Z', 'New mockups are in the folder'),
   ],
   omar: [

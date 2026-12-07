@@ -1,5 +1,5 @@
 import { render, screen, tests, userEvent } from '@mantine-tests/core';
-import { Avatar, Badge, Text, UnstyledButton } from '@mantine/core';
+import { Avatar, AvatarGroup, Badge, Text, UnstyledButton } from '@mantine/core';
 import React from 'react';
 import type { ChatConversation } from '../types';
 import {
@@ -17,7 +17,16 @@ const conversations: ChatConversation[] = [
     preview: 'See you at 10',
     lastMessageAt: '2025-11-13T09:48:00Z',
   },
-  { id: 'team', title: 'Design team', preview: 'New mockups', unreadCount: 3 },
+  {
+    id: 'team',
+    title: 'Design team',
+    preview: 'New mockups',
+    unreadCount: 3,
+    participants: [
+      { id: 'omar', name: 'Omar Haddad' },
+      { id: 'priya', name: 'Priya Nair' },
+    ],
+  },
   { id: 'omar', title: 'Omar Haddad', unreadCount: 120, muted: true },
 ];
 const defaultProps: ConversationListProps = {
@@ -76,6 +85,28 @@ describe('ConversationList', () => {
     expect(row(/Omar Haddad/)).toHaveAccessibleName(expect.stringMatching(/Muted.*120 unread/));
     expect(row(/Omar Haddad/)).toHaveTextContent('99+');
     expect(screen.getByRole('group', { name: 'Conversations' })).toBeInTheDocument();
+  });
+
+  it('shows the first two participants of a group as its avatar, unless it has an image', () => {
+    const participants = ['Omar Haddad', 'Priya Nair', 'Lena Vogel'].map((name) => ({
+      id: name,
+      name,
+    }));
+    const group: ChatConversation = { id: 'group', title: 'Design team', participants };
+    const { container, rerender } = render(<ConversationList conversations={[group]} />);
+    const avatar = () => container.querySelector('.mantine-ConversationList-avatar')!;
+    expect(avatar()).toHaveClass('mantine-AvatarGroup-group');
+    expect(avatar()).toHaveTextContent('OHPN');
+    expect(row(/Design team/)).toHaveAttribute('data-group', 'true');
+
+    rerender(<ConversationList conversations={[{ ...group, avatar: '/team.png' }]} />);
+    expect(avatar()).not.toHaveClass('mantine-AvatarGroup-group');
+
+    rerender(
+      <ConversationList conversations={[{ ...group, participants: participants.slice(0, 1) }]} />
+    );
+    expect(avatar()).toHaveTextContent('DT');
+    expect(row(/Design team/)).not.toHaveAttribute('data-group');
   });
 
   it('opens a conversation on click, uncontrolled', async () => {
@@ -171,6 +202,9 @@ describe('ConversationList', () => {
 
   it('passes unstyled to its parts', () => {
     const { container } = render(<ConversationList {...defaultProps} unstyled />);
+    expect(container.querySelector('.mantine-AvatarGroup-group')).not.toHaveClass(
+      AvatarGroup.classes.group
+    );
     for (const Component of [UnstyledButton, Avatar, Text, Badge]) {
       const elements = container.querySelectorAll(
         `.mantine-${Component.displayName!.split('/').pop()}-root`
