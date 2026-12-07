@@ -16,7 +16,7 @@ code blocks, AI answer actions). Anything else needs Steve's go first.
 - Types: `ChatMessage` (parts: text, file, reasoning, tool), `ChatConversation`, `ChatUser`
 - The app keeps its own state: no store, adapter, transport or provider
 - Use Mantine's own packages for these: `@mantine/emoji` (picker), `@mantine/code-highlight` (code
-  blocks), `Typography` (markdown output), `Mentions`, `Dropzone`
+  blocks), `Typography` (markdown output), `Dropzone`
 - Still left out: threads and a thread panel, an inbox shell, windowing, mention and slash pickers
 - Docs: one page per component, and two demos (`docs/demos/Messenger`, `docs/demos/Assistant`)
   that Storybook shows as `Apps/*` and the e2e specs drive
