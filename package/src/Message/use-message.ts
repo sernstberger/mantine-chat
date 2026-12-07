@@ -11,7 +11,12 @@ import { useMessageFeedback } from './use-message-feedback';
 
 type Defaults = 'variant' | 'quickReactions' | 'actionsDisplay' | 'isViewable';
 type WithDefaults = MessageProps & Required<Pick<MessageProps, Defaults>>;
-type ResolvedProps = WithDefaults & { own: boolean; withAuthor: boolean; withAvatar: boolean };
+type ResolvedProps = WithDefaults & {
+  own: boolean;
+  withAuthor: boolean;
+  withAvatar: boolean;
+  mentioned: boolean;
+};
 
 /** Props with the defaults that depend on the message and on the `MessageList` it is in */
 export function useResolvedProps(props: WithDefaults): ResolvedProps {
@@ -25,10 +30,13 @@ export function useResolvedProps(props: WithDefaults): ResolvedProps {
       ? (props.withAuthor ?? named) && Boolean(props.lastInGroup)
       : withAuthor;
 
+  const currentUserId = props.currentUserId ?? item?.currentUserId;
+
   return {
     ...props,
     own,
-    currentUserId: props.currentUserId ?? item?.currentUserId,
+    currentUserId,
+    mentioned: Boolean(props.isMentioned?.(props.message, currentUserId)),
     withAuthor,
     withAvatar,
   };
@@ -63,6 +71,7 @@ export function getMessageMods(ctx: MessageContextValue) {
     continued: ctx.continued,
     'last-in-group': ctx.lastInGroup,
     selected: ctx.selected,
+    mentioned: ctx.mentioned,
     editing,
     role: message.role,
     status: message.status,
@@ -100,7 +109,10 @@ export function getRootProps(props: ResolvedProps) {
     bubbleDisplay,
     bottomSection,
     withAvatar,
+    mentioned,
     selected,
+    isMentioned,
+    getAuthorColor,
     renderText,
     withAddReactionButton,
     renderPart,

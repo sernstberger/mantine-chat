@@ -17,6 +17,7 @@ export { messageReadTime } from './Message.demo.readTime';
 export { messageRowLayout } from './Message.demo.rowLayout';
 export { messageSystem } from './Message.demo.system';
 export { messageAddReaction } from './Message.demo.addReaction';
+export { messageAuthorColors } from './Message.demo.authorColors';
 export { messageAnswerActions } from './Message.demo.answerActions';
 export { messageCompound } from './Message.demo.compound';
 export { messageCustomActions } from './Message.demo.customActions';

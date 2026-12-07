@@ -7,7 +7,9 @@
   min-height: rem(24px);
   max-width: min(85%, rem(640px));
   padding-inline-start: var(--mantine-spacing-xs);
-  border-inline-start: rem(3px) solid var(--mantine-color-default-border);
+  /* getAuthorColor: the color of who wrote the quoted message */
+  border-inline-start: rem(3px) solid
+    var(--message-quote-color, var(--mantine-color-default-border));
   border-radius: var(--mantine-radius-xs);
   font-size: var(--mantine-font-size-xs);
   color: var(--message-dimmed);
@@ -34,6 +36,7 @@
 .quoteAuthor {
   flex-shrink: 0;
   font-weight: 600;
+  color: var(--message-quote-color, inherit);
 }
 
 .quoteText {
@@ -90,6 +93,10 @@
   :where([data-variant='bubble'][data-own]) & {
     border-inline-start-color: currentColor;
     color: inherit;
+
+    & > .quoteAuthor {
+      color: inherit;
+    }
   }
 
   & > .quoteImage {

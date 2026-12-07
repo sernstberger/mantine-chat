@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { expectNoAxeViolations } from './support/axe';
 import { expect, openStory, test } from './support/story';
 
 const part = (scope: Page | Locator, name: string) => scope.locator(`.mantine-Message-${name}`);
@@ -200,5 +201,53 @@ for (const width of [390, 1280]) {
     expect(cancel.top).toBeGreaterThanOrEqual(mine.bottom);
     expect(new Set(boxes.map(({ left }) => Math.round(left))).size).toBe(1);
     expect(new Set(boxes.map(({ width: w }) => Math.round(w))).size).toBe(1);
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`names and quote bars take the color of their author, and a mention is marked (${theme})`, async ({
+    page,
+  }) => {
+    await openStory(page, 'message--author-colors', { theme });
+    const [first, second] = await part(page, 'root').all();
+    const shade = (name: string) =>
+      page.evaluate(
+        ([variable, light]) => {
+          const probe = document.createElement('span');
+          probe.style.color = light
+            ? `color-mix(in srgb, var(${variable}-9) 75%, var(--mantine-color-black))`
+            : `var(${variable}-3)`;
+          document.body.append(probe);
+          const value = getComputedStyle(probe).color;
+          probe.remove();
+          return value;
+        },
+        [`--mantine-color-${name}`, theme === 'light'] as const
+      );
+
+    expect(await color(part(first, 'author'))).toBe(await shade('grape'));
+    expect(await color(part(second, 'author'))).toBe(await shade('teal'));
+    expect(await color(part(second, 'quoteAuthor'))).toBe(await shade('grape'));
+    expect(
+      await part(second, 'quote').evaluate((element) => getComputedStyle(element).borderLeftColor)
+    ).toBe(await shade('grape'));
+
+    // The badge stands after the name, on its line
+    const name = await rect(part(first, 'author'));
+    const badge = await rect(part(first, 'author').locator('.mantine-Badge-root'));
+    expect(badge.left).toBeGreaterThan(name.left);
+    expect(badge.bottom).toBeLessThanOrEqual(name.bottom);
+
+    await expect(second).toHaveAttribute('data-mentioned', 'true');
+    await expect(first).not.toHaveAttribute('data-mentioned');
+    const mark = (message: Locator) =>
+      message.evaluate((element) => {
+        const { boxShadow, backgroundColor } = getComputedStyle(element);
+        return { boxShadow, backgroundColor };
+      });
+    expect((await mark(second)).boxShadow).toContain('inset');
+    expect(await mark(second)).not.toEqual(await mark(first));
+    await expect(page.getByRole('article', { name: /^Mentions you Omar Haddad/ })).toBeVisible();
+    await expectNoAxeViolations(page, 'author colors and a mention');
   });
 }

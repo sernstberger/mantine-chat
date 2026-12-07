@@ -12,6 +12,7 @@ interface Options extends Pick<
   'message' | 'variant' | 'currentUserId' | 'onReact' | 'selected'
 > {
   own: boolean;
+  mentioned: boolean;
   withAuthor: boolean;
   labels: MessageLabels;
 }
@@ -59,6 +60,7 @@ function usePartIds() {
   const id = useId();
   return {
     selected: `${id}-selected`,
+    mentioned: `${id}-mentioned`,
     who: `${id}-who`,
     author: `${id}-author`,
     time: `${id}-time`,
@@ -111,6 +113,11 @@ export function useMessageFeedback(options: Options) {
         {options.selected && (
           <span id={ids.selected} hidden>
             {labels.selected}
+          </span>
+        )}
+        {options.mentioned && (
+          <span id={ids.mentioned} hidden>
+            {labels.mentioned}
           </span>
         )}
         {name && (

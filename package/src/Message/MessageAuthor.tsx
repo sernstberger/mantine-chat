@@ -5,14 +5,23 @@ import {
   ElementProps,
   factory,
   Factory,
+  MantineColor,
+  useMantineTheme,
   useProps,
 } from '@mantine/core';
 import React from 'react';
+import { readableText } from '../utils/colors';
 import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 
 export interface MessageAuthorProps
-  extends BoxProps, CompoundStylesApiProps<MessageAuthorFactory>, ElementProps<'div'> {}
+  extends BoxProps, CompoundStylesApiProps<MessageAuthorFactory>, ElementProps<'div', 'color'> {
+  /** Key of `theme.colors` or any valid CSS color of the name; `getAuthorColor` of `Message` by default */
+  color?: MantineColor;
+
+  /** Content after the name, for example the badge of a role */
+  rightSection?: React.ReactNode;
+}
 
 export type MessageAuthorFactory = Factory<{
   props: MessageAuthorProps;
@@ -21,22 +30,27 @@ export type MessageAuthorFactory = Factory<{
   compound: true;
 }>;
 
-/** Name of the author, or its children */
+/** Name of the author, or its children, in a color of its own with `color`, and with a `rightSection` after it */
 export const MessageAuthor = factory<MessageAuthorFactory>((_props) => {
-  const { classNames, className, style, styles, vars, children, ...others } = useProps(
-    'MessageAuthor',
-    null,
-    _props
-  );
+  const props = useProps('MessageAuthor', null, _props);
+  const { classNames, className, style, styles, vars, children, ...rest } = props;
+  const { color, rightSection, mod, ...others } = rest;
   const ctx = useMessageContext();
+  const theme = useMantineTheme();
+  const { author } = ctx.message;
+  const authorColor = color ?? (author && ctx.getAuthorColor?.(author));
+  const colorVars = { '--message-author-color': readableText(authorColor, theme) };
+  const withSection = rightSection !== undefined && rightSection !== null;
 
   return (
     <Box
       id={ctx.ids.author}
-      {...ctx.getStyles('author', { className, style, classNames, styles })}
+      mod={[{ 'with-right-section': withSection }, mod]}
+      {...ctx.getStyles('author', { className, style: [colorVars, style], classNames, styles })}
       {...others}
     >
-      {children ?? ctx.message.author?.name}
+      {children ?? author?.name}
+      {rightSection}
     </Box>
   );
 });

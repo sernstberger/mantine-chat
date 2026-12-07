@@ -24,6 +24,9 @@ export interface MessageContextValue extends Omit<
   own: boolean;
   withAuthor: boolean;
 
+  /** `isMentioned` says the message mentions the current user */
+  mentioned: boolean;
+
   /** The avatar shows: with the author, or on the last message of a run with `avatarPosition="bottom"` */
   withAvatar: boolean;
   quickReactions: string[];
@@ -36,6 +39,7 @@ export interface MessageContextValue extends Omit<
   /** `id`s of the parts that name the message for screen readers */
   ids: Record<
     | 'selected'
+    | 'mentioned'
     | 'who'
     | 'author'
     | 'time'

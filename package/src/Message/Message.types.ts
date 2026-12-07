@@ -9,7 +9,7 @@ import type {
 } from '@mantine/core';
 import type { EmojiPickerData } from '@mantine/emoji';
 import type React from 'react';
-import type { ChatFilePart, ChatMessage, ChatMessagePart } from '../types';
+import type { ChatFilePart, ChatMessage, ChatMessagePart, ChatUser } from '../types';
 import type { MessageLabels } from './Message.labels';
 import type {
   MessageAction,
@@ -195,6 +195,12 @@ export interface MessageProps
 
   /** Follows a message by the same author: no avatar or author by default, and the body lines up with the message above */
   continued?: boolean;
+
+  /** Whether the message mentions the current user, by your own rule: gets the message and `currentUserId`. Such a message has `data-mentioned`, a tint with an edge, and screen readers hear "Mentions you" */
+  isMentioned?: (message: ChatMessage, currentUserId: string | undefined) => boolean;
+
+  /** Color of an author, by your own rule: a key of `theme.colors` or any valid CSS color for the name in `Message.Author` and for the bar and the name of a quote of that author. A theme color without a shade is readable in both color schemes */
+  getAuthorColor?: (author: ChatUser) => MantineColor | undefined;
 
   /** Renders a part yourself, for example your own `data-*` parts; return `undefined` to keep the default */
   renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;

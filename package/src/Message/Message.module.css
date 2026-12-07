@@ -100,6 +100,15 @@
   grid-column: 2 / -1;
   min-width: 0;
   overflow-wrap: anywhere;
+  /* The color of Message.Author and getAuthorColor */
+  color: var(--message-author-color, inherit);
+
+  /* The name, and after it the badge of a role or the like */
+  &:where([data-with-right-section]) {
+    display: flex;
+    align-items: center;
+    gap: rem(6px);
+  }
 
   :where([data-variant='bubble'][data-own]) & {
     grid-column: 1 / 3;
@@ -120,7 +129,7 @@
 
   :where([data-variant='bubble']) & {
     font-size: var(--mantine-font-size-xs);
-    color: var(--message-dimmed);
+    color: var(--message-author-color, var(--message-dimmed));
   }
 }
 
@@ -206,15 +215,24 @@
   }
 }
 
-/* Picked in a multi-select mode: a tint, and an edge that does not depend on color */
-.root:where([data-selected]) {
+/* Mentions the current user, and picked in a multi-select mode: a tint, and an edge that does not depend on color */
+.root:where([data-mentioned], [data-selected]) {
+  --message-mark: var(--mantine-color-yellow-filled);
+
   border-radius: var(--mantine-radius-sm);
-  background-color: var(--mantine-primary-color-light);
-  box-shadow: inset rem(3px) 0 0 var(--mantine-primary-color-filled);
+  /* A faint tint: dimmed text and the colors of authors stay 4.5:1 on it */
+  background-color: color-mix(in srgb, var(--mantine-color-yellow-filled) 12%, transparent);
+  box-shadow: inset rem(3px) 0 0 var(--message-mark);
 
   [dir='rtl'] & {
-    box-shadow: inset rem(-3px) 0 0 var(--mantine-primary-color-filled);
+    box-shadow: inset rem(-3px) 0 0 var(--message-mark);
   }
+}
+
+.root:where([data-selected]) {
+  --message-mark: var(--mantine-primary-color-filled);
+
+  background-color: var(--mantine-primary-color-light);
 }
 
 @media (forced-colors: active) {

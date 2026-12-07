@@ -6,10 +6,12 @@ import {
   factory,
   Factory,
   UnstyledButton,
+  useMantineTheme,
   useProps,
   VisuallyHidden,
 } from '@mantine/core';
 import React, { use } from 'react';
+import { readableText } from '../utils/colors';
 import { classes } from './Message.classes';
 import { MessageBodyContext, useMessageContext } from './Message.context';
 
@@ -35,6 +37,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   );
   const ctx = useMessageContext();
   const inBody = use(MessageBodyContext);
+  const theme = useMantineTheme();
   const { message, getStyles, unstyled, labels, onQuoteClick, ids } = ctx;
   const { replyTo } = message;
 
@@ -45,6 +48,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   const text = replyTo.text.trim();
   const clamped = lineClamp > 1;
   const own = replyTo.author !== undefined && replyTo.author.id === ctx.currentUserId;
+  const color = replyTo.author && ctx.getAuthorColor?.(replyTo.author);
   const root = {
     id: ids.quote,
     'data-own': own || undefined,
@@ -62,7 +66,11 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
       {...root}
       {...getStyles('quote', {
         className,
-        style: [clamped ? { '--message-quote-line-clamp': lineClamp } : undefined, style],
+        style: [
+          clamped ? { '--message-quote-line-clamp': lineClamp } : undefined,
+          { '--message-quote-color': readableText(color, theme) },
+          style,
+        ],
         classNames,
         styles,
       })}

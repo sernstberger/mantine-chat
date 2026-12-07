@@ -80,6 +80,9 @@ export interface MessageLabels {
   /** Read by screen readers before a message with `selected` */
   selected: string;
 
+  /** Read by screen readers before a message that `isMentioned` marks */
+  mentioned: string;
+
   /** Read by screen readers before the quote of the message that is answered */
   inReplyTo: string;
 
@@ -162,6 +165,7 @@ export const defaultLabels: MessageLabels = {
   unreadReplies: (count) => `${count} new`,
   newReplies: 'New replies',
   selected: 'Selected',
+  mentioned: 'Mentions you',
   inReplyTo: 'In reply to',
   react: 'Add reaction',
   moreEmoji: 'More emoji',
