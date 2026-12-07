@@ -41,3 +41,7 @@ export { messageThreadUnread } from './Message.demo.threadUnread';
 export { messageVariants } from './Message.demo.variants';
 export { messageVersions } from './Message.demo.versions';
 export { messageWithAuthor } from './Message.demo.withAuthor';
+export { composerConfigurator } from './Composer.demo.configurator';
+export { conversationListConfigurator } from './ConversationList.demo.configurator';
+export { messageConfigurator } from './Message.demo.configurator';
+export { messageListConfigurator } from './MessageList.demo.configurator';
