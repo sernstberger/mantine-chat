@@ -8,6 +8,11 @@ extension already does something, do it the same way (see the `mantine-lib-harne
 
 ## Scope
 
+Foundation first (Steve, 2026-12-07): after the approved features land, no new features until the
+demos and examples are built out and the library passes break-it with Bombadil, crap-audit, full
+coverage and mantine-review.
+
+
 The four components and their types, plus the ten features Steve approved on 2026-12-07 (links,
 unread line, drafts, failed send, typing indicator, reactions, replies, message actions, markdown with
 code blocks, AI answer actions), large emoji-only messages, mark as unread, camera and photos on phones, a back button on phones, and threads (a thread summary in Message; the thread panel as a docs example), an image viewer with Lightbox, audio and video messages (native players; a community audio player in the docs example), and a full accessibility pass (one tab stop per list, arrow keys between messages, announcements, focus, contrast, axe and keyboard e2e). Anything else needs Steve's go first.
