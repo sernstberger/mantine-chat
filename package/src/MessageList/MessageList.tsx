@@ -43,6 +43,9 @@ export interface MessageListItemContext<T extends ChatMessage = ChatMessage> {
   index: number;
   previous?: T;
   next?: T;
+
+  /** First message of its day, so a date divider sits above it (always `false` without date dividers) */
+  newDay: boolean;
 }
 
 export interface MessageListProps<T extends ChatMessage = ChatMessage>
@@ -226,7 +229,7 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
           )}
           {messages.map((message, index) => (
             <React.Fragment key={message.id}>
-              {withDateDividers && days[index] !== days[index - 1] && (
+              {days[index] !== days[index - 1] && (
                 <Divider
                   label={formatDay(message.createdAt, { locale, timeZone })}
                   labelPosition="center"
@@ -241,6 +244,7 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
                   index={index}
                   previous={messages[index - 1]}
                   next={messages[index + 1]}
+                  newDay={days[index] !== days[index - 1]}
                 />
               </Box>
             </React.Fragment>

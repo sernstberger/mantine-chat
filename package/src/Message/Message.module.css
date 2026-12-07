@@ -1,4 +1,6 @@
 .root {
+  --message-avatar-size: rem(38px);
+
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   justify-items: start;
@@ -6,9 +8,14 @@
   font-size: var(--mantine-font-size-sm);
   line-height: var(--mantine-line-height-sm);
 
+  &:where([data-continued]) {
+    padding-inline-start: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
+  }
+
   &:where([data-variant='bubble'][data-own]) {
     grid-template-columns: minmax(0, 1fr) auto;
     justify-items: end;
+    padding-inline-start: 0;
   }
 }
 

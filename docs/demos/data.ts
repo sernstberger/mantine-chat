@@ -1,4 +1,5 @@
 import type { ChatConversation, ChatMessage, ChatUser } from 'mantine-chat';
+import { LONG_THREAD } from './long-thread';
 
 /** Fixed, so the server and the browser render the same times */
 export const DEMO_TIME_ZONE = 'UTC';
@@ -7,6 +8,7 @@ export const me: ChatUser = { id: 'me', name: 'You' };
 const maya: ChatUser = { id: 'maya', name: 'Maya Chen' };
 const omar: ChatUser = { id: 'omar', name: 'Omar Haddad' };
 const priya: ChatUser = { id: 'priya', name: 'Priya Nair' };
+const sam: ChatUser = { id: 'sam', name: 'Sam Rivera' };
 const design: ChatUser = { id: 'design', name: 'Design team' };
 
 export const conversations: ChatConversation[] = [
@@ -15,6 +17,12 @@ export const conversations: ChatConversation[] = [
     title: maya.name,
     preview: 'Perfect, see you at 10',
     lastMessageAt: '2026-11-13T09:48:00Z',
+  },
+  {
+    id: 'sam',
+    title: sam.name,
+    preview: 'Anytime. See you in Golden!',
+    lastMessageAt: '2026-11-13T09:21:00Z',
   },
   {
     id: 'design',
@@ -83,6 +91,14 @@ export const threads: Record<string, ChatMessage[]> = {
     text(omar, '2026-11-12T17:02:00Z', 'Thanks for the review!'),
   ],
   priya: [text(priya, '2026-11-10T11:30:00Z', 'Can you send the invoice again?')],
+  sam: LONG_THREAD.map(([who, day, time, body, file]) =>
+    text(who === 'me' ? me : sam, `2026-11-${String(day).padStart(2, '0')}T${time}:00Z`, body, {
+      parts: [
+        { type: 'text', text: body },
+        ...(file ? [{ type: 'file', name: file, url: '#', size: 180_000 } as const] : []),
+      ],
+    })
+  ),
 };
 
 export const assistantMessages: ChatMessage[] = [

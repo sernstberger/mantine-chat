@@ -28,17 +28,13 @@ interface MessengerProps {
   headerSection?: React.ReactNode;
 }
 
-const renderMessage = (message: ChatMessage, { previous }: MessageListItemContext) => (
-  <Message message={message} own={message.author?.id === me.id} timeZone={DEMO_TIME_ZONE}>
-    {message.author?.id !== me.id && previous?.author?.id !== message.author?.id && (
-      <>
-        <Message.Avatar />
-        <Message.Author />
-      </>
-    )}
-    <Message.Body />
-    <Message.Meta />
-  </Message>
+const renderMessage = (message: ChatMessage, { previous, newDay }: MessageListItemContext) => (
+  <Message
+    message={message}
+    own={message.author?.id === me.id}
+    continued={!newDay && previous?.author?.id === message.author?.id}
+    timeZone={DEMO_TIME_ZONE}
+  />
 );
 
 export function Messenger({ headerSection }: MessengerProps) {

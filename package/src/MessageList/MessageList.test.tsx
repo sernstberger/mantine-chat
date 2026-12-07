@@ -76,7 +76,12 @@ describe('MessageList', () => {
       index: 1,
       previous: messages[0],
       next: messages[2],
+      newDay: true,
     });
+    expect(renderMessage).toHaveBeenCalledWith(
+      messages[2],
+      expect.objectContaining({ newDay: false })
+    );
   });
 
   it('adds a divider for each new day in the time zone, unless turned off', () => {
@@ -99,6 +104,19 @@ describe('MessageList', () => {
       <MessageList<Note> messages={messages} renderMessage={renderText} withDateDividers={false} />
     );
     expect(dividers()).toEqual([]);
+
+    const renderMessage = jest.fn(renderText);
+    rerender(
+      <MessageList<Note>
+        messages={messages}
+        renderMessage={renderMessage}
+        withDateDividers={false}
+      />
+    );
+    expect(renderMessage).toHaveBeenCalledWith(
+      messages[1],
+      expect.objectContaining({ newDay: false })
+    );
   });
 
   it('names the log, from labels or aria-label', () => {

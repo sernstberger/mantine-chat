@@ -99,6 +99,14 @@ describe('Message', () => {
     expect(getRoot(container)).toHaveAttribute('data-own', 'true');
   });
 
+  it('leaves the avatar and author off a continued message, and marks it so the body lines up', () => {
+    const { container } = render(<Message {...defaultProps} continued />);
+    expect(getRoot(container)).toHaveAttribute('data-continued', 'true');
+    expect(container.querySelector('.mantine-Message-avatar')).toBeNull();
+    expect(container.querySelector('.mantine-Message-author')).toBeNull();
+    expect(screen.getByText('Hello there')).toBeInTheDocument();
+  });
+
   it('shows a file as a link with its size, when it has one', () => {
     const file = { type: 'file', name: 'plan.pdf', url: '/plan.pdf' } as const;
     const { rerender } = render(<Message {...defaultProps} />);

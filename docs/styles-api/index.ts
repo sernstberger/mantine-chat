@@ -74,6 +74,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
   modifiers: [
     { modifier: 'data-variant', selector: 'root', value: 'Value of `variant`' },
     { modifier: 'data-own', selector: 'root', condition: 'The current user wrote the message' },
+    { modifier: 'data-continued', selector: 'root', condition: '`continued` is set' },
     { modifier: 'data-role', selector: 'root', value: 'Value of `message.role`' },
     { modifier: 'data-status', selector: 'root', value: 'Value of `message.status`' },
     { modifier: 'data-state', selector: 'tool', value: 'State of the tool part' },

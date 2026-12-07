@@ -9,6 +9,20 @@ does: `own={message.author?.id === currentUserId}`.
 
 <Demo data={demos.messageVariants} />
 
+In a run of messages by one author, set `continued` on every message after the first: it drops
+the avatar and the author and keeps the body lined up with the message above. `MessageList`
+passes `previous` and `newDay` to `renderMessage` for this:
+
+```tsx
+const renderMessage = (message: ChatMessage, { previous, newDay }: MessageListItemContext) => (
+  <Message
+    message={message}
+    own={message.author?.id === currentUserId}
+    continued={!newDay && previous?.author?.id === message.author?.id}
+  />
+);
+```
+
 ## Parts
 
 The body renders `message.parts` in order: text as it is, a file as a link, reasoning collapsed

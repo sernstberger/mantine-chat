@@ -104,7 +104,7 @@ export const MessageAvatar = factory<MessageAvatarFactory>((_props) => {
       src={author?.avatar}
       name={author?.name}
       alt={author?.name}
-      size="md"
+      size="var(--message-avatar-size)"
       unstyled={ctx.unstyled}
       {...ctx.getStyles('avatar', { className, style, classNames, styles })}
       {...others}
@@ -245,6 +245,9 @@ export interface MessageProps
   /** The current user wrote the message; `message.role === 'user'` by default */
   own?: boolean;
 
+  /** Follows a message by the same author: no avatar or author by default, and the body lines up with the message above */
+  continued?: boolean;
+
   /** Renders a part yourself, for example text as markdown; return `undefined` to keep the default */
   renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;
 
@@ -266,7 +269,7 @@ export interface MessageProps
   /** Text, for translation */
   labels?: Partial<MessageLabels>;
 
-  /** `Message.Avatar`, `Message.Author`, `Message.Body` and `Message.Meta` in your own order; all four by default (no avatar or author on own bubbles) */
+  /** `Message.Avatar`, `Message.Author`, `Message.Body` and `Message.Meta` in your own order; all four by default (no avatar or author on own bubbles and `continued` messages) */
   children?: React.ReactNode;
 }
 
@@ -327,6 +330,7 @@ export const Message = factory<MessageFactory>((_props) => {
     message,
     variant,
     own = message.role === 'user',
+    continued,
     renderPart,
     color,
     autoContrast,
@@ -352,7 +356,7 @@ export const Message = factory<MessageFactory>((_props) => {
     attributes,
     varsResolver,
   });
-  const withAuthor = !(own && variant === 'bubble');
+  const withAuthor = !continued && !(own && variant === 'bubble');
 
   return (
     <MessageProvider
@@ -369,7 +373,7 @@ export const Message = factory<MessageFactory>((_props) => {
       <Box
         ref={ref}
         variant={variant}
-        mod={[{ own, role: message.role, status: message.status }, mod]}
+        mod={[{ own, continued, role: message.role, status: message.status }, mod]}
         {...getStyles('root')}
         {...others}
       >

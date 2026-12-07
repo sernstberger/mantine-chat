@@ -7,6 +7,7 @@
     "docs/demos/Messenger",
     "docs/demos/Assistant",
     "docs/demos/data.ts",
+    "docs/demos/long-thread.ts",
     "e2e",
     "playwright.config.ts"
   ],
