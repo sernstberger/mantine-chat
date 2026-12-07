@@ -70,7 +70,6 @@ export function SourcesButton({ sources, opened, onOpen }: SourcesButtonProps) {
       size="compact-sm"
       radius="xl"
       className={classes.sourcesButton}
-      aria-label={TEXT.sourcesCount(sources.length)}
       aria-expanded={opened}
       mod={{ opened }}
       leftSection={

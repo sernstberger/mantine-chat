@@ -38,6 +38,8 @@ const dark: MantineColorsTuple = [
 
 const INK = 'light-dark(var(--mantine-color-gray-9), var(--mantine-color-white))';
 const INK_HOVER = 'light-dark(var(--mantine-color-gray-8), var(--mantine-color-gray-4))';
+const TINT = 'rgba(255, 255, 255, 0.08)';
+const TINT_HOVER = 'rgba(255, 255, 255, 0.13)';
 const PAPER = 'light-dark(var(--mantine-color-white), var(--mantine-color-gray-9))';
 
 /** The one filled color is ink: black on a light page and white on a dark one, as Send is */
@@ -101,8 +103,13 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--mantine-color-dimmed': 'var(--mantine-color-gray-7)',
     '--mantine-color-anchor': 'var(--mantine-color-gray-9)',
   },
+  // With white as the filled shade Mantine derives a black tint for the light and subtle variants
   dark: {
     '--mantine-color-dimmed': 'var(--mantine-color-dark-2)',
     '--mantine-color-anchor': 'var(--mantine-color-dark-0)',
+    '--mantine-color-gray-light': TINT,
+    '--mantine-color-gray-light-hover': TINT_HOVER,
+    '--mantine-primary-color-light': TINT,
+    '--mantine-primary-color-light-hover': TINT_HOVER,
   },
 });

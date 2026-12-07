@@ -218,7 +218,7 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
       <AppShell.Section>
         <Menu position="top-start" width="target">
           <Menu.Target>
-            <UnstyledButton className={classes.account} aria-label={TEXT.account}>
+            <UnstyledButton className={classes.account}>
               <Avatar size={32} name={TEXT.userName} color="initials" vars={readableInitials} />
               <span>
                 <Text size="sm" fw={500} lineClamp={1}>

@@ -363,7 +363,7 @@ function App({ headerSection }: ChatAssistantProps) {
       <AppShell.Aside
         ref={panel}
         className={classes.aside}
-        aria-label={TEXT.sources}
+        aria-label={sources ? TEXT.sources : undefined}
         inert={!sources}
       >
         {sources && <SourcesPanel sources={sources.sources} onClose={closePanel} />}
