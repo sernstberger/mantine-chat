@@ -187,9 +187,13 @@ export function FeaturesPage() {
             </p>
             <ReviewTable items={SUGGESTED_REMOVALS} />
 
-            <MdxTitle id="suggested-to-add">Suggested to add</MdxTitle>
-            <p className={classes.paragraph}>Features the list above is missing.</p>
-            <ReviewTable items={SUGGESTED_ADDITIONS} />
+            {SUGGESTED_ADDITIONS.length > 0 && (
+              <>
+                <MdxTitle id="suggested-to-add">Suggested to add</MdxTitle>
+                <p className={classes.paragraph}>Features the list above is missing.</p>
+                <ReviewTable items={SUGGESTED_ADDITIONS} />
+              </>
+            )}
           </div>
 
           <div className={classes.tableOfContents}>

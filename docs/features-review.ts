@@ -4,31 +4,12 @@ export interface ReviewItem {
 }
 
 export const SUGGESTED_REMOVALS: ReviewItem[] = [
-  {
-    name: 'Backend adapter, Shared settings',
-    reason: 'The app keeps its own state, and there is no provider.',
-  },
-  {
-    name: 'Forward, pin and save; Answer versions',
-    reason: 'The app builds these with the action menu and the composer and list slots.',
-  },
-  {
-    name: 'Voice input, Swipe to reply',
-    reason: 'Large, need media handling or native gestures, and few apps need them.',
-  },
+  { name: 'Backend adapter', reason: 'The app keeps its own state.' },
+  { name: 'Shared settings', reason: 'There is no provider; each component takes its own props.' },
+  { name: 'Forward', reason: 'The app adds it to the action menu.' },
+  { name: 'Pin to the conversation', reason: 'The app adds it to the action menu.' },
+  { name: 'Save for later', reason: 'The app adds it to the action menu.' },
+  { name: 'Answer versions', reason: 'Large, and few assistants need it.' },
 ];
 
-export const SUGGESTED_ADDITIONS: ReviewItem[] = [
-  {
-    name: 'Keep the scroll position',
-    reason: 'Opening a conversation again lands where you left it. Small.',
-  },
-  {
-    name: 'Sending state',
-    reason: 'A message waiting for the server shows dimmed until it is confirmed. Small.',
-  },
-  {
-    name: 'Copy link to a message',
-    reason: 'An action that copies a link that opens the message. Small, with Message actions.',
-  },
-];
+export const SUGGESTED_ADDITIONS: ReviewItem[] = [];
