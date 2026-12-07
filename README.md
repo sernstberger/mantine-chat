@@ -9,16 +9,16 @@ Your app keeps the state. There is no data store, transport or markdown engine i
 ## Install
 
 ```bash
-yarn add mantine-chat @mantine/core @mantine/hooks @mantine/dropzone react react-dom
+yarn add mantine-chat @mantine/core @mantine/hooks @mantine/dropzone @mantine/code-highlight react react-dom
 ```
 
-Peers: `@mantine/core`, `@mantine/hooks` and `@mantine/dropzone` ^9.9.0, `react` and `react-dom` ^19.2.0.
+Peers: `@mantine/core`, `@mantine/hooks`, `@mantine/dropzone` and `@mantine/code-highlight` ^9.9.0, `react` and `react-dom` ^19.2.0.
 
 ## Components
 
 - `ConversationList`: the conversations to pick from, with avatar, preview, time, unread count, muted state and a slot for your search box
 - `MessageList`: a scrolling list that stays at the newest message (also while an answer streams), shows "Jump to latest" when the reader scrolls up, loads older messages at the top and adds date dividers
-- `Message`: one message as a `bubble` or a `row`, with text, file (images show as pictures), reasoning and tool parts; `renderPart` renders a part your way, for example text as markdown
+- `Message`: one message as a `bubble` or a `row`, with text, file (images show as pictures), reasoning and tool parts; text renders as markdown with the engine you pass to `MarkdownAdapterProvider` (code blocks through `@mantine/code-highlight`), and `renderPart` renders a part your way
 - `Composer`: a text box that grows; Enter sends, Shift+Enter starts a new line, Send becomes Stop while `streaming`, and files can be attached by picking, pasting or dropping them
 
 They share the `ChatMessage`, `ChatConversation` and `ChatUser` types.
@@ -31,6 +31,7 @@ Render the components inside `MantineProvider`. Import the styles once, after Ma
 ```tsx
 import '@mantine/core/styles.css';
 import '@mantine/dropzone/styles.css';
+import '@mantine/code-highlight/styles.css';
 import 'mantine-chat/styles.css';
 import { useState } from 'react';
 import { MantineProvider } from '@mantine/core';

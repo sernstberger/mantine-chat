@@ -1,4 +1,5 @@
 import * as demos from "../demos";
+import { InstallScript } from "../components/InstallScript/InstallScript";
 
 ## Usage
 
@@ -26,11 +27,48 @@ const renderMessage = (message: ChatMessage, { previous, afterDivider }: Message
 ## Parts
 
 The body renders `message.parts` in order: text as it is, a file as a link, reasoning collapsed
-under a summary and a tool step as its title and state. To render a part yourself, for example
-text as markdown, return it from `renderPart`; return `undefined` to keep the default. The
-package ships no markdown engine, so that choice stays with your app.
+under a summary and a tool step as its title and state. To render a part yourself, return it
+from `renderPart`; return `undefined` to keep the default.
 
 <Demo data={demos.messageParts} />
+
+## Markdown
+
+Text parts render as markdown once your app passes an adapter, the way `@mantine/code-highlight`
+takes a highlighter. The package ships no markdown engine: `createReactMarkdownAdapter` wraps
+[react-markdown](https://github.com/remarkjs/react-markdown), which you install and pass in with
+the plugins you want. Put `MarkdownAdapterProvider` around your messages; without it, text shows
+as it is.
+
+<InstallScript packages="react-markdown remark-gfm" />
+
+<Demo data={demos.messageMarkdown} />
+
+The output is styled by Mantine `Typography`. Inline code is a `Code`, and a fenced code block is
+a `CodeHighlight` with its copy button, so import `@mantine/code-highlight/styles.css` once. Code
+is colored when your app has a `CodeHighlightAdapterProvider`, as the
+[CodeHighlight docs](https://mantine.dev/x/code-highlight/) describe for shiki and highlight.js;
+without one it shows plain.
+
+- Raw HTML in a message stays text. Never add `rehype-raw` to the plugins.
+- Links open in a new tab with `rel="noopener noreferrer"`, are always underlined and wrap, as
+  links in plain text do. Bare addresses become links with `remark-gfm`.
+- Text is rendered block by block, so a streaming answer parses only its last block again. If a
+  plugin changes where blocks end, pass `splitBlocks: false`.
+- Selectors: `markdown`, `code`, `codeBlock` and `link`. The copy button takes its words from the
+  `copy` and `copied` labels.
+
+For another engine, write the adapter yourself: an object with
+`render(markdown, renderers)`, which returns elements and uses `renderers.a`, `renderers.code`
+and `renderers.pre` for links, inline code and code blocks.
+
+## Markdown while streaming
+
+While `message.status` is `'streaming'`, the end of the last text part is completed before it is
+parsed, so half-written markdown never shows as raw symbols: an open `**` or backtick is closed,
+a table shows from its first cell, an open code fence is a code block as soon as it has code, and
+a marker with nothing after it yet (a `#`, a `-`, a fence) waits for its text. Send a prompt in
+the [Assistant demo](/demos/assistant) to see it.
 
 ## Links
 

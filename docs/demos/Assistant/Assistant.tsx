@@ -4,11 +4,16 @@ import {
   ChatMessagePart,
   Composer,
   ComposerSendPayload,
+  createReactMarkdownAdapter,
+  MarkdownAdapterProvider,
   Message,
   MessageList,
 } from 'mantine-chat';
 import React, { useEffect, useRef, useState } from 'react';
-import { assistantMessages, DEMO_TIME_ZONE } from '../data';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { DEMO_TIME_ZONE } from '../data';
+import { ANSWER, REASONING, seedMessages } from './answers';
 import classes from './Assistant.module.css';
 
 interface AssistantProps {
@@ -16,10 +21,9 @@ interface AssistantProps {
   headerSection?: React.ReactNode;
 }
 
-const REASONING =
-  'The user wants a short answer. Look the topic up in the docs first, then answer in two or three sentences.';
-const ANSWER =
-  'Here is what the docs say. Every Mantine component accepts style props such as w, h, m and p, and each one reads theme tokens, so w="100%" or p="md" works anywhere.\n\nFor anything they do not cover, use the classNames prop with a CSS module.';
+// The app brings the markdown engine: react-markdown here, with tables and bare links from remark-gfm
+const markdown = createReactMarkdownAdapter(Markdown, { remarkPlugins: [remarkGfm] });
+
 const WORD_MS = 45;
 const TOOL_MS = 900;
 
@@ -34,7 +38,7 @@ const renderMessage = (message: ChatMessage) => (
 );
 
 export function Assistant({ headerSection }: AssistantProps) {
-  const [messages, setMessages] = useState(assistantMessages);
+  const [messages, setMessages] = useState(seedMessages);
   const [streaming, setStreaming] = useState(false);
   const run = useRef(0);
 
@@ -150,13 +154,15 @@ export function Assistant({ headerSection }: AssistantProps) {
       </AppShell.Header>
 
       <AppShell.Main className={classes.main}>
-        <MessageList
-          className={classes.messages}
-          classNames={{ list: classes.column }}
-          messages={messages}
-          renderMessage={renderMessage}
-          timeZone={DEMO_TIME_ZONE}
-        />
+        <MarkdownAdapterProvider adapter={markdown}>
+          <MessageList
+            className={classes.messages}
+            classNames={{ list: classes.column }}
+            messages={messages}
+            renderMessage={renderMessage}
+            timeZone={DEMO_TIME_ZONE}
+          />
+        </MarkdownAdapterProvider>
         <Container size="sm" w="100%" pb="md">
           <Composer
             onSend={send}

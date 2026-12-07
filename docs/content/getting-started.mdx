@@ -2,13 +2,14 @@ import { InstallScript } from "../components/InstallScript/InstallScript";
 
 ## Installation
 
-<InstallScript packages="mantine-chat @mantine/dropzone" />
+<InstallScript packages="mantine-chat @mantine/dropzone @mantine/code-highlight" />
 
 Import the styles once, after Mantine's:
 
 ```tsx
 import "@mantine/core/styles.css";
 import "@mantine/dropzone/styles.css";
+import "@mantine/code-highlight/styles.css";
 import "mantine-chat/styles.css";
 ```
 
@@ -22,7 +23,8 @@ Four components and their types, for chat between people and chat with an AI ass
 - [Composer](/composer): the text box with Send and Stop
 
 Your app keeps the state. The package has no data store, no transport and no markdown engine:
-you pass arrays of messages in and get callbacks out.
+you pass arrays of messages in and get callbacks out, and [markdown](/message#markdown) renders
+with the engine you pass.
 
 ## Usage
 
