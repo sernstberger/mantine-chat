@@ -302,6 +302,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'medium'
       ),
       feature(
+        'PDF viewer',
+        'Click a PDF file to read it in the image viewer, between the pictures. With onMediaClick the file is a button with a download link next to it; isViewable picks the files your app can show.',
+        'built',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
         'Audio messages',
         'An audio file or a voice message plays in the message with the player of the browser. Your app can swap the player through renderPart, as the Messenger demo does for a waveform.',
         'built',
@@ -1183,6 +1191,7 @@ export const USES_MANTINE: Record<string, string> = {
   'Mention picker': 'Mentions with an "@" trigger, through Custom input',
   'Image viewer':
     'Lightbox from @mantine/lightbox (Embla carousel, as @mantine/carousel), with zoom, thumbnails and video slides',
+  'PDF viewer': 'Lightbox custom slides; react-pdf (pdf.js) in the example',
   'Audio messages': 'native player; @gfazioli/mantine-audio (community) in the example',
   'Video messages': 'native player; Lightbox video slides',
   'Search in a conversation': 'Highlight, with Jump to a message',

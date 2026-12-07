@@ -8,7 +8,8 @@ import type {
   ChatUser,
 } from 'mantine-chat';
 import { LONG_THREAD } from './long-thread';
-import { logoImages, logoVideo, mockupImages, timelineImage, voiceMessage } from './media';
+import { logoImages, logoVideo, mockupImages, planPdf, timelineImage, voiceMessage } from './media';
+import { pdfSlide } from './PdfSlide/PdfSlide';
 
 /** Fixed, so the server and the browser render the same times */
 export const DEMO_TIME_ZONE = 'UTC';
@@ -137,19 +138,21 @@ export function threadSummary(replies: ChatMessage[]): ChatThread {
   };
 }
 
-const slide = ({
-  url,
-  name,
-  mediaType = '',
-  tracks,
-}: ChatFilePart): LightboxSlideData | undefined =>
-  mediaType.startsWith('image/')
-    ? { src: url, alt: name }
-    : mediaType.startsWith('video/')
-      ? { type: 'video', src: url, label: name, tracks }
-      : undefined;
+const slide = (part: ChatFilePart): LightboxSlideData | undefined => {
+  const { url, name, mediaType = '', tracks } = part;
 
-/** Every image and video of the messages in order, as `Lightbox.open` of `@mantine/lightbox` takes them; the viewer starts at `opened` */
+  if (mediaType.startsWith('image/')) {
+    return { src: url, alt: name };
+  }
+
+  if (mediaType.startsWith('video/')) {
+    return { type: 'video', src: url, label: name, tracks };
+  }
+
+  return mediaType === 'application/pdf' ? pdfSlide(part) : undefined;
+};
+
+/** Every image, video and PDF file of the messages in order, as `Lightbox.open` of `@mantine/lightbox` takes them; the viewer starts at `opened` */
 export function mediaSlides(messages: ChatMessage[], opened: ChatFilePart) {
   const parts = messages
     .flatMap((message) => message.parts)
@@ -171,11 +174,7 @@ export const threads: Record<string, ChatMessage[]> = {
       'Agreed. I padded QA by two days just in case. The checklist is at https://example.com/launch/checklist?team=design&quarter=q4&view=timeline-with-owners-and-dependencies.'
     ),
     text(maya, '2026-11-13T09:40:00Z', 'Morning! Here is the updated plan.', {
-      parts: [
-        { type: 'text', text: 'Morning! Here is the updated plan.' },
-        timelineImage,
-        { type: 'file', name: 'launch-plan-v2.pdf', url: '#', size: 482_000 },
-      ],
+      parts: [{ type: 'text', text: 'Morning! Here is the updated plan.' }, timelineImage, planPdf],
     }),
     text(me, '2026-11-13T09:44:00Z', 'Looks great. Want to walk through it at 10?', {
       status: 'read',
