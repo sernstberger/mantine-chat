@@ -100,6 +100,9 @@ export function ArtifactPanel({ artifact, onClose }: ArtifactPanelProps) {
             language={artifact.language}
             withCopyButton={false}
             radius={0}
+            background="var(--mantine-color-default)"
+            // Long lines scroll sideways: the keyboard reaches them through the code
+            attributes={{ pre: { tabIndex: 0, 'aria-label': artifact.title } }}
           />
         ) : (
           <Typography p="lg">

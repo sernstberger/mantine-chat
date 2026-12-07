@@ -54,8 +54,8 @@ const SERIF =
 export const theme = createTheme({
   colors: { gray: sand, dark, moss },
   primaryColor: 'moss',
-  primaryShade: { light: 8, dark: 4 },
-  autoContrast: true,
+  // White text reads on both: Mantine's autoContrast looks at the light shade only
+  primaryShade: { light: 8, dark: 7 },
   defaultRadius: 'md',
   headings: {
     fontFamily: SERIF,
@@ -71,6 +71,7 @@ export const theme = createTheme({
       classNames: {
         root: classes.message,
         actions: classes.actions,
+        action: classes.action,
         toolTitle: classes.toolTitle,
         reasoning: classes.reasoning,
       },

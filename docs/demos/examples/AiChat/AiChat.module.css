@@ -91,6 +91,12 @@
   margin: 0;
 }
 
+/* Pressed, as thumbs up and down are: a tint as well as the filled icon */
+.action[aria-pressed='true'] {
+  background-color: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+
 .version {
   font-variant-numeric: tabular-nums;
 }

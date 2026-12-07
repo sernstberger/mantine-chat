@@ -15,6 +15,7 @@ export const TEXT = {
   deleteDescription: (title: string) => `"${title}" will be deleted. This cannot be undone.`,
   save: 'Save',
   cancel: 'Cancel',
+  close: 'Close',
   greeting: 'How can I help you today?',
   placeholder: 'Ask anything',
   composer: 'Write a prompt',

@@ -1,5 +1,5 @@
 import { Button, Menu, Text } from '@mantine/core';
-import { IconCheck, IconChevronDown, IconPlus } from '@tabler/icons-react';
+import { IconChevronDown, IconPlus } from '@tabler/icons-react';
 import { Composer, type ComposerProps } from 'mantine-chat';
 import React from 'react';
 import classes from './AiChat.module.css';
@@ -27,22 +27,21 @@ function ModelPicker({ model, onModelChange }: ModelProps) {
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Label>{TEXT.model}</Menu.Label>
-        {MODELS.map((item) => (
-          <Menu.Item
-            key={item.id}
-            role="menuitemradio"
-            aria-checked={item === model}
-            rightSection={item === model ? <IconCheck size={16} /> : undefined}
-            onClick={() => onModelChange(item)}
-          >
-            <Text size="sm" fw={500}>
-              {item.name}
-            </Text>
-            <Text size="xs" c="dimmed">
-              {item.description}
-            </Text>
-          </Menu.Item>
-        ))}
+        <Menu.RadioGroup
+          value={model.id}
+          onChange={(id) => onModelChange(MODELS.find((item) => item.id === id)!)}
+        >
+          {MODELS.map((item) => (
+            <Menu.RadioItem key={item.id} value={item.id} closeMenuOnClick>
+              <Text size="sm" fw={500}>
+                {item.name}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {item.description}
+              </Text>
+            </Menu.RadioItem>
+          ))}
+        </Menu.RadioGroup>
       </Menu.Dropdown>
     </Menu>
   );

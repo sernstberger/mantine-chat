@@ -117,7 +117,13 @@ export function Sidebar({ chats, onOpen, onClose, closeRef }: SidebarProps) {
         />
       </AppShell.Section>
 
-      <Modal opened={dialog?.type === 'rename'} onClose={close} title={TEXT.renameTitle} centered>
+      <Modal
+        opened={dialog?.type === 'rename'}
+        onClose={close}
+        closeButtonProps={{ 'aria-label': TEXT.close }}
+        title={TEXT.renameTitle}
+        centered
+      >
         <form onSubmit={rename}>
           <TextInput
             name="title"
@@ -136,7 +142,13 @@ export function Sidebar({ chats, onOpen, onClose, closeRef }: SidebarProps) {
         </form>
       </Modal>
 
-      <Modal opened={dialog?.type === 'delete'} onClose={close} title={TEXT.deleteTitle} centered>
+      <Modal
+        opened={dialog?.type === 'delete'}
+        onClose={close}
+        closeButtonProps={{ 'aria-label': TEXT.close }}
+        title={TEXT.deleteTitle}
+        centered
+      >
         <Text size="sm">{dialog && TEXT.deleteDescription(dialog.chat.title)}</Text>
         <Group justify="flex-end" mt="md">
           <Button variant="default" data-autofocus onClick={close}>

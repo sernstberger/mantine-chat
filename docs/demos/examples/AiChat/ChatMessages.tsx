@@ -142,7 +142,9 @@ export function Answer(props: ChatMessageProps) {
         <Message.RegenerateAction disabled={chats.streaming} />
         {written && <Versions {...props} />}
       </Message.Actions>
-      <Message.Meta />
+      <Message.Meta>
+        <Message.Status />
+      </Message.Meta>
     </Message>
   );
 }

@@ -447,7 +447,8 @@ and `renderers.pre` for links, inline code and code blocks.
 While `message.status` is `'streaming'`, the end of the last text part is completed before it is
 parsed, so half-written markdown never shows as raw symbols: an open `**` or backtick is closed,
 a table shows from its first cell, an open code fence is a code block as soon as it has code, and
-a marker with nothing after it yet (a `#`, a `-`, a fence) waits for its text. Send a prompt in
+a marker with nothing after it yet (a `#`, a `-`, a fence) waits for its text. An answer that
+broke off, with the status `'cancelled'` or `'error'`, stays completed the same way. Send a prompt in
 the [Assistant demo](/demos/assistant) to see it.
 
 ### Images

@@ -1,3 +1,4 @@
+import { CodeHighlightAdapterProvider } from '@mantine/code-highlight';
 import { ActionIcon, AppShell, Box, Button, Group, Text, Title, Tooltip } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconEdit, IconLayoutSidebarLeftExpand } from '@tabler/icons-react';
@@ -15,6 +16,7 @@ import { AiChatTheme } from './AiChatTheme';
 import type { Artifact } from './answers';
 import { ArtifactPanel } from './Artifact';
 import { ChatComposer } from './ChatComposer';
+import { codeAdapter } from './code-colors';
 import { Answer, Prompt } from './ChatMessages';
 import { Sidebar } from './Sidebar';
 import { MODELS, SUGGESTIONS, TEXT } from './text';
@@ -251,7 +253,9 @@ function App({ headerSection }: AiChatProps) {
 export function AiChat(props: AiChatProps) {
   return (
     <AiChatTheme>
-      <App {...props} />
+      <CodeHighlightAdapterProvider adapter={codeAdapter}>
+        <App {...props} />
+      </CodeHighlightAdapterProvider>
     </AiChatTheme>
   );
 }
