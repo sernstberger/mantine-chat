@@ -9,9 +9,6 @@
 }
 
 .site {
-  /* Mantine's dimmed text is below 4.5:1 on these surfaces: the demo uses a color that meets WCAG AA */
-  --mantine-color-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
-
   /* White text on the filled shade of some colors is below 4.5:1 in light, so the brand surfaces use shade 8 */
   --support-brand: light-dark(var(--mantine-primary-color-8), var(--mantine-primary-color-filled));
 
@@ -40,8 +37,8 @@
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-lg);
 
-  /* A phone gets the whole screen */
-  @media (max-width: $mantine-breakpoint-xs) {
+  /* A phone gets the whole screen: below the theme's xs breakpoint */
+  @media (max-width: 36em) {
     position: fixed;
     inset: 0;
     width: auto;

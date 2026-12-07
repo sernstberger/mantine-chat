@@ -20,7 +20,7 @@ export function QuickReplies({ options, onPick }: QuickRepliesProps) {
       aria-label={TEXT.quickReplies}
     >
       {options.map((option) => (
-        <Button key={option} size="xs" radius="xl" variant="outline" onClick={() => onPick(option)}>
+        <Button key={option} size="xs" radius="xl" variant="default" onClick={() => onPick(option)}>
           {option}
         </Button>
       ))}

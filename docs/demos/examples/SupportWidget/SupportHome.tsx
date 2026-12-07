@@ -1,8 +1,19 @@
-import { ActionIcon, Avatar, Button, Group, ScrollArea, Stack, Text, Title, Tooltip } from '@mantine/core';
+import {
+  ActionIcon,
+  Avatar,
+  Button,
+  Group,
+  ScrollArea,
+  Stack,
+  Text,
+  Title,
+  Tooltip,
+} from '@mantine/core';
 import { IconSend2, IconX } from '@tabler/icons-react';
 import { ConversationList } from 'mantine-chat';
 import React from 'react';
 import { team } from './support-widget.data';
+import { SupportAvatar } from './SupportAvatar';
 import { TEXT } from './support-widget.text';
 import classes from './SupportWidget.module.css';
 import type { SupportChat } from './use-support-chat';
@@ -41,7 +52,7 @@ export function SupportHome({ chat, onOpen, onStart, onClose }: SupportHomeProps
         <Group gap="sm" wrap="nowrap">
           <Avatar.Group role="img" aria-label={TEXT.team}>
             {team.map((person) => (
-              <Avatar key={person.id} name={person.name} color="initials" size="md" alt="" />
+              <SupportAvatar key={person.id} user={person} />
             ))}
           </Avatar.Group>
           <Text size="sm">{TEXT.replyTime}</Text>
@@ -67,9 +78,7 @@ export function SupportHome({ chat, onOpen, onStart, onClose }: SupportHomeProps
             <ConversationList
               conversations={chat.rows.map((item) => ({
                 ...item,
-                leftSection: (
-                  <Avatar name={chat.handler(item.id).name} color="initials" alt="" />
-                ),
+                leftSection: <SupportAvatar user={chat.handler(item.id)} />,
               }))}
               onChange={onOpen}
               aria-label={TEXT.recent}

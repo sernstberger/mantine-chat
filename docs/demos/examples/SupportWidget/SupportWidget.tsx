@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   Container,
+  CSSVariablesResolver,
   FocusTrap,
   Group,
   Indicator,
@@ -20,9 +21,9 @@ import {
   useComputedColorScheme,
   useMantineTheme,
 } from '@mantine/core';
-import { useFocusReturn } from '@mantine/hooks';
+import { useDidUpdate, useFocusReturn } from '@mantine/hooks';
 import { IconChevronDown, IconMessageCircle } from '@tabler/icons-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { NEW } from './support-widget.data';
 import { TEXT } from './support-widget.text';
 import { SupportConversation } from './SupportConversation';
@@ -39,6 +40,19 @@ const ROOT_ID = 'support-widget-demo';
 const LAUNCHER = { bottom: 20, right: 20 };
 const PANEL = { bottom: 88, right: 20 };
 
+/** Mantine's dimmed and error text are below 4.5:1 on these surfaces: the page uses shades that meet WCAG AA */
+const readableText: CSSVariablesResolver = () => ({
+  variables: {},
+  light: {
+    '--mantine-color-dimmed': 'var(--mantine-color-gray-7)',
+    '--mantine-color-error': 'var(--mantine-color-red-9)',
+  },
+  dark: {
+    '--mantine-color-dimmed': 'var(--mantine-color-dark-1)',
+    '--mantine-color-error': 'var(--mantine-color-red-4)',
+  },
+});
+
 /** The launcher and the panel it opens: the home view, or one conversation */
 function Widget() {
   const [opened, setOpened] = useState(false);
@@ -52,15 +66,8 @@ function Widget() {
   useFocusReturn({ opened });
 
   // Between the views focus follows: to the text box of a conversation, and back to the home view
-  const mounted = useRef(false);
-  useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-    } else if (active) {
-      input.current?.focus();
-    } else {
-      panel.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    }
+  useDidUpdate(() => {
+    panel.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
   }, [active]);
 
   const open = (id: string) => {
@@ -81,9 +88,8 @@ function Widget() {
       <Affix position={PANEL} zIndex={201}>
         <Transition mounted={opened} transition="pop-bottom-right" duration={150}>
           {(styles) => (
-            <FocusTrap active>
+            <FocusTrap active innerRef={panel}>
               <Paper
-                ref={panel}
                 className={classes.panel}
                 style={styles}
                 shadow="xl"
@@ -135,7 +141,6 @@ function Widget() {
           color="red.8"
           size={20}
           offset={6}
-          aria-hidden={undefined}
         >
           <ActionIcon
             className={classes.launcher}
@@ -189,6 +194,7 @@ export function SupportWidget({ headerSection }: SupportWidgetProps) {
         cssVariablesSelector={`#${ROOT_ID}`}
         getRootElement={() => root.current ?? undefined}
         withGlobalClasses={false}
+        cssVariablesResolver={readableText}
       >
         <Box id={ROOT_ID} ref={root} className={classes.site}>
           <Container size="md" py="xl">

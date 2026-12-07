@@ -1,23 +1,19 @@
 import data from '@emoji-mart/data';
-import { ActionIcon, Avatar, Group, Indicator, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Group, Indicator, Text, TextareaProps, Tooltip } from '@mantine/core';
 import { emojiMartAdapter, EmojiPickerPopover } from '@mantine/emoji';
 import { IconChevronLeft, IconMoodSmile, IconX } from '@tabler/icons-react';
 import { ChatMessage, Composer, Message, MessageList, MessageListItemContext } from 'mantine-chat';
 import React, { useState } from 'react';
-import {
-  bot,
-  EmailPart,
-  isPart,
-  me,
-  QuickRepliesPart,
-  RatingPart,
-} from './support-widget.data';
+import { bot, EmailPart, isPart, me, QuickRepliesPart, RatingPart } from './support-widget.data';
 import { TEXT } from './support-widget.text';
+import { SupportAvatar } from './SupportAvatar';
 import { EmailCapture, QuickReplies, RatingRequest } from './SupportParts';
 import classes from './SupportWidget.module.css';
 import type { SupportChat } from './use-support-chat';
 
 const emojiData = emojiMartAdapter(data);
+// The text box takes the focus when the panel opens on a conversation. `data-*` is not in the type of the props
+const AUTOFOCUS = { 'data-autofocus': true } as TextareaProps;
 const MAX_FILE_BYTES = 10 * 1024 ** 2;
 
 interface SupportConversationProps {
@@ -97,7 +93,12 @@ export function SupportConversation(props: SupportConversationProps) {
     <>
       <Group className={classes.header} gap="sm" wrap="nowrap">
         <Tooltip label={TEXT.back}>
-          <ActionIcon className={classes.headerButton} size="lg" aria-label={TEXT.back} onClick={onBack}>
+          <ActionIcon
+            className={classes.headerButton}
+            size="lg"
+            aria-label={TEXT.back}
+            onClick={onBack}
+          >
             <IconChevronLeft size={20} />
           </ActionIcon>
         </Tooltip>
@@ -109,7 +110,7 @@ export function SupportConversation(props: SupportConversationProps) {
           withBorder
           disabled={automated}
         >
-          <Avatar name={handler.name} color="initials" alt="" />
+          <SupportAvatar user={handler} />
         </Indicator>
         <div className={classes.headerText}>
           <Text component="h2" fw={600} size="sm" truncate>
@@ -120,7 +121,12 @@ export function SupportConversation(props: SupportConversationProps) {
           </Text>
         </div>
         <Tooltip label={TEXT.closeChat}>
-          <ActionIcon className={classes.headerButton} size="lg" aria-label={TEXT.closeChat} onClick={onClose}>
+          <ActionIcon
+            className={classes.headerButton}
+            size="lg"
+            aria-label={TEXT.closeChat}
+            onClick={onClose}
+          >
             <IconX size={20} />
           </ActionIcon>
         </Tooltip>
@@ -142,6 +148,7 @@ export function SupportConversation(props: SupportConversationProps) {
         onChange={setText}
         onSend={({ text: sent, files }) => chat.send(id, sent, files)}
         inputRef={inputRef}
+        textareaProps={AUTOFOCUS}
         placeholder={TEXT.composer}
         radius="lg"
         maxRows={4}

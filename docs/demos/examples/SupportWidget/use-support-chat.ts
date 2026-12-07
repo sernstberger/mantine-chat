@@ -1,6 +1,15 @@
 import type { ChatConversation, ChatMessage, ChatUser } from 'mantine-chat';
 import { useEffect, useRef, useState } from 'react';
-import { bot, INVOICE, invoiceThread, me, NEW, ownMessage, sam, script } from './support-widget.data';
+import {
+  bot,
+  INVOICE,
+  invoiceThread,
+  me,
+  NEW,
+  ownMessage,
+  sam,
+  script,
+} from './support-widget.data';
 import { TEXT } from './support-widget.text';
 
 /** Where the new conversation is: with the bot until the email is given, then with a person */
@@ -13,7 +22,9 @@ const withoutStatus = (messages: ChatMessage[]) =>
   messages.map((item) => (item.status ? { ...item, status: undefined } : item));
 
 const lastOwnRead = (messages: ChatMessage[]) =>
-  messages.map((item) => (item.status === 'delivered' ? { ...item, status: 'read' as const } : item));
+  messages.map((item) =>
+    item.status === 'delivered' ? { ...item, status: 'read' as const } : item
+  );
 
 function row(id: string, title: string, messages: ChatMessage[], unread: number): ChatConversation {
   const last = messages.findLast((item) => item.role !== 'system')!;

@@ -24,7 +24,8 @@ export const TEXT = {
     },
   ],
   brandLabel: 'Brand color of the demo',
-  brandHint: 'Sets the primary color of the theme: the launcher, the header and your messages follow.',
+  brandHint:
+    'Sets the primary color of the theme: the launcher, the header and your messages follow.',
   brands: [
     { value: 'violet', label: 'Violet' },
     { value: 'indigo', label: 'Indigo' },
