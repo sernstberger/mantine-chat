@@ -1,7 +1,12 @@
 import { CloseButton, Group, Text, Title } from '@mantine/core';
 import { useFocusReturn } from '@mantine/hooks';
-import { ChatMessage, Composer, ComposerSendPayload, MessageList } from 'mantine-chat';
-import type { MessageListItemContext } from 'mantine-chat';
+import {
+  ChatMessage,
+  Composer,
+  ComposerSendPayload,
+  MessageList,
+  MessageListItemContext,
+} from 'mantine-chat';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { me } from './community-chat-data';
 import { text } from './community-chat-text';
