@@ -9,6 +9,7 @@ import {
 import React from 'react';
 import { PACKAGE_DATA } from '../../data';
 import { FEATURE_AREAS, Feature, FeatureStatus, FeatureSupport } from '../../features';
+import { ReviewItem, SUGGESTED_ADDITIONS, SUGGESTED_REMOVALS } from '../../features-review';
 import { MdxTitle } from '../MdxElements';
 import { PageHeader } from '../PageHeader';
 import { Shell } from '../Shell';
@@ -79,6 +80,35 @@ function FeatureRow({ feature }: { feature: Feature }) {
   );
 }
 
+function ReviewTable({ items }: { items: ReviewItem[] }) {
+  return (
+    <Table.ScrollContainer minWidth={560}>
+      <Table layout="fixed" verticalSpacing="sm">
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th w="40%">Feature</Table.Th>
+            <Table.Th>Why</Table.Th>
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
+          {items.map((item) => (
+            <Table.Tr key={item.name}>
+              <Table.Td>
+                <Text fz="sm" fw={500} c="bright">
+                  {item.name}
+                </Text>
+              </Table.Td>
+              <Table.Td>
+                <Text fz="sm">{item.reason}</Text>
+              </Table.Td>
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
+    </Table.ScrollContainer>
+  );
+}
+
 export function FeaturesPage() {
   return (
     <Shell>
@@ -138,6 +168,17 @@ export function FeaturesPage() {
                 </Table.ScrollContainer>
               </React.Fragment>
             ))}
+
+            <MdxTitle id="suggested-to-remove">Suggested to remove</MdxTitle>
+            <p className={classes.paragraph}>
+              Rows above that look like app decisions rather than chat components. Nothing is
+              removed until Steve decides.
+            </p>
+            <ReviewTable items={SUGGESTED_REMOVALS} />
+
+            <MdxTitle id="suggested-to-add">Suggested to add</MdxTitle>
+            <p className={classes.paragraph}>Features the list above is missing.</p>
+            <ReviewTable items={SUGGESTED_ADDITIONS} />
           </div>
 
           <div className={classes.tableOfContents}>
