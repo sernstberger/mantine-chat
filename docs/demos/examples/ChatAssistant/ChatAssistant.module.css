@@ -1,0 +1,269 @@
+.header {
+  background-color: var(--mantine-color-body);
+}
+
+.navbar {
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+}
+
+.brand {
+  padding-inline-start: var(--mantine-spacing-xs);
+}
+
+.navButton {
+  padding-inline: var(--mantine-spacing-xs);
+  font-weight: 400;
+  color: var(--mantine-color-text);
+}
+
+.sectionLabel {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md) rem(4px);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+}
+
+.assistants {
+  margin: 0 0 var(--mantine-spacing-xs);
+  padding: 0 var(--mantine-spacing-xs);
+  list-style: none;
+}
+
+.assistantRow {
+  padding: rem(6px) var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-text);
+
+  /* An edge as well as the tint, so the chosen assistant does not depend on color alone */
+  &[data-active] {
+    box-shadow: inset 2px 0 0 var(--mantine-color-text);
+  }
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  width: 100%;
+  margin-top: var(--mantine-spacing-xs);
+  padding: rem(6px) var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+
+  @mixin hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+}
+
+.model {
+  padding-inline: var(--mantine-spacing-xs);
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 500;
+  color: var(--mantine-color-text);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.messages {
+  flex: 1;
+}
+
+/* The readable column: the messages, the greeting and the prompt box share its width */
+.column,
+.empty,
+.dock {
+  width: 100%;
+  max-width: rem(768px);
+  margin-inline: auto;
+}
+
+.column {
+  gap: var(--mantine-spacing-lg);
+  padding-block: var(--mantine-spacing-lg) var(--mantine-spacing-xl);
+}
+
+.empty {
+  gap: var(--mantine-spacing-lg);
+}
+
+.greeting {
+  font-size: rem(28px);
+  font-weight: 500;
+  text-wrap: balance;
+
+  @media (max-width: $mantine-breakpoint-sm) {
+    font-size: var(--mantine-h3-font-size);
+  }
+}
+
+.emptyComposer {
+  align-self: stretch;
+  text-align: start;
+}
+
+.dock {
+  padding: 0 var(--mantine-spacing-md) var(--mantine-spacing-xs);
+}
+
+/* The pill: room around the round buttons, and a soft shadow in place of a strong border */
+.composer {
+  padding: rem(8px);
+  background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-5));
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.composerSection {
+  &[data-position='bottom'] {
+    flex-wrap: wrap;
+    gap: var(--mantine-spacing-xs);
+    padding-inline: rem(4px);
+  }
+}
+
+.toolItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+
+/* Listening: an edge as well as the tint */
+.dictate[aria-pressed='true'] {
+  background-color: var(--mantine-color-default-hover);
+  box-shadow: inset 0 0 0 1px var(--mantine-color-text);
+  color: var(--mantine-color-text);
+}
+
+.message {
+  font-size: var(--mantine-font-size-md);
+  line-height: 1.6;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* The dot at the end of an answer that is being written: after the last line of its last block */
+.message[data-status='streaming'] .markdown:last-child {
+  & > :last-child:not(ul, ol, table, div)::after,
+  & > :is(ul, ol):last-child > li:last-child::after {
+    content: '';
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-inline-start: 0.3em;
+    border-radius: 50%;
+    background-color: currentColor;
+    vertical-align: -0.05em;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: blink 1s ease-in-out infinite;
+    }
+  }
+}
+
+.version {
+  font-variant-numeric: tabular-nums;
+}
+
+.reasoning,
+.tool {
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* A citation in the text: 24px, the least a pointer target may be */
+.citation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: rem(24px);
+  height: rem(24px);
+  margin-inline: rem(2px);
+  padding: 0 rem(6px);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--mantine-color-text);
+  cursor: pointer;
+
+  @mixin hover {
+    background-color: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 2px;
+  }
+}
+
+.sourcesButton {
+  align-self: flex-start;
+  font-weight: 500;
+
+  /* An edge as well as the tint, so the open panel does not depend on color alone */
+  &[data-opened] {
+    border-color: var(--mantine-color-text);
+    box-shadow: inset 0 0 0 1px var(--mantine-color-text);
+  }
+}
+
+.siteMark {
+  font-size: rem(10px);
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+}
+
+.panelHeader {
+  flex-shrink: 0;
+  height: rem(56px);
+  padding-inline: var(--mantine-spacing-md) var(--mantine-spacing-sm);
+}
+
+.sourceList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+  margin: 0;
+  padding: 0 var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  list-style: none;
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: rem(4px);
+  padding: var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.orb {
+  width: rem(120px);
+  height: rem(120px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-1)),
+    light-dark(var(--mantine-color-gray-8), var(--mantine-color-dark-4))
+  );
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.08);
+  }
+}
