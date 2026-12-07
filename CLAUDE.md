@@ -10,7 +10,7 @@ extension already does something, do it the same way (see the `mantine-lib-harne
 
 The four components and their types, plus the ten features Steve approved on 2026-12-07 (links,
 unread line, drafts, failed send, typing indicator, reactions, replies, message actions, markdown with
-code blocks, AI answer actions), large emoji-only messages and mark as unread. Anything else needs Steve's go first.
+code blocks, AI answer actions), large emoji-only messages, mark as unread, and camera and photos on phones. Anything else needs Steve's go first.
 
 - `ConversationList`, `MessageList`, `Message` (`Message.Avatar`, `.Author`, `.Body`, `.Meta`), `Composer`
 - Types: `ChatMessage` (parts: text, file, reasoning, tool), `ChatConversation`, `ChatUser`
