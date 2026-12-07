@@ -1,0 +1,321 @@
+/* The primary color of the theme: a nested theme does not write Mantine's CSS variables, so the
+   shell and every portal node set them */
+.vars {
+  /* Shade 8: white text on Mantine's filled indigo is below 4.5:1 */
+  --mantine-color-indigo-filled: var(--mantine-color-indigo-8);
+  --mantine-color-indigo-filled-hover: var(--mantine-color-indigo-9);
+  --mantine-primary-color-filled: var(--mantine-color-indigo-filled);
+  --mantine-primary-color-filled-hover: var(--mantine-color-indigo-filled-hover);
+  --mantine-primary-color-light: var(--mantine-color-indigo-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-indigo-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-indigo-light-color);
+  --mantine-primary-color-8: var(--mantine-color-indigo-8);
+  --mantine-color-anchor: light-dark(var(--mantine-color-indigo-8), var(--mantine-color-indigo-3));
+
+  /* Mantine's dimmed text is below 4.5:1 on these surfaces */
+  --mantine-color-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+.shell {
+  --team-chat-chrome: light-dark(var(--mantine-color-indigo-9), var(--mantine-color-dark-8));
+  --team-chat-chrome-deep: light-dark(#27398f, var(--mantine-color-dark-9));
+  --team-chat-chrome-text: light-dark(var(--mantine-color-white), var(--mantine-color-dark-0));
+  --team-chat-chrome-dimmed: light-dark(var(--mantine-color-indigo-1), var(--mantine-color-dark-1));
+  /* Darker than the chrome, so white text stays above 4.5:1 on them */
+  --team-chat-chrome-hover: light-dark(rgb(0 0 0 / 15%), var(--mantine-color-dark-6));
+  --team-chat-chrome-active: light-dark(rgb(0 0 0 / 30%), var(--mantine-color-dark-5));
+}
+
+.topbar {
+  border-bottom-color: transparent;
+  background-color: var(--team-chat-chrome-deep);
+  color: var(--team-chat-chrome-text);
+}
+
+.navbar {
+  flex-direction: row;
+  border-inline-end-color: light-dark(transparent, var(--mantine-color-default-border));
+  background-color: var(--team-chat-chrome);
+  color: var(--team-chat-chrome-text);
+
+  /* What the conversation list reads for its text and its hover */
+  --mantine-color-text: var(--team-chat-chrome-text);
+  --mantine-color-default-hover: var(--team-chat-chrome-hover);
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  width: rem(64px);
+  padding-block: var(--mantine-spacing-sm);
+  background-color: var(--team-chat-chrome-deep);
+}
+
+.workspace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: rem(40px);
+  height: rem(40px);
+  border: rem(2px) solid transparent;
+  border-radius: var(--mantine-radius-md);
+  background-color: light-dark(rgb(255 255 255 / 10%), var(--mantine-color-dark-6));
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+  color: var(--team-chat-chrome-text);
+
+  @mixin hover {
+    background-color: var(--team-chat-chrome-active);
+  }
+
+  /* The open workspace: an edge as well as a tint */
+  &[aria-current='true'] {
+    border-color: var(--team-chat-chrome-text);
+    background-color: var(--team-chat-chrome-active);
+  }
+
+  @media (pointer: coarse) {
+    width: rem(44px);
+    height: rem(44px);
+  }
+}
+
+.sidebar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.workspaceName {
+  flex-shrink: 0;
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-md) var(--mantine-spacing-xs);
+}
+
+.sidebar .channels {
+  --conversation-list-dimmed: var(--team-chat-chrome-dimmed);
+  --conversation-list-active-bg: var(--team-chat-chrome-active);
+  --conversation-list-active-border: var(--team-chat-chrome-text);
+
+  padding-top: 0;
+}
+
+.sectionLabel {
+  font-weight: 600;
+}
+
+.channel {
+  gap: var(--mantine-spacing-xs);
+  padding-block: rem(5px);
+  font-size: var(--mantine-font-size-sm);
+  color: var(--team-chat-chrome-dimmed);
+
+  &:where([data-unread], [data-active]) {
+    color: var(--team-chat-chrome-text);
+  }
+
+  &:where([data-unread]) {
+    font-weight: 700;
+  }
+
+  @media (pointer: coarse) {
+    min-height: rem(44px);
+  }
+}
+
+.channelIcon {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  width: rem(20px);
+}
+
+.channelName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The presence badge sits on the sidebar, not on the page */
+.person {
+  --persona-presence-ring-color: var(--team-chat-chrome);
+}
+
+.mentions {
+  flex-shrink: 0;
+  background-color: light-dark(var(--mantine-color-white), var(--mantine-color-indigo-8));
+  color: light-dark(var(--mantine-color-indigo-9), var(--mantine-color-white));
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.header {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.star[aria-pressed='true'] {
+  color: light-dark(var(--mantine-color-yellow-9), var(--mantine-color-yellow-4));
+}
+
+.messages {
+  flex: 1;
+}
+
+/* Rows span the list, so the tint of the hovered one does too */
+.list {
+  gap: 0;
+  padding-inline: 0;
+}
+
+.divider {
+  padding-inline: var(--mantine-spacing-md);
+}
+
+/* What it holds brings its own padding: the channel intro, or the first message of a thread */
+.topSection {
+  padding-inline: 0;
+}
+
+.message {
+  --message-avatar-size: rem(36px);
+  --team-chat-gutter: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
+
+  /* Avatar, name, time: the name and the time share the first line */
+  grid-template-columns: auto auto minmax(0, 1fr);
+  column-gap: 0;
+  padding: rem(6px) var(--mantine-spacing-md) rem(2px);
+  font-size: rem(15px);
+  line-height: 1.5;
+
+  @mixin hover {
+    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  }
+
+  &[data-continued] {
+    padding-block: rem(2px);
+    padding-inline-start: calc(var(--team-chat-gutter) + var(--mantine-spacing-md));
+  }
+
+  /* Room under the editor, so the bar of the next row does not cover Cancel and Save */
+  &[data-editing] {
+    padding-bottom: var(--mantine-spacing-lg);
+  }
+
+  /* A pinned message: a tint, an edge and the note above it */
+  &[data-pinned] {
+    background-color: light-dark(var(--mantine-color-yellow-0), rgb(250 176 5 / 8%));
+    box-shadow: inset rem(3px) 0 0
+      light-dark(var(--mantine-color-yellow-7), var(--mantine-color-yellow-5));
+  }
+}
+
+.avatar {
+  margin-top: rem(4px);
+}
+
+.author {
+  grid-column: 2;
+  font-weight: 700;
+}
+
+.meta {
+  grid-column: 3;
+  align-self: center;
+  margin-inline-start: var(--mantine-spacing-xs);
+
+  /* A continued message has its time in the gutter, shown while it is hovered or has focus */
+  .message[data-continued] > & {
+    position: absolute;
+    /* Placed against the row, not against a grid cell */
+    grid-area: auto;
+    inset-block-start: rem(6px);
+    inset-inline-start: var(--mantine-spacing-md);
+    justify-content: flex-end;
+    width: var(--message-avatar-size);
+    margin: 0;
+    font-size: rem(10px);
+    opacity: 0;
+  }
+
+  .message[data-continued]:hover > &,
+  :focus-visible > .message[data-continued] > &,
+  .message[data-continued]:focus-within > & {
+    opacity: 1;
+  }
+}
+
+.body {
+  grid-column: 2 / -1;
+  gap: rem(6px);
+}
+
+/* "(edited)" under the text, small */
+.edited {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.pinnedNote {
+  display: flex;
+  grid-column: 2 / -1;
+  align-items: center;
+  gap: rem(4px);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* The bar floats over the top right corner of the row */
+.actions[data-display='bar'] {
+  position: absolute;
+  grid-area: auto;
+  inset-block-start: rem(-18px);
+  inset-inline-end: var(--mantine-spacing-md);
+  z-index: 1;
+  margin: 0;
+  padding: rem(2px);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-xs);
+}
+
+.mention {
+  padding: 0 rem(3px);
+  border-radius: var(--mantine-radius-xs);
+  background-color: var(--mantine-primary-color-light);
+  color: light-dark(var(--mantine-color-indigo-9), var(--mantine-color-indigo-1));
+  font-weight: 500;
+
+  &[data-me] {
+    background-color: light-dark(var(--mantine-color-yellow-2), rgb(250 176 5 / 25%));
+    color: light-dark(var(--mantine-color-dark-9), var(--mantine-color-yellow-1));
+    font-weight: 700;
+  }
+}
+
+.composer {
+  flex-shrink: 0;
+  padding: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
+}
+
+/* Attach at the start of the bottom row, the checkbox and Send at its end */
+.composerSection[data-position='bottom'] {
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  padding-inline: rem(4px);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+}
