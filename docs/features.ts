@@ -475,6 +475,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
     title: 'Composer',
     features: [
       feature(
+        'Custom input',
+        'The composer takes another input in place of its text box, such as a rich text editor or a box with @mentions.',
+        'none',
+        'no',
+        'no',
+        'small'
+      ),
+      feature(
         'Text box that grows',
         'The box grows with the text up to a number of rows, then scrolls.',
         'built',
@@ -1091,3 +1099,19 @@ export const FEATURE_AREAS: FeatureArea[] = [
     ],
   },
 ];
+
+/** Features an app gets from a Mantine package or component rather than one of ours */
+export const USES_MANTINE: Record<string, string> = {
+  'Custom input': 'Mentions, and RichTextEditor from @mantine/tiptap',
+  'Text formatting': 'RichTextEditor from @mantine/tiptap, through Custom input',
+  'Slash commands': 'Mentions with a "/" trigger, through Custom input',
+  'Mention picker': 'Mentions with an "@" trigger, through Custom input',
+  'Image viewer': 'Lightbox from @mantine/lightbox',
+  'Search in a conversation': 'Highlight, with Jump to a message',
+  'Model picker': "Select or Menu in the composer's side section",
+  'Keyboard shortcuts': 'useHotkeys from @mantine/hooks',
+  'Emoji picker': 'EmojiPickerPopover from @mantine/emoji',
+  'Code blocks': 'CodeHighlight from @mantine/code-highlight',
+  Markdown: 'Typography',
+  'Attach files': 'Dropzone from @mantine/dropzone',
+};

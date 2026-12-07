@@ -8,7 +8,13 @@ import {
 } from '@tabler/icons-react';
 import React from 'react';
 import { PACKAGE_DATA } from '../../data';
-import { FEATURE_AREAS, Feature, FeatureStatus, FeatureSupport } from '../../features';
+import {
+  FEATURE_AREAS,
+  Feature,
+  FeatureStatus,
+  FeatureSupport,
+  USES_MANTINE,
+} from '../../features';
 import { ReviewItem, SUGGESTED_ADDITIONS, SUGGESTED_REMOVALS } from '../../features-review';
 import { MdxTitle } from '../MdxElements';
 import { PageHeader } from '../PageHeader';
@@ -63,6 +69,11 @@ function FeatureRow({ feature }: { feature: Feature }) {
         <Text fz="sm" c="dimmed">
           {feature.description}
         </Text>
+        {USES_MANTINE[feature.name] && (
+          <Text fz="xs" mt={4}>
+            Uses Mantine: {USES_MANTINE[feature.name]}
+          </Text>
+        )}
       </Table.Td>
       <Table.Td>
         <StatusBadge status={feature.status} />

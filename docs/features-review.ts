@@ -9,25 +9,12 @@ export const SUGGESTED_REMOVALS: ReviewItem[] = [
     reason: 'The app keeps its own state, and there is no provider.',
   },
   {
-    name: 'Forward, pin and save; Answer versions; Model picker; Search in a conversation',
+    name: 'Forward, pin and save; Answer versions',
     reason: 'The app builds these with the action menu and the composer and list slots.',
   },
   {
     name: 'Voice input, Audio and video, Swipe to reply',
     reason: 'Large, need media handling or native gestures, and few apps need them.',
-  },
-  {
-    name: 'Text formatting',
-    reason:
-      "Mantine's RichTextEditor already does this; a composer built on it is a different component.",
-  },
-  {
-    name: 'Slash commands',
-    reason: "The app can add them with Mantine's Combobox.",
-  },
-  {
-    name: 'Keyboard shortcuts',
-    reason: 'Too vague to build; the useful keys are listed with their features.',
   },
 ];
 
