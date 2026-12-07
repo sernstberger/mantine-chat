@@ -38,6 +38,17 @@ export function getDividers(
 export const isOwnMessage = (message: ChatMessage, currentUserId?: string) =>
   currentUserId === undefined ? message.role === 'user' : message.author?.id === currentUserId;
 
+/**
+ * The current user wrote one of the messages after the one with `id`. A message that is not
+ * there any more was removed: only the newest one counts then
+ */
+export function isOwnSince(messages: ChatMessage[], currentUserId?: string, id?: string) {
+  const from = messages.findIndex((message) => message.id === id);
+  return messages
+    .slice(from === -1 ? -1 : from + 1)
+    .some((message) => isOwnMessage(message, currentUserId));
+}
+
 /** The message goes on where the one before stopped: the same author and role, and no divider between */
 export const isContinued = (
   message: ChatMessage,

@@ -5,7 +5,7 @@ import type { ChatMessage } from '../types';
 import { getMessageText } from '../utils/message';
 import { useAnnouncer } from '../utils/use-announcer';
 import type { MessageListFactory, MessageListLabels, MessageListProps } from './MessageList';
-import { isOwnMessage } from './get-dividers';
+import { isOwnMessage, isOwnSince } from './get-dividers';
 import { Items } from './MessageListItems';
 import { useMessageList, useScrollToMessage } from './use-message-list';
 import { useMessageNavigation } from './use-message-navigation';
@@ -140,11 +140,7 @@ export function MessageListView(props: MessageListViewProps) {
     ...props,
     firstId: messages[0]?.id,
     lastId: last?.id,
-    // A message that is not there any more was removed: only the newest one counts then
-    ownSince: (id) => {
-      const from = messages.findIndex((message) => message.id === id);
-      return from === -1 ? !!last && isOwn(last) : messages.slice(from + 1).some(isOwn);
-    },
+    ownSince: (id) => isOwnSince(messages, currentUserId, id),
     onFollowChange: (following) => {
       setAway(following ? null : { lastId: last?.id });
       onFollowChange?.(following);
@@ -187,10 +183,7 @@ export function MessageListView(props: MessageListViewProps) {
             role="feed"
             aria-label={props['aria-label'] ?? labels.list}
             aria-busy={list.busy || undefined}
-            onFocus={navigation.onFocus}
-            onBlur={navigation.onBlur}
-            onKeyDown={navigation.onKeyDown}
-            onKeyDownCapture={navigation.onKeyDownCapture}
+            {...navigation.handlers}
             {...getStyles('list')}
           >
             <Items {...props} highlighted={highlighted} announce={announce} />

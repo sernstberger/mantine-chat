@@ -78,6 +78,47 @@ function onControlKey(event: React.KeyboardEvent, item: HTMLElement, control: HT
   }
 }
 
+interface Active {
+  id?: string;
+  index: number;
+  owns: boolean;
+}
+
+/** Marks the tab stop and takes the controls out of the tab order; gives the stop focus when the page has it and the list had it */
+function syncTabStop(viewport: HTMLElement, { id, index, owns }: Active) {
+  const items = getItems(viewport);
+  const stop =
+    items.find((item) => item.dataset.messageId === id) ??
+    items[Math.min(index, items.length - 1)] ??
+    items.at(-1);
+
+  items.forEach((item) => {
+    item.setAttribute('tabindex', item === stop ? '0' : '-1');
+    getControls(item).forEach((control) => {
+      control.setAttribute('tabindex', '-1');
+
+      // Escape on a control goes back to its message: a Modal or Drawer around the list stays open for it
+      if (!inDialogOf(item, control)) {
+        control.setAttribute('data-mantine-stop-propagation', 'true');
+      }
+    });
+  });
+
+  if (owns && document.activeElement === document.body) {
+    stop?.focus();
+  }
+}
+
+const itemOf = (viewport: HTMLElement, target: HTMLElement) =>
+  viewport.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+
+/** The message of the control that Escape was pressed on */
+function escapedFrom(viewport: HTMLElement, event: React.KeyboardEvent) {
+  const target = event.target as HTMLElement;
+  const item = itemOf(viewport, target);
+  return event.key === 'Escape' && item !== target ? item : null;
+}
+
 /**
  * Keyboard model of a message list, with Toolbar's way of keeping one tab stop: the tab stop is
  * the message that had focus last, the newest one at first, and the controls inside messages
@@ -86,32 +127,8 @@ function onControlKey(event: React.KeyboardEvent, item: HTMLElement, control: HT
  * or to the nearest one when the message is gone too
  */
 export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement | null>) {
-  const active = useRef<{ id?: string; index: number; owns: boolean }>({ index: -1, owns: false });
-
-  const sync = useCallback(() => {
-    const items = getItems(viewportRef.current!);
-    const { id, index, owns } = active.current;
-    const stop =
-      items.find((item) => item.dataset.messageId === id) ??
-      items[Math.min(index, items.length - 1)] ??
-      items.at(-1);
-
-    items.forEach((item) => {
-      item.setAttribute('tabindex', item === stop ? '0' : '-1');
-      getControls(item).forEach((control) => {
-        control.setAttribute('tabindex', '-1');
-
-        // Escape on a control goes back to its message: a Modal or Drawer around the list stays open for it
-        if (!inDialogOf(item, control)) {
-          control.setAttribute('data-mantine-stop-propagation', 'true');
-        }
-      });
-    });
-
-    if (owns && document.activeElement === document.body) {
-      stop?.focus();
-    }
-  }, [viewportRef]);
+  const active = useRef<Active>({ index: -1, owns: false });
+  const sync = useCallback(() => syncTabStop(viewportRef.current!, active.current), [viewportRef]);
 
   useEffect(() => {
     sync();
@@ -120,23 +137,14 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
     return () => observer.disconnect();
   }, [sync, viewportRef]);
 
-  const itemOf = (target: HTMLElement) =>
-    viewportRef.current!.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
-
-  /** The message of the control that Escape was pressed on */
-  const escapedFrom = (event: React.KeyboardEvent<HTMLElement>) => {
-    const target = event.target as HTMLElement;
-    const item = itemOf(target);
-    return event.key === 'Escape' && item !== target ? item : null;
-  };
-
   const onFocus = (event: React.FocusEvent<HTMLElement>) => {
-    const item = itemOf(event.target);
+    const viewport = viewportRef.current!;
+    const item = itemOf(viewport, event.target);
     active.current.owns = true;
 
     if (item) {
       active.current.id = item.dataset.messageId;
-      active.current.index = getItems(viewportRef.current!).indexOf(item);
+      active.current.index = getItems(viewport).indexOf(item);
       sync();
     }
   };
@@ -153,16 +161,17 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    const viewport = viewportRef.current!;
     const target = event.target as HTMLElement;
-    const item = itemOf(target);
+    const item = itemOf(viewport, target);
 
     // Escape went back to the message in the capture phase: what is around the list does not get it
-    if (escapedFrom(event)) {
+    if (escapedFrom(viewport, event)) {
       event.stopPropagation();
     }
 
     if (item === target) {
-      onItemKey(event, viewportRef.current!, item);
+      onItemKey(event, viewport, item);
     } else if (item) {
       onControlKey(event, item, target);
     }
@@ -170,7 +179,7 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
 
   // While the key goes down to the control: a control may keep Escape to itself, as the target of a Tooltip does
   const onKeyDownCapture = (event: React.KeyboardEvent<HTMLElement>) => {
-    const item = escapedFrom(event);
+    const item = escapedFrom(viewportRef.current!, event);
 
     if (item) {
       item.focus();
@@ -181,5 +190,5 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
 
   const focusLast = () => getItems(viewportRef.current!).at(-1)?.focus({ preventScroll: true });
 
-  return { onFocus, onBlur, onKeyDown, onKeyDownCapture, focusLast };
+  return { handlers: { onFocus, onBlur, onKeyDown, onKeyDownCapture }, focusLast };
 }
