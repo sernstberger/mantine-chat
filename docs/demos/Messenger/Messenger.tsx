@@ -39,6 +39,7 @@ import {
 } from '../data';
 import classes from './Messenger.module.css';
 import { useListScreen } from './use-list-screen';
+import { VoiceMessage } from './VoiceMessage';
 
 interface MessengerProps {
   /** Controls at the end of the header, for example a color scheme switch */
@@ -183,6 +184,12 @@ export function Messenger({ headerSection }: MessengerProps) {
           );
         }}
         onQuoteClick={(id) => scrollToMessage.current?.(id)}
+        // An audio file shows as a voice message with a waveform; other parts keep their default
+        renderPart={(part) =>
+          part.type === 'file' && part.mediaType?.startsWith('audio/') ? (
+            <VoiceMessage part={part} />
+          ) : undefined
+        }
         onMediaClick={(part) => Lightbox.open(mediaSlides(shownMessages.current, part))}
         currentUserId={me.id}
         emojiData={emojiData}

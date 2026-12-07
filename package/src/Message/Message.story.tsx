@@ -1,6 +1,7 @@
 import { Code, Stack } from '@mantine/core';
 import React from 'react';
 import { assistantMessages, DEMO_TIME_ZONE, threads } from '../../../docs/demos/data';
+import { logoImages, logoVideo, voiceMessage } from '../../../docs/demos/media';
 import type { ChatMessage } from '../types';
 import { Message } from './Message';
 
@@ -97,6 +98,16 @@ export function WithColor() {
         radius="sm"
         timeZone={DEMO_TIME_ZONE}
       />
+    </Stack>
+  );
+}
+
+export function Media() {
+  const media: ChatMessage = { ...withFile, parts: [logoImages[0], voiceMessage, logoVideo] };
+  return (
+    <Stack p={40} maw={640}>
+      <Message message={media} own={false} timeZone={DEMO_TIME_ZONE} onMediaClick={() => {}} />
+      <Message message={media} own timeZone={DEMO_TIME_ZONE} />
     </Stack>
   );
 }

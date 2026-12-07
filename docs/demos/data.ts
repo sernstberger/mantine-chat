@@ -7,7 +7,7 @@ import type {
   ChatUser,
 } from 'mantine-chat';
 import { LONG_THREAD } from './long-thread';
-import { logoImages, mockupImages, timelineImage } from './media';
+import { logoImages, logoVideo, mockupImages, timelineImage, voiceMessage } from './media';
 
 /** Fixed, so the server and the browser render the same times */
 export const DEMO_TIME_ZONE = 'UTC';
@@ -111,14 +111,28 @@ export const replyTo = ({ id, author, parts }: ChatMessage) => ({
   text: parts.find((part) => part.type === 'text')?.text ?? '',
 });
 
-/** Every image of the messages in order, as `Lightbox.open` of `@mantine/lightbox` takes them; the viewer starts at `opened` */
+const slide = ({
+  url,
+  name,
+  mediaType = '',
+  tracks,
+}: ChatFilePart): LightboxSlideData | undefined =>
+  mediaType.startsWith('image/')
+    ? { src: url, alt: name }
+    : mediaType.startsWith('video/')
+      ? { type: 'video', src: url, label: name, tracks }
+      : undefined;
+
+/** Every image and video of the messages in order, as `Lightbox.open` of `@mantine/lightbox` takes them; the viewer starts at `opened` */
 export function mediaSlides(messages: ChatMessage[], opened: ChatFilePart) {
   const parts = messages
     .flatMap((message) => message.parts)
     .filter((part) => part.type === 'file')
-    .filter((part) => part.mediaType?.startsWith('image/'));
-  const slides: LightboxSlideData[] = parts.map((part) => ({ src: part.url, alt: part.name }));
-  return { slides, startIndex: Math.max(parts.indexOf(opened), 0) };
+    .filter((part) => slide(part));
+  return {
+    slides: parts.map((part) => slide(part)!),
+    startIndex: Math.max(parts.indexOf(opened), 0),
+  };
 }
 
 export const threads: Record<string, ChatMessage[]> = {
@@ -140,6 +154,7 @@ export const threads: Record<string, ChatMessage[]> = {
     text(me, '2026-11-13T09:44:00Z', 'Looks great. Want to walk through it at 10?', {
       status: 'read',
     }),
+    text(maya, '2026-11-13T09:47:00Z', '', { parts: [voiceMessage] }),
     text(maya, '2026-11-13T09:48:00Z', 'Perfect, see you at 10', {
       reactions: [{ emoji: '👍', users: [me] }],
     }),
@@ -175,6 +190,7 @@ export const threads: Record<string, ChatMessage[]> = {
     text(lena, '2026-11-13T08:12:30Z', 'It now passes contrast in both themes.', {
       parts: [
         { type: 'text', text: 'It now passes contrast in both themes.' },
+        logoVideo,
         { type: 'file', name: 'logo-contrast-report.pdf', url: '#', size: 96_000 },
       ],
     }),

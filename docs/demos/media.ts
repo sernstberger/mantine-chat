@@ -1,4 +1,5 @@
 import type { ChatFilePart } from 'mantine-chat';
+import { CLIP_MP4, VOICE_MP3 } from './media-files';
 
 /** A drawing of a page with a header, as a data url: the demos load nothing from the network */
 function mockup(name: string, header: string, page: string, ink: string): ChatFilePart {
@@ -35,3 +36,17 @@ export const mockupImages = [
   mockup('home-dark-header.svg', '#212529', '#ffffff', '#343a40'),
   mockup('pricing-dark-header.svg', '#212529', '#f8f9fa', '#5f3dc4'),
 ];
+
+export const voiceMessage: ChatFilePart = {
+  type: 'file',
+  name: 'voice-message.mp3',
+  mediaType: 'audio/mpeg',
+  url: VOICE_MP3,
+};
+
+export const logoVideo: ChatFilePart = {
+  type: 'file',
+  name: 'logo-in-both-themes.mp4',
+  mediaType: 'video/mp4',
+  url: CLIP_MP4,
+};

@@ -14,7 +14,7 @@ import {
   threads,
   toggleReaction,
 } from './data';
-import { logoImages, mockupImages } from './media';
+import { logoImages, logoVideo, mockupImages, voiceMessage } from './media';
 
 const [, own, , withFile] = threads.maya;
 const [, answer] = assistantMessages;
@@ -336,14 +336,23 @@ import { Lightbox, LightboxSlideData } from '@mantine/lightbox';
 import { ChatFilePart, ChatMessage, Message } from 'mantine-chat';
 import { messages } from './data';
 
-// Every image of the conversation in order; the viewer starts at the one that was pressed
+const slide = ({ url, name, mediaType = '', tracks }: ChatFilePart): LightboxSlideData | undefined =>
+  mediaType.startsWith('image/')
+    ? { src: url, alt: name }
+    : mediaType.startsWith('video/')
+      ? { type: 'video', src: url, label: name, tracks }
+      : undefined;
+
+// Every image and video of the conversation in order; the viewer starts at the one that was pressed
 function mediaSlides(messages: ChatMessage[], opened: ChatFilePart) {
   const parts = messages
     .flatMap((message) => message.parts)
     .filter((part) => part.type === 'file')
-    .filter((part) => part.mediaType?.startsWith('image/'));
-  const slides: LightboxSlideData[] = parts.map((part) => ({ src: part.url, alt: part.name }));
-  return { slides, startIndex: Math.max(parts.indexOf(opened), 0) };
+    .filter((part) => slide(part));
+  return {
+    slides: parts.map((part) => slide(part)!),
+    startIndex: Math.max(parts.indexOf(opened), 0),
+  };
 }
 
 function Demo() {
@@ -396,4 +405,52 @@ export const messageImages: MantineDemo = {
   type: 'code',
   component: ImagesDemo,
   code: imagesCode,
+};
+
+const mediaCode = `
+import { Stack } from '@mantine/core';
+import { Message } from 'mantine-chat';
+import { messages } from './data';
+
+// messages[0].parts: [{ type: 'file', name: 'voice-message.mp3', mediaType: 'audio/mpeg', url }]
+// messages[1].parts: [{ type: 'file', name: 'logo-in-both-themes.mp4', mediaType: 'video/mp4', url }]
+function Demo() {
+  return (
+    <Stack>
+      {messages.map((message) => (
+        <Message key={message.id} message={message} />
+      ))}
+    </Stack>
+  );
+}
+`;
+
+const mediaMessages: ChatMessage[] = [
+  { ...threads.design[13], id: 'media-1', parts: [voiceMessage] },
+  {
+    ...threads.design[4],
+    id: 'media-2',
+    parts: [{ type: 'text', text: 'Here is the logo in both themes.' }, logoVideo],
+  },
+];
+
+function MediaDemo() {
+  return (
+    <Stack>
+      {mediaMessages.map((message) => (
+        <Message
+          key={message.id}
+          message={message}
+          own={message.author?.id === me.id}
+          timeZone={DEMO_TIME_ZONE}
+        />
+      ))}
+    </Stack>
+  );
+}
+
+export const messageMedia: MantineDemo = {
+  type: 'code',
+  component: MediaDemo,
+  code: mediaCode,
 };

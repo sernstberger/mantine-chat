@@ -8,5 +8,6 @@ export {
   messageReactions,
   messageQuote,
   messageImages,
+  messageMedia,
 } from './Message.demo';
 export { composer, composerAttachments, composerReply } from './Composer.demo';

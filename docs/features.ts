@@ -292,9 +292,17 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'medium'
       ),
       feature(
-        'Audio and video',
-        'A player for voice messages, audio files and video files.',
-        'none',
+        'Audio messages',
+        'An audio file or a voice message plays in the message with the player of the browser. Your app can swap the player through renderPart, as the Messenger demo does for a waveform.',
+        'built',
+        'no',
+        'no',
+        'medium'
+      ),
+      feature(
+        'Video messages',
+        'A video file plays in the message with the player of the browser, and a button on it opens it large in the image viewer.',
+        'built',
         'no',
         'no',
         'medium'
@@ -1108,6 +1116,8 @@ export const USES_MANTINE: Record<string, string> = {
   'Mention picker': 'Mentions with an "@" trigger, through Custom input',
   'Image viewer':
     'Lightbox from @mantine/lightbox (Embla carousel, as @mantine/carousel), with zoom, thumbnails and video slides',
+  'Audio messages': 'native player; @gfazioli/mantine-audio (community) in the example',
+  'Video messages': 'native player; Lightbox video slides',
   'Search in a conversation': 'Highlight, with Jump to a message',
   'Model picker': "Select or Menu in the composer's side section",
   'Keyboard shortcuts': 'useHotkeys from @mantine/hooks',
