@@ -268,6 +268,16 @@ describe('MessageList scrolling', () => {
     expect(viewport.scrollTop).toBe(1600);
   });
 
+  it('keeps the view steady when older items and a new one arrive together', () => {
+    const { rerender, userScrollsTo, viewport } = setup();
+    userScrollsTo(50);
+    scrollTo.mockClear();
+    height = 1600;
+    rerender([item('older'), ...start, item('d')]);
+    expect(viewport.scrollTop).toBe(650);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
   it('does not follow growth with autoScroll off', () => {
     const { rerender, userScrollsTo, viewport } = setup({ autoScroll: false });
     userScrollsTo(800);

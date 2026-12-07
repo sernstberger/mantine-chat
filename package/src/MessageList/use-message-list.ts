@@ -107,11 +107,11 @@ export function useMessageList({
   const [prependingOlder, setPrependingOlder] = useState(false);
 
   if (ids.first !== firstId || ids.last !== lastId) {
-    const prepending = ids.first !== undefined && firstId !== ids.first && lastId === ids.last;
+    const firstChanged = ids.first !== undefined && firstId !== ids.first;
     setIds({ first: firstId, last: lastId });
-    setPrependingOlder(prepending);
+    setPrependingOlder(firstChanged && lastId === ids.last);
     // Read before the commit that adds the older messages, so the message in view stays where it is
-    prependAnchor.current = prepending ? firstItemInView(viewportRef.current!) : null;
+    prependAnchor.current = firstChanged ? firstItemInView(viewportRef.current!) : null;
   }
 
   useEffect(() => {
@@ -139,8 +139,11 @@ export function useMessageList({
       return;
     }
 
+    // The old first message is still there when a new message arrives together with the older ones
     const prepended =
-      before.first !== undefined && firstId !== before.first && lastId === before.last;
+      before.first !== undefined &&
+      firstId !== before.first &&
+      (lastId === before.last || !!findItem(viewport, before.first));
 
     if (prepended) {
       const anchor = prependAnchor.current;
@@ -148,14 +151,17 @@ export function useMessageList({
       viewport.scrollTop += element
         ? topIn(viewport, element) - anchor.top
         : viewport.scrollHeight - before.height;
-      return;
+
+      if (lastId === before.last) {
+        return;
+      }
     }
 
     if (!autoScroll) {
       return;
     }
 
-    const fresh = firstId !== before.first;
+    const fresh = firstId !== before.first && !prepended;
 
     if (fresh || atBottom.current || lastIsOwn) {
       setFollowing(true);
