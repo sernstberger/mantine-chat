@@ -18,8 +18,8 @@ export const SUGGESTED_REMOVALS: ReviewItem[] = [
     reason: 'Threads are out of scope.',
   },
   {
-    name: 'Internal notes, Modes',
-    reason: 'Help desk features from the earlier work queue demos.',
+    name: 'Modes',
+    reason: 'A help desk feature from the earlier work queue demos.',
   },
   {
     name: 'Forward, pin and save; Answer versions; Model picker; Search in a conversation',
