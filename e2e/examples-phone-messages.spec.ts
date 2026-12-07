@@ -20,6 +20,8 @@ const message = (page: Page, text: string) =>
 const composer = (page: Page) => page.getByRole('textbox', { name: 'Text message' });
 
 async function openMenu(page: Page, item: Locator) {
+  // The menu that was closed before has left the page
+  await expect(page.getByRole('menu')).toHaveCount(0);
   await item.hover();
   await item.getByRole('button', { name: 'More actions' }).click();
   await expect(page.getByRole('menu')).toBeVisible();
@@ -227,6 +229,8 @@ test('the whole example works from the keyboard', async ({ page }) => {
   await pressUntilFocused(page, page.getByRole('button', { name: '👍', exact: true }));
   await page.keyboard.press('Enter');
   await expect(newest.getByRole('button', { name: '👍 1: You' })).toBeVisible();
+  // Focus comes back to the button that opened the tapbacks
+  await expect(newest.getByRole('button', { name: 'Tapback' })).toBeFocused();
 
   await pressUntilFocused(page, newest.getByRole('button', { name: 'More actions' }));
   await page.keyboard.press('Enter');
