@@ -150,3 +150,16 @@ test('Material: a chat started from Start chat puts focus in its text box, and E
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(startChat).toBeFocused();
 });
+
+test('Material: a smart reply picked from the keyboard is sent and leaves focus in the text box', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-materialmessages--material-messages');
+  const replies = page.getByRole('group', { name: 'Suggested replies' });
+  const reply = replies.getByRole('button').first();
+  const said = await reply.textContent();
+  await reply.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('feed').getByText(said!, { exact: true }).last()).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Text message' })).toBeFocused();
+});

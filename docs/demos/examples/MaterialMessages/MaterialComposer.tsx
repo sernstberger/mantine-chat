@@ -47,7 +47,11 @@ export function MaterialComposer({
               variant="default"
               size="sm"
               className={classes.suggestion}
-              onClick={() => onSendText(suggestion)}
+              onClick={() => {
+                onSendText(suggestion);
+                // The replies go once yours is sent, with the button that had focus
+                input.current?.focus();
+              }}
             >
               {suggestion}
             </Button>
