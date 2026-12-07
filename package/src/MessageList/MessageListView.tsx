@@ -127,10 +127,17 @@ function useArrivalAnnouncement(arrival: Arrival) {
   }, [lastId]);
 }
 
+/** Picks or drops a message; false when the app keeps no selection, so the key stays its own */
+function toggleSelected({ selectedIds = [], onSelectionChange }: MessageListViewProps, id: string) {
+  onSelectionChange?.(
+    selectedIds.includes(id) ? selectedIds.filter((item) => item !== id) : [...selectedIds, id]
+  );
+  return !!onSelectionChange;
+}
+
 /** The scroll area, the feed and the jump button of `MessageList` */
 export function MessageListView(props: MessageListViewProps) {
-  const { messages, currentUserId, loadingOlder, onFollowChange, labels, getStyles, unstyled } =
-    props;
+  const { messages, currentUserId, onFollowChange, labels, getStyles, unstyled } = props;
   // Set while the reader is away from the newest message, with the newest one when they left
   const [away, setAway] = useState<{ lastId?: string } | null>(null);
   const last = messages.at(-1);
@@ -152,13 +159,7 @@ export function MessageListView(props: MessageListViewProps) {
     useCallbackRef(list.onScrollPositionChange)
   );
   assignRef(props.scrollToMessageRef, scrollToMessage);
-  const navigation = useMessageNavigation(viewportRef, (id) => {
-    const { selectedIds = [], onSelectionChange } = props;
-    onSelectionChange?.(
-      selectedIds.includes(id) ? selectedIds.filter((item) => item !== id) : [...selectedIds, id]
-    );
-    return !!onSelectionChange;
-  });
+  const navigation = useMessageNavigation(viewportRef, (id) => toggleSelected(props, id));
   const { announce, region } = useAnnouncer();
   assignRef(props.announceRef, announce);
   useArrivalAnnouncement({
@@ -199,7 +200,7 @@ export function MessageListView(props: MessageListViewProps) {
         {region}
       </ScrollArea>
       {below && <Typing {...props} />}
-      {loadingOlder && <OlderLoader {...props} />}
+      {props.loadingOlder && <OlderLoader {...props} />}
       {away && (
         <Jump
           {...props}
