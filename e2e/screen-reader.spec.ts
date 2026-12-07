@@ -10,13 +10,15 @@ test('a row, a message and the composer read as docs/a11y.md says', async ({
 
   await expect(page.getByRole('group', { name: 'Conversations' })).toMatchAriaSnapshot(`
     - group "Conversations":
-      - button "Available Maya Chen Nov 13 Perfect, see you at 10"
-      - button "More actions"
-      - button /Away Sam Rivera Nov 13 You. Anytime/
-      - button "More actions"
-      - button /Design team Nov 13 Omar. New mockups are in the folder 3 unread/
-      - button "More actions"
-      - button "Omar Haddad Nov 12 Thanks for the review! Muted 12 unread"
+      - group "Pinned":
+        - button "Available Maya Chen Nov 13 Perfect, see you at 10"
+        - button "More actions"
+      - group "Messages":
+        - button /Away Sam Rivera Nov 13 You. Anytime/
+        - button "More actions"
+        - button /Design team Nov 13 Omar. New mockups are in the folder 3 unread/
+        - button "More actions"
+        - button "Omar Haddad Nov 12 Thanks for the review! Muted 12 unread"
   `);
   await expect(
     page.getByRole('button', { name: 'More actions' }).first()

@@ -127,8 +127,8 @@ test('the whole Messenger works without a mouse', async ({ page, consoleErrors }
   await page.keyboard.press('Enter');
   const panel = page.getByRole('complementary', { name: 'Thread' });
   await expect(panel).toBeVisible();
-  await pressUntilFocused(page, panel.getByRole('button', { name: 'Close thread' }));
-  await page.keyboard.press('Enter');
+  await expect(panel.getByRole('textbox', { name: 'Reply in thread' })).toBeFocused();
+  await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(thread).toBeFocused();
 

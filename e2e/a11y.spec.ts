@@ -6,6 +6,10 @@ const THEMES: ColorScheme[] = ['light', 'dark'];
 const DEVICES = ['desktop', 'phone'] as const;
 type Device = (typeof DEVICES)[number];
 
+/** Playwright's own script in Firefox (juggler), which measures the page early when it emulates a phone */
+const PLAYWRIGHT_FIREFOX_NOTICE =
+  /^\[JavaScript Warning: "Layout was forced before the page was fully loaded.*chrome:\/\/juggler\//;
+
 async function open(browser: Browser, device: Device, story: string, theme: ColorScheme) {
   const context = await browser.newContext(
     device === 'phone'
@@ -14,7 +18,7 @@ async function open(browser: Browser, device: Device, story: string, theme: Colo
   );
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
-  const unexpected = watchConsole(page);
+  const unexpected = watchConsole(page, [PLAYWRIGHT_FIREFOX_NOTICE]);
   await openStory(page, story, { theme, reducedMotion: true });
   return { context, page, unexpected };
 }
