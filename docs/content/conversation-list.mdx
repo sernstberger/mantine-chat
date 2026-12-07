@@ -33,6 +33,40 @@ Set `presence` on a conversation to show a presence badge on its avatar: `'avail
 renders the avatar. Screen readers hear the status after the row; change the words with
 `labels.presence`, for example `{ available: 'Online' }`. A group avatar shows no presence.
 
+## Sections
+
+`conversations` takes groups as well as conversations, in the shape of the `data` of Mantine's
+[Select](https://mantine.dev/core/select/#group-options): `{ group: 'Pinned', items: [...] }`. Each
+group shows its heading above its rows. Conversations and groups can be mixed, and a group with no
+`items` is left out, so a search that filters the items needs no extra code. The list stays one tab
+stop, and the arrow keys run from one group into the next:
+
+<Demo data={demos.conversationListSections} />
+
+Which conversation goes where is up to your app: a "Pinned" group is the conversations it keeps as
+pinned, as the row menu of the [Messenger demo](/demos/messenger) does. Groups do not collapse.
+
+## One-line rows
+
+`withAvatar={false}` leaves out the avatars, and `withPreview={false}` the second line: the preview
+or draft, and the time. Together they make the one-line rows of a chat history, here with sections
+by day and a row menu:
+
+<Demo data={demos.conversationListHistory} />
+
+A conversation with a `leftSection` shows it in place of its avatar, with or without
+`withAvatar`: an icon for a channel, a small `Avatar` for a person.
+
+## Custom rows
+
+`renderConversation` gets a conversation and `{ selected }`, and returns the content of its row,
+as `renderOption` of Mantine's `Select` does for an option. The list keeps the button of the row,
+with its keyboard, `aria-current`, its `data-*` attributes and its menu. The words screen readers
+hear for the row are then yours: the list no longer adds "3 unread" or "Muted". Channels and direct
+messages, where a bold name and a count mark what is unread:
+
+<Demo data={demos.conversationListChannels} />
+
 ## Row menu
 
 `renderMenu` gets a conversation and returns the content of its menu: `Menu.Item`, `Menu.Label`
@@ -50,7 +84,8 @@ as unread, and reads it when its row is opened again:
 ## Keyboard and screen readers
 
 The list is one tab stop. Arrow up and down, Home and End move between rows, and Enter or Space
-opens the focused one. With `renderMenu`, Tab moves from the focused row to its menu button, and
+opens the focused one. With [sections](#sections), each group is named by its heading, and a
+heading is never a stop. With `renderMenu`, Tab moves from the focused row to its menu button, and
 once more leaves the list: the arrow keys never land on a menu button. Screen readers hear the
 button as "More actions" with the title of the conversation as its description. The open row has `aria-current="true"`, a tint and an edge, so it never
 depends on color alone. Screen readers hear "3 unread" and "Muted" after the row; change the
