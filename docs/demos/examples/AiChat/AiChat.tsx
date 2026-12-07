@@ -11,12 +11,12 @@ import {
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { shikiAdapter } from '../../../shiki-adapter';
 import classes from './AiChat.module.css';
 import { AiChatTheme } from './AiChatTheme';
 import type { Artifact } from './answers';
 import { ArtifactPanel } from './Artifact';
 import { ChatComposer } from './ChatComposer';
-import { codeAdapter } from './code-colors';
 import { Answer, Prompt } from './ChatMessages';
 import { Sidebar } from './Sidebar';
 import { MODELS, SUGGESTIONS, TEXT } from './text';
@@ -253,7 +253,7 @@ function App({ headerSection }: AiChatProps) {
 export function AiChat(props: AiChatProps) {
   return (
     <AiChatTheme>
-      <CodeHighlightAdapterProvider adapter={codeAdapter}>
+      <CodeHighlightAdapterProvider adapter={shikiAdapter}>
         <App {...props} />
       </CodeHighlightAdapterProvider>
     </AiChatTheme>

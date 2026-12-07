@@ -1,5 +1,4 @@
 import type { GetStylesApi } from '@mantine/core';
-import type React from 'react';
 import { useMessageListItem } from '../MessageList/MessageList.context';
 import { isEmojiOnlyMessage } from '../utils/message';
 import type { MessageContextValue } from './Message.context';
@@ -43,14 +42,6 @@ export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<Me
   const editing = useEditing(feedback.focusItem);
   const actions = useMessageActions({ ...props, ...editing, ...spoken, labels });
   const { pressProps, ...menu } = useActionsMenu({ ...props, ...editing });
-  // Escape on a control of a message in a list goes back to the message and ends there, so a dialog around the chat stays open
-  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    props.onKeyDown?.(event);
-
-    if (event.key === 'Escape' && feedback.focusItem) {
-      event.stopPropagation();
-    }
-  };
   const context: MessageContextValue = {
     ...props,
     ...editing,
@@ -61,7 +52,7 @@ export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<Me
     labels,
   };
 
-  return { context, article, who, region, pressProps, onKeyDown };
+  return { context, article, who, region, pressProps };
 }
 
 export function getMessageMods(ctx: MessageContextValue) {

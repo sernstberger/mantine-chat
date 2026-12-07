@@ -47,7 +47,7 @@ describe('MessageList', () => {
     classes: true,
     refType: HTMLDivElement,
     displayName: 'mantine-chat/MessageList',
-    stylesApiSelectors: ['root', 'scrollArea', 'list', 'divider', 'item'],
+    stylesApiSelectors: ['root', 'scrollArea', 'list', 'divider', 'item', 'typing'],
   });
 
   itSupportsAttributes({
@@ -84,6 +84,8 @@ describe('MessageList', () => {
       afterDivider: true,
       own: true,
       continued: false,
+      lastInGroup: false,
+      lastOwn: false,
     });
     expect(renderMessage).toHaveBeenCalledWith(
       messages[2],
@@ -142,6 +144,11 @@ describe('MessageList', () => {
     list(people.slice(0, 1));
     expect(status).toHaveTextContent('Maya is typing…');
     expect(status).toHaveAttribute('data-active', 'true');
+    expect(status).toHaveAttribute('data-position', 'inside');
+    expect(container.querySelector('.mantine-MessageList-typingLabel')).toHaveTextContent(
+      /^Maya is typing…$/
+    );
+    expect(container.querySelector('.mantine-ScrollArea-viewport')).toContainElement(status);
     expect(container.querySelector('.mantine-MessageList-typingDots')).toHaveAttribute(
       'aria-hidden',
       'true'
@@ -156,6 +163,21 @@ describe('MessageList', () => {
     list([]);
     expect(status).toBeEmptyDOMElement();
     expect(status).not.toHaveAttribute('data-active');
+  });
+
+  it('with typingPosition="below", says who is typing under the scroll area, where the composer is', () => {
+    const typing = [{ id: 'maya', name: 'Maya Chen' }];
+    const { container } = renderList({ typing, typingPosition: 'below' });
+    const status = container.querySelector<HTMLElement>('.mantine-MessageList-typing')!;
+    expect(status).toHaveAttribute('role', 'status');
+    expect(status).toHaveAttribute('data-position', 'below');
+    expect(status).toHaveTextContent('Maya is typing…');
+    expect(container.querySelector('.mantine-ScrollArea-root')).not.toContainElement(status);
+    expect(container.querySelector('.mantine-MessageList-root')).toHaveAttribute(
+      'data-typing-position',
+      'below'
+    );
+    expect(container.querySelectorAll('.mantine-MessageList-typing')).toHaveLength(1);
   });
 
   it('adds a divider for each new day in the time zone, unless turned off', () => {

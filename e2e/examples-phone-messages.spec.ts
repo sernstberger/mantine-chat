@@ -20,6 +20,8 @@ const message = (page: Page, text: string) =>
 const composer = (page: Page) => page.getByRole('textbox', { name: 'Text message' });
 
 async function openMenu(page: Page, item: Locator) {
+  // The menu that was closed before has left the page
+  await expect(page.getByRole('menu')).toHaveCount(0);
   await item.hover();
   const more = item.getByRole('button', { name: 'More actions' });
   await more.click();

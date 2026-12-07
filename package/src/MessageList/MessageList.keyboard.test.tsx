@@ -1,4 +1,4 @@
-import { MantineProvider } from '@mantine/core';
+import { MantineProvider, Modal } from '@mantine/core';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
@@ -150,6 +150,120 @@ describe('MessageList keyboard', () => {
     expect(button('Keeps keys')).toHaveFocus();
     await press('{Escape}');
     expect(item('s')).toHaveFocus();
+  });
+
+  it('marks Escape from a control as handled, so a dialog around the list stays open', async () => {
+    const onKeyDown = jest.fn();
+    const prevented: boolean[] = [];
+    render(
+      <div
+        role="presentation"
+        onKeyDownCapture={(event) =>
+          event.key === 'Escape' && prevented.push(event.defaultPrevented)
+        }
+        onKeyDown={(event) => event.key === 'Escape' && onKeyDown(event.defaultPrevented)}
+      >
+        {list()}
+      </div>,
+      { wrapper: MantineProvider }
+    );
+    await userEvent.tab();
+    await press('{Enter}');
+    await press('{Escape}');
+    expect(item('d')).toHaveFocus();
+    expect(onKeyDown).not.toHaveBeenCalled();
+
+    await press('{Escape}');
+    expect(onKeyDown).toHaveBeenCalledWith(false);
+    expect(prevented).toEqual([false, false]);
+  });
+
+  it('keeps a Modal around the list open for Escape from a control, and closes it from the message', async () => {
+    const onClose = jest.fn();
+    render(
+      <Modal opened onClose={onClose} title="Chat" closeButtonProps={{ 'aria-label': 'Close' }}>
+        {list()}
+      </Modal>,
+      { wrapper: MantineProvider }
+    );
+    await waitFor(() => expect(button('Reply d')).toHaveAttribute('tabindex', '-1'));
+    expect(button('Reply d')).toHaveAttribute('data-mantine-stop-propagation', 'true');
+    act(() => button('Reply d').focus());
+    await press('{Escape}');
+    expect(item('d')).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
+    await press('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('prevents the default of Escape from a control, which closes a native dialog', async () => {
+    setup();
+    act(() => button('Reply d').focus());
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    act(() => {
+      button('Reply d').dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(true);
+    expect(item('d')).toHaveFocus();
+  });
+
+  it('keeps Tab inside the message when focus comes back to a control from a dialog', async () => {
+    function Share() {
+      const [opened, setOpened] = React.useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpened(true)}>
+            Share
+          </button>
+          <button type="button">Other</button>
+          <Modal
+            opened={opened}
+            onClose={() => setOpened(false)}
+            title="Share"
+            transitionProps={{ duration: 0 }}
+            closeButtonProps={{ 'aria-label': 'Close' }}
+          >
+            <button type="button" onClick={() => setOpened(false)}>
+              Done
+            </button>
+          </Modal>
+        </>
+      );
+    }
+
+    setup({ messages: [note('a'), note('s', { controls: <Share /> })] });
+    await userEvent.tab();
+    await press('{Enter}');
+    expect(button('Share')).toHaveFocus();
+    await press('{Enter}');
+    await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(button('Share')).toHaveFocus());
+    expect(button('Share')).toHaveAttribute('tabindex', '-1');
+    await userEvent.tab();
+    expect(button('Other')).toHaveFocus();
+    await userEvent.tab();
+    expect(button('Share')).toHaveFocus();
+  });
+
+  it('keeps the newest message as the tab stop when the reader left the list from it', async () => {
+    const { rerender } = setup();
+    await userEvent.tab();
+    await press('{Enter}');
+    expect(button('Reply d')).toHaveFocus();
+    act(() => button('Reply d').blur());
+    rerender(list({ messages: [...messages, note('e', { controls: buttons('e') })] }));
+    await waitFor(() => expect(item('e')).toHaveAttribute('tabindex', '0'));
+    expect(item('d')).toHaveAttribute('tabindex', '-1');
+    expect(document.body).toHaveFocus();
+  });
+
+  it('keeps an older message as the tab stop when the reader left the list from it', async () => {
+    const { rerender } = setup();
+    act(() => item('b').focus());
+    act(() => item('b').blur());
+    rerender(list({ messages: [...messages, note('e')] }));
+    await waitFor(() => expect(item('e')).toHaveAttribute('tabindex', '-1'));
+    expect(item('b')).toHaveAttribute('tabindex', '0');
   });
 
   it('keeps focus on a message without controls for Enter, and ignores other keys', async () => {

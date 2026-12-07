@@ -149,6 +149,27 @@ by day and a row menu:
 A conversation with a `leftSection` shows it in place of its avatar, with or without
 `withAvatar`: an icon for a channel, a small `Avatar` for a person.
 
+### Unread and mentions
+
+`unreadCount` makes a row bold and shows the count on a badge. For a channel where only the fact
+counts, set `unread: true`: the row is bold and has no badge. `mentionCount` is the number of
+unread messages that mention the reader; the badge shows it in place of `unreadCount`, so a
+channel with 40 unread messages and 2 mentions shows 2, in a bold row:
+
+```tsx
+<ConversationList
+  withPreview={false}
+  conversations={[
+    { id: 'general', title: 'general', unread: true, mentionCount: 2 },
+    { id: 'design', title: 'design', unread: true },
+    { id: 'random', title: 'random' },
+  ]}
+/>
+```
+
+Screen readers hear "2 mentions" or "Unread" after the title. The words come from
+`labels.mentions` and `labels.hasUnread`.
+
 ### Custom rows
 
 `renderConversation` gets a conversation and `{ selected }`, and returns the content of its row,
@@ -180,8 +201,8 @@ opens the focused one. With [sections](#sections), each group is named by its he
 heading is never a stop. With `renderMenu`, Tab moves from the focused row to its menu button, and
 once more leaves the list: the arrow keys never land on a menu button. Screen readers hear the
 button as "More actions" with the title of the conversation as its description. The open row has `aria-current="true"`, a tint and an edge, so it never
-depends on color alone. Screen readers hear "3 unread" and "Muted" after the row; change the
-words with `labels`.
+depends on color alone. Screen readers hear "3 unread", "2 mentions", "Unread" and "Muted" after
+the row; change the words with `labels`.
 
 ## MessageList
 
@@ -212,10 +233,27 @@ Set `renderMessage` to render a message yourself. Its second argument has `own`,
 />
 ```
 
+The second argument of `renderMessage` also has `lastInGroup`, for the last message of a run
+(the next one is not `continued`), and `lastOwn`, for the newest message the reader wrote. A
+messenger that shows "Delivered" or "Read" under that message only passes it to `withStatus`;
+a failed send still shows on any message:
+
+```tsx
+renderMessage={(message, { own, continued, lastInGroup, lastOwn }) => (
+  <Message
+    message={message}
+    own={own}
+    continued={continued}
+    lastInGroup={lastInGroup}
+    withStatus={lastOwn}
+  />
+)}
+```
+
 It opens at the newest message and stays there while the reader is at the bottom, also while an
 answer streams in. When the reader scrolls up it stops following and shows a "Jump to latest"
-button. The reader's own messages always scroll into view: set `currentUserId`, or leave it out
-and messages with `role: 'user'` count.
+button. The reader's own messages always scroll into view, also when an answer arrives in the
+same update: set `currentUserId`, or leave it out and messages with `role: 'user'` count.
 
 Scroll to the top of this example to load older messages. `onLoadOlder` is called when the top
 comes near while `hasOlder` is set, and the view stays where it is when they arrive:
@@ -236,9 +274,32 @@ and Tab reaches the controls in it:
 `emptySection` shows in place of the messages while `messages` is empty, in the middle of the
 list: a greeting, suggestions to start with, or a note that nobody has written yet. Set it once
 your app knows the conversation is empty, not while it loads. The root has `data-empty` while
-there are no messages:
+there are no messages. Without `emptySection` an empty list renders no feed, as a feed must hold
+a message:
 
 <Demo data={demos.messageListEmptySection} />
+
+For a composer that sits in the middle of an empty chat and docks under the list after the first
+message, as AI chats do, render the same `Composer` element in `emptySection` while there are no
+messages and under the list afterwards. Keep its text in your state, so nothing is lost when it
+moves, and give the text box focus again after the first send. The
+[AI chat example](/demos/ai-chat) does this:
+
+```tsx
+const empty = messages.length === 0;
+const composer = <Composer value={text} onChange={setText} onSend={send} inputRef={input} />;
+
+<MessageList
+  messages={messages}
+  emptySection={
+    <>
+      <Title order={2}>How can I help?</Title>
+      {composer}
+    </>
+  }
+/>
+{!empty && composer}
+```
 
 ### Thread panel
 
@@ -270,7 +331,12 @@ users). Your app gets the signal from its server and clears the array when it st
 
 The line is a `role="status"` region that is always in the page, outside the feed: screen readers
 hear it once when it changes, not with every message. The dots are Mantine's `Loader`, hidden
-from screen readers, and they stand still when the reader prefers reduced motion:
+from screen readers, and they stand still when the reader prefers reduced motion.
+
+`typingPosition="below"` moves the line out of the scroll area, under the list and next to a
+composer that follows it, as team chats have it. The line is then always there, so the messages
+do not move when someone starts to type. The words have their own selector, `typingLabel`: hide
+them visually to show the dots alone, as a bubble.
 
 <Demo data={demos.messageListTyping} />
 
@@ -292,6 +358,23 @@ const scrollToMessage = useRef<(messageId: string) => void>(null);
     <Message message={message} onQuoteClick={(id) => scrollToMessage.current?.(id)} />
   )}
 />
+```
+
+### Announce your own messages
+
+`announceRef` gets a function that says a text in the polite live region of the list, the one
+that says new messages. Use it for what your own actions do to the messages, for example an
+"Undo Send":
+
+```tsx
+const announce = useRef<(text: string) => void>(null);
+
+<MessageList messages={messages} announceRef={announce} />;
+
+const undoSend = (id: string) => {
+  remove(id);
+  announce.current?.('Message unsent');
+};
 ```
 
 ### Date dividers
@@ -330,12 +413,20 @@ Turn the time dividers on and off:
 
 ### MessageList keyboard and screen readers
 
-The list is one tab stop: the message the reader was on last, the newest one at first. Arrow Up
-and Down, Home, End, Page Up and Page Down move between messages. Enter or F2 moves into a
-message, Tab and Shift+Tab go around whatever it holds that takes focus (links, images,
-reactions, the action bar, your own controls), and Escape goes back to the message. When a
-control goes away while it has focus, its message gets the focus, so focus is never lost to the
-page.
+The list is one tab stop: the message the reader was on last, the newest one at first. When the
+reader leaves the list from the newest message, the stop moves on to the messages that arrive,
+so a form or buttons in a new message are one Tab and one Enter away. Arrow Up and Down, Home,
+End, Page Up and Page Down move between messages. Enter or F2 moves into a message, Tab and
+Shift+Tab go around whatever it holds that takes focus (links, images, reactions, the action
+bar, your own controls and forms), and Escape goes back to the message. When a control goes away
+while it has focus, its message gets the focus, so focus is never lost to the page. When focus
+comes back to a control from a dialog it opened, Tab still goes around the message.
+
+That Escape is used up: a dialog around the list stays open for it, and closes with the next
+one, from the message. The list stops the key from bubbling, prevents its default, and marks the
+controls with `data-mantine-stop-propagation`, which Mantine's `Modal` and `Drawer` read. A
+handler of your own on an element around the list does not get the key; one on `window` checks
+`event.defaultPrevented`.
 
 The messages sit in an element with `role="feed"`, named by `labels.list` or `aria-label`, and
 each message is an `article` with its position in the list. A message reads as one item: who
@@ -685,7 +776,8 @@ told apart by color alone, and the word stays as the accessible name and the too
 
 Set `readAt` on a message with the `read` status and the status says when: "Read 9:44 AM", from
 `labels.readAt`. Phone messengers show the status under your last message only:
-`withStatus={false}` on the others hides Sending, Sent, Delivered and Read. A send that failed
+`withStatus={false}` on the others hides Sending, Sent, Delivered and Read, and `lastOwn` of
+[`renderMessage`](#messagelist) says which one is the last. A send that failed
 and an answer that was stopped always show.
 
 <Demo data={demos.messageReadTime} />
@@ -819,12 +911,9 @@ under them:
 
 <Demo data={demos.messageActionsPosition} />
 
-Escape pressed on a control inside a message of a `MessageList`, a button of the bar, a field of
-a form in a part of your own or an item of a menu, goes back to the message and ends there, and
-so does the Escape that cancels an edit. An `onKeyDown` of a panel around the chat does not get
-it, so the panel stays open; the next Escape, on the message, reaches it. Mantine's `Modal` and
-`Drawer` listen on the window: around a chat, set `closeOnEscape={false}` and close them from
-your own `onKeyDown`.
+Escape pressed on a control inside a message of a `MessageList` goes back to the message and
+ends there: see [MessageList keyboard](#messagelist-keyboard-and-screen-readers). The Escape that cancels an edit ends in the editor, in a
+list or outside one, so a panel around a single `Message` stays open for it too.
 
 ### Delete confirmation
 
@@ -924,7 +1013,9 @@ uncontrolled with `defaultValue`.
 
 While `streaming` is set the send button becomes a Stop button that calls `onStop`.
 `leftSection` and `rightSection` hold your own controls beside the text box, and `bottomSection`
-a row under it, for example a checkbox that belongs to the message:
+a row under it, for example a checkbox that belongs to the message. Enter on a checkbox, a switch
+or a radio in a section sends, as it submits the form they are in; buttons, links and text
+inputs keep the key:
 
 <Demo data={demos.composer} />
 
@@ -950,8 +1041,73 @@ text with `value` and render `Composer.Send` only when there is some. Enter send
 
 <Demo data={demos.composerVoice} />
 
+Both parts take the props of Mantine's `ActionIcon`: `size`, `variant`, `color` and `radius`.
+
 `Composer` has no other parts. The sections place your own controls, and these two parts move the
 buttons that `Composer` owns. `Composer.Send` and `Composer.Attach` work only inside a `Composer`.
+
+### Attach button before the field
+
+Phone messengers put the attach button before the rounded field, not in it. `Composer.Attach`
+has to stay inside the `Composer`, so place it in `leftSection` and move that section out with
+two rules: the root leaves room before itself, and the section sits in that room.
+
+```tsx
+<Composer
+  withAttachments
+  withAttachButton={false}
+  classNames={{ root: classes.root, section: classes.section }}
+  leftSection={
+    <Composer.Attach size={28} variant="light" radius="xl">
+      <IconPlus size={18} />
+    </Composer.Attach>
+  }
+/>
+```
+
+```scss
+.root {
+  position: relative;
+  margin-inline-start: rem(40px);
+}
+
+.section[data-position='left'] {
+  position: absolute;
+  inset-block-end: rem(4px);
+  inset-inline-start: rem(-40px);
+}
+```
+
+### Emoji and other text at the caret
+
+`insertRef` gets a function that puts text in the box where the caret is, in place of what is
+selected, and leaves the caret after it. It works with `value` and with `defaultValue`. Focus
+stays where it is, so a picker can stay open for the next emoji; give the box focus again when
+it closes. With `EmojiPickerPopover` of `@mantine/emoji`:
+
+```tsx
+const input = useRef<HTMLTextAreaElement>(null);
+const insert = useRef<(text: string) => void>(null);
+
+<Composer
+  inputRef={input}
+  insertRef={insert}
+  rightSection={
+    <EmojiPickerPopover
+      data={emojiData}
+      onEmojiSelect={({ emoji }) => insert.current?.(emoji)}
+      popoverProps={{ onExitTransitionEnd: () => input.current?.focus() }}
+    >
+      <ActionIcon variant="subtle" color="gray" aria-label="Add emoji">
+        <IconMoodSmile size={20} />
+      </ActionIcon>
+    </EmojiPickerPopover>
+  }
+/>
+```
+
+`textareaProps` go to the `Textarea`, `data-*` attributes included: `{ 'data-autofocus': true }`
+gives the box the focus when a `Modal` or `FocusTrap` around it opens.
 
 ### Drafts
 
@@ -1033,7 +1189,8 @@ The composer is a group named by `labels.composer` (or `aria-label`), so a scree
 where the reader is. The text box is labeled by `labels.input`, and the buttons by `labels.send`, `labels.stop` and
 `labels.attach`, wherever `Composer.Send` and `Composer.Attach` are placed. A button of your own
 that takes the place of Send needs its own `aria-label`. Send and Stop differ by icon and label, not only by color. Enter does not send
-while an input method editor is composing a character.
+while an input method editor is composing a character. Enter also sends from a checkbox, a
+switch or a radio in a section, and moves focus to the text box.
 
 The attached files are a list named by `labels.files`, and each remove button is named after its
 file by `labels.removeFile`. Adding or removing a file moves focus to the text box, so Enter sends. Errors are announced
@@ -1097,6 +1254,79 @@ keep a state rule, do not set its property, or set it per state with the `data-*
 
 The placement props (`timePosition`, `actionsPosition`, `avatarPosition`, `reactionsPosition`)
 exist so that an app does not have to override the grid of `Message` for the common layouts.
+
+### A brand color for the chat only
+
+`ConversationList`, `Message` and `Composer` take a `color`, a key of `theme.colors` or any CSS
+color: the open row and the count, own bubbles, the send button and the focus border. For a
+chat that has its own brand color inside a page with another one, set it as a default prop of
+each in a nested theme.
+
+Some parts read Mantine's primary color in CSS: the unread line and the flash of `MessageList`,
+links, and the Mantine components you add yourself. A nested `MantineThemeProvider` does not
+write CSS variables, so give the chat a class that sets them, and put the same class on portals,
+where menus, dialogs and tooltips render. The [Team chat example](/demos/team-chat) does this:
+
+```scss
+.chat {
+  --mantine-primary-color-filled: var(--mantine-color-indigo-8);
+  --mantine-primary-color-filled-hover: var(--mantine-color-indigo-9);
+  --mantine-primary-color-light: var(--mantine-color-indigo-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-indigo-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-indigo-light-color);
+  --mantine-primary-color-8: var(--mantine-color-indigo-8);
+}
+```
+
+```tsx
+const chatTheme = createTheme({
+  primaryColor: 'indigo',
+  components: {
+    Portal: Portal.extend({ defaultProps: { reuseTargetNode: false, className: classes.chat } }),
+  },
+});
+
+<MantineThemeProvider theme={chatTheme}>
+  <div className={classes.chat}>{/* Your chat */}</div>
+</MantineThemeProvider>;
+```
+
+### Colors on a dark sidebar
+
+The dimmed text and the colors of the open row are CSS variables that one class of yours can
+set, on the root or on any element around it: `--conversation-list-dimmed`,
+`--conversation-list-error`, `--conversation-list-active-bg` and
+`--conversation-list-active-border`. `MessageList` has `--message-list-dimmed` and
+`--message-list-accent`, and `Composer` has `--composer-dimmed`. A list on a sidebar that is
+dark in both color schemes:
+
+```scss
+.sidebar {
+  --conversation-list-dimmed: var(--mantine-color-indigo-1);
+  --conversation-list-active-bg: var(--mantine-color-indigo-9);
+  --conversation-list-active-border: var(--mantine-color-white);
+
+  background-color: var(--mantine-color-indigo-7);
+  color: var(--mantine-color-white);
+}
+```
+
+```tsx
+<ConversationList className={classes.sidebar} conversations={conversations} />
+```
+
+### Avatars next to the chat
+
+The avatars of `Message` and `ConversationList` show initials in the text color, because the
+light variant of Mantine's `Avatar` colors them below 4.5:1 on its tint. For an avatar of your
+own with `color="initials"`, in a header or a member list, pass `readableInitials` as its `vars`:
+
+```tsx
+import { Avatar } from '@mantine/core';
+import { readableInitials } from 'mantine-chat';
+
+<Avatar name="Maya Chen" color="initials" vars={readableInitials} />;
+```
 
 ### App-wide settings
 

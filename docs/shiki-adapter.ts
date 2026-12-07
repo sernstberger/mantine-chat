@@ -8,17 +8,22 @@ async function loadShiki() {
 const mantineAdapter = createShikiAdapter(loadShiki);
 
 /**
- * Three token colors of the dark theme that ships with Mantine's Shiki adapter are below 4.5:1
- * on the code background (dark-8): each maps to a lighter color of the same hue
+ * Token colors of the themes that ship with Mantine's Shiki adapter that are below 4.5:1 on the
+ * code background: comments in both schemes, and three reds and oranges, a blue and a teal of the
+ * dark one. Each maps to a color of the same hue
  */
 const READABLE: Record<string, string> = {
+  '#6e7781': '#59636e',
+  '#676867': '#9d9e9c',
   '#c7444a': '#ff8787',
   '#9872a2': '#cc9fd6',
   '#ce6700': '#ff922b',
+  '#6089b4': '#8ab4e0',
+  '#408080': '#6cc0c0',
 };
 const UNREADABLE = new RegExp(Object.keys(READABLE).join('|'), 'gi');
 
-/** Mantine's Shiki adapter, with token colors that meet WCAG AA in the dark scheme */
+/** Mantine's Shiki adapter, with token colors that meet WCAG AA in both schemes */
 export const shikiAdapter: typeof mantineAdapter = {
   ...mantineAdapter,
   getHighlighter: (ctx) => {

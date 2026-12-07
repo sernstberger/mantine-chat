@@ -54,11 +54,10 @@ test('the whole Messenger works without a mouse', async ({ page, consoleErrors }
   await expect(composer).toBeFocused();
 
   // React: the quick reactions open from the message, and focus comes back to their button
-  // The list remembers the message the reader was on
-  await pressUntilFocused(page, newest, 'Shift+Tab');
-  await page.keyboard.press('ArrowDown');
-  await expect(sent).toBeFocused();
+  // The reader left the list from the newest message: the tab stop is the one that came since
+  await pressUntilFocused(page, sent, 'Shift+Tab');
   await page.keyboard.press('ArrowUp');
+  await expect(newest).toBeFocused();
   await page.keyboard.press('F2');
   const react = newest.getByRole('button', { name: 'Add reaction' });
   await pressUntilFocused(page, react);

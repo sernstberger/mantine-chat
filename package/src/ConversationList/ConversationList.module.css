@@ -1,8 +1,11 @@
-.root {
+/* Without specificity, so one class of the app sets these */
+:where(.root) {
   /* Mantine's dimmed and error text colors are below 4.5:1 on these surfaces */
   --conversation-list-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
   --conversation-list-error: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-4));
+}
 
+.root {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -156,8 +159,8 @@ button.menuControl {
 
 .body {
   display: grid;
+  /* No column gap: the columns of what a row does not show take no room, and the title runs to the end */
   grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: var(--mantine-spacing-xs);
   align-items: center;
   flex: 1;
   min-width: 0;
@@ -178,6 +181,7 @@ button.menuControl {
   grid-column: 2 / span 2;
   grid-row: 1;
   justify-self: end;
+  margin-inline-start: var(--mantine-spacing-xs);
   font-size: var(--mantine-font-size-xs);
   color: var(--conversation-list-dimmed);
 }
@@ -203,6 +207,7 @@ button.menuControl {
   grid-column: 2;
   grid-row: 2;
   display: flex;
+  margin-inline-start: var(--mantine-spacing-xs);
   color: var(--conversation-list-dimmed);
 
   :where([data-compact]) & {
@@ -213,6 +218,7 @@ button.menuControl {
 .unread {
   grid-column: 3;
   grid-row: 2;
+  margin-inline-start: var(--mantine-spacing-xs);
 
   :where([data-compact]) & {
     grid-row: 1;

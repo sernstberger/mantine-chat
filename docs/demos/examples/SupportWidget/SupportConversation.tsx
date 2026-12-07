@@ -1,9 +1,9 @@
 import data from '@emoji-mart/data';
-import { ActionIcon, Group, Indicator, Text, TextareaProps, Tooltip } from '@mantine/core';
+import { ActionIcon, Group, Indicator, Text, Tooltip } from '@mantine/core';
 import { emojiMartAdapter, EmojiPickerPopover } from '@mantine/emoji';
 import { IconChevronLeft, IconMoodSmile, IconX } from '@tabler/icons-react';
 import { ChatMessage, Composer, Message, MessageList, MessageListItemContext } from 'mantine-chat';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { bot, EmailPart, isPart, me, QuickRepliesPart, RatingPart } from './support-widget.data';
 import { TEXT } from './support-widget.text';
 import { SupportAvatar } from './SupportAvatar';
@@ -12,8 +12,8 @@ import classes from './SupportWidget.module.css';
 import type { SupportChat } from './use-support-chat';
 
 const emojiData = emojiMartAdapter(data);
-// The text box takes the focus when the panel opens on a conversation. `data-*` is not in the type of the props
-const AUTOFOCUS = { 'data-autofocus': true } as TextareaProps;
+// The text box takes the focus when the panel opens on a conversation
+const AUTOFOCUS = { 'data-autofocus': true };
 const MAX_FILE_BYTES = 10 * 1024 ** 2;
 
 interface SupportConversationProps {
@@ -28,15 +28,16 @@ interface SupportConversationProps {
 export function SupportConversation(props: SupportConversationProps) {
   const { id, chat, inputRef, onBack, onClose } = props;
   const [text, setText] = useState('');
+  const insert = useRef<(text: string) => void>(null);
   const handler = chat.handler(id);
   const automated = handler.id === bot.id;
   // After an answer inside a message, the reader goes on in the text box
   const toComposer = () => inputRef.current?.focus();
 
-  // "Delivered" and "Read" show under the reader's last message only
-  const lastOwnId = chat.threads[id].findLast((item) => item.author?.id === me.id)?.id;
-
-  const renderMessage = (message: ChatMessage, { own, continued }: MessageListItemContext) => {
+  const renderMessage = (
+    message: ChatMessage,
+    { own, continued, lastOwn }: MessageListItemContext
+  ) => {
     const replies = message.parts.find((part) =>
       isPart<QuickRepliesPart>(part, 'data-quick-replies')
     );
@@ -47,7 +48,8 @@ export function SupportConversation(props: SupportConversationProps) {
         own={own}
         continued={continued}
         withTime={false}
-        withStatus={message.id === lastOwnId}
+        // "Delivered" and "Read" show under your last message only
+        withStatus={lastOwn}
         withCopyButton={false}
         renderPart={(part) =>
           isPart<EmailPart>(part, 'data-email') ? (
@@ -136,6 +138,7 @@ export function SupportConversation(props: SupportConversationProps) {
         onChange={setText}
         onSend={({ text: sent, files }) => chat.send(id, sent, files)}
         inputRef={inputRef}
+        insertRef={insert}
         textareaProps={AUTOFOCUS}
         placeholder={TEXT.composer}
         radius="lg"
@@ -146,7 +149,7 @@ export function SupportConversation(props: SupportConversationProps) {
         rightSection={
           <EmojiPickerPopover
             data={emojiData}
-            onEmojiSelect={({ emoji }) => setText((current) => `${current}${emoji}`)}
+            onEmojiSelect={({ emoji }) => insert.current?.(emoji)}
             popoverProps={{ position: 'top-end', onExitTransitionEnd: toComposer }}
           >
             <ActionIcon size="lg" variant="subtle" color="gray" radius="lg" aria-label={TEXT.emoji}>

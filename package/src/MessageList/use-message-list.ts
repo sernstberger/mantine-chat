@@ -12,8 +12,8 @@ export interface UseMessageListOptions {
   /** `id` of the newest message */
   lastId?: string;
 
-  /** The newest message was written by the current user */
-  lastIsOwn: boolean;
+  /** The current user wrote one of the messages after the one with `id` */
+  ownSince: (id?: string) => boolean;
   onLoadOlder?: () => void;
   hasOlder?: boolean;
   loadingOlder?: boolean;
@@ -194,13 +194,13 @@ export function useScrollToMessage(
 
 /**
  * Viewport behaviour of a message list. Opens at the newest message; follows new messages, and the
- * newest one as it grows, while the reader is at the bottom or when they wrote them; keeps the view
- * steady when older messages are prepended; asks for older messages while the top is in view. Only
+ * newest one as it grows, while the reader is at the bottom or when they wrote one of them; keeps
+ * the view steady when older messages are prepended; asks for older messages while the top is in view. Only
  * the reader moving up ends following, by any distance: growing content, a resize or the list's own
  * scrolls never do.
  */
 export function useMessageList(options: UseMessageListOptions) {
-  const { autoScroll, firstId, lastId, lastIsOwn, loadingOlder = false } = options;
+  const { autoScroll, firstId, lastId, ownSince, loadingOlder = false } = options;
   const viewportRef = useRef<HTMLDivElement>(null);
   const lastScrollTop = useRef(0);
   const previous = useRef<Snapshot>({ height: 0 });
@@ -213,10 +213,10 @@ export function useMessageList(options: UseMessageListOptions) {
   const follow = () => {
     const viewport = viewportRef.current!;
     const before = previous.current;
-    const change = changeSince(viewport, before, firstId, lastId);
+    const { same, prepended, fresh, newLast } = changeSince(viewport, before, firstId, lastId);
     previous.current = { first: firstId, last: lastId, height: viewport.scrollHeight };
 
-    if (change.same) {
+    if (same) {
       if (autoScroll && atBottom.current && viewport.scrollHeight > before.height) {
         viewport.scrollTop = viewport.scrollHeight;
       }
@@ -224,12 +224,12 @@ export function useMessageList(options: UseMessageListOptions) {
       return;
     }
 
-    if (change.prepended) {
+    if (prepended) {
       keepInView(viewport, anchor.current, before.height);
     }
 
-    if (autoScroll && change.newLast && (change.fresh || atBottom.current || lastIsOwn)) {
-      scrollToBottom(change.fresh);
+    if (autoScroll && newLast && (fresh || atBottom.current || ownSince(before.last))) {
+      scrollToBottom(fresh);
     }
   };
 

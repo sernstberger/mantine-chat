@@ -191,6 +191,24 @@ test('the whole conversation works from the keyboard', async ({ page }) => {
   await expect(panel.getByText('Thank you! Your rating goes straight to Sam.')).toBeVisible();
 });
 
+test('an emoji goes in at the caret, and typing goes on after it', async ({ page }) => {
+  const panel = await openWidget(page);
+  await panel.getByRole('button', { name: /Invoice for October/ }).click();
+  await composer(page).fill('Thanks Sam');
+  await composer(page).press('ArrowLeft+ArrowLeft+ArrowLeft+ArrowLeft');
+  await panel.getByRole('button', { name: 'Add emoji' }).click();
+  await page.getByPlaceholder('Search emojis').fill('rocket');
+  await page
+    .getByRole('gridcell', { name: /rocket/i })
+    .first()
+    .click();
+  await page.keyboard.press('Escape');
+  await expect(composer(page)).toBeFocused();
+  await expect(composer(page)).toHaveValue('Thanks🚀 Sam');
+  await page.keyboard.type('!');
+  await expect(composer(page)).toHaveValue('Thanks🚀! Sam');
+});
+
 test('a reply that arrives while the panel is closed shows on the launcher', async ({ page }) => {
   const panel = await openWidget(page);
   await panel.getByRole('button', { name: /Invoice for October/ }).click();

@@ -1,5 +1,5 @@
 import type { FileRejection } from '@mantine/dropzone';
-import { useUncontrolled } from '@mantine/hooks';
+import { useIsomorphicEffect, useUncontrolled } from '@mantine/hooks';
 import { useEffect, useRef, useState } from 'react';
 import { validateFiles } from '../utils/files';
 import { formatBytes } from '../utils/format';
@@ -36,6 +36,29 @@ function rejectionErrors(rejections: FileRejection[], options: Options) {
   };
 
   return [...new Set(rejections.map(({ file, errors: [{ code }] }) => messages[code](file.name)))];
+}
+
+/** Puts text in the box at the caret, in place of what is selected, and the caret after it */
+function useInsert(
+  inputRef: React.RefObject<HTMLTextAreaElement | null>,
+  text: string,
+  setText: (text: string) => void
+) {
+  // Where the caret goes once the inserted text is in the box
+  const caret = useRef<number | null>(null);
+
+  useIsomorphicEffect(() => {
+    if (caret.current !== null) {
+      inputRef.current!.setSelectionRange(caret.current, caret.current);
+      caret.current = null;
+    }
+  });
+
+  return (inserted: string) => {
+    const { selectionStart, selectionEnd } = inputRef.current!;
+    setText(text.slice(0, selectionStart) + inserted + text.slice(selectionEnd));
+    caret.current = selectionStart + inserted.length;
+  };
 }
 
 /** Text, attached files and their errors of a `Composer`, and what its buttons do */
@@ -91,6 +114,8 @@ export function useComposer(options: Options) {
     }
   }, [replyId]);
 
+  const insert = useInsert(inputRef, text, setText);
+
   const stop = () => {
     onStop?.();
     focusInput();
@@ -106,6 +131,7 @@ export function useComposer(options: Options) {
     addFiles,
     removeFile,
     send,
+    insert,
     stop,
   };
 }

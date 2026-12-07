@@ -104,6 +104,31 @@ describe('Composer.Send', () => {
     expect(container.querySelector('[class*="m_"]')).toBeNull();
   });
 
+  it('takes the props of ActionIcon: size, variant, color and radius', () => {
+    render(
+      <Composer
+        withSendButton={false}
+        withAttachments
+        withAttachButton={false}
+        dropzoneProps={{ withinPortal: false }}
+        leftSection={<Composer.Attach size={28} variant="light" color="blue" radius="sm" />}
+        rightSection={<Composer.Send size="sm" variant="outline" color="red" radius="sm" />}
+      />
+    );
+    const attachButton = screen.getByRole('button', { name: 'Attach files' });
+    expect(send()).toHaveAttribute('data-size', 'sm');
+    expect(send()).toHaveAttribute('data-variant', 'outline');
+    expect(send().style.getPropertyValue('--ai-radius')).toBe('var(--mantine-radius-sm)');
+    expect(send().style.getPropertyValue('--ai-color')).toBe('var(--mantine-color-red-outline)');
+    expect(attachButton).toHaveAttribute('data-variant', 'light');
+    expect(attachButton.style.getPropertyValue('--ai-size')).toBe(
+      'calc(1.75rem * var(--mantine-scale))'
+    );
+    expect(attachButton.style.getPropertyValue('--ai-color')).toBe(
+      'var(--mantine-color-blue-light-color)'
+    );
+  });
+
   it('throws outside a Composer, and has Mantine names', () => {
     expect(getRenderError(<Composer.Send />)).toEqual(
       new Error('Composer component was not found in the tree')

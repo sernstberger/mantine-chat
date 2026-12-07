@@ -1,4 +1,4 @@
-import { AppShell, Group, MantineThemeProvider, Text, Title, VisuallyHidden } from '@mantine/core';
+import { AppShell, Group, MantineThemeProvider, Text, Title } from '@mantine/core';
 import { useDidUpdate } from '@mantine/hooks';
 import { IconArrowUp, IconMicrophone, IconPlus } from '@tabler/icons-react';
 import {
@@ -25,7 +25,7 @@ import {
 } from './phone-messages-data';
 import { text } from './phone-messages-text';
 import { PhoneSidebar } from './PhoneSidebar';
-import { GROUP_GAP_MS, phoneTheme } from './phone-theme';
+import { phoneTheme } from './phone-theme';
 
 interface PhoneMessagesProps {
   /** Controls at the end of the header, for example a color scheme switch */
@@ -42,17 +42,6 @@ const DELIVERED_AFTER_MS = 700;
 const READ_AFTER_MS = 1500;
 const ANSWER_AFTER_MS = 3400;
 const EMPTY: Draft = { text: '', files: [] };
-
-const sentAt = (message: PhoneMessage) => new Date(message.createdAt);
-
-/** The next message is by someone else, or sits under a time of its own: the rule of the dividers of `MessageList` */
-function endsGroup(message: PhoneMessage, next?: PhoneMessage) {
-  return (
-    next?.author?.id !== message.author?.id ||
-    sentAt(next!).getTime() - sentAt(message).getTime() > GROUP_GAP_MS ||
-    sentAt(next!).toDateString() !== sentAt(message).toDateString()
-  );
-}
 
 function preview(conversation: PhoneConversation, last?: PhoneMessage) {
   const body = last?.parts.find((part) => part.type === 'text')?.text;
@@ -77,12 +66,12 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
   const [addressing, setAddressing] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [typingIn, setTypingIn] = useState<string[]>([]);
-  const [said, setSaid] = useState('');
   const sent = useRef(0);
   const open = useRef(active);
   const navbar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const scrollToMessage = useRef<(messageId: string) => void>(null);
+  const announce = useRef<(text: string) => void>(null);
   open.current = active;
 
   // Back from a conversation on a phone: focus goes to its row, not to the page
@@ -102,7 +91,6 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
   const conversation = conversations.find((item) => item.id === active)!;
   const messages = threads[active];
   const group = !!conversation.members;
-  const lastOwnId = messages.findLast((item) => item.author?.id === me.id)?.id;
   const draft = drafts[active] ?? EMPTY;
   const setDraft = (change: Partial<Draft>) =>
     setDrafts((current) => ({
@@ -156,14 +144,17 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
   );
 
   const renderMessage = useCallback(
-    (message: PhoneMessage, { own, continued, next }: MessageListItemContext<PhoneMessage>) => (
+    (
+      message: PhoneMessage,
+      { own, continued, lastInGroup, lastOwn }: MessageListItemContext<PhoneMessage>
+    ) => (
       <PhoneBubble
         message={message}
         own={own}
         continued={continued}
-        lastInGroup={endsGroup(message, next)}
+        lastInGroup={lastInGroup}
         group={group}
-        withStatus={message.id === lastOwnId}
+        withStatus={lastOwn}
         onReact={({ id }, emoji) =>
           update(id, ({ reactions }) => ({ reactions: toggleReaction(reactions, emoji, me) }))
         }
@@ -180,12 +171,12 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
         onDelete={({ id }) => remove(id)}
         onUndoSend={({ id }) => {
           remove(id);
-          setSaid(text.unsent);
+          announce.current?.(text.unsent);
           input.current?.focus();
         }}
       />
     ),
-    [active, group, lastOwnId, update, remove]
+    [active, group, update, remove]
   );
 
   const select = (id: string) => {
@@ -335,6 +326,7 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
             renderMessage={renderMessage}
             currentUserId={me.id}
             scrollToMessageRef={scrollToMessage}
+            announceRef={announce}
             typing={typist && typingIn.includes(active) && !addressing ? [typist] : []}
             emptySection={
               <>
@@ -361,13 +353,13 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
               withAttachButton={false}
               withSendButton={false}
               leftSection={
-                <Composer.Attach>
+                <Composer.Attach size={28}>
                   <IconPlus size={18} />
                 </Composer.Attach>
               }
               rightSection={
                 hasContent ? (
-                  <Composer.Send>
+                  <Composer.Send size={28}>
                     <IconArrowUp size={18} stroke={2.5} />
                   </Composer.Send>
                 ) : (
@@ -376,7 +368,6 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
               }
             />
           </div>
-          <VisuallyHidden role="status">{said}</VisuallyHidden>
         </AppShell.Main>
       </AppShell>
     </MantineThemeProvider>

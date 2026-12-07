@@ -63,7 +63,7 @@ test('the sidebar has sections, bold unread channels and mention counts', async 
   await expect(design).toHaveCSS('font-weight', '700');
   await expect(design.locator('.mantine-Badge-root')).toHaveCount(0);
   await expect(channel(page, /random/)).toHaveCSS('font-weight', '400');
-  await expect(channel(page, /Maya Chen/)).toHaveAccessibleName('Maya Chen Active 1 mention');
+  await expect(channel(page, /Maya Chen/)).toHaveAccessibleName('Active Maya Chen 1 mention');
 
   await design.click();
   await expect(page.getByRole('heading', { name: '#design', exact: true })).toBeVisible();
@@ -206,9 +206,11 @@ test('a thread opens beside the channel, and its unread replies are read', async
   await expect(summary).toContainText('4 replies');
   await expect(feedOf(page).getByText('The API has it')).toHaveCount(0);
 
-  await panel.getByRole('checkbox', { name: 'Also send to #launch' }).check();
+  // Enter on the checkbox sends, as it submits a form
   await panel.getByRole('textbox').fill('No new field needed.');
-  await panel.getByRole('button', { name: 'Send' }).click();
+  await panel.getByRole('checkbox', { name: 'Also send to #launch' }).focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
   await expect(replies.getByText('No new field needed.')).toBeVisible();
   const broadcast = message(page, 'No new field needed.');
   await expect(broadcast.locator('.mantine-Message-quote')).toContainText('Status banner');
@@ -426,7 +428,8 @@ test('the whole example works without a mouse', async ({ page }) => {
 
   await expect(dialog).toHaveCount(0);
   await expect(newest.getByRole('button', { name: 'Share message' })).toBeFocused();
-  await enter('More actions');
+  // Focus came back into the message: Tab still goes around its controls
+  await pressUntilFocused(page, newest.getByRole('button', { name: 'More actions' }));
   await page.keyboard.press('Enter');
   await pressUntilFocused(page, page.getByRole('menuitem', { name: 'Delete' }), 'ArrowDown');
   await page.keyboard.press('Enter');

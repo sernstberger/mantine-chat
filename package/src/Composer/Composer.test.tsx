@@ -204,11 +204,18 @@ describe('Composer', () => {
       <Composer
         inputRef={inputRef}
         onSend={onSend}
-        textareaProps={{ onKeyDown, onChange, className: 'own', name: 'message' }}
+        textareaProps={{
+          onKeyDown,
+          onChange,
+          className: 'own',
+          name: 'message',
+          'data-autofocus': true,
+        }}
       />
     );
     expect(inputRef.current).toBe(box());
     expect(box()).toHaveAttribute('name', 'message');
+    expect(box()).toHaveAttribute('data-autofocus', 'true');
     expect(box().closest('.mantine-Composer-input')).toHaveClass('own');
     await userEvent.type(box(), 'Hi{Enter}');
     expect(onChange).toHaveBeenCalledTimes(2);

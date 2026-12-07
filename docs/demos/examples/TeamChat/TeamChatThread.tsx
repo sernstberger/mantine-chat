@@ -61,7 +61,6 @@ export function TeamChatThread(props: TeamChatThreadProps) {
         currentUserId={me.id}
         labels={{ list: text.replies }}
         withDateDividers={false}
-        // A thread that was just started: a feed without messages would have no children to name
         emptySection={
           <Text size="sm" c="dimmed">
             {text.noReplies}

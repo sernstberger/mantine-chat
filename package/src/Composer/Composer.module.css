@@ -1,7 +1,10 @@
-.root {
+/* Without specificity, so one class of the app sets it */
+:where(.root) {
   /* Mantine's dimmed and placeholder colors are below 4.5:1 on these surfaces */
   --composer-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
 
+.root {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;

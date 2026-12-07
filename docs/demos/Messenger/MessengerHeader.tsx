@@ -1,14 +1,9 @@
-import { Badge, Button, Group, MultiSelect, Persona, Text, type AvatarProps } from '@mantine/core';
+import { Badge, Button, Group, MultiSelect, Persona, Text } from '@mantine/core';
 import { IconChevronLeft } from '@tabler/icons-react';
-import type { ChatConversation } from 'mantine-chat';
+import { type ChatConversation, readableInitials } from 'mantine-chat';
 import React from 'react';
 import { contacts } from '../data';
 import classes from './Messenger.module.css';
-
-/** Initials in the text color: Avatar's light variant colors them below 4.5:1 on its tint */
-const readableInitials: AvatarProps['vars'] = () => ({
-  root: { '--avatar-color': 'var(--mantine-color-text)' },
-});
 
 interface NewMessageHeaderProps {
   /** `id`s of the people picked so far */

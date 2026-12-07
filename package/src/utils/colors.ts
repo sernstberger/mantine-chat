@@ -15,7 +15,11 @@ export function readableFilled(color: MantineColor, theme: MantineTheme): Mantin
   return parsed.isThemeColor && parsed.shade === undefined ? `${parsed.color}.8` : color;
 }
 
-/** Initials in the text color: the light variant of Avatar colors them below 4.5:1 on its tint */
+/**
+ * `vars` for a Mantine `Avatar` with `color="initials"`: the initials take the text color, as the
+ * avatars of `Message` and `ConversationList` have them. The light variant of `Avatar` colors
+ * them below 4.5:1 on its tint
+ */
 export const readableInitials: AvatarProps['vars'] = () => ({
   root: { '--avatar-color': 'var(--mantine-color-text)' },
 });

@@ -1,4 +1,4 @@
-import { Stack, Switch } from '@mantine/core';
+import { SegmentedControl, Stack, Switch } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
 import { ChatMessage, Message, MessageList } from 'mantine-chat';
 import React, { useState } from 'react';
@@ -21,7 +21,7 @@ const renderMessage = (message: ChatMessage) => (
 
 const typingCode = `
 import { useState } from 'react';
-import { Stack, Switch } from '@mantine/core';
+import { SegmentedControl, Stack, Switch } from '@mantine/core';
 import { ChatMessage, Message, MessageList } from 'mantine-chat';
 import { messages } from './data';
 
@@ -32,11 +32,24 @@ const renderMessage = (message: ChatMessage) => <Message message={message} />;
 function Demo() {
   const [mayaTyping, setMayaTyping] = useState(true);
   const [omarTyping, setOmarTyping] = useState(false);
+  const [position, setPosition] = useState('inside');
   const typing = [...(mayaTyping ? [maya] : []), ...(omarTyping ? [omar] : [])];
 
   return (
     <Stack>
-      <MessageList h={240} messages={messages} renderMessage={renderMessage} typing={typing} />
+      <MessageList
+        h={240}
+        messages={messages}
+        renderMessage={renderMessage}
+        typing={typing}
+        typingPosition={position as 'inside' | 'below'}
+      />
+      <SegmentedControl
+        aria-label="Typing position"
+        data={['inside', 'below']}
+        value={position}
+        onChange={setPosition}
+      />
       <Switch label="Maya is typing" checked={mayaTyping} onChange={(event) => setMayaTyping(event.currentTarget.checked)} />
       <Switch label="Omar is typing" checked={omarTyping} onChange={(event) => setOmarTyping(event.currentTarget.checked)} />
     </Stack>
@@ -53,6 +66,7 @@ const few = page(6);
 function TypingDemo() {
   const [mayaTyping, setMayaTyping] = useState(true);
   const [omarTyping, setOmarTyping] = useState(false);
+  const [position, setPosition] = useState('inside');
   const typing = [...(mayaTyping ? [maya] : []), ...(omarTyping ? [omar] : [])];
 
   return (
@@ -63,6 +77,13 @@ function TypingDemo() {
         renderMessage={renderMessage}
         timeZone={DEMO_TIME_ZONE}
         typing={typing}
+        typingPosition={position as 'inside' | 'below'}
+      />
+      <SegmentedControl
+        aria-label="Typing position"
+        data={['inside', 'below']}
+        value={position}
+        onChange={setPosition}
       />
       <Switch
         label="Maya is typing"

@@ -77,10 +77,7 @@ export const Message = factory<MessageFactory>((_props) => {
     attributes,
     varsResolver,
   });
-  const { context, article, who, region, pressProps, onKeyDown } = useMessageState(
-    props,
-    getStyles
-  );
+  const { context, article, who, region, pressProps } = useMessageState(props, getStyles);
 
   return (
     <MessageProvider value={context}>
@@ -92,7 +89,6 @@ export const Message = factory<MessageFactory>((_props) => {
         {...getStyles('root')}
         {...pressProps}
         {...others}
-        onKeyDown={onKeyDown}
       >
         {who}
         {children ?? <MessageDefaultParts />}

@@ -24,7 +24,7 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     preview: 'One line of the last message, or the draft',
     draft: 'The word "Draft:" before the unsent text',
     muted: 'Icon of a muted conversation',
-    unread: 'Unread count badge',
+    unread: 'Badge with the unread count, or with `mentionCount`',
     empty: 'Shown when there are no conversations',
   },
   vars: {
@@ -37,7 +37,16 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
   modifiers: [
     { modifier: 'data-active', selector: 'item', condition: 'The conversation is open' },
     { modifier: 'data-group', selector: 'item', condition: 'The row shows a group avatar' },
-    { modifier: 'data-unread', selector: 'item', condition: '`unreadCount` is above 0' },
+    {
+      modifier: 'data-unread',
+      selector: 'item',
+      condition: '`unreadCount` or `mentionCount` is above 0, or `unread` is set',
+    },
+    {
+      modifier: 'data-mentions',
+      selector: 'unread',
+      condition: 'The badge shows `mentionCount`',
+    },
     { modifier: 'data-muted', selector: 'item', condition: 'The conversation is muted' },
     { modifier: 'data-draft', selector: 'item', condition: 'The conversation has a `draft`' },
     { modifier: 'data-compact', selector: 'item', condition: '`withPreview` is `false`' },
@@ -59,8 +68,9 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
     emptySection: 'Wrapper of `emptySection`, in place of the feed',
     divider: 'Date or time divider',
     unread: 'Line above the first unread message',
-    typing: 'Status under the newest message that says who is typing',
+    typing: 'Status that says who is typing: under the newest message, or under the scroll area',
     typingDots: 'Animated dots before the names of who is typing',
+    typingLabel: 'The words that say who is typing',
     loader: 'Loader shown while older messages load',
     item: 'Wrapper of one message',
     jump: 'Jump to latest button',
@@ -68,6 +78,17 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
   vars: {},
   modifiers: [
     { modifier: 'data-active', selector: 'typing', condition: 'Someone is typing' },
+    {
+      modifier: 'data-position',
+      selector: 'typing',
+      value: '`inside` or `below`, from `typingPosition`',
+    },
+    {
+      modifier: 'data-typing-position',
+      selector: 'root',
+      value: '`inside` or `below`, from `typingPosition`',
+    },
+    { modifier: 'data-empty', selector: 'root', condition: '`messages` is empty' },
     {
       modifier: 'data-highlighted',
       selector: 'item',

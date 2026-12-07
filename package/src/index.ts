@@ -84,3 +84,5 @@ export type {
   ComposerAttachProps,
   ComposerAttachFactory,
 } from './Composer/Composer';
+
+export { readableInitials } from './utils/colors';

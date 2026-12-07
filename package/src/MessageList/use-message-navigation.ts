@@ -13,6 +13,12 @@ const getControls = (item: HTMLElement) =>
     (control) => !control.matches(':disabled')
   );
 
+/** The control is in a dialog that the message renders in place: Escape closes that dialog */
+function inDialogOf(item: HTMLElement, control: HTMLElement) {
+  const dialog = control.closest('[aria-modal="true"]');
+  return !!dialog && item.contains(dialog);
+}
+
 /** Focuses the first of `controls` that takes focus: a hidden one does not */
 function focusFirst(controls: HTMLElement[]) {
   return controls.some((control) => {
@@ -72,32 +78,57 @@ function onControlKey(event: React.KeyboardEvent, item: HTMLElement, control: HT
   }
 }
 
+interface Active {
+  id?: string;
+  index: number;
+  owns: boolean;
+}
+
+/** Marks the tab stop and takes the controls out of the tab order; gives the stop focus when the page has it and the list had it */
+function syncTabStop(viewport: HTMLElement, { id, index, owns }: Active) {
+  const items = getItems(viewport);
+  const stop =
+    items.find((item) => item.dataset.messageId === id) ??
+    items[Math.min(index, items.length - 1)] ??
+    items.at(-1);
+
+  items.forEach((item) => {
+    item.setAttribute('tabindex', item === stop ? '0' : '-1');
+    getControls(item).forEach((control) => {
+      control.setAttribute('tabindex', '-1');
+
+      // Escape on a control goes back to its message: a Modal or Drawer around the list stays open for it
+      if (!inDialogOf(item, control)) {
+        control.setAttribute('data-mantine-stop-propagation', 'true');
+      }
+    });
+  });
+
+  if (owns && document.activeElement === document.body) {
+    stop?.focus();
+  }
+}
+
+const itemOf = (viewport: HTMLElement, target: HTMLElement) =>
+  viewport.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+
+/** The message of the control that Escape was pressed on */
+function escapedFrom(viewport: HTMLElement, event: React.KeyboardEvent) {
+  const target = event.target as HTMLElement;
+  const item = itemOf(viewport, target);
+  return event.key === 'Escape' && item !== target ? item : null;
+}
+
 /**
  * Keyboard model of a message list, with Toolbar's way of keeping one tab stop: the tab stop is
  * the message that had focus last, the newest one at first, and the controls inside messages
- * are out of the tab order. A control that goes away while it has focus gives focus to its message,
+ * are out of the tab order. The tab stop stays the newest message when the reader leaves the list
+ * from it. A control that goes away while it has focus gives focus to its message,
  * or to the nearest one when the message is gone too
  */
 export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement | null>) {
-  const active = useRef<{ id?: string; index: number; owns: boolean }>({ index: -1, owns: false });
-
-  const sync = useCallback(() => {
-    const items = getItems(viewportRef.current!);
-    const { id, index, owns } = active.current;
-    const stop =
-      items.find((item) => item.dataset.messageId === id) ??
-      items[Math.min(index, items.length - 1)] ??
-      items.at(-1);
-
-    items.forEach((item) => {
-      item.setAttribute('tabindex', item === stop ? '0' : '-1');
-      getControls(item).forEach((control) => control.setAttribute('tabindex', '-1'));
-    });
-
-    if (owns && document.activeElement === document.body) {
-      stop?.focus();
-    }
-  }, [viewportRef]);
+  const active = useRef<Active>({ index: -1, owns: false });
+  const sync = useCallback(() => syncTabStop(viewportRef.current!, active.current), [viewportRef]);
 
   useEffect(() => {
     sync();
@@ -108,7 +139,7 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
 
   const onFocus = (event: React.FocusEvent<HTMLElement>) => {
     const viewport = viewportRef.current!;
-    const item = viewport.contains(event.target) ? event.target.closest<HTMLElement>(ITEM) : null;
+    const item = itemOf(viewport, event.target);
     active.current.owns = true;
 
     if (item) {
@@ -118,14 +149,26 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
     }
   };
 
-  const onBlur = () => {
+  const onBlur = (event: React.FocusEvent<HTMLElement>) => {
+    const viewport = viewportRef.current!;
+    const newest = getItems(viewport).at(-1)!.dataset.messageId;
     active.current.owns = false;
+
+    // The reader leaves from the newest message: the tab stop goes on to the ones that arrive
+    if (!viewport.contains(event.relatedTarget) && newest === active.current.id) {
+      active.current = { index: -1, owns: false };
+    }
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     const viewport = viewportRef.current!;
     const target = event.target as HTMLElement;
-    const item = viewport.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+    const item = itemOf(viewport, target);
+
+    // Escape went back to the message in the capture phase: what is around the list does not get it
+    if (escapedFrom(viewport, event)) {
+      event.stopPropagation();
+    }
 
     if (item === target) {
       onItemKey(event, viewport, item);
@@ -136,15 +179,16 @@ export function useMessageNavigation(viewportRef: React.RefObject<HTMLDivElement
 
   // While the key goes down to the control: a control may keep Escape to itself, as the target of a Tooltip does
   const onKeyDownCapture = (event: React.KeyboardEvent<HTMLElement>) => {
-    const target = event.target as HTMLElement;
-    const item = viewportRef.current!.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+    const item = escapedFrom(viewportRef.current!, event);
 
-    if (event.key === 'Escape' && item && item !== target) {
+    if (item) {
       item.focus();
+      // The key is used: a native dialog around the list stays open
+      event.preventDefault();
     }
   };
 
   const focusLast = () => getItems(viewportRef.current!).at(-1)?.focus({ preventScroll: true });
 
-  return { onFocus, onBlur, onKeyDown, onKeyDownCapture, focusLast };
+  return { handlers: { onFocus, onBlur, onKeyDown, onKeyDownCapture }, focusLast };
 }
