@@ -79,8 +79,8 @@ always underlined, so they never depend on color alone; style them with the `lin
 
 ## Compound parts
 
-Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Body` and
-`Message.Meta` (own bubbles have no avatar or author). Pass them as children to change the
+Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Body`,
+`Message.Meta` and `Message.AnswerActions` (own bubbles have no avatar or author). Pass them as children to change the
 order, leave one out or add your own content. Each part reads the message from context and
 takes children to replace what it shows.
 
@@ -99,6 +99,35 @@ next to it; it is called with the message, and your app sends it again and sets 
 status is words and a button, so a failure never depends on color alone:
 
 <Demo data={demos.messageRetry} />
+
+## AI answer actions
+
+Under an answer (`message.role === 'assistant'`), `Message.AnswerActions` shows a Copy button,
+which copies the text parts of the answer; turn it off with `withCopyButton={false}`. Pass
+`onRegenerate` for the last answer only and a Regenerate button sits next to it; `MessageList`
+tells `renderMessage` which message is last:
+
+```tsx
+const renderMessage = (message: ChatMessage, { next }: MessageListItemContext) => (
+  <Message
+    message={message}
+    onRetry={answerAgain}
+    onRegenerate={next ? undefined : answerAgain}
+  />
+);
+```
+
+An answer with `status: 'error'` shows an alert instead, with an icon, the `answerError` label
+and, with `onRetry`, a Retry button; it takes the place of the "Not delivered" status of a
+message a person sent. Nothing shows while an answer streams: Stop is on the `Composer`.
+
+<Demo data={demos.messageAnswerActions} />
+
+The buttons are quiet until the message is hovered or holds keyboard focus, and always show on
+touch screens and on the answer that has `onRegenerate`. Each button has a tooltip and a label
+from `labels` (`copy`, `copied`, `regenerate`, `answerError`, `retry`), and the selectors are
+`answerActions`, `answerAction`, `answerError` and `retry`. As a child of `Message`,
+`Message.AnswerActions` takes your own buttons as children.
 
 ## Without the time
 

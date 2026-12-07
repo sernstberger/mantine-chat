@@ -7,7 +7,15 @@ export default function Page() {
     <ComponentPage
       title="Message"
       description="One message, as a bubble or a row, with text, file, reasoning and tool parts"
-      componentsProps={['Message', 'MessageAvatar', 'MessageAuthor', 'MessageBody', 'MessageMeta']}
+      componentsProps={[
+        'Message',
+        'MessageAvatar',
+        'MessageAuthor',
+        'MessageBody',
+        'MessageMeta',
+        'MessageAnswerActions',
+        'MarkdownAdapterProvider',
+      ]}
       componentsStyles={['Message']}
     >
       <Docs />

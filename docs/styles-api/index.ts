@@ -59,7 +59,11 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     author: '`Message.Author`',
     body: '`Message.Body`: the bubble in the bubble variant',
     meta: '`Message.Meta`: time and status',
-    retry: 'Retry button after the status of a message that was not delivered',
+    retry:
+      'Retry button after the status of a message that was not delivered, and in the alert of a failed answer',
+    answerActions: '`Message.AnswerActions`: the buttons under an assistant answer',
+    answerAction: 'Copy and Regenerate buttons: each an `ActionIcon`',
+    answerError: 'Alert under an assistant answer that failed: an `Alert`',
     text: 'Text part shown as it is',
     link: 'Web address in a text part, or a markdown link: an `Anchor`',
     markdown: 'Text part shown as markdown: a `Typography`',
@@ -90,6 +94,11 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     { modifier: 'data-role', selector: 'root', value: 'Value of `message.role`' },
     { modifier: 'data-status', selector: 'root', value: 'Value of `message.status`' },
     { modifier: 'data-state', selector: 'tool', value: 'State of the tool part' },
+    {
+      modifier: 'data-pinned',
+      selector: 'answerActions',
+      condition: '`onRegenerate` is set: the buttons show without hover',
+    },
     {
       modifier: 'data-hidden',
       selector: 'meta',

@@ -18,7 +18,7 @@ Peers: `@mantine/core`, `@mantine/hooks`, `@mantine/dropzone` and `@mantine/code
 
 - `ConversationList`: the conversations to pick from, with avatar, preview, time, unread count, muted state and a slot for your search box
 - `MessageList`: a scrolling list that stays at the newest message (also while an answer streams), shows "Jump to latest" when the reader scrolls up, loads older messages at the top and adds date dividers
-- `Message`: one message as a `bubble` or a `row`, with text, file (images show as pictures), reasoning and tool parts; text renders as markdown with the engine you pass to `MarkdownAdapterProvider` (code blocks through `@mantine/code-highlight`), and `renderPart` renders a part your way
+- `Message`: one message as a `bubble` or a `row`, with text, file (images show as pictures), reasoning and tool parts; text renders as markdown with the engine you pass to `MarkdownAdapterProvider` (code blocks through `@mantine/code-highlight`), assistant answers get Copy, Regenerate and an error with Retry, and `renderPart` renders a part your way
 - `Composer`: a text box that grows; Enter sends, Shift+Enter starts a new line, Send becomes Stop while `streaming`, and files can be attached by picking, pasting or dropping them
 
 They share the `ChatMessage`, `ChatConversation` and `ChatUser` types.

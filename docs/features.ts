@@ -862,7 +862,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Error with Retry',
         'A failed answer shows what went wrong and a Retry button.',
-        'none',
+        'built',
         'yes',
         'yes',
         'small'
@@ -870,7 +870,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Regenerate',
         'An action on the last answer that asks for a new one.',
-        'none',
+        'built',
         'partly',
         'yes',
         'small'
@@ -878,7 +878,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Copy answer',
         'An action that copies the whole answer as text.',
-        'none',
+        'built',
         'no',
         'yes',
         'small'
