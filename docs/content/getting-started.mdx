@@ -2,12 +2,13 @@ import { InstallScript } from "../components/InstallScript/InstallScript";
 
 ## Installation
 
-<InstallScript packages="mantine-chat" />
+<InstallScript packages="mantine-chat @mantine/dropzone" />
 
 Import the styles once, after Mantine's:
 
 ```tsx
 import "@mantine/core/styles.css";
+import "@mantine/dropzone/styles.css";
 import "mantine-chat/styles.css";
 ```
 
@@ -38,7 +39,7 @@ function Chat() {
     <>
       <MessageList h={400} messages={messages} renderMessage={renderMessage} />
       <Composer
-        onSend={(text) =>
+        onSend={({ text }) =>
           setMessages((current) => [
             ...current,
             {

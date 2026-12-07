@@ -116,6 +116,20 @@
   opacity: 0.75;
 }
 
+.imageLink {
+  display: block;
+  align-self: flex-start;
+  max-width: 100%;
+  border-radius: var(--mantine-radius-md);
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  max-height: rem(240px);
+  border-radius: var(--mantine-radius-md);
+}
+
 .reasoning {
   padding-inline-start: var(--mantine-spacing-sm);
   border-inline-start: 2px solid var(--mantine-color-default-border);

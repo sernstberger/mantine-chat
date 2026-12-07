@@ -262,8 +262,8 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Image previews',
-        'An image file shows as a picture, with its box reserved before it loads.',
-        'none',
+        'An image file shows as a picture that opens in a new tab. Its box is not reserved before it loads.',
+        'built',
         'yes',
         'yes',
         'small'
@@ -505,23 +505,23 @@ export const FEATURE_AREAS: FeatureArea[] = [
       feature(
         'Attach files',
         'A button opens the file picker. Picked files show as chips that can be removed before sending.',
-        'none',
+        'built',
         'yes',
         'partly',
         'medium'
       ),
       feature(
         'File limits',
-        'Limits on type, size and count, and a callback that says why a file was refused.',
-        'none',
+        'Limits on type, size and count. A refused file shows an error, and a callback says why.',
+        'built',
         'yes',
         'no',
         'small'
       ),
       feature(
         'Paste and drop files',
-        'Paste a picture or drop files on the composer to attach them.',
-        'none',
+        'Paste a picture into the text box or drop files on the window to attach them.',
+        'built',
         'no',
         'no',
         'medium'

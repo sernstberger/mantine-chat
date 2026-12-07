@@ -15,11 +15,12 @@ import {
   Tooltip,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconEdit, IconPaperclip, IconSearch } from '@tabler/icons-react';
+import { IconEdit, IconSearch } from '@tabler/icons-react';
 import {
   ChatConversation,
   ChatMessage,
   Composer,
+  ComposerSendPayload,
   ConversationList,
   Message,
   MessageList,
@@ -69,7 +70,9 @@ export function Messenger({ headerSection }: MessengerProps) {
       return { ...item, preview: 'No messages yet' };
     }
 
-    const body = last.parts.find((part) => part.type === 'text')?.text;
+    const body =
+      last.parts.find((part) => part.type === 'text')?.text ??
+      last.parts.find((part) => part.type === 'file')?.name;
     const sender =
       last.author?.id === me.id
         ? 'You: '
@@ -132,7 +135,7 @@ export function Messenger({ headerSection }: MessengerProps) {
   };
 
   const send = useCallback(
-    (text: string) =>
+    ({ text, files }: ComposerSendPayload) =>
       setThreads((current) => ({
         ...current,
         [active]: [
@@ -143,7 +146,20 @@ export function Messenger({ headerSection }: MessengerProps) {
             author: me,
             createdAt: new Date(),
             status: 'sent',
-            parts: [{ type: 'text', text }],
+            // A real app uploads each file and uses the url the server returns
+            parts: [
+              ...(text ? [{ type: 'text', text } as const] : []),
+              ...files.map(
+                (file) =>
+                  ({
+                    type: 'file',
+                    name: file.name,
+                    size: file.size,
+                    mediaType: file.type,
+                    url: URL.createObjectURL(file),
+                  }) as const
+              ),
+            ],
           },
         ],
       })),
@@ -245,17 +261,9 @@ export function Messenger({ headerSection }: MessengerProps) {
           <Composer
             onSend={send}
             inputRef={input}
-            leftSection={
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                radius="xl"
-                size="lg"
-                aria-label="Attach file"
-              >
-                <IconPaperclip size={18} />
-              </ActionIcon>
-            }
+            withAttachments
+            maxSize={10 * 1024 ** 2}
+            maxFiles={5}
           />
         </div>
       </AppShell.Main>

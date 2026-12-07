@@ -1,0 +1,45 @@
+export interface ComposerLabels {
+  /** Accessible label of the text box, and its placeholder unless `placeholder` is set */
+  input: string;
+
+  /** Accessible label of the send button */
+  send: string;
+
+  /** Accessible label of the stop button, shown while `streaming` */
+  stop: string;
+
+  /** Accessible label of the attach button */
+  attach: string;
+
+  /** Accessible name of the list of attached files */
+  files: string;
+
+  /** Accessible label of the button that removes an attached file */
+  removeFile: (name: string) => string;
+
+  /** Shown over the window while files are dragged onto it */
+  drop: string;
+
+  /** Error for a file whose type is not in `accept` */
+  rejectType: (name: string) => string;
+
+  /** Error for a file over `maxSize`, which comes formatted, for example "5 MB" */
+  rejectSize: (name: string, maxSize: string) => string;
+
+  /** Error for files past `maxFiles` */
+  rejectCount: (maxFiles: number) => string;
+}
+
+export const defaultLabels: ComposerLabels = {
+  input: 'Message',
+  send: 'Send',
+  stop: 'Stop',
+  attach: 'Attach files',
+  files: 'Attached files',
+  removeFile: (name) => `Remove ${name}`,
+  drop: 'Drop files to attach',
+  rejectType: (name) => `${name}: this file type cannot be attached`,
+  rejectSize: (name, maxSize) => `${name} is larger than ${maxSize}`,
+  rejectCount: (maxFiles) =>
+    `Only ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'} can be attached`,
+};

@@ -1,5 +1,12 @@
 import { AppShell, Container, Group, Text, Title } from '@mantine/core';
-import { ChatMessage, ChatMessagePart, Composer, Message, MessageList } from 'mantine-chat';
+import {
+  ChatMessage,
+  ChatMessagePart,
+  Composer,
+  ComposerSendPayload,
+  Message,
+  MessageList,
+} from 'mantine-chat';
 import React, { useEffect, useRef, useState } from 'react';
 import { assistantMessages, DEMO_TIME_ZONE } from '../data';
 import classes from './Assistant.module.css';
@@ -90,7 +97,7 @@ export function Assistant({ headerSection }: AssistantProps) {
     setStreaming(false);
   };
 
-  const send = (text: string) => {
+  const send = ({ text }: ComposerSendPayload) => {
     const id = `answer-${messages.length}`;
     setMessages((all) => [
       ...all,

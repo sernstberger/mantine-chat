@@ -41,6 +41,14 @@ export function MessagePart({ part }: { part: ChatMessagePart }) {
     );
   }
 
+  if (part.type === 'file' && part.mediaType?.startsWith('image/')) {
+    return (
+      <Anchor href={part.url} target="_blank" unstyled={unstyled} {...getStyles('imageLink')}>
+        <img src={part.url} alt={part.name} {...getStyles('image')} />
+      </Anchor>
+    );
+  }
+
   if (part.type === 'file') {
     return (
       <Anchor href={part.url} target="_blank" inherit unstyled={unstyled} {...getStyles('file')}>

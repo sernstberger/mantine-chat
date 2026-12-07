@@ -1,17 +1,34 @@
 import { render, screen, tests, userEvent } from '@mantine-tests/core';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, within } from '@testing-library/react';
 import React from 'react';
 import { Composer, ComposerProps, ComposerStylesNames } from './Composer';
 import { itHasStaticVarsResolver } from '../../../test-utils/it-has-static-vars-resolver';
 import { itSupportsAttributes } from '../../../test-utils/it-supports-attributes';
 
-const defaultProps: ComposerProps = { leftSection: 'left', rightSection: 'right' };
+const defaultProps: ComposerProps = {
+  leftSection: 'left',
+  rightSection: 'right',
+  withAttachments: true,
+  dropzoneProps: { withinPortal: false },
+};
+const file = (name: string, type: string, size = 4) => new File(['x'.repeat(size)], name, { type });
+const png = file('photo.png', 'image/png', 2048);
+const pdf = file('plan.pdf', 'application/pdf');
+const picker = () => document.querySelector<HTMLInputElement>('input[type="file"]')!;
+const chips = () =>
+  within(screen.getByRole('list', { name: 'Attached files' })).getAllByRole('listitem');
+const paste = (...files: File[]) => fireEvent.paste(box(), { clipboardData: { files } });
 const box = () => screen.getByRole('textbox', { name: 'Message' });
 const getRoot = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('.mantine-Composer-root')!;
 
 describe('Composer', () => {
-  tests.axe([<Composer />, <Composer streaming />, <Composer disabled defaultValue="Hi" />]);
+  tests.axe([
+    <Composer />,
+    <Composer streaming />,
+    <Composer disabled defaultValue="Hi" />,
+    <Composer withAttachments />,
+  ]);
 
   tests.itSupportsSystemProps<ComposerProps, ComposerStylesNames>({
     component: Composer,
@@ -23,7 +40,7 @@ describe('Composer', () => {
     classes: true,
     refType: HTMLDivElement,
     displayName: 'Composer',
-    stylesApiSelectors: ['root', 'section', 'input', 'send'],
+    stylesApiSelectors: ['root', 'section', 'input', 'send', 'attach', 'dropzone'],
   });
 
   itSupportsAttributes({
@@ -39,7 +56,7 @@ describe('Composer', () => {
     const onSend = jest.fn();
     render(<Composer onSend={onSend} />);
     await userEvent.type(box(), '  Hello{Enter}');
-    expect(onSend).toHaveBeenCalledWith('Hello');
+    expect(onSend).toHaveBeenCalledWith({ text: 'Hello', files: [] });
     expect(box()).toHaveValue('');
     expect(box()).toHaveFocus();
   });
@@ -69,7 +86,7 @@ describe('Composer', () => {
     expect(onSend).not.toHaveBeenCalled();
     await userEvent.type(box(), 'Hi');
     await userEvent.click(send);
-    expect(onSend).toHaveBeenCalledWith('Hi');
+    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [] });
     expect(box()).toHaveFocus();
   });
 
@@ -87,7 +104,7 @@ describe('Composer', () => {
     expect(onChange).toHaveBeenLastCalledWith('Draft!');
     expect(box()).toHaveValue('Draft');
     await userEvent.type(box(), '{Enter}');
-    expect(onSend).toHaveBeenCalledWith('Draft');
+    expect(onSend).toHaveBeenCalledWith({ text: 'Draft', files: [] });
     expect(onChange).toHaveBeenLastCalledWith('');
   });
 
@@ -112,7 +129,7 @@ describe('Composer', () => {
   });
 
   it('renders the sections around the box, only when set', () => {
-    const { container, rerender } = render(<Composer {...defaultProps} />);
+    const { container, rerender } = render(<Composer leftSection="left" rightSection="right" />);
     expect(getRoot(container).textContent).toBe('leftright');
     expect(container.querySelector('[data-position="left"]')).toHaveTextContent('left');
     rerender(<Composer />);
@@ -146,7 +163,7 @@ describe('Composer', () => {
     await userEvent.type(box(), 'Hi{Enter}');
     expect(onChange).toHaveBeenCalledTimes(2);
     expect(onKeyDown).toHaveBeenCalledTimes(3);
-    expect(onSend).toHaveBeenCalledWith('Hi');
+    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [] });
   });
 
   it('sets the radius and color variables', () => {
@@ -162,5 +179,196 @@ describe('Composer', () => {
   it('passes unstyled to the textarea and the button', () => {
     const { container } = render(<Composer unstyled />);
     expect(container.querySelector('[class*="m_"]')).toBeNull();
+  });
+
+  describe('attachments', () => {
+    it('has no attach button, drop area or pasted files without withAttachments', () => {
+      render(<Composer />);
+      expect(screen.queryByRole('button', { name: 'Attach files' })).not.toBeInTheDocument();
+      expect(picker()).toBeNull();
+      paste(png);
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    });
+
+    it('keeps the drop area out of the tab order and away from screen readers', () => {
+      render(<Composer withAttachments />);
+      const area = picker().parentElement!;
+      expect(area).toHaveAttribute('aria-hidden', 'true');
+      expect(area).not.toHaveAttribute('tabindex');
+      expect(picker()).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('opens the file picker with the attach button', async () => {
+      render(<Composer withAttachments />);
+      const click = jest.spyOn(picker(), 'click');
+      await userEvent.click(screen.getByRole('button', { name: 'Attach files' }));
+      expect(click).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows picked files as chips with name and size, added to the ones already there', async () => {
+      render(<Composer withAttachments />);
+      expect(picker()).toHaveAttribute('multiple');
+      fireEvent.change(picker(), { target: { files: [png] } });
+      expect(await screen.findByText('photo.png')).toBeInTheDocument();
+      expect(box()).toHaveFocus();
+      fireEvent.change(picker(), { target: { files: [pdf] } });
+      expect(await screen.findByText('plan.pdf')).toBeInTheDocument();
+      expect(chips().map((chip) => chip.textContent)).toEqual(['photo.png2 kB', 'plan.pdf4 bytes']);
+    });
+
+    it('removes a file with its labeled button and moves focus to the box', async () => {
+      render(<Composer withAttachments />);
+      paste(png, pdf);
+      await userEvent.click(screen.getByRole('button', { name: 'Remove photo.png' }));
+      expect(chips()).toHaveLength(1);
+      expect(box()).toHaveFocus();
+      await userEvent.click(screen.getByRole('button', { name: 'Remove plan.pdf' }));
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    });
+
+    it('sends files without text, then empties both', async () => {
+      const onSend = jest.fn();
+      render(<Composer withAttachments onSend={onSend} />);
+      const send = screen.getByRole('button', { name: 'Send' });
+      expect(send).toBeDisabled();
+      paste(png);
+      expect(send).toBeEnabled();
+      await userEvent.click(send);
+      expect(onSend).toHaveBeenCalledWith({ text: '', files: [png] });
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
+      expect(send).toBeDisabled();
+    });
+
+    it('sends text and files together on Enter', async () => {
+      const onSend = jest.fn();
+      render(<Composer withAttachments onSend={onSend} />);
+      paste(png, pdf);
+      await userEvent.type(box(), 'Here{Enter}');
+      expect(onSend).toHaveBeenCalledWith({ text: 'Here', files: [png, pdf] });
+    });
+
+    it('attaches pasted files and leaves pasted text alone', () => {
+      const onPaste = jest.fn();
+      render(<Composer withAttachments textareaProps={{ onPaste }} />);
+      expect(paste(png)).toBe(false);
+      expect(chips()).toHaveLength(1);
+      expect(fireEvent.paste(box(), { clipboardData: { files: [] } })).toBe(true);
+      expect(onPaste).toHaveBeenCalledTimes(2);
+    });
+
+    it('attaches files dropped on the window', async () => {
+      render(<Composer withAttachments />);
+      expect(screen.getByText('Drop files to attach')).toBeInTheDocument();
+      fireEvent.drop(picker().parentElement!, {
+        dataTransfer: {
+          files: [pdf],
+          items: [{ kind: 'file', type: pdf.type, getAsFile: () => pdf }],
+          types: ['Files'],
+        },
+      });
+      expect(await screen.findByText('plan.pdf')).toBeInTheDocument();
+    });
+
+    it('rejects files by type, size and count with a labeled error, and calls onReject', () => {
+      const onReject = jest.fn();
+      render(
+        <Composer
+          withAttachments
+          accept={['image/png', 'application/pdf']}
+          maxSize={1024}
+          maxFiles={2}
+          onReject={onReject}
+        />
+      );
+      expect(picker()).toHaveAttribute('accept', 'image/png,application/pdf');
+      paste(file('notes.txt', 'text/plain'), png, pdf, pdf, pdf, pdf);
+      expect(chips()).toHaveLength(2);
+      expect(screen.getByRole('alert').textContent).toBe(
+        [
+          'notes.txt: this file type cannot be attached',
+          'photo.png is larger than 1 kB',
+          'Only 2 files can be attached',
+        ].join('')
+      );
+      expect(onReject).toHaveBeenCalledTimes(1);
+      expect(
+        onReject.mock.calls[0][0].map((rejection: any) => [
+          rejection.file.name,
+          rejection.errors[0].code,
+        ])
+      ).toEqual([
+        ['notes.txt', 'file-invalid-type'],
+        ['photo.png', 'file-too-large'],
+        ['plan.pdf', 'too-many-files'],
+        ['plan.pdf', 'too-many-files'],
+      ]);
+    });
+
+    it('clears the error when files are added, removed or sent', async () => {
+      render(<Composer withAttachments accept={['image/png']} />);
+      paste(pdf);
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+      paste(png);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      paste(pdf);
+      await userEvent.click(screen.getByRole('button', { name: 'Remove photo.png' }));
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      paste(png, pdf);
+      await userEvent.type(box(), '{Enter}');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('picks one file at a time when maxFiles is 1', () => {
+      render(<Composer withAttachments maxFiles={1} />);
+      expect(picker()).not.toHaveAttribute('multiple');
+      paste(png, pdf);
+      expect(screen.getByRole('alert')).toHaveTextContent('Only 1 file can be attached');
+    });
+
+    it('takes every text from labels and the locale for sizes', () => {
+      render(
+        <Composer
+          withAttachments
+          locale="de"
+          accept={['image/png']}
+          maxSize={1024}
+          maxFiles={1}
+          labels={{
+            attach: 'Anhängen',
+            files: 'Anhänge',
+            removeFile: (name) => `${name} entfernen`,
+            drop: 'Hier ablegen',
+            rejectType: (name) => `${name}: falscher Typ`,
+            rejectSize: (name, size) => `${name}: mehr als ${size}`,
+            rejectCount: (count) => `Höchstens ${count}`,
+          }}
+        />
+      );
+      expect(screen.getByRole('button', { name: 'Anhängen' })).toBeInTheDocument();
+      expect(screen.getByText('Hier ablegen')).toBeInTheDocument();
+      paste(file('klein.png', 'image/png', 1536 - 512), pdf, file('gross.png', 'image/png', 1536));
+      expect(screen.getByRole('list', { name: 'Anhänge' })).toHaveTextContent('klein.png1 kB');
+      expect(screen.getByRole('button', { name: 'klein.png entfernen' })).toBeInTheDocument();
+      expect(screen.getByRole('alert').textContent).toBe(
+        'plan.pdf: falscher Typgross.png: mehr als 1 kB'
+      );
+      paste(file('zwei.png', 'image/png'));
+      expect(screen.getByRole('alert')).toHaveTextContent('Höchstens 1');
+    });
+
+    it('disables the attach button and dropping when disabled', () => {
+      render(<Composer withAttachments disabled dropzoneProps={{ withinPortal: false }} />);
+      expect(screen.getByRole('button', { name: 'Attach files' })).toBeDisabled();
+      expect(picker().parentElement).toHaveAttribute('data-disabled', 'true');
+    });
+
+    it('names the parts of attached files and the error for the Styles API', () => {
+      const { container } = render(<Composer withAttachments accept={['image/png']} />);
+      paste(png, pdf);
+
+      for (const name of ['files', 'file', 'fileName', 'fileSize', 'fileRemove', 'error']) {
+        expect(container.querySelector(`.mantine-Composer-${name}`)).toBeInTheDocument();
+      }
+    });
   });
 });

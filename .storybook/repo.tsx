@@ -1,3 +1,4 @@
+import '@mantine/dropzone/styles.css';
 import type { Decorator } from '@storybook/react-vite';
 import { createTheme } from '@mantine/core';
 

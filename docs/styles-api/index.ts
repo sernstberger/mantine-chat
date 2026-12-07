@@ -58,6 +58,8 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     text: 'Text part',
     file: 'File part: a link',
     fileSize: 'Size of a file part',
+    imageLink: 'Link around the picture of an image file part',
+    image: 'Picture of an image file part',
     reasoning: 'Reasoning part',
     reasoningLabel: 'Summary line of a reasoning part',
     reasoningText: 'Text of a reasoning part',
@@ -88,6 +90,14 @@ export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
     section: 'Wrapper of `leftSection` and `rightSection`',
     input: 'The `Textarea`',
     send: 'Send and stop button',
+    attach: 'Attach button, with `withAttachments`',
+    files: 'List of attached files',
+    file: 'One attached file',
+    fileName: 'Name of an attached file',
+    fileSize: 'Size of an attached file',
+    fileRemove: 'Button that removes an attached file',
+    error: 'Errors of rejected files',
+    dropzone: 'Text shown over the window while files are dragged',
   },
   vars: {
     root: {

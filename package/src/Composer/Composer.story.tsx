@@ -55,3 +55,21 @@ export function Disabled() {
     </div>
   );
 }
+
+export function WithAttachments() {
+  const [sent, setSent] = useState('Nothing sent yet');
+  return (
+    <div style={{ padding: 40, maxWidth: 480 }}>
+      <Composer
+        withAttachments
+        accept={['image/*', 'application/pdf']}
+        maxSize={1024 ** 2}
+        maxFiles={3}
+        onSend={({ text, files }) =>
+          setSent(`${text} [${files.map((file) => file.name).join(', ')}]`)
+        }
+      />
+      <p>{sent}</p>
+    </div>
+  );
+}

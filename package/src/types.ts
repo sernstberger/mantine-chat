@@ -16,7 +16,7 @@ export interface ChatTextPart {
   text: string;
 }
 
-/** A file sent with a message, shown as a link */
+/** A file sent with a message, shown as a link, or as the picture when `mediaType` is an image */
 export interface ChatFilePart {
   type: 'file';
   name: string;

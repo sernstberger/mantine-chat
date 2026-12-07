@@ -118,6 +118,22 @@ describe('Message', () => {
     expect(screen.getByRole('link', { name: 'plan.pdf' })).toBeInTheDocument();
   });
 
+  it('shows an image file as the picture, in a link that opens it', () => {
+    const image = {
+      type: 'file',
+      name: 'chart.png',
+      url: '/chart.png',
+      mediaType: 'image/png',
+    } as const;
+    render(<Message {...defaultProps} message={withParts(image)} />);
+    const picture = screen.getByRole('img', { name: 'chart.png' });
+    expect(picture).toHaveAttribute('src', '/chart.png');
+    expect(picture).toHaveClass('mantine-Message-image');
+    const link = screen.getByRole('link', { name: 'chart.png' });
+    expect(link).toHaveAttribute('href', '/chart.png');
+    expect(link).toHaveClass('mantine-Message-imageLink');
+  });
+
   it('collapses reasoning under a summary, and keeps it open while it streams', async () => {
     const { container, rerender } = render(<Message {...defaultProps} />);
     const details = () => container.querySelector('details')!;

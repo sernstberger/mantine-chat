@@ -33,6 +33,8 @@ export type MessageStylesNames =
   | 'text'
   | 'file'
   | 'fileSize'
+  | 'imageLink'
+  | 'image'
   | 'reasoning'
   | 'reasoningLabel'
   | 'reasoningText'

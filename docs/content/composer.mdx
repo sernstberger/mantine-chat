@@ -3,16 +3,58 @@ import * as demos from "../demos";
 ## Usage
 
 `Composer` is a `Textarea` that grows with its text, up to `maxRows`. Enter sends and Shift+Enter
-starts a new line. `onSend` gets the trimmed text and the box is emptied; empty text is never
-sent. The text is controlled with `value` and `onChange`, or uncontrolled with `defaultValue`.
+starts a new line. `onSend` gets `{ text, files }` with the trimmed text, and the box is emptied;
+an empty message is never sent. The text is controlled with `value` and `onChange`, or
+uncontrolled with `defaultValue`.
 
 While `streaming` is set the send button becomes a Stop button that calls `onStop`.
-`leftSection` and `rightSection` hold your own controls, such as an attach button:
+`leftSection` and `rightSection` hold your own controls:
 
 <Demo data={demos.composer} />
 
+## Attachments
+
+Set `withAttachments` to add an attach button that opens the file picker. Files pasted into the
+text box and files dropped anywhere on the window are attached too. Attached files show as chips
+above the text, each with its name, its size and a remove button, and a message with files and no
+text can be sent. `onSend` gets them as `files`. Uploading is your app's job: `Composer` never
+sends a file anywhere.
+
+Dropping uses [Dropzone.FullScreen](https://mantine.dev/x/dropzone/) from `@mantine/dropzone`,
+so import its styles once. `dropzoneProps` are passed down to it, for example
+`dropzoneProps={{ active: false }}` to turn dropping off:
+
+```tsx
+import "@mantine/dropzone/styles.css";
+```
+
+`accept`, `maxSize`, `maxFiles` and `onReject` work as they do on `Dropzone`, except that
+`maxFiles` counts every file attached to the message, not the files of one drop. A file that
+breaks a limit is not attached, and an error under the chips says why until the files change.
+The demo takes up to three images or PDF files of 5 MB each:
+
+<Demo data={demos.composerAttachments} />
+
+To show a sent file, add a `file` part to the message. `Message` shows it as a link, or as the
+picture when its `mediaType` is an image, as the [Messenger demo](/demos/messenger) does:
+
+```tsx
+const parts = files.map((file) => ({
+  type: "file",
+  name: file.name,
+  size: file.size,
+  mediaType: file.type,
+  url: uploadedUrl(file),
+}));
+```
+
 ## Accessibility
 
-The text box is labeled by `labels.input`, and the buttons by `labels.send` and `labels.stop`.
-Send and Stop differ by icon and label, not only by color. Enter does not send while an input
-method editor is composing a character.
+The text box is labeled by `labels.input`, and the buttons by `labels.send`, `labels.stop` and
+`labels.attach`. Send and Stop differ by icon and label, not only by color. Enter does not send
+while an input method editor is composing a character.
+
+The attached files are a list named by `labels.files`, and each remove button is named after its
+file by `labels.removeFile`. Adding or removing a file moves focus to the text box, so Enter sends. Errors are announced
+as an alert, and their text comes from `labels.rejectType`, `labels.rejectSize` and
+`labels.rejectCount`.

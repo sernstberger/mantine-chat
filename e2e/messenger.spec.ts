@@ -1,3 +1,4 @@
+import type { FileChooser, Page } from '@playwright/test';
 import { expect, openStory, scrollMetrics, test } from './support/story';
 
 test('opens a conversation, sends a message and stays at the newest one', async ({ page }) => {
@@ -174,4 +175,103 @@ test('on a phone a new conversation closes the navbar', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Lena Vogel' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Maya Chen/ })).not.toBeInViewport();
   await expect(page.getByText('Write the first message to Lena Vogel.')).toBeInViewport();
+});
+
+// A 1x1 PNG
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==',
+  'base64'
+);
+const textFile = (name: string) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) });
+
+async function pick(page: Page, files: Parameters<FileChooser['setFiles']>[0]) {
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Attach files' }).click();
+  await (await chooser).setFiles(files);
+}
+
+test('attaches picked files as chips, removes one and sends the rest without text', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const send = page.getByRole('button', { name: 'Send', exact: true });
+  await expect(send).toBeDisabled();
+  await pick(page, [
+    textFile('notes.txt'),
+    { name: 'pixel.png', mimeType: 'image/png', buffer: PNG },
+    textFile('draft.txt'),
+  ]);
+  const chips = page.getByRole('list', { name: 'Attached files' }).getByRole('listitem');
+  await expect(chips).toHaveCount(3);
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeFocused();
+  await expect(chips.first()).toHaveText('notes.txt9 bytes');
+
+  await page.getByRole('button', { name: 'Remove draft.txt' }).click();
+  await expect(chips).toHaveCount(2);
+  await expect(page.getByRole('textbox', { name: 'Message' })).toBeFocused();
+  await expect(send).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(chips).toHaveCount(0);
+
+  const log = page.getByRole('log');
+  await expect(log.getByRole('link', { name: 'notes.txt 9 bytes' })).toHaveAttribute(
+    'href',
+    /^blob:/
+  );
+  const picture = log.getByRole('img', { name: 'pixel.png' });
+  await expect(picture).toBeVisible();
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+  await expect(page.getByRole('button', { name: /Maya Chen/ })).toContainText('You: notes.txt');
+});
+
+test('shows where to drop files while they are dragged over the window, and attaches them', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const overlay = page.locator('.mantine-DropzoneFullScreen-fullScreen');
+  await expect(overlay).toHaveCSS('opacity', '0');
+  const dataTransfer = await page.evaluateHandle(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['hello'], 'dropped.txt', { type: 'text/plain' }));
+    return data;
+  });
+  await page.dispatchEvent('body', 'dragenter', { dataTransfer });
+  await expect(overlay).toHaveCSS('opacity', '1');
+  await expect(overlay.getByText('Drop files to attach')).toBeVisible();
+  await overlay
+    .locator('input[type="file"]')
+    .locator('xpath=..')
+    .dispatchEvent('drop', { dataTransfer });
+  await expect(overlay).toHaveCSS('opacity', '0');
+  await expect(page.getByRole('list', { name: 'Attached files' })).toContainText('dropped.txt');
+});
+
+test('says why files past the limit are not attached', async ({ page }) => {
+  await openStory(page, 'apps-messenger--messenger');
+  await pick(
+    page,
+    ['a', 'b', 'c', 'd', 'e', 'f'].map((name) => textFile(`${name}.txt`))
+  );
+  await expect(
+    page.getByRole('list', { name: 'Attached files' }).getByRole('listitem')
+  ).toHaveCount(5);
+  await expect(page.getByRole('alert')).toHaveText('Only 5 files can be attached');
+  await page.getByRole('button', { name: 'Remove a.txt' }).click();
+  await expect(page.getByRole('alert')).toBeHidden();
+});
+
+test('on a phone the attached files wrap inside the composer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openStory(page, 'apps-messenger--messenger');
+  await pick(page, [
+    textFile('a-very-long-file-name-that-does-not-fit-on-one-line-of-a-phone-screen.txt'),
+    textFile('second.txt'),
+  ]);
+  const composer = page.locator('.mantine-Composer-root');
+  await expect(composer.getByRole('listitem')).toHaveCount(2);
+  const overflow = await composer.evaluate((node) => node.scrollWidth - node.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeInViewport({
+    ratio: 1,
+  });
 });

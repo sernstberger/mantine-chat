@@ -43,4 +43,5 @@ export type {
   ComposerStylesNames,
   ComposerCssVariables,
   ComposerLabels,
+  ComposerSendPayload,
 } from './Composer/Composer';

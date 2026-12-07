@@ -1,0 +1,57 @@
+import type { DropzoneProps, FileRejection, FileWithPath } from '@mantine/dropzone';
+
+export interface FileLimits {
+  accept?: DropzoneProps['accept'];
+  maxSize?: number;
+  maxFiles?: number;
+}
+
+/** MIME types and extensions of `accept`, as the `accept` attribute of an input lists them */
+export function acceptTokens(accept: FileLimits['accept']) {
+  if (!accept) {
+    return [];
+  }
+
+  return Array.isArray(accept)
+    ? accept
+    : Object.entries(accept).flatMap(([type, extensions]) => [type, ...extensions]);
+}
+
+function matches(file: File, token: string) {
+  if (token.startsWith('.')) {
+    return file.name.toLowerCase().endsWith(token.toLowerCase());
+  }
+
+  return token.endsWith('/*') ? file.type.startsWith(token.slice(0, -1)) : file.type === token;
+}
+
+/** Splits `files` by the limits, with the error codes of react-dropzone; `count` files are attached already */
+export function validateFiles(files: File[], { accept, maxSize, maxFiles }: FileLimits, count = 0) {
+  const tokens = acceptTokens(accept);
+  const accepted: File[] = [];
+  const rejections: FileRejection[] = [];
+
+  for (const file of files) {
+    const errors: FileRejection['errors'][number][] = [];
+
+    if (tokens.length > 0 && !tokens.some((token) => matches(file, token))) {
+      errors.push({ code: 'file-invalid-type', message: `File type must be ${tokens.join(', ')}` });
+    }
+
+    if (maxSize !== undefined && file.size > maxSize) {
+      errors.push({ code: 'file-too-large', message: `File is larger than ${maxSize} bytes` });
+    }
+
+    if (errors.length === 0 && maxFiles !== undefined && count + accepted.length >= maxFiles) {
+      errors.push({ code: 'too-many-files', message: 'Too many files' });
+    }
+
+    if (errors.length > 0) {
+      rejections.push({ file: file as FileWithPath, errors });
+    } else {
+      accepted.push(file);
+    }
+  }
+
+  return { accepted, rejections };
+}
