@@ -57,6 +57,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     body: '`Message.Body`: the bubble in the bubble variant',
     meta: '`Message.Meta`: time and status',
     text: 'Text part',
+    link: 'Web address in a text part: an `Anchor`',
     file: 'File part: a link',
     fileSize: 'Size of a file part',
     imageLink: 'Link around the picture of an image file part',

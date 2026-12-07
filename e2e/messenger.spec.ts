@@ -357,3 +357,20 @@ test('shows a time line before each burst of messages instead of a time under ev
   await composer.press('Enter');
   await expect(dividers).toHaveCount(3);
 });
+
+test('a web address in a message is a link that opens in a new tab and wraps on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await openStory(page, 'apps-messenger--messenger');
+  const log = page.getByRole('log');
+  const link = page.getByRole('link', { name: /^https:\/\/example\.com\/launch\/checklist/ });
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(link).toHaveCSS('text-decoration-line', 'underline');
+  await expect(link).not.toHaveText(/\.$/);
+  const body = log.locator('.mantine-Message-body', { has: link });
+  expect(await body.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+  const overflow = await log.evaluate((node) => node.scrollWidth - node.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

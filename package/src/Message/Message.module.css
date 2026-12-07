@@ -103,6 +103,13 @@
   overflow-wrap: anywhere;
 }
 
+.link {
+  /* The link color is unreadable on the filled bubble; the underline marks the link */
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
 .file {
   display: inline-flex;
   align-items: center;

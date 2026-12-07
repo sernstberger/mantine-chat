@@ -74,7 +74,11 @@ export const threads: Record<string, ChatMessage[]> = {
   maya: [
     text(maya, '2026-11-12T16:20:00Z', 'Did you get a chance to look at the launch plan?'),
     text(me, '2026-11-12T16:24:00Z', 'Reading it now. The timeline looks tight but doable.'),
-    text(maya, '2026-11-12T16:25:00Z', 'Agreed. I padded QA by two days just in case.'),
+    text(
+      maya,
+      '2026-11-12T16:25:00Z',
+      'Agreed. I padded QA by two days just in case. The checklist is at https://example.com/launch/checklist?team=design&quarter=q4&view=timeline-with-owners-and-dependencies.'
+    ),
     text(maya, '2026-11-13T09:40:00Z', 'Morning! Here is the updated plan.', {
       parts: [
         { type: 'text', text: 'Morning! Here is the updated plan.' },

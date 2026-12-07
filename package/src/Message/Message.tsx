@@ -31,6 +31,7 @@ export type MessageStylesNames =
   | 'body'
   | 'meta'
   | 'text'
+  | 'link'
   | 'file'
   | 'fileSize'
   | 'imageLink'

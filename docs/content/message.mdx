@@ -32,6 +32,13 @@ package ships no markdown engine, so that choice stays with your app.
 
 <Demo data={demos.messageParts} />
 
+## Links
+
+Web addresses in a text part (`https://`, `http://` and `www.`) become links that open in a new
+tab with `rel="noopener noreferrer"`. The punctuation of the sentence stays out of the link, an
+address between backticks stays text, and a long address wraps inside the bubble. Links are
+always underlined, so they never depend on color alone; style them with the `link` selector.
+
 ## Compound parts
 
 Without children, `Message` renders `Message.Avatar`, `Message.Author`, `Message.Body` and

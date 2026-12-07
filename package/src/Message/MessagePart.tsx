@@ -2,6 +2,7 @@ import { Anchor, Box, Loader, Text } from '@mantine/core';
 import React from 'react';
 import type { ChatMessagePart } from '../types';
 import { formatBytes } from '../utils/format';
+import { splitLinks } from '../utils/links';
 import { useMessageContext } from './Message.context';
 
 function icon(paths: string[]) {
@@ -29,19 +30,41 @@ const ErrorIcon = icon(['M12 8v5', 'M12 16.5v.01', 'M12 21a9 9 0 1 0 0-18 9 9 0 
 
 const TOOL_LABELS = { running: 'toolRunning', done: 'toolDone', error: 'toolError' } as const;
 
-/** Default rendering of one part of a message */
-export function MessagePart({ part }: { part: ChatMessagePart }) {
-  const { getStyles, unstyled, labels, locale } = useMessageContext();
+type PartProps<T extends ChatMessagePart['type']> = { part: Extract<ChatMessagePart, { type: T }> };
 
-  if (part.type === 'text') {
-    return (
-      <Text component="div" inherit unstyled={unstyled} {...getStyles('text')}>
-        <bdi>{part.text}</bdi>
-      </Text>
-    );
-  }
+function TextPart({ part }: PartProps<'text'>) {
+  const { getStyles, unstyled } = useMessageContext();
 
-  if (part.type === 'file' && part.mediaType?.startsWith('image/')) {
+  return (
+    <Text component="div" inherit unstyled={unstyled} {...getStyles('text')}>
+      <bdi>
+        {splitLinks(part.text).map((piece, index) =>
+          typeof piece === 'string' ? (
+            piece
+          ) : (
+            <Anchor
+              key={index}
+              href={piece.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              inherit
+              underline="always"
+              unstyled={unstyled}
+              {...getStyles('link')}
+            >
+              {piece.text}
+            </Anchor>
+          )
+        )}
+      </bdi>
+    </Text>
+  );
+}
+
+function FilePart({ part }: PartProps<'file'>) {
+  const { getStyles, unstyled, locale } = useMessageContext();
+
+  if (part.mediaType?.startsWith('image/')) {
     return (
       <Anchor href={part.url} target="_blank" unstyled={unstyled} {...getStyles('imageLink')}>
         <img src={part.url} alt={part.name} {...getStyles('image')} />
@@ -49,49 +72,61 @@ export function MessagePart({ part }: { part: ChatMessagePart }) {
     );
   }
 
-  if (part.type === 'file') {
-    return (
-      <Anchor href={part.url} target="_blank" inherit unstyled={unstyled} {...getStyles('file')}>
-        <FileIcon />
-        <span>{part.name}</span>
-        {part.size !== undefined && (
-          <span {...getStyles('fileSize')}>{formatBytes(part.size, locale)}</span>
-        )}
-      </Anchor>
-    );
-  }
+  return (
+    <Anchor href={part.url} target="_blank" inherit unstyled={unstyled} {...getStyles('file')}>
+      <FileIcon />
+      <span>{part.name}</span>
+      {part.size !== undefined && (
+        <span {...getStyles('fileSize')}>{formatBytes(part.size, locale)}</span>
+      )}
+    </Anchor>
+  );
+}
 
-  if (part.type === 'reasoning') {
-    const streaming = part.state === 'streaming';
+function ReasoningPart({ part }: PartProps<'reasoning'>) {
+  const { getStyles, labels } = useMessageContext();
+  const streaming = part.state === 'streaming';
 
-    return (
-      <details open={streaming} {...getStyles('reasoning')}>
-        <summary {...getStyles('reasoningLabel', { focusable: true })}>
-          {streaming ? labels.reasoningStreaming : labels.reasoning}
-        </summary>
-        <div {...getStyles('reasoningText')}>
-          <bdi>{part.text}</bdi>
-        </div>
-      </details>
-    );
-  }
+  return (
+    <details open={streaming} {...getStyles('reasoning')}>
+      <summary {...getStyles('reasoningLabel', { focusable: true })}>
+        {streaming ? labels.reasoningStreaming : labels.reasoning}
+      </summary>
+      <div {...getStyles('reasoningText')}>
+        <bdi>{part.text}</bdi>
+      </div>
+    </details>
+  );
+}
 
-  // Data from a server can hold part types this version does not know
-  if (part.type !== 'tool') {
-    return null;
-  }
+const TOOL_ICONS = {
+  running: null,
+  done: <CheckIcon />,
+  error: <ErrorIcon />,
+};
+
+function ToolPart({ part }: PartProps<'tool'>) {
+  const { getStyles, unstyled, labels } = useMessageContext();
 
   return (
     <Box mod={{ state: part.state }} {...getStyles('tool')}>
-      {part.state === 'running' ? (
-        <Loader size={14} unstyled={unstyled} aria-hidden />
-      ) : part.state === 'done' ? (
-        <CheckIcon />
-      ) : (
-        <ErrorIcon />
-      )}
+      {TOOL_ICONS[part.state] ?? <Loader size={14} unstyled={unstyled} aria-hidden />}
       <span {...getStyles('toolTitle')}>{part.title ?? part.name}</span>
       <span {...getStyles('toolState')}>{labels[TOOL_LABELS[part.state]]}</span>
     </Box>
   );
+}
+
+const PARTS: Record<string, React.ComponentType<{ part: any }>> = {
+  text: TextPart,
+  file: FilePart,
+  reasoning: ReasoningPart,
+  tool: ToolPart,
+};
+
+/** Default rendering of one part of a message */
+export function MessagePart({ part }: { part: ChatMessagePart }) {
+  // Data from a server can hold part types this version does not know
+  const Part = PARTS[part.type];
+  return Part ? <Part part={part} /> : null;
 }

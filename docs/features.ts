@@ -214,6 +214,14 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'no'
       ),
       feature(
+        'Clickable links',
+        'Web addresses in text become links that open in a new tab. Not inside code, and long ones wrap.',
+        'built',
+        'partly',
+        'no',
+        'small'
+      ),
+      feature(
         'File links',
         'A file part shows as a link with its name and size.',
         'built',

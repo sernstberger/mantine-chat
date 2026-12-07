@@ -74,6 +74,28 @@ describe('Message', () => {
 
   itHasStaticVarsResolver({ component: Message });
 
+  it('turns addresses in text into links that open in a new tab, but not inside code', () => {
+    render(
+      <Message
+        {...defaultProps}
+        message={withParts({
+          type: 'text',
+          text: 'Read https://mantine.dev/core/button, then run `open https://example.com`',
+        })}
+      />
+    );
+    const link = screen.getByRole('link', { name: 'https://mantine.dev/core/button' });
+    expect(link).toHaveAttribute('href', 'https://mantine.dev/core/button');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link).toHaveClass('mantine-Message-link');
+    expect(link).toHaveAttribute('data-underline', 'always');
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(link.closest('.mantine-Message-text')).toHaveTextContent(
+      'Read https://mantine.dev/core/button, then run `open https://example.com`'
+    );
+  });
+
   it('shows the avatar, author, parts and time of a message', () => {
     const { container } = render(<Message {...defaultProps} />);
     expect(screen.getByText('MC')).toBeInTheDocument();
