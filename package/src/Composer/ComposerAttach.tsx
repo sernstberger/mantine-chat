@@ -1,25 +1,45 @@
-import { ActionIcon } from '@mantine/core';
-import { Dropzone } from '@mantine/dropzone';
+import {
+  ActionIcon,
+  BoxProps,
+  CompoundStylesApiProps,
+  ElementProps,
+  factory,
+  Factory,
+  useProps,
+} from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import React, { useRef } from 'react';
+import React from 'react';
 import { IconTooltip } from '../utils/IconTooltip';
-
-import { acceptTokens, mediaTokens } from '../utils/files';
+import { mediaTokens } from '../utils/files';
+import classes from './Composer.module.css';
+import { useComposerContext } from './Composer.context';
 import { AttachIcon } from './Composer.icons';
 import { ComposerAttachMenu } from './ComposerAttachMenu';
-import type { ComposerViewProps } from './ComposerView';
 
-export interface ComposerAttachProps extends ComposerViewProps {
-  onFiles: (files: File[]) => void;
+export interface ComposerAttachProps
+  extends BoxProps, CompoundStylesApiProps<ComposerAttachFactory>, ElementProps<'button'> {
+  /** Icon of the button; a paper clip by default */
+  children?: React.ReactNode;
 }
 
-/** The attach button, a menu with the camera and the photo library on touch screens, and the area that takes files dropped on the window */
-export function ComposerAttach(props: ComposerAttachProps) {
-  const { onFiles, getStyles, labels, unstyled, disabled, accept, maxFiles, dropzoneProps } = props;
-  const openRef = useRef<() => void>(null);
-  const openPicker = () => openRef.current?.();
+export type ComposerAttachFactory = Factory<{
+  props: ComposerAttachProps;
+  ref: HTMLButtonElement;
+  stylesNames: 'attach';
+  compound: true;
+}>;
+
+/** The attach button, a menu with the camera and the photo library on touch screens. `Composer` renders it before the text box with `withAttachments`; with `withAttachButton={false}` place it in any section */
+export const ComposerAttach = factory<ComposerAttachFactory>((_props) => {
+  const { classNames, className, style, styles, vars, children, ...others } = useProps(
+    'ComposerAttach',
+    null,
+    _props
+  );
+  const ctx = useComposerContext();
+  const { labels, unstyled } = ctx;
   const touch = useMediaQuery('(pointer: coarse)');
-  const media = mediaTokens(accept, ['image', 'video']);
+  const media = mediaTokens(ctx.accept, ['image', 'video']);
   const withMenu = touch && media.length > 0;
 
   const button = (
@@ -30,42 +50,23 @@ export function ComposerAttach(props: ComposerAttachProps) {
       radius="var(--composer-radius, var(--mantine-radius-xl))"
       unstyled={unstyled}
       aria-label={labels.attach}
-      disabled={disabled}
-      onClick={withMenu ? undefined : openPicker}
-      {...getStyles('attach')}
+      disabled={ctx.disabled}
+      onClick={withMenu ? undefined : ctx.openPicker}
+      {...ctx.getStyles('attach', { className, style, classNames, styles })}
+      {...others}
     >
-      <AttachIcon />
+      {children ?? <AttachIcon />}
     </ActionIcon>
   );
 
-  return (
-    <>
-      {withMenu ? (
-        <ComposerAttachMenu {...props} media={media} onOpenPicker={openPicker}>
-          {button}
-        </ComposerAttachMenu>
-      ) : (
-        <IconTooltip label={labels.attach} unstyled={unstyled}>
-          {button}
-        </IconTooltip>
-      )}
-      <Dropzone.FullScreen
-        active={!disabled}
-        disabled={disabled}
-        activateOnKeyboard={false}
-        aria-hidden
-        multiple={maxFiles !== 1}
-        unstyled={unstyled}
-        {...dropzoneProps}
-        openRef={openRef}
-        inputProps={{
-          accept: acceptTokens(accept).join(',') || undefined,
-          ...dropzoneProps?.inputProps,
-        }}
-        onDrop={onFiles}
-      >
-        <div {...getStyles('dropzone')}>{labels.drop}</div>
-      </Dropzone.FullScreen>
-    </>
+  return withMenu ? (
+    <ComposerAttachMenu media={media}>{button}</ComposerAttachMenu>
+  ) : (
+    <IconTooltip label={labels.attach} unstyled={unstyled}>
+      {button}
+    </IconTooltip>
   );
-}
+});
+
+ComposerAttach.displayName = 'ComposerAttach';
+ComposerAttach.classes = classes;

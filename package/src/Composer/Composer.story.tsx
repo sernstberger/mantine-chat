@@ -89,3 +89,44 @@ export function WithReply() {
     </div>
   );
 }
+
+export function SendInBottomRow() {
+  return (
+    <div style={{ padding: 40, maxWidth: 480 }}>
+      <Composer
+        radius="lg"
+        withAttachments
+        withAttachButton={false}
+        withSendButton={false}
+        bottomSection={
+          <>
+            <Composer.Attach />
+            <Composer.Send style={{ marginInlineStart: 'auto' }} />
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+export function ButtonInPlaceOfSend() {
+  const [value, setValue] = useState('');
+  return (
+    <div style={{ padding: 40, maxWidth: 480 }}>
+      <Composer
+        value={value}
+        onChange={setValue}
+        withSendButton={false}
+        rightSection={
+          value.trim() ? (
+            <Composer.Send />
+          ) : (
+            <ActionIcon variant="subtle" color="gray" radius="xl" size="lg" aria-label="Record">
+              ●
+            </ActionIcon>
+          )
+        }
+      />
+    </div>
+  );
+}

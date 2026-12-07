@@ -92,6 +92,9 @@ export interface ChatThread {
 
   /** Who replied last, shown as small avatars; pass the few you want to show */
   participants?: ChatUser[];
+
+  /** Replies the current user has not read: how many, or `true` when the number is not known */
+  unread?: number | boolean;
 }
 
 /** The message that another one answers: what the quote above the answer shows */

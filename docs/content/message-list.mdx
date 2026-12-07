@@ -2,8 +2,32 @@ import * as demos from "../demos";
 
 ## Usage
 
-`MessageList` takes `messages`, oldest first, and `renderMessage`. It is a Mantine `ScrollArea`,
-so give it a height or let it fill a flex column.
+`MessageList` takes `messages`, oldest first. It is a Mantine `ScrollArea`, so give it a height
+or let it fill a flex column.
+
+Without `renderMessage` each message is a [Message](/message) that is `own` when the current
+user wrote it and `continued` when it follows a message of the same author. `messageProps` are
+passed to every one of them, and `currentUserId`, `locale` and `timeZone` of the list reach them
+too:
+
+```tsx
+const messageProps = { variant: 'row', onReply: setReplyTo } as const;
+
+<MessageList messages={messages} currentUserId={me.id} messageProps={messageProps} />
+```
+
+Set `renderMessage` to render a message yourself. Its second argument has `own`, `continued`,
+`afterDivider`, `previous`, `next` and `index`:
+
+```tsx
+<MessageList
+  messages={messages}
+  currentUserId={me.id}
+  renderMessage={(message, { own, continued }) => (
+    <Message message={message} own={own} continued={continued} currentUserId={me.id} />
+  )}
+/>
+```
 
 It opens at the newest message and stays there while the reader is at the bottom, also while an
 answer streams in. When the reader scrolls up it stops following and shows a "Jump to latest"
@@ -14,6 +38,34 @@ Scroll to the top of this example to load older messages. `onLoadOlder` is calle
 comes near while `hasOlder` is set, and the view stays where it is when they arrive:
 
 <Demo data={demos.messageList} />
+
+## Top section
+
+`topSection` is content above the first message that scrolls with the messages: the start of a
+channel, "This is the start of your conversation with Maya", or the first message of a thread.
+It is inside the scroll area and outside the feed, so the arrow keys move between messages only
+and Tab reaches the controls in it:
+
+<Demo data={demos.messageListTopSection} />
+
+## Empty section
+
+`emptySection` shows in place of the messages while `messages` is empty, in the middle of the
+list: a greeting, suggestions to start with, or a note that nobody has written yet. Set it once
+your app knows the conversation is empty, not while it loads. The root has `data-empty` while
+there are no messages:
+
+<Demo data={demos.messageListEmptySection} />
+
+## Thread panel
+
+A thread is a second `MessageList` with a `Composer` of its own, in a container your app picks:
+`AppShell.Aside`, a `Drawer`, or a page on a phone. Put the first message and the reply count in
+`topSection`, so they scroll away with the replies, and a checkbox in `bottomSection` of the
+`Composer` for "Also send to the conversation". [Message](/message#threads) shows the summary
+that opens it, and the [Messenger demo](/demos/messenger) has the whole flow:
+
+<Demo data={demos.messageListThread} />
 
 ## Unread line and new messages
 
@@ -109,6 +161,20 @@ from someone else that arrives while the reader is elsewhere or scrolled away
 copied, a reaction added or removed, a message deleted, a send that failed and an answer that
 finished. It does not say the reader's own messages, messages that arrive while they read at the
 newest message, or the words of an answer while it streams.
+
+## Fast chats
+
+In a livestream or a busy channel, a message every second would keep a screen reader talking.
+`shouldAnnounce` decides for each arriving message whether it is said: return `false` for all of
+them, or `true` only for the ones that matter to the reader. The messages still show, and the
+"Jump to latest" button still counts them:
+
+```tsx
+<MessageList
+  messages={messages}
+  shouldAnnounce={(message) => mentions(message, me)}
+/>
+```
 
 ## Keep renderMessage stable
 

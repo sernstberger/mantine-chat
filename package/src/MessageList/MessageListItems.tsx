@@ -1,20 +1,41 @@
 import { Box, Divider } from '@mantine/core';
 import { useId } from '@mantine/hooks';
 import React, { memo, useMemo, useRef, useState } from 'react';
+import { Message } from '../Message/Message';
 import type { ChatMessage } from '../types';
 import { formatDay, formatDayTime } from '../utils/format';
-import { getDividers } from './get-dividers';
+import { getDividers, isContinued, isOwnMessage } from './get-dividers';
 import type { MessageListItemContext, MessageListProps } from './MessageList';
 import { MessageListItemProvider } from './MessageList.context';
 import type { MessageListViewProps } from './MessageListView';
 
-interface RenderedProps extends MessageListItemContext {
+interface RenderedProps
+  extends MessageListItemContext, Pick<MessageListProps, 'renderMessage' | 'messageProps'> {
   message: ChatMessage;
-  renderMessage: MessageListProps['renderMessage'];
+  currentUserId?: string;
+  locale?: string;
+  timeZone?: string;
+  withTime: boolean;
 }
 
-const Rendered = memo(function Rendered({ message, renderMessage, ...context }: RenderedProps) {
-  return renderMessage(message, context);
+const Rendered = memo(function Rendered(props: RenderedProps) {
+  const { message, renderMessage, messageProps, currentUserId, locale, timeZone, withTime } = props;
+  const { index, previous, next, afterDivider, own, continued } = props;
+
+  return renderMessage ? (
+    renderMessage(message, { index, previous, next, afterDivider, own, continued })
+  ) : (
+    <Message
+      message={message}
+      own={own}
+      continued={continued}
+      currentUserId={currentUserId}
+      locale={locale}
+      timeZone={timeZone}
+      withTime={withTime}
+      {...messageProps}
+    />
+  );
 });
 
 interface ItemProps extends RenderedProps, Pick<MessageListViewProps, 'getStyles'> {
@@ -30,9 +51,10 @@ function Item(props: ItemProps) {
   const { dividerIds, highlighted, setSize, announce, getStyles, ...rendered } = props;
   const [labelledBy, setLabelledBy] = useState<string>();
   const ref = useRef<HTMLDivElement>(null);
+  const { currentUserId, own } = rendered;
   const value = useMemo(
-    () => ({ setLabelledBy, announce, focus: () => ref.current!.focus() }),
-    [announce]
+    () => ({ setLabelledBy, announce, focus: () => ref.current!.focus(), currentUserId, own }),
+    [announce, currentUserId, own]
   );
 
   return (
@@ -70,6 +92,7 @@ export function Items(props: ItemsProps) {
     const unread = message.id === unreadFrom;
     const dividerId = `${listId}-divider-${index}`;
     const unreadId = `${listId}-unread`;
+    const afterDivider = dividers[index] || unread;
 
     return (
       <React.Fragment key={message.id}>
@@ -98,10 +121,17 @@ export function Items(props: ItemsProps) {
         <Item
           message={message}
           renderMessage={props.renderMessage}
+          messageProps={props.messageProps}
+          currentUserId={props.currentUserId}
+          locale={props.locale}
+          timeZone={props.timeZone}
+          withTime={!withTimeDividers}
           index={index}
           previous={messages[index - 1]}
           next={messages[index + 1]}
-          afterDivider={dividers[index] || unread}
+          afterDivider={afterDivider}
+          own={isOwnMessage(message, props.currentUserId)}
+          continued={isContinued(message, messages[index - 1], afterDivider)}
           dividerIds={`${dividers[index] ? `${dividerId} ` : ''}${unread ? `${unreadId} ` : ''}`}
           highlighted={message.id === props.highlighted}
           // The feed pattern: the size is not known while older messages can still load

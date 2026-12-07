@@ -9,6 +9,7 @@ import {
   useStyles,
 } from '@mantine/core';
 import React from 'react';
+import type { MessageProps } from '../Message/Message.types';
 import type { ChatMessage, ChatUser } from '../types';
 import classes from './MessageList.module.css';
 import { MessageListView } from './MessageListView';
@@ -17,6 +18,8 @@ export type MessageListStylesNames =
   | 'root'
   | 'scrollArea'
   | 'list'
+  | 'topSection'
+  | 'emptySection'
   | 'divider'
   | 'unread'
   | 'typing'
@@ -55,6 +58,12 @@ export interface MessageListItemContext<T extends ChatMessage = ChatMessage> {
 
   /** A divider sits above the message: it is the first of its day, of a burst with `withTimeDividers`, or the first unread one */
   afterDivider: boolean;
+
+  /** The current user wrote the message: by `currentUserId`, or by `role: 'user'` without it; for `own` of `Message` */
+  own: boolean;
+
+  /** The message before has the same author and role, and no divider sits between; for `continued` of `Message` */
+  continued: boolean;
 }
 
 export interface MessageListProps<T extends ChatMessage = ChatMessage>
@@ -65,14 +74,26 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   // Method syntax keeps these bivariant, so MessageListProps<T> fits the factory's MessageListProps
 
   /**
-   * Renders one message. Each message is memoized on its own data and neighbors, so keep this
-   * function stable (`useCallback`, or defined outside the component) and only the messages that
-   * changed render again
+   * Renders one message; a `Message` with `own` and `continued` from the context by default. Each
+   * message is memoized on its own data and neighbors, so keep this function stable
+   * (`useCallback`, or defined outside the component) and only the messages that changed render again
    */
-  renderMessage(message: T, context: MessageListItemContext<T>): React.ReactNode;
+  renderMessage?(message: T, context: MessageListItemContext<T>): React.ReactNode;
 
-  /** `id` of the current user; the list always scrolls to the messages they send. Without it, messages with `role: 'user'` count */
+  /** Props passed down to each `Message` when `renderMessage` is not set; keep the object stable (`useMemo`) for the same reason */
+  messageProps?: Omit<MessageProps, 'message'>;
+
+  /** `id` of the current user: their messages are `own`, and the list always scrolls to the ones they send. Without it, messages with `role: 'user'` count */
   currentUserId?: string;
+
+  /** Content above the first message that scrolls with the messages, for example the first message of a thread or the start of a channel */
+  topSection?: React.ReactNode;
+
+  /** Content shown in place of the messages while `messages` is empty, for example a greeting with suggestions */
+  emptySection?: React.ReactNode;
+
+  /** Decides whether a message of someone else is said by screen readers when it arrives; all are by default. Return `false` in a fast chat, or for all but the messages that mention the reader */
+  shouldAnnounce?(message: T): boolean;
 
   /** Locale for date dividers @default 'en' */
   locale?: string;
@@ -167,7 +188,11 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     ref,
     messages,
     renderMessage,
+    messageProps,
     currentUserId,
+    topSection,
+    emptySection,
+    shouldAnnounce,
     locale,
     timeZone,
     withDateDividers,
@@ -183,6 +208,7 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     scrollToMessageRef,
     labels,
     'aria-label': ariaLabel,
+    mod,
     ...others
   } = props;
 
@@ -200,7 +226,7 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
   });
 
   return (
-    <Box ref={ref} {...getStyles('root')} {...others}>
+    <Box ref={ref} mod={[{ empty: messages.length === 0 }, mod]} {...getStyles('root')} {...others}>
       <MessageListView {...props} getStyles={getStyles} labels={{ ...defaultLabels, ...labels }} />
     </Box>
   );

@@ -1,38 +1,61 @@
-import { ActionIcon } from '@mantine/core';
+import {
+  ActionIcon,
+  BoxProps,
+  CompoundStylesApiProps,
+  ElementProps,
+  factory,
+  Factory,
+  useProps,
+} from '@mantine/core';
 import React from 'react';
 import { IconTooltip } from '../utils/IconTooltip';
-
+import classes from './Composer.module.css';
+import { useComposerContext } from './Composer.context';
 import { SendIcon, StopIcon } from './Composer.icons';
-import type { ComposerViewProps } from './ComposerView';
 
-interface ComposerSendProps extends Pick<
-  ComposerViewProps,
-  'getStyles' | 'labels' | 'unstyled' | 'streaming' | 'color'
-> {
-  canSend: boolean;
-  onSend: () => void;
-  onStop: () => void;
+export interface ComposerSendProps
+  extends BoxProps, CompoundStylesApiProps<ComposerSendFactory>, ElementProps<'button'> {
+  /** Icon of the button; the send icon, or the stop icon while `streaming`, by default */
+  children?: React.ReactNode;
 }
 
-/** The Send button, which is Stop while an answer streams */
-export function ComposerSend(props: ComposerSendProps) {
-  const { getStyles, labels, streaming } = props;
+export type ComposerSendFactory = Factory<{
+  props: ComposerSendProps;
+  ref: HTMLButtonElement;
+  stylesNames: 'send';
+  compound: true;
+}>;
+
+/** The Send button, which is Stop while an answer streams. `Composer` renders it after the text box; with `withSendButton={false}` place it in any section */
+export const ComposerSend = factory<ComposerSendFactory>((_props) => {
+  const { classNames, className, style, styles, vars, children, ...others } = useProps(
+    'ComposerSend',
+    null,
+    _props
+  );
+  const ctx = useComposerContext();
+  const { labels, streaming, unstyled } = ctx;
+  const label = streaming ? labels.stop : labels.send;
 
   return (
-    <IconTooltip label={streaming ? labels.stop : labels.send} unstyled={props.unstyled}>
+    <IconTooltip label={label} unstyled={unstyled}>
       <ActionIcon
         size="lg"
-        color={props.color}
+        color={ctx.color}
         radius="var(--composer-radius, var(--mantine-radius-xl))"
-        unstyled={props.unstyled}
-        aria-label={streaming ? labels.stop : labels.send}
-        disabled={!streaming && !props.canSend}
-        onClick={streaming ? props.onStop : props.onSend}
+        unstyled={unstyled}
+        aria-label={label}
+        disabled={!streaming && !ctx.canSend}
+        onClick={streaming ? ctx.stop : ctx.send}
         mod={{ streaming }}
-        {...getStyles('send')}
+        {...ctx.getStyles('send', { className, style, classNames, styles })}
+        {...others}
       >
-        {streaming ? <StopIcon /> : <SendIcon />}
+        {children ?? (streaming ? <StopIcon /> : <SendIcon />)}
       </ActionIcon>
     </IconTooltip>
   );
-}
+});
+
+ComposerSend.displayName = 'ComposerSend';
+ComposerSend.classes = classes;
