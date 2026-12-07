@@ -21,6 +21,7 @@ export interface MessageContextValue extends Omit<
   getStyles: GetStylesApi<MessageFactory>;
   labels: MessageLabels;
   own: boolean;
+  withAuthor: boolean;
   quickReactions: string[];
 
   /** The text of the message is being edited in place */
@@ -29,7 +30,16 @@ export interface MessageContextValue extends Omit<
 
   /** `id`s of the parts that name the message for screen readers */
   ids: Record<
-    'who' | 'author' | 'time' | 'body' | 'state' | 'alert' | 'reactions' | 'quote' | 'thread',
+    | 'selected'
+    | 'who'
+    | 'author'
+    | 'time'
+    | 'body'
+    | 'state'
+    | 'alert'
+    | 'reactions'
+    | 'quote'
+    | 'thread',
     string
   >;
 

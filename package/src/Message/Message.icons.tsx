@@ -26,6 +26,7 @@ export const CopyIcon = icon(
   'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1ZM16 5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1'
 );
 export const CheckIcon = icon('M5 12l5 5L20 7');
+export const ChevronIcon = icon('M9 6l6 6-6 6');
 export const DotsIcon = icon('M5 12v.01M12 12v.01M19 12v.01');
 export const EditIcon = icon('M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4');
 export const TrashIcon = icon(

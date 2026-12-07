@@ -50,6 +50,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   return (
     <Box {...root} {...getStyles('quote', { className, style, classNames, styles })} {...others}>
       <VisuallyHidden>{labels.inReplyTo}</VisuallyHidden>
+      {replyTo.image && <img src={replyTo.image} alt="" {...getStyles('quoteImage')} />}
       {replyTo.author && <span {...getStyles('quoteAuthor')}>{replyTo.author.name}</span>}
       <bdi {...getStyles('quoteText')}>{firstLine}</bdi>
     </Box>

@@ -1,0 +1,97 @@
+/* Picked in a multi-select mode: a tint, and an edge that does not depend on color */
+.root:where([data-selected]) {
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--mantine-primary-color-light);
+  box-shadow: inset rem(3px) 0 0 var(--mantine-primary-color-filled);
+
+  [dir='rtl'] & {
+    box-shadow: inset rem(-3px) 0 0 var(--mantine-primary-color-filled);
+  }
+}
+
+.quoteImage {
+  flex-shrink: 0;
+  width: rem(24px);
+  height: rem(24px);
+  border-radius: var(--mantine-radius-xs);
+  object-fit: cover;
+}
+
+/* The chip that adds a reaction: the shape of a reaction, with a dashed edge */
+button.reactionAdd {
+  width: auto;
+  min-width: rem(32px);
+  height: auto;
+  min-height: rem(24px);
+  padding: rem(1px) rem(8px);
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  color: var(--message-dimmed);
+
+  @media (pointer: coarse) {
+    min-width: rem(44px);
+    min-height: rem(44px);
+  }
+}
+
+/* Replies not read yet: a dot and bold words as well as the color */
+.threadUnread {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4px);
+  font-weight: 700;
+  color: var(--message-accent);
+
+  &::before {
+    content: '';
+    width: rem(8px);
+    height: rem(8px);
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+}
+
+.toolDetails {
+  align-self: flex-start;
+  max-width: 100%;
+
+  & > :where(summary) {
+    width: fit-content;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    & > :where(svg:last-child) {
+      transition: transform 150ms ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+
+  &:where([open]) > :where(summary) > :where(svg:last-child) {
+    transform: rotate(90deg);
+  }
+}
+
+.toolResult {
+  display: flex;
+  flex-direction: column;
+  gap: rem(4px);
+  margin-top: rem(4px);
+  color: var(--mantine-color-text);
+}
+
+.toolResultLabel {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--message-dimmed);
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}

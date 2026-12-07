@@ -43,6 +43,7 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
   const time = thread.lastReplyAt === undefined ? '' : formatShort(thread.lastReplyAt, ctx);
   const root = {
     id: ctx.ids.thread,
+    'data-unread': Boolean(thread.unread) || undefined,
     ...(onOpenThread && {
       component: UnstyledButton,
       unstyled,
@@ -72,6 +73,13 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
         <time dateTime={toDate(thread.lastReplyAt!).toISOString()} {...getStyles('threadTime')}>
           {labels.lastReply(time)}
         </time>
+      )}
+      {Boolean(thread.unread) && (
+        <span {...getStyles('threadUnread')}>
+          {thread.unread === true
+            ? labels.newReplies
+            : labels.unreadReplies(thread.unread as number)}
+        </span>
       )}
     </Box>
   );

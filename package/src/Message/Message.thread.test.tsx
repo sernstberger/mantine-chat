@@ -94,4 +94,32 @@ describe('Message thread summary', () => {
     expect(summary(container)).toHaveAttribute('data-test', 'thread');
     expect(summary(container)!.nextElementSibling).toHaveClass('mantine-Message-body');
   });
+
+  it('marks unread replies with a dot and bold words: a count, or "New replies"', () => {
+    const { container, rerender } = render(<Message {...props} />);
+    const unread = () => container.querySelector('.mantine-Message-threadUnread');
+    expect(summary(container)).not.toHaveAttribute('data-unread');
+    expect(unread()).not.toBeInTheDocument();
+
+    rerender(<Message {...props} message={withThread({ count: 12, unread: 2 })} />);
+    expect(summary(container)).toHaveAttribute('data-unread', 'true');
+    expect(unread()).toHaveTextContent(/^2 new$/);
+    expect(screen.getByRole('article')).toHaveAccessibleName(/12 replies 2 new$/);
+
+    rerender(<Message {...props} message={withThread({ count: 12, unread: true })} />);
+    expect(unread()).toHaveTextContent(/^New replies$/);
+
+    rerender(<Message {...props} message={withThread({ count: 12, unread: 0 })} />);
+    expect(summary(container)).not.toHaveAttribute('data-unread');
+    expect(unread()).not.toBeInTheDocument();
+
+    rerender(
+      <Message
+        {...props}
+        labels={{ unreadReplies: (count) => `${count} neu`, newReplies: 'Neue Antworten' }}
+        message={withThread({ count: 12, unread: 3 })}
+      />
+    );
+    expect(unread()).toHaveTextContent(/^3 neu$/);
+  });
 });

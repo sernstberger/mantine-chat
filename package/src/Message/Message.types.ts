@@ -62,13 +62,16 @@ export type MessageStylesNames =
   | 'quote'
   | 'quoteAuthor'
   | 'quoteText'
+  | 'quoteImage'
   | 'thread'
   | 'threadAvatars'
   | 'threadCount'
   | 'threadTime'
+  | 'threadUnread'
   | 'reactions'
   | 'reaction'
   | 'reactionCount'
+  | 'reactionAdd'
   | 'react'
   | 'quickReactions'
   | 'quickReaction'
@@ -90,7 +93,10 @@ export type MessageStylesNames =
   | 'reasoningText'
   | 'tool'
   | 'toolTitle'
-  | 'toolState';
+  | 'toolState'
+  | 'toolDetails'
+  | 'toolResult'
+  | 'toolResultLabel';
 
 export type MessageVariant = 'bubble' | 'row';
 
@@ -135,8 +141,17 @@ export interface MessageProps
   /** `'bubble'` puts own messages on the right in a filled bubble, `'row'` shows every message as a full-width row @default 'bubble' */
   variant?: MessageVariant;
 
-  /** The current user wrote the message; `message.role === 'user'` by default */
+  /** The current user wrote the message; in a `MessageList` with `currentUserId` it comes from the list, and is `message.role === 'user'` otherwise */
   own?: boolean;
+
+  /** Shows the avatar and the author; `false` hides them, for example on assistant answers. Not on own bubbles and `continued` messages by default */
+  withAuthor?: boolean;
+
+  /** The last message of a run by the same author: sets `data-last-in-group`, for example to draw a bubble tail */
+  lastInGroup?: boolean;
+
+  /** The message is picked in a multi-select mode of your app: sets `data-selected`, and screen readers hear "Selected" */
+  selected?: boolean;
 
   /** Follows a message by the same author: no avatar or author by default, and the body lines up with the message above */
   continued?: boolean;
@@ -149,6 +164,9 @@ export interface MessageProps
 
   /** Called with the message when the user presses Regenerate in the action bar of an assistant answer; pass it for the last answer only */
   onRegenerate?: (message: ChatMessage) => void;
+
+  /** Renders the words of a text part between its links, for example to mark @mentions; not used for markdown */
+  renderText?: (text: string) => React.ReactNode;
 
   /** Called with the `id` of the quoted message when the quote of a reply is pressed, for example to scroll to it with `scrollToMessageRef` of `MessageList` */
   onQuoteClick?: (messageId: string) => void;
@@ -198,11 +216,14 @@ export interface MessageProps
   /** Called with the file part and the message when an image, or the button on a video, is pressed, for example to open it in `Lightbox` of `@mantine/lightbox`. Makes an image a button, and adds the button to a video; without it an image is a link that opens in a new tab */
   onMediaClick?: (part: ChatFilePart, message: ChatMessage) => void;
 
-  /** `id` of the current user: their reactions are marked and read as "You" */
+  /** `id` of the current user: their reactions are marked and read as "You"; `currentUserId` of the `MessageList` by default */
   currentUserId?: string;
 
   /** Called with the message and an emoji when the user presses a reaction or picks one; your app adds the user to the reaction or removes them. Adds the button that opens the quick reactions */
   onReact?: (message: ChatMessage, emoji: string) => void;
+
+  /** Ends the reactions of a message with a button that adds one, with `onReact` @default false */
+  withAddReactionButton?: boolean;
 
   /** Emoji shown when the react button is pressed @default ['👍', '❤️', '😂', '😮', '😢', '🙏'] */
   quickReactions?: string[];

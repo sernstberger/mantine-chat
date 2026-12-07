@@ -9,9 +9,10 @@ import type { MessageProps } from './Message.types';
 
 interface Options extends Pick<
   MessageProps,
-  'message' | 'variant' | 'continued' | 'currentUserId' | 'onReact'
+  'message' | 'variant' | 'currentUserId' | 'onReact' | 'selected'
 > {
   own: boolean;
+  withAuthor: boolean;
   labels: MessageLabels;
 }
 
@@ -57,6 +58,7 @@ function useStatusAnnouncement(
 function usePartIds() {
   const id = useId();
   return {
+    selected: `${id}-selected`,
     who: `${id}-who`,
     author: `${id}-author`,
     time: `${id}-time`,
@@ -85,9 +87,9 @@ export function useMessageFeedback(options: Options) {
   useEffect(() => setLabelledBy?.(labelledBy), [setLabelledBy, labelledBy]);
   useStatusAnnouncement(message, labels, announce);
 
-  // The author is not shown on own bubbles and continued messages; screen readers still hear who wrote it
-  const name =
-    own && options.variant === 'bubble' ? labels.you : options.continued && message.author?.name;
+  // Where the author is not shown, as on own bubbles and continued messages, screen readers still hear who wrote it
+  const hiddenName = own && options.variant === 'bubble' ? labels.you : message.author?.name;
+  const name = !options.withAuthor && hiddenName;
 
   const react = (emoji: string) => {
     const mine = message.reactions?.some(
@@ -104,10 +106,19 @@ export function useMessageFeedback(options: Options) {
     react,
     focusItem: item?.focus,
     article: item ? undefined : { role: 'article', 'aria-labelledby': labelledBy },
-    who: name && (
-      <span id={ids.who} hidden>
-        {name}
-      </span>
+    who: (
+      <>
+        {options.selected && (
+          <span id={ids.selected} hidden>
+            {labels.selected}
+          </span>
+        )}
+        {name && (
+          <span id={ids.who} hidden>
+            {name}
+          </span>
+        )}
+      </>
     ),
     region: item ? null : announcer.region,
   };

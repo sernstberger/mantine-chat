@@ -10,6 +10,12 @@ export interface MessageListItemValue {
 
   /** Says `text` in the polite live region of the list */
   announce: (text: string) => void;
+
+  /** `currentUserId` of the list: the default of `currentUserId` of the message */
+  currentUserId?: string;
+
+  /** The current user wrote the message of the item: the default of `own` of the message */
+  own?: boolean;
 }
 
 const MessageListItemContext = createContext<MessageListItemValue | null>(null);

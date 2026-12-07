@@ -5,6 +5,13 @@ export interface MessageLabels {
   /** Summary of a reasoning part while it is written */
   reasoningStreaming: string;
 
+  /** Summary of a reasoning part with a `duration`, in seconds */
+  reasoningDuration: (seconds: number) => string;
+
+  /** Above the input and the output of a tool step that opens */
+  toolInput: string;
+  toolOutput: string;
+
   /** States of a tool step */
   toolRunning: string;
   toolDone: string;
@@ -61,6 +68,13 @@ export interface MessageLabels {
   /** When the last reply of the thread came; `time` is 9:41 AM today, Mon within a week, Nov 3 before that */
   lastReply: (time: string) => string;
 
+  /** Replies of the thread the current user has not read: `unread` as a number, and as `true` */
+  unreadReplies: (count: number) => string;
+  newReplies: string;
+
+  /** Read by screen readers before a message with `selected` */
+  selected: string;
+
   /** Read by screen readers before the quote of the message that is answered */
   inReplyTo: string;
 
@@ -100,6 +114,9 @@ export interface MessageLabels {
 export const defaultLabels: MessageLabels = {
   reasoning: 'Reasoning',
   reasoningStreaming: 'Thinking',
+  reasoningDuration: (seconds) => `Thought for ${seconds}s`,
+  toolInput: 'Input',
+  toolOutput: 'Output',
   toolRunning: 'Running',
   toolDone: 'Done',
   toolError: 'Failed',
@@ -130,6 +147,9 @@ export const defaultLabels: MessageLabels = {
   cancel: 'Cancel',
   replies: (count) => `${count} ${count === 1 ? 'reply' : 'replies'}`,
   lastReply: (time) => `Last reply ${time}`,
+  unreadReplies: (count) => `${count} new`,
+  newReplies: 'New replies',
+  selected: 'Selected',
   inReplyTo: 'In reply to',
   react: 'Add reaction',
   moreEmoji: 'More emoji',

@@ -14,6 +14,7 @@ import type { ChatReaction } from '../types';
 import { classes } from './Message.classes';
 import { getReactionPeople } from './Message.words';
 import { useMessageContext } from './Message.context';
+import { MessageReactButton } from './MessageReactButton';
 
 export interface MessageReactionsProps
   extends BoxProps, CompoundStylesApiProps<MessageReactionsFactory>, ElementProps<'div'> {}
@@ -62,7 +63,7 @@ function Reaction({ emoji, users }: ChatReaction) {
   );
 }
 
-/** Reactions to the message as emoji with counts; with `onReact` each one is a button that toggles the reaction of the current user */
+/** Reactions to the message as emoji with counts; with `onReact` each one is a button that toggles the reaction of the current user, and `withAddReactionButton` ends them with a button that adds one */
 export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
   const { classNames, className, style, styles, vars, ...others } = useProps(
     'MessageReactions',
@@ -85,6 +86,7 @@ export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
       {reactions.map((reaction) => (
         <Reaction key={reaction.emoji} {...reaction} />
       ))}
+      {ctx.withAddReactionButton && ctx.onReact && <MessageReactButton stylesName="reactionAdd" />}
     </Box>
   );
 });

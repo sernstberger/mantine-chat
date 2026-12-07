@@ -58,6 +58,9 @@ export interface ChatReasoningPart {
 
   /** `'streaming'` while the reasoning is written: it stays open */
   state?: 'streaming' | 'done';
+
+  /** Seconds the reasoning took: the label says "Thought for 12s" */
+  duration?: number;
 }
 
 /** A tool an assistant called, shown as a step with its state */
@@ -70,6 +73,8 @@ export interface ChatToolPart {
   /** Shown instead of `name`, for example "Searching the docs" */
   title?: string;
   state: 'running' | 'done' | 'error';
+
+  /** What the tool was called with and what it returned: with either one the step opens to show them, as text or as JSON */
   input?: unknown;
   output?: unknown;
 }
@@ -92,6 +97,9 @@ export interface ChatThread {
 
   /** Who replied last, shown as small avatars; pass the few you want to show */
   participants?: ChatUser[];
+
+  /** Replies the current user has not read: a number shows "2 new", `true` shows "New replies" */
+  unread?: number | boolean;
 }
 
 /** The message that another one answers: what the quote above the answer shows */
@@ -102,6 +110,9 @@ export interface ChatReply {
 
   /** Text of the message; the quote shows its first line */
   text: string;
+
+  /** Url of a picture of the message, shown small before the text; say what it is in `text`, for example "Photo" */
+  image?: string;
 }
 
 /**

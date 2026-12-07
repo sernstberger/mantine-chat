@@ -24,6 +24,7 @@ import { MessageTime } from './MessageTime';
 import { MessageReactions } from './MessageReactions';
 import { MessageThread } from './MessageThread';
 import { useActionsMenu } from './use-actions-menu';
+import { useMessageListItem } from '../MessageList/MessageList.context';
 import { useMessageActions } from './use-message-actions';
 import { useMessageFeedback } from './use-message-feedback';
 
@@ -59,10 +60,14 @@ const varsResolver = createVarsResolver<MessageFactory>(
   }
 );
 
-function getMessageMods({ message, own, continued, editing }: MessageContextValue) {
+function getMessageMods(ctx: MessageContextValue) {
+  const { message, editing } = ctx;
+
   return {
-    own,
-    continued,
+    own: ctx.own,
+    continued: ctx.continued,
+    'last-in-group': ctx.lastInGroup,
+    selected: ctx.selected,
     editing,
     role: message.role,
     status: message.status,
@@ -86,9 +91,23 @@ function DefaultParts({ withAuthor }: { withAuthor: boolean }) {
   );
 }
 
+/** Props with the defaults that depend on the message and on the `MessageList` it is in */
+function useResolvedProps<Props extends MessageProps>(props: Props) {
+  const item = useMessageListItem();
+  const own = props.own ?? item?.own ?? props.message.role === 'user';
+  const shown = !props.continued && !(own && props.variant === 'bubble');
+
+  return {
+    ...props,
+    own,
+    currentUserId: props.currentUserId ?? item?.currentUserId,
+    withAuthor: props.withAuthor ?? shown,
+  };
+}
+
 /** One message: an avatar, the author, the parts of the body and the time */
 export const Message = factory<MessageFactory>((_props) => {
-  const props = useProps('Message', defaultProps, _props);
+  const props = useResolvedProps(useProps('Message', defaultProps, _props));
   const {
     classNames,
     className,
@@ -100,8 +119,13 @@ export const Message = factory<MessageFactory>((_props) => {
     ref,
     message,
     variant,
-    own = message.role === 'user',
+    own,
     continued,
+    withAuthor,
+    lastInGroup,
+    selected,
+    renderText,
+    withAddReactionButton,
     renderPart,
     onRetry,
     onRegenerate,
@@ -152,10 +176,10 @@ export const Message = factory<MessageFactory>((_props) => {
     varsResolver,
   });
   const allLabels = { ...defaultLabels, ...labels };
-  const feedback = useMessageFeedback({ ...props, own, labels: allLabels });
+  const feedback = useMessageFeedback({ ...props, labels: allLabels });
   const { article, who, region, ...spoken } = feedback;
   const editing = useEditing(feedback.focusItem);
-  const actions = useMessageActions({ ...props, ...editing, ...spoken, own, labels: allLabels });
+  const actions = useMessageActions({ ...props, ...editing, ...spoken, labels: allLabels });
   const { pressProps, ...menu } = useActionsMenu({ ...props, ...editing });
   const context = {
     ...props,
@@ -163,7 +187,6 @@ export const Message = factory<MessageFactory>((_props) => {
     ...spoken,
     ...actions,
     ...menu,
-    own,
     getStyles,
     labels: allLabels,
   };
@@ -180,7 +203,7 @@ export const Message = factory<MessageFactory>((_props) => {
         {...others}
       >
         {who}
-        {children ?? <DefaultParts withAuthor={!continued && !(own && variant === 'bubble')} />}
+        {children ?? <DefaultParts withAuthor={withAuthor} />}
         <MessageAnswerError />
         <MessageDeleteConfirm />
         {region}

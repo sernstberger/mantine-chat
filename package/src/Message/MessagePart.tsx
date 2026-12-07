@@ -1,15 +1,16 @@
-import { Anchor, Box, Loader, Text } from '@mantine/core';
+import { Anchor, Text } from '@mantine/core';
 import React from 'react';
 import type { ChatMessagePart } from '../types';
 import { formatBytes } from '../utils/format';
 import { splitLinks } from '../utils/links';
 import { useMarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
 import { mediaKind } from '../utils/media';
-import { TOOL_LABELS } from './Message.words';
 import { useMessageContext } from './Message.context';
+import type { MessageLabels } from './Message.labels';
 import { MessageLink } from './MessageLink';
 import { MessageMarkdown } from './MessageMarkdown';
 import { MEDIA_PARTS } from './MessageMedia';
+import { ToolPart } from './MessageTool';
 
 function icon(paths: string[]) {
   return function Icon() {
@@ -31,13 +32,11 @@ function icon(paths: string[]) {
 }
 
 const FileIcon = icon(['M14 3H6v18h12V7Z', 'M14 3v4h4']);
-const CheckIcon = icon(['M20 6 9 17l-5-5']);
-const ErrorIcon = icon(['M12 8v5', 'M12 16.5v.01', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z']);
 
 type PartProps<T extends ChatMessagePart['type']> = { part: Extract<ChatMessagePart, { type: T }> };
 
 function TextPart({ part }: PartProps<'text'>) {
-  const { getStyles, unstyled, message } = useMessageContext();
+  const { getStyles, unstyled, message, renderText } = useMessageContext();
   const adapter = useMarkdownAdapter();
 
   if (adapter) {
@@ -55,7 +54,7 @@ function TextPart({ part }: PartProps<'text'>) {
       <bdi>
         {splitLinks(part.text).map((piece, index) =>
           typeof piece === 'string' ? (
-            piece
+            <React.Fragment key={index}>{renderText ? renderText(piece) : piece}</React.Fragment>
           ) : (
             <MessageLink key={index} href={piece.href}>
               {piece.text}
@@ -87,6 +86,14 @@ function FilePart({ part }: PartProps<'file'>) {
   );
 }
 
+function reasoningLabel(part: PartProps<'reasoning'>['part'], labels: MessageLabels) {
+  if (part.state === 'streaming') {
+    return labels.reasoningStreaming;
+  }
+
+  return part.duration === undefined ? labels.reasoning : labels.reasoningDuration(part.duration);
+}
+
 function ReasoningPart({ part }: PartProps<'reasoning'>) {
   const { getStyles, labels } = useMessageContext();
   const streaming = part.state === 'streaming';
@@ -94,30 +101,12 @@ function ReasoningPart({ part }: PartProps<'reasoning'>) {
   return (
     <details open={streaming} {...getStyles('reasoning')}>
       <summary {...getStyles('reasoningLabel', { focusable: true })}>
-        {streaming ? labels.reasoningStreaming : labels.reasoning}
+        {reasoningLabel(part, labels)}
       </summary>
       <div {...getStyles('reasoningText')}>
         <bdi>{part.text}</bdi>
       </div>
     </details>
-  );
-}
-
-const TOOL_ICONS = {
-  running: null,
-  done: <CheckIcon />,
-  error: <ErrorIcon />,
-};
-
-function ToolPart({ part }: PartProps<'tool'>) {
-  const { getStyles, unstyled, labels } = useMessageContext();
-
-  return (
-    <Box mod={{ state: part.state }} {...getStyles('tool')}>
-      {TOOL_ICONS[part.state] ?? <Loader size={14} unstyled={unstyled} aria-hidden />}
-      <span {...getStyles('toolTitle')}>{part.title ?? part.name}</span>
-      <span {...getStyles('toolState')}>{labels[TOOL_LABELS[part.state]]}</span>
-    </Box>
   );
 }
 

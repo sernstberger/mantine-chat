@@ -7,7 +7,11 @@ import { useMessageContext } from './Message.context';
 import { PlusIcon, ReactIcon } from './Message.icons';
 
 /** The button that opens the quick reactions, with the emoji picker behind "More emoji" */
-export function MessageReactButton() {
+export function MessageReactButton({
+  stylesName = 'react',
+}: {
+  stylesName?: 'react' | 'reactionAdd';
+}) {
   const { getStyles, unstyled, labels, react, quickReactions, emojiData } = useMessageContext();
   const [opened, setOpened] = useState(false);
 
@@ -36,7 +40,7 @@ export function MessageReactButton() {
             unstyled={unstyled}
             aria-label={labels.react}
             onClick={() => setOpened(!opened)}
-            {...getStyles('react')}
+            {...getStyles(stylesName)}
           >
             <ReactIcon />
           </ActionIcon>
