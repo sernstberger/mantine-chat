@@ -11,6 +11,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Lightbox is dark in both color schemes */
+.control {
+  color: var(--mantine-color-white);
+
+  &:disabled {
+    background-color: transparent;
+    opacity: 0.4;
+  }
+}
+
 .pages {
   flex: 1;
   min-height: 0;
@@ -24,6 +34,8 @@
   margin-inline: auto;
 
   :global(.react-pdf__Page) {
+    width: fit-content;
+    margin-inline: auto;
     margin-block-end: var(--mantine-spacing-md);
   }
 }

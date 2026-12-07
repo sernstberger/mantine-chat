@@ -7,18 +7,31 @@ async function openDesignTeam(page: Page, theme: ColorScheme = 'light') {
   await expect(page.getByRole('heading', { name: 'Design team' })).toBeVisible();
 }
 
-/** Fails unless the element is as wide as something and no wider than the body of its message */
-async function expectInsideBubble(inner: Locator) {
-  const [a, b] = await inner.evaluate((element) =>
-    [element, element.closest('.mantine-Message-body')!].map((item) => {
-      const { left, right } = item.getBoundingClientRect();
-      return { left, right };
-    })
+/** Fails unless the element is as wide as something and no wider than `outer` */
+async function expectInside(inner: Locator, outer: Locator) {
+  const [a, b] = await Promise.all(
+    [inner, outer].map((item) =>
+      item.evaluate((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return { left, right };
+      })
+    )
   );
   expect(a.right - a.left).toBeGreaterThan(0);
   expect(a.left).toBeGreaterThanOrEqual(b.left);
   expect(a.right).toBeLessThanOrEqual(b.right);
 }
+
+/** Fails unless the element is as wide as something and no wider than the body of its message */
+const expectInsideBubble = (inner: Locator) =>
+  expectInside(inner, inner.locator('xpath=ancestor::*[contains(@class,"mantine-Message-body")]'));
+
+/** How far the content of a scrolling element runs past it, in px */
+const overflow = (scroller: Locator) =>
+  scroller.evaluate((element) => ({
+    x: element.scrollWidth - element.clientWidth,
+    y: element.scrollHeight - element.clientHeight,
+  }));
 
 const shownSlide = (page: Page) =>
   page.getByRole('dialog', { name: 'Gallery' }).getByRole('status');
@@ -117,6 +130,73 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(open).toBeFocused();
   });
 }
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`a PDF file opens in the viewer after the image of its conversation, with a download link (${theme})`, async ({
+    page,
+  }) => {
+    await openStory(page, 'apps-messenger--messenger', { theme, reducedMotion: true });
+    const feed = page.getByRole('feed');
+    const open = feed.getByRole('button', { name: 'Open file launch-plan-v2.pdf' });
+    await expect(feed.getByRole('link', { name: 'Download launch-plan-v2.pdf' })).toHaveAttribute(
+      'download',
+      'launch-plan-v2.pdf'
+    );
+
+    await open.click();
+    const dialog = page.getByRole('dialog', { name: 'Gallery' });
+    await expect(shownSlide(page)).toHaveText('Slide 2 of 2');
+    await expect(dialog.getByText('3 pages')).toBeVisible();
+    const pages = dialog.getByRole('group', { name: 'Pages of launch-plan-v2.pdf' });
+    const first = pages.locator('[data-page-number="1"] canvas');
+    await expect(first).toBeInViewport();
+    await expect(pages.locator('canvas')).toHaveCount(3);
+    // The header band of the page is drawn: the top left pixel is its blue, not an empty canvas
+    await expect
+      .poll(() =>
+        first.evaluate((canvas: HTMLCanvasElement) => [
+          ...canvas.getContext('2d')!.getImageData(4, 4, 1, 1).data,
+        ])
+      )
+      .toEqual([28, 125, 214, 255]);
+    await expectInside(first, pages);
+
+    const download = dialog.getByRole('link', { name: 'Download launch-plan-v2.pdf' });
+    await expect(download).toHaveAttribute('download', 'launch-plan-v2.pdf');
+    await expect(download).toHaveAttribute('href', /^data:application\/pdf/);
+
+    await dialog.getByRole('button', { name: 'Zoom in' }).click();
+    await expect(dialog.getByText('150%')).toBeVisible();
+    await expect.poll(async () => (await overflow(pages)).x).toBeGreaterThan(0);
+
+    await dialog.getByRole('button', { name: 'Previous slide' }).click();
+    await expect(shownSlide(page)).toHaveText('Slide 1 of 2: launch-timeline.svg');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+  });
+}
+
+test('on a phone the pages of a PDF file fit the screen and scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStory(page, 'apps-messenger--messenger', { reducedMotion: true });
+  await page.getByRole('button', { name: /Maya Chen/ }).click();
+  const open = page.getByRole('button', { name: 'Open file launch-plan-v2.pdf' });
+  await open.click();
+  const pages = page.getByRole('group', { name: 'Pages of launch-plan-v2.pdf' });
+  await expect(pages.locator('canvas')).toHaveCount(3);
+  await expectInside(pages.locator('canvas').first(), pages);
+  const { x, y } = await overflow(pages);
+  expect(x).toBe(0);
+  expect(y).toBeGreaterThan(0);
+  await expect(pages).toBeInViewport({ ratio: 1 });
+
+  await pages.focus();
+  await page.keyboard.press('End');
+  await expect(pages.locator('[data-page-number="3"] canvas')).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();
+});
 
 test('opening a playing video in the viewer pauses the one in the message', async ({ page }) => {
   await openDesignTeam(page);

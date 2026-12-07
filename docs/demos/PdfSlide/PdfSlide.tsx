@@ -59,7 +59,7 @@ export function PdfSlide({ part, active }: PdfSlideProps) {
             <IconZoomIn size={20} />
           </ActionIcon>
         </ActionIcon.Group>
-        <Text size="sm" className={classes.count} role="status">
+        <Text size="sm" className={classes.count} aria-live="polite">
           {ZOOMS[zoom] * 100}%
         </Text>
         <ActionIcon
@@ -73,9 +73,9 @@ export function PdfSlide({ part, active }: PdfSlideProps) {
         </ActionIcon>
       </Group>
 
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll area takes focus so the arrow and page keys scroll it */}
       <div
         className={classes.pages}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll area takes focus so the arrow and page keys scroll it
         tabIndex={0}
         role="group"
         aria-label={`Pages of ${part.name}`}
@@ -100,7 +100,12 @@ export function PdfSlide({ part, active }: PdfSlideProps) {
   );
 }
 
-const control = { variant: 'default', size: 'xl' } as const;
+const control = {
+  variant: 'subtle',
+  color: 'gray',
+  size: 'xl',
+  className: classes.control,
+} as const;
 
 /** A PDF file as a custom slide of `Lightbox` */
 export const pdfSlide = (part: ChatFilePart): LightboxSlideData => ({
