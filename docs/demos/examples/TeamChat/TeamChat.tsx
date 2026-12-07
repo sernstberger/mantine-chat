@@ -127,6 +127,8 @@ export function TeamChat({ headerSection }: TeamChatProps) {
       navbar.current?.querySelector<HTMLElement>('[aria-current="true"][data-active]')?.focus();
     }
   }, [listOpen]);
+  // Each channel has a composer of its own: focus goes to the one of the channel that opens
+  useDidUpdate(() => input.current?.focus(), [channel.id]);
   const renderMessage = useCallback(
     (message: TeamMessage, { continued }: MessageListItemContext<TeamMessage>) => (
       <TeamChatMessage message={message} continued={continued} actions={actions} />
@@ -166,6 +168,7 @@ export function TeamChat({ headerSection }: TeamChatProps) {
           onChange={(id) => {
             chat.select(id);
             showThread();
+            // The open channel keeps its composer: no effect runs for it
             input.current?.focus();
           }}
         />

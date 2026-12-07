@@ -7,6 +7,7 @@ export const text = {
   channels: 'Channels',
   directMessages: 'Direct messages',
   unread: 'unread',
+  presence: { available: 'Active', away: 'Away', offline: 'Offline' } as Record<string, string>,
   mentions: (count: number) => `${count} ${count === 1 ? 'mention' : 'mentions'}`,
   back: 'Back to channels',
   star: 'Star channel',

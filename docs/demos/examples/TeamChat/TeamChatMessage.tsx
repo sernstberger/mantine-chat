@@ -61,6 +61,7 @@ export function TeamChatMessage({ message, continued, actions, inThread }: TeamC
       <Message.Meta>
         <Message.Time />
       </Message.Meta>
+      <Message.Quote />
       <Message.Body>
         <Message.Parts />
         <Message.Status />

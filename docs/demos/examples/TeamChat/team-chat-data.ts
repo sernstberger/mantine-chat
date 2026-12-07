@@ -1,4 +1,3 @@
-import type { PersonaPresenceValue } from '@mantine/core';
 import type { ChatMessage, ChatReply, ChatThread, ChatUser } from 'mantine-chat';
 import { planPdf } from '../../media';
 
@@ -25,7 +24,7 @@ export interface Channel {
 
   /** The other person of a direct message */
   person?: ChatUser;
-  presence?: PersonaPresenceValue;
+  presence?: 'available' | 'away' | 'offline';
 
   /** Color of the avatar of a direct message, dark enough for white initials */
   color?: string;

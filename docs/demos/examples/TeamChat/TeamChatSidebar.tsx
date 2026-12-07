@@ -30,7 +30,7 @@ function ChannelRow({ channel }: { channel: Channel }) {
 
   return (
     <>
-      <span className={classes.channelIcon}>
+      <span className={classes.channelIcon} aria-hidden>
         {person ? (
           <Persona
             component="span"
@@ -40,10 +40,11 @@ function ChannelRow({ channel }: { channel: Channel }) {
             presence={channel.presence}
           />
         ) : (
-          <IconHash size={16} aria-hidden />
+          <IconHash size={16} />
         )}
       </span>
       <span className={classes.channelName}>{channel.name}</span>
+      {channel.presence && <VisuallyHidden>{text.presence[channel.presence]}</VisuallyHidden>}
       {mentions > 0 && (
         <Badge size="sm" circle className={classes.mentions} aria-hidden>
           {mentions}
@@ -71,8 +72,8 @@ export function TeamChatSidebar({ ref, channels, value, onChange }: TeamChatSide
   ].filter((section) => section.items.length > 0);
 
   return (
-    <AppShell.Navbar ref={ref} className={classes.navbar}>
-      <nav className={classes.rail} aria-label={text.workspaces}>
+    <AppShell.Navbar ref={ref} className={classes.navbar} aria-label={text.sidebar}>
+      <div role="group" className={classes.rail} aria-label={text.workspaces}>
         {workspaces.map((item) => (
           <Tooltip key={item.id} label={item.name} position="right">
             <UnstyledButton
@@ -85,7 +86,7 @@ export function TeamChatSidebar({ ref, channels, value, onChange }: TeamChatSide
             </UnstyledButton>
           </Tooltip>
         ))}
-      </nav>
+      </div>
       <div className={classes.sidebar}>
         <Title order={2} size="h5" className={classes.workspaceName}>
           {workspace.name}

@@ -1,4 +1,13 @@
-import { Blockquote, Button, Group, Modal, NativeSelect, Stack, TextInput } from '@mantine/core';
+import {
+  Blockquote,
+  Button,
+  Group,
+  Modal,
+  NativeSelect,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core';
 import React, { useState } from 'react';
 import { Channel, channelLabel, messageText, TeamMessage } from './team-chat-data';
 import { text } from './team-chat-text';
@@ -41,7 +50,10 @@ export function TeamChatShare({ message, channels, onShare, onClose }: TeamChatS
             onChange={(event) => setNote(event.currentTarget.value)}
           />
           {message && (
-            <Blockquote p="sm" cite={`– ${message.author?.name}`}>
+            <Blockquote p="sm">
+              <Text size="sm" fw={600}>
+                {message.author?.name}
+              </Text>
               {messageText(message)}
             </Blockquote>
           )}
