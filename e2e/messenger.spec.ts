@@ -38,8 +38,9 @@ test('a group shows each sender above their run of messages, and the sender in i
   await expect(row).not.toHaveAccessibleName(/unread/);
 
   const log = page.getByRole('log');
+  // Lena wrote five messages in four runs
   const names = log.locator('.mantine-Message-author');
-  await expect(names.filter({ hasText: 'Lena Vogel' })).toHaveCount(3);
+  await expect(names.filter({ hasText: 'Lena Vogel' })).toHaveCount(4);
   await expect(names.last()).toHaveText('Omar Haddad');
 
   const composer = page.getByRole('textbox', { name: 'Message' });
