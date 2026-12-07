@@ -41,14 +41,20 @@ interface Dialog {
 
 /** "New chat" and the history by day, with Rename and Delete in the menu of each row */
 export function Sidebar({ chats, onOpen, onClose, closeRef }: SidebarProps) {
+  // The chat stays while the dialog fades out; a press in that time does nothing
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const close = () => setDialog(null);
+  const [opened, setOpened] = useState(false);
+  const show = (next: Dialog) => {
+    setDialog(next);
+    setOpened(true);
+  };
+  const close = () => setOpened(false);
 
   const rename = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const title = String(new FormData(event.currentTarget).get('title')).trim();
 
-    if (title) {
+    if (title && opened) {
       chats.rename(dialog!.chat.id, title);
       close();
     }
@@ -101,14 +107,14 @@ export function Sidebar({ chats, onOpen, onClose, closeRef }: SidebarProps) {
             <>
               <Menu.Item
                 leftSection={<IconPencil size={16} />}
-                onClick={() => setDialog({ type: 'rename', chat })}
+                onClick={() => show({ type: 'rename', chat })}
               >
                 {TEXT.rename}
               </Menu.Item>
               <Menu.Item
                 c={DANGER}
                 leftSection={<IconTrash size={16} />}
-                onClick={() => setDialog({ type: 'delete', chat })}
+                onClick={() => show({ type: 'delete', chat })}
               >
                 {TEXT.delete}
               </Menu.Item>
@@ -118,7 +124,7 @@ export function Sidebar({ chats, onOpen, onClose, closeRef }: SidebarProps) {
       </AppShell.Section>
 
       <Modal
-        opened={dialog?.type === 'rename'}
+        opened={opened && dialog?.type === 'rename'}
         onClose={close}
         closeButtonProps={{ 'aria-label': TEXT.close }}
         title={TEXT.renameTitle}
@@ -143,7 +149,7 @@ export function Sidebar({ chats, onOpen, onClose, closeRef }: SidebarProps) {
       </Modal>
 
       <Modal
-        opened={dialog?.type === 'delete'}
+        opened={opened && dialog?.type === 'delete'}
         onClose={close}
         closeButtonProps={{ 'aria-label': TEXT.close }}
         title={TEXT.deleteTitle}
@@ -157,8 +163,10 @@ export function Sidebar({ chats, onOpen, onClose, closeRef }: SidebarProps) {
           <Button
             color="red.9"
             onClick={() => {
-              chats.remove(dialog!.chat.id);
-              close();
+              if (opened) {
+                chats.remove(dialog!.chat.id);
+                close();
+              }
             }}
           >
             {TEXT.delete}

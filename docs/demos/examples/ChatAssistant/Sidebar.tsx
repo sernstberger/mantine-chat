@@ -64,10 +64,16 @@ interface Dialog {
 
 /** New chat and search, the custom assistants, the history by day with a menu on each row, and the account */
 export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: SidebarProps) {
+  // The chat stays while the dialog fades out; a press in that time does nothing
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [opened, setOpened] = useState(false);
+  const show = (next: Dialog) => {
+    setDialog(next);
+    setOpened(true);
+  };
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
-  const close = () => setDialog(null);
+  const close = () => setOpened(false);
   const words = searching ? query.trim().toLowerCase() : '';
   const shown = chats.chats.filter(
     (chat) => !chat.archived && !chat.temporary && chat.title.toLowerCase().includes(words)
@@ -78,7 +84,7 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
     event.preventDefault();
     const title = String(new FormData(event.currentTarget).get('title')).trim();
 
-    if (title) {
+    if (title && opened) {
       chats.rename(dialog!.chat.id, title);
       close();
     }
@@ -187,13 +193,13 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
             <>
               <Menu.Item
                 leftSection={<IconShare2 size={16} />}
-                onClick={() => setDialog({ type: 'share', chat })}
+                onClick={() => show({ type: 'share', chat })}
               >
                 {TEXT.share}
               </Menu.Item>
               <Menu.Item
                 leftSection={<IconPencil size={16} />}
-                onClick={() => setDialog({ type: 'rename', chat })}
+                onClick={() => show({ type: 'rename', chat })}
               >
                 {TEXT.rename}
               </Menu.Item>
@@ -206,7 +212,7 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
               <Menu.Item
                 c={DANGER}
                 leftSection={<IconTrash size={16} />}
-                onClick={() => setDialog({ type: 'delete', chat })}
+                onClick={() => show({ type: 'delete', chat })}
               >
                 {TEXT.delete}
               </Menu.Item>
@@ -240,7 +246,7 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
       </AppShell.Section>
 
       <Modal
-        opened={dialog?.type === 'share'}
+        opened={opened && dialog?.type === 'share'}
         onClose={close}
         closeButtonProps={{ 'aria-label': TEXT.close }}
         title={TEXT.shareTitle}
@@ -259,7 +265,7 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
       </Modal>
 
       <Modal
-        opened={dialog?.type === 'rename'}
+        opened={opened && dialog?.type === 'rename'}
         onClose={close}
         closeButtonProps={{ 'aria-label': TEXT.close }}
         title={TEXT.renameTitle}
@@ -284,7 +290,7 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
       </Modal>
 
       <Modal
-        opened={dialog?.type === 'delete'}
+        opened={opened && dialog?.type === 'delete'}
         onClose={close}
         closeButtonProps={{ 'aria-label': TEXT.close }}
         title={TEXT.deleteTitle}
@@ -298,8 +304,10 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
           <Button
             color="red.9"
             onClick={() => {
-              chats.remove(dialog!.chat.id);
-              close();
+              if (opened) {
+                chats.remove(dialog!.chat.id);
+                close();
+              }
             }}
           >
             {TEXT.delete}

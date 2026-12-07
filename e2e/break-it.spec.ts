@@ -91,3 +91,41 @@ for (const story of [
     await expect(page.locator('textarea:focus')).toBeVisible();
   });
 }
+
+for (const { story, nav, chatName } of [
+  { story: 'apps-aichat--ai-chat', nav: 'Chats', chatName: 'Weekend in the mountains' },
+  {
+    story: 'apps-chatassistant--chat-assistant',
+    nav: 'Sidebar',
+    chatName: 'Reminder about an unpaid invoice',
+  },
+]) {
+  test(`${story}: a double press on Delete or a double Enter on Rename does one thing and throws nothing`, async ({
+    page,
+  }) => {
+    await openStory(page, story);
+    const sidebar = page.getByRole('navigation', { name: nav });
+    const row = sidebar.getByRole('button', { name: chatName, exact: true });
+    const menu = () => row.locator('xpath=..').getByRole('button', { name: 'Chat actions' });
+
+    await row.hover();
+    await menu().click();
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    const name = page.getByRole('textbox', { name: 'Name' });
+    await name.fill('Renamed once');
+    await name.press('Enter');
+    await name.press('Enter');
+    const renamed = sidebar.getByRole('button', { name: 'Renamed once', exact: true });
+    await expect(renamed).toBeVisible();
+
+    await renamed.hover();
+    await renamed.locator('xpath=..').getByRole('button', { name: 'Chat actions' }).click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    await page
+      .getByRole('dialog', { name: 'Delete chat?' })
+      .getByRole('button', { name: 'Delete' })
+      .dblclick();
+    await expect(renamed).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Delete chat?' })).toBeHidden();
+  });
+}
