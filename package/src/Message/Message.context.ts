@@ -9,6 +9,7 @@ export interface MessageContextValue {
   message: ChatMessage;
   renderPart: MessageProps['renderPart'];
   labels: MessageLabels;
+  withTime: boolean | undefined;
   locale: string | undefined;
   timeZone: string | undefined;
 }

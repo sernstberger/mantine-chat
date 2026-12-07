@@ -15,7 +15,7 @@ import {
 } from '@mantine/core';
 import React, { memo, useState } from 'react';
 import type { ChatMessage } from '../types';
-import { dayNumber, formatDay } from '../utils/format';
+import { dayNumber, formatDay, formatDayTime, toDate } from '../utils/format';
 import classes from './MessageList.module.css';
 import { useMessageList } from './use-message-list';
 
@@ -44,8 +44,8 @@ export interface MessageListItemContext<T extends ChatMessage = ChatMessage> {
   previous?: T;
   next?: T;
 
-  /** First message of its day, so a date divider sits above it (always `false` without date dividers) */
-  newDay: boolean;
+  /** A divider sits above the message: it is the first of its day, or of a burst with `withTimeDividers` */
+  afterDivider: boolean;
 }
 
 export interface MessageListProps<T extends ChatMessage = ChatMessage>
@@ -73,6 +73,12 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
 
   /** Divider with the date before each new day @default true */
   withDateDividers?: boolean;
+
+  /** Dividers show the day and the time, for example "Today 9:41 AM", and one more sits before each burst of messages: the first message and each one that comes more than `timeDividerGap` after the one before @default false */
+  withTimeDividers?: boolean;
+
+  /** Milliseconds without a message after which `withTimeDividers` starts a new burst @default 3600000 */
+  timeDividerGap?: number;
 
   /** Keep the newest message in view while the reader is at the bottom @default true */
   autoScroll?: boolean;
@@ -107,6 +113,7 @@ export type MessageListFactory = Factory<{
 
 const defaultProps = {
   withDateDividers: true,
+  timeDividerGap: 60 * 60 * 1000,
   autoScroll: true,
   locale: 'en',
 } satisfies Partial<MessageListProps>;
@@ -158,6 +165,8 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     locale,
     timeZone,
     withDateDividers,
+    withTimeDividers,
+    timeDividerGap,
     autoScroll,
     onLoadOlder,
     hasOlder,
@@ -199,14 +208,25 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     },
   });
   const allLabels = { ...defaultLabels, ...labels };
-  const days: (number | undefined)[] = [];
+  const dividers: boolean[] = [];
+  let previousDay: number | undefined;
+  let previousTime: number | undefined;
 
-  if (withDateDividers) {
-    messages.forEach((item, index) => {
-      const day = dayNumber(item.createdAt, timeZone);
-      // A message whose createdAt is not a date stays with the day above it
-      days.push(Number.isNaN(day) ? days[index - 1] : day);
-    });
+  for (const item of messages) {
+    const time = toDate(item.createdAt).getTime();
+
+    // A message whose createdAt is not a date stays with the messages above it
+    if (Number.isNaN(time)) {
+      dividers.push(false);
+      continue;
+    }
+
+    const day = withDateDividers ? dayNumber(item.createdAt, timeZone) : undefined;
+    const newBurst =
+      withTimeDividers && (previousTime === undefined || time - previousTime > timeDividerGap);
+    dividers.push(day !== previousDay || !!newBurst);
+    previousDay = day;
+    previousTime = time;
   }
 
   return (
@@ -237,9 +257,12 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
           )}
           {messages.map((message, index) => (
             <React.Fragment key={message.id}>
-              {days[index] !== days[index - 1] && (
+              {dividers[index] && (
                 <Divider
-                  label={formatDay(message.createdAt, { locale, timeZone })}
+                  label={(withTimeDividers ? formatDayTime : formatDay)(message.createdAt, {
+                    locale,
+                    timeZone,
+                  })}
                   labelPosition="center"
                   unstyled={unstyled}
                   {...getStyles('divider')}
@@ -252,7 +275,7 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
                   index={index}
                   previous={messages[index - 1]}
                   next={messages[index + 1]}
-                  newDay={days[index] !== days[index - 1]}
+                  afterDivider={dividers[index]}
                 />
               </Box>
             </React.Fragment>

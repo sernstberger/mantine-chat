@@ -88,6 +88,16 @@
   }
 }
 
+/* Kept for screen readers when the time is not shown */
+.meta[data-hidden] {
+  position: absolute;
+  width: rem(1px);
+  height: rem(1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -1,4 +1,12 @@
-import { dayNumber, formatBytes, formatDay, formatShort, formatTime, toDate } from './format';
+import {
+  dayNumber,
+  formatBytes,
+  formatDay,
+  formatDayTime,
+  formatShort,
+  formatTime,
+  toDate,
+} from './format';
 
 const settings = { locale: 'en', timeZone: 'UTC' };
 const NOW = Date.UTC(2026, 10, 15, 12);
@@ -37,6 +45,19 @@ describe('format', () => {
     expect(formatDay('2026-11-08T09:00:00Z', settings)).toBe('November 8');
     expect(formatDay('2025-11-08T09:00:00Z', settings)).toBe('November 8, 2025');
     expect(formatDay('2026-11-17T09:00:00Z', settings)).toBe('November 17');
+  });
+
+  it('formats the day and time of a burst of messages', () => {
+    expect(formatDayTime('2026-11-15T09:41:00Z', settings)).toBe('Today 9:41 AM');
+    expect(formatDayTime('2026-11-14T16:20:00Z', settings)).toBe('Yesterday 4:20 PM');
+    expect(formatDayTime('2026-11-11T09:40:00Z', settings)).toBe('Wed 9:40 AM');
+    expect(formatDayTime('2026-11-08T09:00:00Z', settings)).toBe('Nov 8 9:00 AM');
+    expect(formatDayTime('2025-11-08T09:00:00Z', settings)).toBe('Nov 8, 2025 9:00 AM');
+    expect(formatDayTime('2026-11-17T09:00:00Z', settings)).toBe('Nov 17 9:00 AM');
+    expect(formatDayTime('2026-11-14T16:20:00Z', { locale: 'de', timeZone: 'UTC' })).toBe(
+      'Gestern 16:20'
+    );
+    expect(formatDayTime('not a date', settings)).toBe('');
   });
 
   it('formats a short time for lists', () => {

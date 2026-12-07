@@ -41,7 +41,7 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
     root: 'Root element',
     scrollArea: 'The `ScrollArea`',
     list: 'The log that holds the messages',
-    divider: 'Date divider',
+    divider: 'Date or time divider',
     loader: 'Loader shown while older messages load',
     item: 'Wrapper of one message',
     jump: 'Jump to latest button',
@@ -82,6 +82,11 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     { modifier: 'data-role', selector: 'root', value: 'Value of `message.role`' },
     { modifier: 'data-status', selector: 'root', value: 'Value of `message.status`' },
     { modifier: 'data-state', selector: 'tool', value: 'State of the tool part' },
+    {
+      modifier: 'data-hidden',
+      selector: 'meta',
+      condition: '`withTime` is `false` and the message has no status to show',
+    },
   ],
 };
 

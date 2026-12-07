@@ -207,6 +207,13 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature('Message time', 'The time of the message, shown after it.', 'built', 'yes', 'yes'),
       feature(
+        'Time on hover only',
+        'No time under each bubble: it shows on hover and is read by screen readers. A status keeps its time, as in "Read 9:44 AM".',
+        'built',
+        'no',
+        'no'
+      ),
+      feature(
         'File links',
         'A file part shows as a link with its name and size.',
         'built',
@@ -721,6 +728,13 @@ export const FEATURE_AREAS: FeatureArea[] = [
         'built',
         'yes',
         'yes'
+      ),
+      feature(
+        'Time dividers',
+        'A line such as "Today 9:41 AM" before each burst of messages, after a gap you set, as in iMessage.',
+        'built',
+        'no',
+        'no'
       ),
       feature(
         'New messages count',

@@ -28,6 +28,8 @@ const renderList = (props: Partial<MessageListProps<Note>> = {}) =>
   });
 
 describe('MessageList', () => {
+  afterEach(() => jest.useRealTimers());
+
   tests.axe([
     <MessageList<Note> messages={messages} renderMessage={renderText} hasOlder loadingOlder />,
   ]);
@@ -79,11 +81,11 @@ describe('MessageList', () => {
       index: 1,
       previous: messages[0],
       next: messages[2],
-      newDay: true,
+      afterDivider: true,
     });
     expect(renderMessage).toHaveBeenCalledWith(
       messages[2],
-      expect.objectContaining({ newDay: false })
+      expect.objectContaining({ afterDivider: false })
     );
   });
 
@@ -118,8 +120,80 @@ describe('MessageList', () => {
     );
     expect(renderMessage).toHaveBeenCalledWith(
       messages[1],
-      expect.objectContaining({ newDay: false })
+      expect.objectContaining({ afterDivider: false })
     );
+  });
+
+  it('with time dividers, shows the day and time before each burst: the first message and each one after the gap', () => {
+    jest.useFakeTimers({ now: Date.UTC(2025, 10, 15, 12) });
+    const at = (id: string, day: number, hour: number, minute = 0) =>
+      note(id, day, { createdAt: new Date(Date.UTC(2025, 10, day, hour, minute)) });
+    const bursts = [
+      at('a', 3, 9),
+      at('b', 12, 9, 40),
+      at('c', 14, 16, 20),
+      at('d', 14, 17, 20),
+      at('e', 14, 17, 21),
+      at('f', 14, 23, 50),
+      at('g', 15, 0, 10),
+      at('h', 15, 9, 41),
+    ];
+    const renderMessage = jest.fn(renderText);
+    const { container, rerender } = renderList({
+      messages: bursts,
+      renderMessage,
+      timeZone: 'UTC',
+      withTimeDividers: true,
+    });
+    const dividers = () =>
+      [...container.querySelectorAll('.mantine-MessageList-divider')].map((el) => el.textContent);
+    expect(dividers()).toEqual([
+      'Nov 3 9:00 AM',
+      'Wed 9:40 AM',
+      'Yesterday 4:20 PM',
+      'Yesterday 11:50 PM',
+      'Today 12:10 AM',
+      'Today 9:41 AM',
+    ]);
+    expect(renderMessage).toHaveBeenCalledWith(
+      bursts[3],
+      expect.objectContaining({ afterDivider: false })
+    );
+    expect(renderMessage).toHaveBeenCalledWith(
+      bursts[5],
+      expect.objectContaining({ afterDivider: true })
+    );
+
+    rerender(
+      <MessageList<Note>
+        messages={bursts}
+        renderMessage={renderText}
+        timeZone="UTC"
+        withTimeDividers
+        timeDividerGap={30 * 60 * 1000}
+        withDateDividers={false}
+      />
+    );
+    expect(dividers()).toEqual([
+      'Nov 3 9:00 AM',
+      'Wed 9:40 AM',
+      'Yesterday 4:20 PM',
+      'Yesterday 5:20 PM',
+      'Yesterday 11:50 PM',
+      'Today 9:41 AM',
+    ]);
+  });
+
+  it('with time dividers, a message whose createdAt is not a date stays in the burst above', () => {
+    const broken = [
+      { ...messages[0], createdAt: 'not a date' },
+      messages[1],
+      { ...messages[1], id: 'broken', createdAt: 'not a date' },
+      messages[2],
+    ];
+    const { container } = renderList({ messages: broken, timeZone: 'UTC', withTimeDividers: true });
+    expect(container.querySelectorAll('.mantine-MessageList-divider')).toHaveLength(1);
+    expect(screen.getByRole('log')).toHaveTextContent(/^note aNov 15, 2025 9:00 AMnote b/);
   });
 
   it('shows messages whose createdAt is not a date, in the day of the message above', () => {
@@ -135,7 +209,7 @@ describe('MessageList', () => {
     expect(container.querySelectorAll('.mantine-MessageList-divider')).toHaveLength(1);
     expect(renderMessage).toHaveBeenCalledWith(
       broken[2],
-      expect.objectContaining({ newDay: false })
+      expect.objectContaining({ afterDivider: false })
     );
   });
 

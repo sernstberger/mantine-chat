@@ -327,3 +327,33 @@ test('on a phone the attached files wrap inside the composer', async ({ page }) 
     ratio: 1,
   });
 });
+
+test('shows a time line before each burst of messages instead of a time under every bubble', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-messenger--messenger');
+  const log = page.getByRole('log');
+  const dividers = log.locator('.mantine-MessageList-divider');
+  await expect(dividers).toHaveText(['Nov 12 4:20 PM', 'Nov 13 9:40 AM']);
+
+  // The time of each message stays for hover and for screen readers
+  const reply = log.locator('[data-message-id]', { hasText: 'Reading it now' });
+  await expect(reply.locator('.mantine-Message-body')).toHaveAttribute('title', '4:24 PM');
+  const meta = reply.locator('.mantine-Message-meta');
+  await expect(meta).toHaveText('4:24 PM');
+  await expect(meta).toHaveCSS('position', 'absolute');
+  await expect(meta).toHaveCSS('width', '1px');
+
+  const read = log.locator('[data-message-id]', { hasText: 'Looks great' });
+  await expect(read.locator('.mantine-Message-meta')).toHaveText('Read9:44 AM');
+  await expect(read.locator('.mantine-Message-meta')).toHaveCSS('position', 'static');
+
+  const composer = page.getByRole('textbox', { name: 'Message' });
+  await composer.fill('On my way');
+  await composer.press('Enter');
+  await expect(dividers).toHaveCount(3);
+  await expect(dividers.last()).toHaveText(/^Today \d{1,2}:\d{2} [AP]M$/);
+  await composer.fill('Two minutes');
+  await composer.press('Enter');
+  await expect(dividers).toHaveCount(3);
+});

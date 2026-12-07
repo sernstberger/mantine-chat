@@ -21,6 +21,30 @@ A divider with the date sits before the first message of each day: "Today", "Yes
 weekday within a week and the date before that. `locale` and `timeZone` set the words and where
 days start; `withDateDividers={false}` turns them off.
 
+## Time dividers
+
+With `withTimeDividers` the dividers also say the time, and one more sits before each burst of
+messages: the first message, and each one that comes more than an hour after the one before.
+They read "Today 9:41 AM", "Yesterday 4:20 PM", "Wed 9:40 AM" within a week and "Nov 3 9:40 AM"
+before that. `timeDividerGap` sets the gap in milliseconds. This is how iMessage shows times, and
+it lets each `Message` drop its own time with `withTime={false}`:
+
+```tsx
+<MessageList
+  messages={messages}
+  withTimeDividers
+  renderMessage={(message, { previous, afterDivider }) => (
+    <Message
+      message={message}
+      withTime={false}
+      continued={!afterDivider && previous?.author?.id === message.author?.id}
+    />
+  )}
+/>
+```
+
+`renderMessage` gets `afterDivider: true` for a message that has a divider above it.
+
 ## Screen readers
 
 The messages sit in an element with `role="log"`, so new messages are read as they arrive. The

@@ -131,10 +131,14 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
     _props
   );
   const ctx = useMessageContext();
-  const { parts, status } = ctx.message;
+  const { parts, status, createdAt } = ctx.message;
 
   return (
-    <Box {...ctx.getStyles('body', { className, style, classNames, styles })} {...others}>
+    <Box
+      title={ctx.withTime ? undefined : formatTime(createdAt, ctx) || undefined}
+      {...ctx.getStyles('body', { className, style, classNames, styles })}
+      {...others}
+    >
       {children ??
         parts.map((part, index) => {
           const custom = ctx.renderPart?.(part, index);
@@ -177,7 +181,7 @@ const STATUS_LABELS: Partial<Record<ChatMessageStatus, keyof MessageLabels>> = {
   cancelled: 'cancelled',
 };
 
-/** Time of the message and its status in words, or its children */
+/** Time of the message and its status in words, or its children; without `withTime` only a status shows, with its time */
 export const MessageMeta = factory<MessageMetaFactory>((_props) => {
   const { classNames, className, style, styles, vars, children, ...others } = useProps(
     'MessageMeta',
@@ -187,14 +191,20 @@ export const MessageMeta = factory<MessageMetaFactory>((_props) => {
   const ctx = useMessageContext();
   const { createdAt, status } = ctx.message;
   const statusLabel = status && STATUS_LABELS[status];
-  const time = formatTime(createdAt, ctx);
+  const text = formatTime(createdAt, ctx);
+  const time = text && <time dateTime={toDate(createdAt).toISOString()}>{text}</time>;
 
   return (
-    <Box {...ctx.getStyles('meta', { className, style, classNames, styles })} {...others}>
+    <Box
+      mod={{ hidden: !ctx.withTime && !statusLabel && children === undefined }}
+      {...ctx.getStyles('meta', { className, style, classNames, styles })}
+      {...others}
+    >
       {children ?? (
         <>
-          {time && <time dateTime={toDate(createdAt).toISOString()}>{time}</time>}
+          {ctx.withTime && time}
           {statusLabel && <span data-status={status}>{ctx.labels[statusLabel]}</span>}
+          {!ctx.withTime && time}
         </>
       )}
     </Box>
@@ -230,6 +240,9 @@ export interface MessageProps
   /** Key of `theme.radius` or any valid CSS value to set the `border-radius` of bubbles @default 'lg' */
   radius?: MantineRadius;
 
+  /** Shows the time under the message. Without it the time is the `title` of the body and is still read by screen readers, and only a status shows: "Read 9:44 AM" @default true */
+  withTime?: boolean;
+
   /** Locale for the time @default 'en' */
   locale?: string;
 
@@ -263,6 +276,7 @@ export type MessageFactory = Factory<{
 
 const defaultProps = {
   variant: 'bubble',
+  withTime: true,
   locale: 'en',
 } satisfies Partial<MessageProps>;
 
@@ -305,6 +319,7 @@ export const Message = factory<MessageFactory>((_props) => {
     color,
     autoContrast,
     radius,
+    withTime,
     locale,
     timeZone,
     labels,
@@ -336,6 +351,7 @@ export const Message = factory<MessageFactory>((_props) => {
         message,
         renderPart,
         labels: { ...defaultLabels, ...labels },
+        withTime,
         locale,
         timeZone,
       }}

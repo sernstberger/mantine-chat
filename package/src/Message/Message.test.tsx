@@ -255,6 +255,45 @@ describe('Message', () => {
     expect(screen.getByText('10:41')).toBeInTheDocument();
   });
 
+  it('without the time, keeps it for screen readers and as a title of the body', () => {
+    const { container } = render(<Message {...defaultProps} withTime={false} />);
+    const meta = container.querySelector('.mantine-Message-meta')!;
+    expect(meta).toHaveAttribute('data-hidden', 'true');
+    expect(screen.getByText('9:41 AM')).toHaveAttribute('datetime', '2026-11-13T09:41:00.000Z');
+    expect(container.querySelector('.mantine-Message-body')).toHaveAttribute('title', '9:41 AM');
+  });
+
+  it('without the time, still shows a status with its time, status first', () => {
+    const read = { ...message, status: 'read' } as const;
+    const { container, rerender } = render(
+      <Message {...defaultProps} message={read} withTime={false} />
+    );
+    const meta = () => container.querySelector('.mantine-Message-meta')!;
+    expect(meta()).not.toHaveAttribute('data-hidden');
+    expect(meta().textContent).toBe('Read9:41 AM');
+    rerender(<Message {...defaultProps} message={read} />);
+    expect(meta().textContent).toBe('9:41 AMRead');
+    expect(container.querySelector('.mantine-Message-body')).not.toHaveAttribute('title');
+  });
+
+  it('without the time, gives the body no title when createdAt is not a date or the body has its own', () => {
+    const { container, rerender } = render(
+      <Message
+        {...defaultProps}
+        withTime={false}
+        message={{ ...message, createdAt: 'not a date' }}
+      />
+    );
+    const body = () => container.querySelector('.mantine-Message-body')!;
+    expect(body()).not.toHaveAttribute('title');
+    rerender(
+      <Message {...defaultProps} withTime={false}>
+        <Message.Body title="Mine" />
+      </Message>
+    );
+    expect(body()).toHaveAttribute('title', 'Mine');
+  });
+
   it('shows a message whose createdAt is not a date, without a time', () => {
     render(<Message {...defaultProps} message={{ ...message, createdAt: 'not a date' }} />);
     expect(screen.getByText('Hello there')).toBeInTheDocument();

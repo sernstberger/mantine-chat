@@ -43,11 +43,15 @@ interface MessengerProps {
 /** `id` of the row shown while a new message is written */
 const DRAFT = 'draft';
 
-const renderMessage = (message: ChatMessage, { previous, newDay }: MessageListItemContext) => (
+const renderMessage = (
+  message: ChatMessage,
+  { previous, afterDivider }: MessageListItemContext
+) => (
   <Message
     message={message}
     own={message.author?.id === me.id}
-    continued={!newDay && previous?.author?.id === message.author?.id}
+    continued={!afterDivider && previous?.author?.id === message.author?.id}
+    withTime={false}
     timeZone={DEMO_TIME_ZONE}
   />
 );
@@ -289,6 +293,7 @@ export function Messenger({ headerSection }: MessengerProps) {
             renderMessage={renderMessage}
             currentUserId={me.id}
             timeZone={DEMO_TIME_ZONE}
+            withTimeDividers
           />
         ) : (
           <Stack className={classes.messages} align="center" justify="center" gap={4} p="md">

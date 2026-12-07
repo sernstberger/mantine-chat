@@ -61,6 +61,11 @@ export function formatTime(value: ChatDate, { locale, timeZone }: DateSettings) 
   );
 }
 
+const relativeDay = (daysAgo: number, locale?: string) => {
+  const text = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-daysAgo, 'day');
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+};
+
 /** Today, Yesterday, Monday, November 3 or November 3, 2025; nothing when `value` is not a date */
 export function formatDay(value: ChatDate, { locale, timeZone }: DateSettings) {
   if (!isDate(value)) {
@@ -71,8 +76,7 @@ export function formatDay(value: ChatDate, { locale, timeZone }: DateSettings) {
   const { daysAgo, sameYear } = daysBefore(date, timeZone);
 
   if (daysAgo === 0 || daysAgo === 1) {
-    const text = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-daysAgo, 'day');
-    return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+    return relativeDay(daysAgo, locale);
   }
 
   if (daysAgo > 0 && daysAgo < 7) {
@@ -85,6 +89,31 @@ export function formatDay(value: ChatDate, { locale, timeZone }: DateSettings) {
     year: sameYear ? undefined : 'numeric',
     timeZone,
   }).format(date);
+}
+
+/** Today 9:41 AM, Yesterday 4:20 PM, Wed 9:40 AM, Nov 3 9:40 AM or Nov 3, 2025 9:40 AM; nothing when `value` is not a date */
+export function formatDayTime(value: ChatDate, settings: DateSettings) {
+  if (!isDate(value)) {
+    return '';
+  }
+
+  const { locale, timeZone } = settings;
+  const date = toDate(value);
+  const { daysAgo, sameYear } = daysBefore(date, timeZone);
+  // The day and the time are formatted apart: engines join them differently ("Nov 3, 9:40 AM", "Nov 3 at 9:40 AM")
+  const day =
+    daysAgo === 0 || daysAgo === 1
+      ? relativeDay(daysAgo, locale)
+      : daysAgo > 0 && daysAgo < 7
+        ? getDateTimeFormat(locale, { weekday: 'short', timeZone }).format(date)
+        : getDateTimeFormat(locale, {
+            month: 'short',
+            day: 'numeric',
+            year: sameYear ? undefined : 'numeric',
+            timeZone,
+          }).format(date);
+
+  return `${day} ${formatTime(date, settings)}`;
 }
 
 /** 9:41 AM today, Mon within a week, Nov 3 before that; nothing when `value` is not a date */
