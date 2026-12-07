@@ -32,7 +32,15 @@ export function MessageDeleteConfirm() {
       {...ctx.deleteModalProps}
     >
       <Text size="sm">{labels.deleteDescription}</Text>
-      <Group justify="flex-end" gap="xs" mt="lg">
+      <Group
+        justify="flex-end"
+        gap="xs"
+        mt="lg"
+        // Stacked, the last button is on top: Cancel is under the buttons that delete
+        wrap={deleteScopes.length > 1 ? 'wrap-reverse' : 'wrap'}
+        data-scopes={deleteScopes.length}
+        {...ctx.getStyles('deleteButtons')}
+      >
         <Button variant="default" unstyled={unstyled} data-autofocus onClick={ctx.cancelDelete}>
           {labels.cancel}
         </Button>

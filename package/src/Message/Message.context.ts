@@ -1,5 +1,5 @@
 import { createSafeContext, GetStylesApi } from '@mantine/core';
-import type React from 'react';
+import React, { createContext } from 'react';
 import type { ChatFilePart } from '../types';
 import type { MessageDeleteScope, MessageFactory, MessageProps } from './Message.types';
 import type { MessageLabels } from './Message.labels';
@@ -74,6 +74,9 @@ export interface MessageContextValue extends Omit<
   /** The button that gets focus back when editing ends outside a list: "More actions", or Edit in the bar */
   focusRef: React.RefObject<HTMLButtonElement | null>;
 }
+
+/** `true` inside `Message.Body`: a quote and the time in the bubble look different from those around it */
+export const MessageBodyContext = createContext(false);
 
 export const [MessageProvider, useMessageContext] = createSafeContext<MessageContextValue>(
   'Message component was not found in the tree'

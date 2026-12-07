@@ -9,9 +9,9 @@ import {
   useProps,
   VisuallyHidden,
 } from '@mantine/core';
-import React from 'react';
+import React, { use } from 'react';
 import { classes } from './Message.classes';
-import { useMessageContext } from './Message.context';
+import { MessageBodyContext, useMessageContext } from './Message.context';
 
 export interface MessageQuoteProps
   extends BoxProps, CompoundStylesApiProps<MessageQuoteFactory>, ElementProps<'div'> {
@@ -34,6 +34,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
     _props
   );
   const ctx = useMessageContext();
+  const inBody = use(MessageBodyContext);
   const { message, getStyles, unstyled, labels, onQuoteClick, ids } = ctx;
   const { replyTo } = message;
 
@@ -47,6 +48,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   const root = {
     id: ids.quote,
     'data-own': own || undefined,
+    'data-in-body': inBody || undefined,
     'data-line-clamp': clamped ? lineClamp : undefined,
     ...(onQuoteClick && {
       component: UnstyledButton,

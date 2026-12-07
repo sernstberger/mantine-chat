@@ -24,6 +24,8 @@ export { messageDataParts } from './Message.demo.dataParts';
 export { messageDeleteConfirm } from './Message.demo.deleteConfirm';
 export { messageImages } from './Message.demo.images';
 export { messageInsideBubble } from './Message.demo.insideBubble';
+export { messageInlineTime } from './Message.demo.inlineTime';
+export { messageQuoteTop } from './Message.demo.quoteTop';
 export { messageList } from './MessageList.demo.usage';
 export { messageListEmptySection } from './MessageList.demo.emptySection';
 export { messageListThread } from './MessageList.demo.thread';

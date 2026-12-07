@@ -80,7 +80,8 @@
 
 .avatar {
   grid-column: 1;
-  grid-row: 1 / span 3;
+  /* The second row under a quote with quotePosition="top" */
+  grid-row: var(--message-avatar-row, 1) / span 3;
   margin-inline-end: var(--mantine-spacing-sm);
 
   :where([data-variant='bubble'][data-own]) & {
@@ -95,18 +96,15 @@
   }
 }
 
-.author,
-.meta {
+.author {
   grid-column: 2 / -1;
   min-width: 0;
+  overflow-wrap: anywhere;
 
   :where([data-variant='bubble'][data-own]) & {
     grid-column: 1 / 3;
   }
-}
 
-.author {
-  overflow-wrap: anywhere;
   font-weight: 600;
 
   /* Over the column of the avatar as well, so the avatar lands beside the body */
@@ -155,8 +153,8 @@
     justify-self: stretch;
   }
 
-  /* A bubble that is edited or was deleted is plain, so the text box and the note read on it */
-  :where([data-variant='bubble']:is([data-editing], [data-deleted])) & {
+  /* A bubble that is edited or was deleted is plain, so the text box and the note read on it; bubbleDisplay="always" keeps the deleted one */
+  :where([data-variant='bubble']:is([data-editing], [data-deleted]:not([data-bubble-display]))) & {
     border-style: dashed;
     border-color: var(--mantine-color-default-border);
     background-color: transparent;
@@ -186,14 +184,17 @@
     text-align: center;
   }
 
-  /* One to three emoji and nothing else: large, without the bubble */
+  /* One to three emoji and nothing else: large, and without the bubble unless bubbleDisplay="always" */
   :where([data-emoji-only]) & {
+    font-size: var(--mantine-h1-font-size);
+    line-height: var(--mantine-h1-line-height);
+  }
+
+  :where([data-emoji-only]:not([data-bubble-display])) & {
     padding: 0;
     border-color: transparent;
     background-color: transparent;
     color: inherit;
-    font-size: var(--mantine-h1-font-size);
-    line-height: var(--mantine-h1-line-height);
   }
 }
 
@@ -203,47 +204,6 @@
     -webkit-touch-callout: none;
     user-select: none;
   }
-}
-
-.deleted {
-  font-style: italic;
-  color: var(--message-dimmed);
-}
-
-/* editedPosition="text": the note in the line of the text, and on its own line after another part */
-.edited {
-  margin-inline-start: rem(4px);
-  font-size: var(--mantine-font-size-xs);
-  color: var(--message-dimmed);
-  white-space: nowrap;
-
-  :where([data-variant='bubble'][data-own]) & {
-    color: inherit;
-  }
-
-  .body > & {
-    margin-inline-start: 0;
-  }
-}
-
-/* Content of your own under the parts, as wide as the message */
-.bottomSection {
-  grid-column: 1 / -1;
-  justify-self: stretch;
-  min-width: 0;
-  margin-top: var(--mantine-spacing-xs);
-}
-
-.editor {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-xs);
-}
-
-.editorButtons {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--mantine-spacing-xs);
 }
 
 /* Picked in a multi-select mode: a tint, and an edge that does not depend on color */
@@ -257,96 +217,9 @@
   }
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-xs);
-  font-size: var(--mantine-font-size-xs);
-  color: var(--message-dimmed);
-
-  & :where([data-status='error']) {
-    font-weight: 600;
-    color: var(--message-error);
-  }
-}
-
-.time {
-  white-space: nowrap;
-
-  /* timePosition="top": a part of the message itself, after the author */
-  :where(.root) > & {
-    grid-column: 2 / -1;
-    font-size: var(--mantine-font-size-xs);
-    color: var(--message-dimmed);
-  }
-
-  :where([data-variant='bubble'][data-own]) > & {
-    grid-column: 1 / 3;
-  }
-
-  :where([data-variant='row']) > & {
-    grid-column: 3;
-    align-self: baseline;
-    margin-inline-start: var(--mantine-spacing-xs);
-  }
-
-  /* A continued row has it in the gutter, shown while the row is hovered or has focus */
-  :where([data-variant='row'][data-continued]) > & {
-    grid-column: 1;
-    justify-self: end;
-    margin-inline: 0 var(--mantine-spacing-sm);
-    font-size: rem(10px);
-    opacity: 0;
-  }
-
-  :where([data-continued]):hover > &,
-  :focus-visible > :where([data-continued]) > &,
-  :where([data-continued]):focus-within > & {
-    opacity: 1;
-  }
-}
-
-.status,
-.state {
-  display: flex;
-  align-items: center;
-  gap: var(--mantine-spacing-xs);
-}
-
-.statusIcon {
-  display: inline-flex;
-
-  /* Read: bold ticks, and the accent color as well */
-  &:where([data-status='read']) {
-    color: var(--message-accent);
-  }
-}
-
-/* Inside the bubble: at its end, in the color of its text */
-.body > .meta {
-  align-self: flex-end;
-  color: inherit;
-
-  & :where([data-status]) {
-    color: inherit;
-  }
-}
-
 @media (forced-colors: active) {
   /* Forced colors paint every border: an emoji-only message stays without a bubble */
-  :where([data-emoji-only]) .body {
+  :where([data-emoji-only]:not([data-bubble-display])) .body {
     border-color: Canvas;
   }
-}
-
-/* Kept for screen readers when the time is not shown, and under a notice */
-.meta[data-hidden],
-.time[data-hidden],
-[data-role='system'] > .meta {
-  position: absolute;
-  width: rem(1px);
-  height: rem(1px);
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

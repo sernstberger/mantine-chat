@@ -25,19 +25,21 @@ export function MessageDefaultParts() {
 
   const avatar = ctx.withAvatar && <MessageAvatar />;
   const beside = ctx.avatarPosition === 'bottom';
+  const quoteOnTop = ctx.quotePosition === 'top';
 
   return (
     <>
+      {quoteOnTop && <MessageQuote />}
       {!beside && avatar}
       {ctx.withAuthor && <MessageAuthor />}
       {ctx.timePosition === 'top' && <MessageTime />}
-      <MessageQuote />
+      {!quoteOnTop && <MessageQuote />}
       {beside && avatar}
       <MessageBody />
       <MessageActions />
       {ctx.reactionsPosition !== 'corner' && <MessageReactions />}
       <MessageThread />
-      <MessageMeta />
+      {ctx.timePosition !== 'inline' && <MessageMeta />}
     </>
   );
 }

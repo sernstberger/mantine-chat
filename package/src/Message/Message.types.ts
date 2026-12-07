@@ -61,6 +61,7 @@ export type MessageStylesNames =
   | 'editor'
   | 'editorInput'
   | 'editorButtons'
+  | 'deleteButtons'
   | 'quote'
   | 'quoteAuthor'
   | 'quoteText'
@@ -105,11 +106,15 @@ export type MessageStylesNames =
 export type MessageVariant = 'bubble' | 'row';
 
 /** Where a part of a message is placed */
-export type MessageTimePosition = 'bottom' | 'top';
+export type MessageTimePosition = 'bottom' | 'top' | 'inline';
 export type MessageEditedPosition = 'status' | 'text';
 export type MessageActionsPosition = 'side' | 'bottom' | 'floating';
 export type MessageAvatarPosition = 'top' | 'bottom';
-export type MessageReactionsPosition = 'bottom' | 'corner';
+export type MessageReactionsPosition = 'bottom' | 'corner' | 'edge';
+export type MessageQuotePosition = 'body' | 'top';
+
+/** Which messages are in a bubble */
+export type MessageBubbleDisplay = 'auto' | 'always';
 
 /** Who a message is deleted for */
 export type MessageDeleteScope = 'me' | 'everyone';
@@ -164,7 +169,7 @@ export interface MessageProps
   /** `'top'` shows the avatar with the author, on the first message of a run; `'bottom'` shows it beside the body of the message with `lastInGroup`, and the author stays on the first, as in group chats on phones @default 'top' */
   avatarPosition?: MessageAvatarPosition;
 
-  /** `'bottom'` shows the time in `Message.Meta`, under the message; `'top'` shows it after the author, and in the gutter of a `continued` message while it is hovered or has focus @default 'bottom' */
+  /** `'bottom'` shows the time in `Message.Meta`, under the message; `'top'` shows it after the author, and in the gutter of a `continued` message while it is hovered or has focus; `'inline'` puts `Message.Meta` in the body, where it shares the last line of the text when they fit @default 'bottom' */
   timePosition?: MessageTimePosition;
 
   /** `'status'` shows the edited note in `Message.Status`, next to the time; `'text'` shows it in the line of the last text part @default 'status' */
@@ -173,8 +178,14 @@ export interface MessageProps
   /** Where the action bar is: `'side'` is beside the body, `'bottom'` is a row under it, `'floating'` is a toolbar over the top corner at the end. By default the side, and the bottom under an assistant answer */
   actionsPosition?: MessageActionsPosition;
 
-  /** `'bottom'` shows the reactions under the body; `'corner'` shows them on the corner of the bubble that faces the other person @default 'bottom' */
+  /** `'bottom'` shows the reactions under the body; `'corner'` shows them on the corner of the bubble that faces the other person; `'edge'` hangs them over its lower edge @default 'bottom' */
   reactionsPosition?: MessageReactionsPosition;
+
+  /** `'body'` shows the quote of a reply above the body; `'top'` shows it above the avatar and the author, as a line over the whole message @default 'body' */
+  quotePosition?: MessageQuotePosition;
+
+  /** `'auto'` shows a deleted message and one of only emoji without the fill of a bubble; `'always'` keeps the bubble on them @default 'auto' */
+  bubbleDisplay?: MessageBubbleDisplay;
 
   /** Content under the parts of the message, as wide as the message: for example quick replies */
   bottomSection?: React.ReactNode;

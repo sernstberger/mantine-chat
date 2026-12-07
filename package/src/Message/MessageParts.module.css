@@ -1,4 +1,3 @@
-.quote,
 .reactions,
 .thread,
 .answerError {
@@ -7,60 +6,6 @@
 
   :where([data-variant='bubble'][data-own]) & {
     grid-column: 1 / 3;
-  }
-}
-
-/* avatarPosition="bottom": over the column of the avatar as well, so the avatar lands beside the body */
-:where([data-avatar-position='bottom']:not([data-variant='bubble'][data-own])) > .quote {
-  grid-column: 1 / -1;
-  margin-inline-start: var(--message-gutter);
-}
-
-.quote {
-  display: flex;
-  align-items: center;
-  gap: rem(4px);
-  min-height: rem(24px);
-  max-width: min(85%, rem(640px));
-  padding-inline-start: var(--mantine-spacing-xs);
-  border-inline-start: rem(3px) solid var(--mantine-color-default-border);
-  border-radius: var(--mantine-radius-xs);
-  font-size: var(--mantine-font-size-xs);
-  color: var(--message-dimmed);
-  text-align: start;
-
-  &:where(button) {
-    @mixin hover {
-      border-inline-start-color: var(--mantine-primary-color-filled);
-      color: var(--mantine-color-text);
-    }
-  }
-}
-
-.quoteAuthor {
-  flex-shrink: 0;
-  font-weight: 600;
-}
-
-.quoteText {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* lineClamp of Message.Quote: the author above that many lines of the text */
-.quote:where([data-line-clamp]) {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-  padding-block: rem(2px);
-
-  & > .quoteText {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: var(--message-quote-line-clamp);
-    white-space: pre-line;
-    overflow-wrap: anywhere;
   }
 }
 
@@ -91,6 +36,14 @@
 
 :where([data-reactions-position='corner'][data-variant='bubble'][data-own]) > * > .reactions {
   inset-inline: rem(-10px) auto;
+}
+
+/* reactionsPosition="edge": over the lower edge of the bubble, inside its corners */
+:where([data-reactions-position='edge']) > .reactions {
+  position: relative;
+  z-index: 1;
+  margin-block-start: rem(-8px);
+  padding-inline: var(--mantine-spacing-xs);
 }
 
 .reaction {
@@ -182,11 +135,6 @@ button.quickReaction {
 
 .threadTime {
   color: var(--message-dimmed);
-}
-
-.text {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .link {

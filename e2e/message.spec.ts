@@ -46,3 +46,159 @@ test('the gutter has a width an app can use, with and without an avatar', async 
   expect(gutter).toBeCloseTo(body.x - avatar.x, 0);
 });
 
+const rect = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const { top, bottom, left, right, width } = element.getBoundingClientRect();
+    return { top, bottom, left, right, width };
+  });
+
+/** The box of the last line of the text of a message */
+const lastLine = (text: Locator) =>
+  text.evaluate((element) => {
+    const { top, bottom, left, right } = [...element.getClientRects()].at(-1)!;
+    return { top, bottom, left, right };
+  });
+
+test('timePosition="inline": the time shares the last line of the text where it fits, and goes under it where it does not', async ({
+  page,
+}) => {
+  await openStory(page, 'message--inline-time');
+  const message = part(page, 'root').first();
+  const seen = new Set<string>();
+
+  for (let width = 180; width <= 420; width += 6) {
+    await message.evaluate((element, px) => {
+      element.parentElement!.style.maxWidth = `${px}px`;
+    }, width);
+    const line = await lastLine(part(message, 'text'));
+    const meta = await rect(part(message, 'meta'));
+    const body = await rect(part(message, 'body'));
+    const shares = meta.top < line.bottom - 1;
+    seen.add(shares ? 'shares' : 'under');
+
+    if (shares) {
+      expect(meta.bottom).toBeGreaterThan(line.top);
+      expect(meta.left).toBeGreaterThanOrEqual(line.right);
+    }
+
+    expect(meta.right).toBeLessThanOrEqual(body.right);
+    expect(meta.bottom).toBeLessThanOrEqual(body.bottom);
+    expect(meta.left).toBeGreaterThanOrEqual(body.left);
+  }
+
+  expect([...seen].sort()).toEqual(['shares', 'under']);
+
+  // Large emoji and a deleted message keep the time in the bubble as well
+  for (const index of [2, 3]) {
+    const bubble = part(page, 'root').nth(index);
+    const meta = await rect(part(bubble, 'meta'));
+    const body = await rect(part(bubble, 'body'));
+    expect(meta.bottom).toBeLessThanOrEqual(body.bottom);
+    expect(meta.right).toBeLessThanOrEqual(body.right);
+  }
+});
+
+test('a quote in the body is as wide as the bubble, with a bar, and its picture at the end', async ({
+  page,
+}) => {
+  await openStory(page, 'message--inline-time');
+  const message = part(page, 'root').nth(1);
+  const quote = part(message, 'quote');
+  const body = part(message, 'body');
+  const padding = await body.evaluate((element) =>
+    parseFloat(getComputedStyle(element).paddingLeft)
+  );
+  const [outer, inner] = [await rect(body), await rect(quote)];
+  expect(inner.left).toBeCloseTo(outer.left + padding + 1, 0);
+  expect(inner.right).toBeCloseTo(outer.right - padding - 1, 0);
+  expect(
+    await quote.evaluate((element) => parseFloat(getComputedStyle(element).borderInlineStartWidth))
+  ).toBeGreaterThan(0);
+
+  const image = await rect(part(quote, 'quoteImage'));
+  const words = await rect(part(quote, 'quoteText'));
+  expect(image.left).toBeGreaterThanOrEqual(words.right);
+  expect(inner.right - image.right).toBeLessThan(12);
+});
+
+test('reactionsPosition="edge" hangs the reactions over the lower edge of the bubble', async ({
+  page,
+}) => {
+  await openStory(page, 'message--inline-time');
+  const message = part(page, 'root').first();
+  const reactions = await rect(part(message, 'reaction'));
+  const body = await rect(part(message, 'body'));
+  expect(reactions.top).toBeLessThan(body.bottom);
+  expect(reactions.bottom).toBeGreaterThan(body.bottom);
+  expect(reactions.left).toBeGreaterThan(body.left);
+});
+
+test('bubbleDisplay="always" keeps the fill of a message of emoji and of a deleted one', async ({
+  page,
+}) => {
+  await openStory(page, 'message--inline-time');
+  const fill = (index: number) =>
+    part(part(page, 'root').nth(index), 'body').evaluate((element) => {
+      const { backgroundColor, paddingLeft, borderStyle } = getComputedStyle(element);
+      return { backgroundColor, paddingLeft, borderStyle };
+    });
+  const own = await fill(1);
+  const other = await fill(0);
+  expect(await fill(2)).toEqual(own);
+  expect(await fill(3)).toEqual(other);
+});
+
+test('quotePosition="top" puts the line of a reply above the avatar and the author', async ({
+  page,
+}) => {
+  await openStory(page, 'message--quote-top');
+  const [plain, reply] = await part(page, 'root').all();
+  const quote = await rect(part(reply, 'quote'));
+  const avatar = await rect(part(reply, 'avatar'));
+  const author = await rect(part(reply, 'author'));
+  expect(quote.bottom).toBeLessThanOrEqual(avatar.top);
+  expect(quote.bottom).toBeLessThanOrEqual(author.top);
+  expect(quote.left).toBeCloseTo(author.left, 0);
+
+  // Without a quote the avatar stays in the first row
+  const first = await rect(part(plain, 'avatar'));
+  expect(first.top - (await rect(plain)).top).toBeLessThan(2);
+});
+
+test('the floating toolbar is above the message: it never covers its first line', async ({
+  page,
+}) => {
+  await openStory(page, 'message--quote-top');
+  for (const message of await part(page, 'root').all()) {
+    await message.hover();
+    const bar = part(message, 'actions');
+    await expect(bar).toHaveCSS('opacity', '1');
+    expect((await rect(bar)).bottom).toBeLessThanOrEqual((await rect(message)).top + 0.5);
+    // Still hovered on the way from the message to the bar
+    await bar.getByRole('button', { name: 'Reply' }).hover();
+    await expect(bar).toHaveCSS('opacity', '1');
+  }
+});
+
+for (const width of [390, 1280]) {
+  test(`the delete dialog with two scopes stacks its buttons, Cancel last, at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openStory(page, 'message--delete-confirm');
+    await part(page, 'root').first().hover();
+    await page.getByRole('button', { name: 'More actions' }).first().click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Delete message?' });
+    const boxes = await Promise.all(
+      ['Delete for everyone', 'Delete for me', 'Cancel'].map((name) =>
+        rect(dialog.getByRole('button', { name }))
+      )
+    );
+    const [everyone, mine, cancel] = boxes;
+    expect(mine.top).toBeGreaterThanOrEqual(everyone.bottom);
+    expect(cancel.top).toBeGreaterThanOrEqual(mine.bottom);
+    expect(new Set(boxes.map(({ left }) => Math.round(left))).size).toBe(1);
+    expect(new Set(boxes.map(({ width: w }) => Math.round(w))).size).toBe(1);
+  });
+}

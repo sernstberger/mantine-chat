@@ -141,6 +141,8 @@ export namespace Message {
   export type ActionsPosition = Types.MessageActionsPosition;
   export type AvatarPosition = Types.MessageAvatarPosition;
   export type ReactionsPosition = Types.MessageReactionsPosition;
+  export type QuotePosition = Types.MessageQuotePosition;
+  export type BubbleDisplay = Types.MessageBubbleDisplay;
 
   export namespace Actions {
     export type Props = Types.MessageActionsProps;

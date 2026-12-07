@@ -7,9 +7,9 @@ import {
   Factory,
   useProps,
 } from '@mantine/core';
-import React from 'react';
+import React, { use } from 'react';
 import { classes } from './Message.classes';
-import { useMessageContext } from './Message.context';
+import { MessageBodyContext, useMessageContext } from './Message.context';
 import { getStatusLabel } from './Message.words';
 import { MessageStatus } from './MessageStatus';
 import { MessageTime } from './MessageTime';
@@ -26,12 +26,13 @@ export type MessageMetaFactory = Factory<{
 
 /** `Message.Time` and `Message.Status`, or its children; without `withTime`, and with `timePosition="top"`, only a status shows */
 export const MessageMeta = factory<MessageMetaFactory>((_props) => {
-  const { classNames, className, style, styles, vars, children, ...others } = useProps(
+  const { classNames, className, style, styles, vars, children, mod, ...others } = useProps(
     'MessageMeta',
     null,
     _props
   );
   const ctx = useMessageContext();
+  const inBody = use(MessageBodyContext);
   const statusLabel = getStatusLabel(ctx.message, ctx);
   const timeHere = ctx.timePosition !== 'top';
   const edited = ctx.message.edited && ctx.editedPosition !== 'text';
@@ -39,7 +40,7 @@ export const MessageMeta = factory<MessageMetaFactory>((_props) => {
 
   return (
     <Box
-      mod={{ hidden: !shown }}
+      mod={[{ hidden: !shown, 'in-body': inBody }, mod]}
       {...ctx.getStyles('meta', { className, style, classNames, styles })}
       {...others}
     >

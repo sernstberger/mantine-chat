@@ -72,6 +72,8 @@ export function getMessageMods(ctx: MessageContextValue) {
     'actions-position': ctx.actionsPosition,
     'avatar-position': ctx.avatarPosition,
     'reactions-position': ctx.reactionsPosition,
+    'quote-position': ctx.quotePosition,
+    'bubble-display': ctx.bubbleDisplay === 'always' ? 'always' : undefined,
   };
 }
 
@@ -94,6 +96,8 @@ export function getRootProps(props: ResolvedProps) {
     editedPosition,
     actionsPosition,
     reactionsPosition,
+    quotePosition,
+    bubbleDisplay,
     bottomSection,
     withAvatar,
     selected,

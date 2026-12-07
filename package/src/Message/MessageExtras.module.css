@@ -1,11 +1,3 @@
-.quoteImage {
-  flex-shrink: 0;
-  width: rem(24px);
-  height: rem(24px);
-  border-radius: var(--mantine-radius-xs);
-  object-fit: cover;
-}
-
 /* The chip that adds a reaction: the shape of a reaction, with a dashed edge */
 button.reactionAdd {
   width: auto;
@@ -132,5 +124,34 @@ button.reactionAdd {
 
   :where([data-variant='bubble'][data-own]) & {
     color: inherit;
+  }
+}
+
+/* Content of your own under the parts, as wide as the message */
+.bottomSection {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  min-width: 0;
+  margin-top: var(--mantine-spacing-xs);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+}
+
+.editorButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--mantine-spacing-xs);
+}
+
+/* More than one scope: a button each, which stack where the dialog is too narrow for one row, Cancel last */
+.deleteButtons:where(:not([data-scopes='1'])) {
+  --message-delete-row: rem(440px);
+
+  & > * {
+    flex: 1 1 calc((var(--message-delete-row) - 100%) * 999);
   }
 }

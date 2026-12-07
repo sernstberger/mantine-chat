@@ -32,6 +32,8 @@ export type {
   MessageActionsPosition,
   MessageAvatarPosition,
   MessageReactionsPosition,
+  MessageQuotePosition,
+  MessageBubbleDisplay,
   MessageAvatarProps,
   MessageAvatarFactory,
   MessageAuthorProps,

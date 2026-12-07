@@ -79,11 +79,11 @@
     margin-inline: 0 rem(-6px);
   }
 
-  /* actionsPosition="floating": a toolbar over the top corner at the end, where a pointer hovers */
+  /* actionsPosition="floating": a toolbar above the top corner at the end, where a pointer hovers; it stands on the message, so it never covers its first line */
   @media (hover: hover) {
     :where([data-actions-position='floating']) > &:where([data-display='bar']) {
       position: absolute;
-      inset-block-start: rem(-18px);
+      inset-block-end: 100%;
       inset-inline-end: var(--mantine-spacing-md);
       z-index: 1;
       margin: 0;

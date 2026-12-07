@@ -9,8 +9,9 @@ import {
 } from '@mantine/core';
 import React from 'react';
 import { classes } from './Message.classes';
-import { useMessageContext } from './Message.context';
+import { MessageBodyContext, useMessageContext } from './Message.context';
 import { formatTime } from '../utils/format';
+import { MessageMeta } from './MessageMeta';
 import { MessageParts } from './MessageParts';
 import { MessageReactions } from './MessageReactions';
 
@@ -24,7 +25,7 @@ export type MessageBodyFactory = Factory<{
   compound: true;
 }>;
 
-/** The bubble or row that holds `Message.Parts`, or its children; with `reactionsPosition="corner"` it holds `Message.Reactions` as well */
+/** The bubble or row that holds `Message.Parts`, or its children; with `reactionsPosition="corner"` it holds `Message.Reactions` as well, and with `timePosition="inline"` `Message.Meta` */
 export const MessageBody = factory<MessageBodyFactory>((_props) => {
   const { classNames, className, style, styles, vars, children, ...others } = useProps(
     'MessageBody',
@@ -32,6 +33,7 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
     _props
   );
   const ctx = useMessageContext();
+  const inline = ctx.timePosition === 'inline' && ctx.message.role !== 'system';
 
   return (
     <Box
@@ -40,12 +42,15 @@ export const MessageBody = factory<MessageBodyFactory>((_props) => {
       {...ctx.getStyles('body', { className, style, classNames, styles })}
       {...others}
     >
-      {children ?? (
-        <>
-          <MessageParts />
-          {ctx.reactionsPosition === 'corner' && <MessageReactions />}
-        </>
-      )}
+      <MessageBodyContext value>
+        {children ?? (
+          <>
+            <MessageParts />
+            {ctx.reactionsPosition === 'corner' && <MessageReactions />}
+            {inline && <MessageMeta />}
+          </>
+        )}
+      </MessageBodyContext>
     </Box>
   );
 });
