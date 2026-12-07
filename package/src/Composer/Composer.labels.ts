@@ -1,4 +1,7 @@
 export interface ComposerLabels {
+  /** Accessible name of the composer, a group that holds the text box, the files and the buttons */
+  composer: string;
+
   /** Accessible label of the text box, and its placeholder unless `placeholder` is set */
   input: string;
 
@@ -46,6 +49,7 @@ export interface ComposerLabels {
 }
 
 export const defaultLabels: ComposerLabels = {
+  composer: 'Write a message',
   input: 'Message',
   send: 'Send',
   stop: 'Stop',

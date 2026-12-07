@@ -230,10 +230,18 @@ export const Composer = factory<ComposerFactory>((_props) => {
     attributes,
     varsResolver,
   });
+  const allLabels = { ...defaultLabels, ...labels };
 
   return (
-    <Box ref={ref} mod={[{ disabled }, mod]} {...getStyles('root')} {...others}>
-      <ComposerView {...props} getStyles={getStyles} labels={{ ...defaultLabels, ...labels }} />
+    <Box
+      ref={ref}
+      role="group"
+      aria-label={allLabels.composer}
+      mod={[{ disabled }, mod]}
+      {...getStyles('root')}
+      {...others}
+    >
+      <ComposerView {...props} getStyles={getStyles} labels={allLabels} />
     </Box>
   );
 });
