@@ -1496,6 +1496,18 @@ import { INITIALS_COLORS } from 'mantine-chat';
 <Avatar name="Maya Chen" color="initials" allowedInitialsColors={INITIALS_COLORS} />;
 ```
 
+To use other colors, pass them the other way: `avatarProps` on `ConversationList` and
+`Message.Thread`, and Avatar props on `Message.Avatar`, which `theme.components.MessageAvatar` can
+set for every message:
+
+```tsx
+const colors = ['teal', 'orange', 'violet'];
+
+<ConversationList conversations={conversations} avatarProps={{ allowedInitialsColors: colors }} />;
+<Message.Thread avatarProps={{ allowedInitialsColors: colors }} />;
+<Message.Avatar allowedInitialsColors={colors} />;
+```
+
 ### App-wide settings
 
 There is no chat provider: app-wide settings are theme default props, set with `Component.extend`
