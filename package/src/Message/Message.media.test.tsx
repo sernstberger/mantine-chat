@@ -2,7 +2,7 @@ import { render, screen, tests } from '@mantine-tests/core';
 import { fireEvent } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
-import type { ChatFilePart, ChatMessage } from '../types';
+import type { ChatFilePart, ChatFileTrack, ChatMessage } from '../types';
 import { Message, MessageProps } from './Message';
 
 const image: ChatFilePart = {
@@ -206,7 +206,12 @@ describe('Message media', () => {
   });
 
   it('gives the players the text tracks of the file, for example captions', () => {
-    const track = { src: '/clip.en.vtt', kind: 'captions', srcLang: 'en', label: 'English' };
+    const track: ChatFileTrack = {
+      src: '/clip.en.vtt',
+      kind: 'captions',
+      srcLang: 'en',
+      label: 'English',
+    };
     const { container } = render(
       <Message
         {...props}

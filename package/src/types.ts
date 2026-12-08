@@ -23,7 +23,7 @@ export interface ChatFileTrack {
   src: string;
 
   /** `'captions'`, `'subtitles'`, `'descriptions'`, `'chapters'` or `'metadata'` @default 'subtitles' */
-  kind?: string;
+  kind?: TextTrackKind;
 
   /** Language of the track, for example `'en'` */
   srcLang?: string;
@@ -93,7 +93,7 @@ export interface ChatThread {
   count: number;
 
   /** When the last reply came */
-  lastReplyAt?: string | number | Date;
+  lastReplyAt?: ChatDate;
 
   /** Who replied last, shown as small avatars; pass the few you want to show */
   participants?: ChatUser[];
