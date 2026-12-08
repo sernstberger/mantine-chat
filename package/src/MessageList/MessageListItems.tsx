@@ -54,7 +54,10 @@ const Rendered = memo(function Rendered(props: RenderedProps) {
   );
 });
 
-interface ItemProps extends RenderedProps, Pick<MessageListViewProps, 'getStyles'> {
+interface ItemProps extends RenderedProps {
+  /** `getStyles('item')`, the same object while the styles do not change, so the item stays memoized */
+  itemStyles: ReturnType<MessageListViewProps['getStyles']>;
+
   /** `id` of the dividers above the message, which are read before it */
   dividerIds: string;
   highlighted: boolean;
@@ -63,8 +66,8 @@ interface ItemProps extends RenderedProps, Pick<MessageListViewProps, 'getStyles
 }
 
 /** One message of the feed: an article named by the dividers above it and the message in it, which takes focus as a whole */
-function Item(props: ItemProps) {
-  const { dividerIds, highlighted, setSize, announce, getStyles, ...rendered } = props;
+const Item = memo(function Item(props: ItemProps) {
+  const { dividerIds, highlighted, setSize, announce, itemStyles, ...rendered } = props;
   const [labelledBy, setLabelledBy] = useState<string>();
   const ref = useRef<HTMLDivElement>(null);
   const keyDown = useRef<React.KeyboardEventHandler<HTMLElement>>(undefined);
@@ -95,13 +98,13 @@ function Item(props: ItemProps) {
         tabIndex={-1}
         mod={{ highlighted }}
         onKeyDown={(event) => event.target === event.currentTarget && keyDown.current?.(event)}
-        {...getStyles('item', { focusable: true })}
+        {...itemStyles}
       >
         <Rendered {...rendered} />
       </Box>
     </MessageListItemProvider>
   );
-}
+});
 
 interface ItemsProps extends MessageListViewProps {
   highlighted: string | null;
@@ -115,6 +118,8 @@ export function Items(props: ItemsProps) {
   const dividers = getDividers(messages, props);
   const formatDivider = withTimeDividers ? formatDayTime : formatDay;
   const listId = useId();
+  const itemStylesKey = JSON.stringify(getStyles('item', { focusable: true }));
+  const itemStyles = useMemo(() => JSON.parse(itemStylesKey), [itemStylesKey]);
   const afterDividers = messages.map(
     (message, index) => dividers[index] || message.id === unreadFrom
   );
@@ -176,7 +181,7 @@ export function Items(props: ItemsProps) {
           // The feed pattern: the size is not known while older messages can still load
           setSize={props.hasOlder ? -1 : messages.length}
           announce={props.announce}
-          getStyles={getStyles}
+          itemStyles={itemStyles}
         />
       </>
     );
