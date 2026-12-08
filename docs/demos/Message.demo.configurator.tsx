@@ -37,6 +37,20 @@ export const messageConfigurator: MantineDemo = {
     { type: 'color', prop: 'color', initialValue: 'blue', libraryValue: 'blue' },
     { type: 'size', prop: 'radius', initialValue: 'lg', libraryValue: 'lg' },
     { type: 'boolean', prop: 'withAuthor', initialValue: false, libraryValue: false },
+    {
+      type: 'select',
+      prop: 'timeDisplay',
+      data: [
+        { label: 'always', value: 'always' },
+        { label: 'hover', value: 'hover' },
+        { label: 'click', value: 'click' },
+        { label: 'never', value: 'never' },
+      ],
+      initialValue: 'always',
+      libraryValue: 'always',
+    },
+    { type: 'boolean', prop: 'withStatus', initialValue: true, libraryValue: true },
     { type: 'boolean', prop: 'withStatusIcons', initialValue: false, libraryValue: false },
+    { type: 'boolean', prop: 'selected', initialValue: false, libraryValue: false },
   ],
 };

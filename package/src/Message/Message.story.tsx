@@ -13,7 +13,6 @@ import { messageQuoteTop } from '../../../docs/demos/Message.demo.quoteTop';
 import { messageReadTime } from '../../../docs/demos/Message.demo.readTime';
 import { messageRowLayout } from '../../../docs/demos/Message.demo.rowLayout';
 import { messageSystem } from '../../../docs/demos/Message.demo.system';
-import { messageTimeDisplay } from '../../../docs/demos/Message.demo.timeDisplay';
 import { logoImages, logoVideo, voiceMessage } from '../../../docs/demos/media';
 import { MarkdownAdapterProvider } from '../Markdown/MarkdownAdapterProvider';
 import { createReactMarkdownAdapter } from '../Markdown/react-markdown-adapter';
@@ -214,7 +213,31 @@ export const InlineTime = demoStory(messageInlineTime);
 export const QuoteTop = demoStory(messageQuoteTop);
 export const DeleteConfirm = demoStory(messageDeleteConfirm);
 export const AuthorColors = demoStory(messageAuthorColors);
-export const TimeDisplay = demoStory(messageTimeDisplay);
+
+const timeMessage = (id: string, text: string): ChatMessage => ({
+  id,
+  role: 'user',
+  author: { id: 'maya', name: 'Maya Chen' },
+  createdAt: '2026-11-13T09:41:00Z',
+  parts: [{ type: 'text', text }],
+});
+
+export function TimeDisplay() {
+  return (
+    <Stack p={40} maw={640}>
+      <Message
+        timeZone={DEMO_TIME_ZONE}
+        message={timeMessage('1', 'Hover me: my time shows in its place.')}
+        timeDisplay="hover"
+      />
+      <Message
+        timeZone={DEMO_TIME_ZONE}
+        message={timeMessage('2', 'Press me: my time opens under me.')}
+        timeDisplay="click"
+      />
+    </Stack>
+  );
+}
 
 const markdown = createReactMarkdownAdapter(Markdown);
 

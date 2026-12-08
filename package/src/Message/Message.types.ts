@@ -218,7 +218,7 @@ export interface MessageProps
   /** `'top'` shows the avatar with the author, on the first message of a run; `'bottom'` shows it beside the body of the message with `lastInGroup`, and the author stays on the first, as in group chats on phones @default 'top' */
   avatarPosition?: MessageAvatarPosition;
 
-  /** `'always'` shows the time; `'hover'` keeps its place and shows it while the message is hovered or has focus; `'click'` shows it after a press on the body and while the keyboard is in the message, and hides it on the next press; `'never'` hides it, and it is the `title` of the body. Screen readers hear the time either way @default 'always' */
+  /** `'always'` shows the time; `'hover'` keeps its place and shows it while the message is hovered or has focus; `'click'` shows it after a press on the body and while the keyboard is in the message, and hides it on the next press; `'never'` hides it, and it is the `title` of the body, while a status still shows. Screen readers hear the time either way @default 'always' */
   timeDisplay?: MessageTimeDisplay;
 
   /** Where the action bar is: `'side'` is beside the body, `'bottom'` is a row under it, `'floating'` is a toolbar over the top corner at the end. By default `'bottom'` under an assistant answer and `'side'` elsewhere */
