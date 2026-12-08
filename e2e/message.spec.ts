@@ -383,3 +383,23 @@ test('toolVariant="plain" shows a tool step as a line: no box, and the state onl
   await expect(part(plain, 'text')).toHaveAttribute('data-streaming', 'true');
   await expectNoAxeViolations(page, 'plain tool steps');
 });
+
+const background = (locator: Locator) =>
+  locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`an own emoji-only, deleted or edited message has no bubble in ${theme}`, async ({
+    page,
+  }) => {
+    await openStory(page, 'message--group-bubbles', { theme });
+    const message = page.locator('.mantine-Message-root[data-own]').first();
+    const body = part(message, 'body');
+    await expect.poll(() => background(body)).not.toBe('rgba(0, 0, 0, 0)');
+
+    for (const attribute of ['data-emoji-only', 'data-deleted', 'data-editing']) {
+      await message.evaluate((element, name) => element.setAttribute(name, ''), attribute);
+      await expect.poll(() => background(body)).toBe('rgba(0, 0, 0, 0)');
+      await message.evaluate((element, name) => element.removeAttribute(name), attribute);
+    }
+  });
+}

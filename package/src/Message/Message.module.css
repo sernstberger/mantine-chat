@@ -16,6 +16,12 @@
     var(--mantine-primary-color-light-color)
   );
 
+  /* Shade 8 in light: white text on the filled shade is below 4.5:1 */
+  --message-own-fill: light-dark(
+    var(--mantine-primary-color-8),
+    var(--mantine-primary-color-filled)
+  );
+
   /* As wide as the avatar and the space after it: what a message without an avatar keeps free */
   --message-gutter-size: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
 
@@ -150,11 +156,7 @@
 
   :where([data-variant='bubble'][data-own]) & {
     border-color: transparent;
-    /* Shade 8 in light: white text on the filled shade is below 4.5:1 */
-    background-color: var(
-      --message-own-bg,
-      light-dark(var(--mantine-primary-color-8), var(--mantine-primary-color-filled))
-    );
+    background-color: var(--message-own-bg, var(--message-own-fill));
     color: var(--message-own-color, var(--mantine-primary-color-contrast));
   }
 

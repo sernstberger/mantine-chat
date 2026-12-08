@@ -2,6 +2,7 @@
 :where(.root) {
   /* Mantine's dimmed and placeholder colors are below 4.5:1 on these surfaces */
   --composer-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  --composer-fill: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
 }
 
 .root {
@@ -37,7 +38,7 @@
 
   /* The filled input of Mantine: a tint, and an edge only while it has focus */
   &:where([data-variant='filled']) {
-    background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+    background-color: var(--composer-fill);
 
     &:where(:not(:focus-within)) {
       border-color: transparent;
