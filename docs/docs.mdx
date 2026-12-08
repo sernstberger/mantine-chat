@@ -866,6 +866,7 @@ the children decides, and a part inside `Message.Body` is inside the bubble.
 
 `Message.Meta` after `Message.Parts` in the body does the rest for a phone messenger: the time
 and the status share the last line of the text when they fit, and go under it when they do not.
+Markdown shares the last line of its last paragraph; after a list or a code block they go under it.
 With `keepBubble` a deleted message and one of only emoji keep the fill of the bubble. A
 `Message.Quote` inside `Message.Body` is as wide as the bubble, on a tint, with its picture at
 the end. The reactions hang over the lower edge of the bubble with a few styles on the

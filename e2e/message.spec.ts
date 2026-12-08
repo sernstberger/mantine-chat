@@ -99,6 +99,36 @@ test('Message.Meta in the body: the time shares the last line of the text where 
   }
 });
 
+test('Message.Meta in the body after markdown: the time shares the last line of the last paragraph where it fits', async ({
+  page,
+}) => {
+  await openStory(page, 'message--inline-time-markdown');
+  const message = part(page, 'root').first();
+  const paragraph = message.locator('p').last();
+  const seen = new Set<string>();
+
+  for (let width = 180; width <= 420; width += 6) {
+    await message.evaluate((element, px) => {
+      element.parentElement!.style.maxWidth = `${px}px`;
+    }, width);
+    const line = await lastLine(paragraph);
+    const meta = await rect(part(message, 'meta'));
+    const body = await rect(part(message, 'body'));
+    const shares = meta.top < line.bottom - 1;
+    seen.add(shares ? 'shares' : 'under');
+
+    if (shares) {
+      expect(meta.left).toBeGreaterThanOrEqual(line.right);
+    }
+
+    expect(meta.top).toBeGreaterThan((await rect(message.locator('p').first())).bottom);
+    expect(meta.right).toBeLessThanOrEqual(body.right);
+    expect(meta.bottom).toBeLessThanOrEqual(body.bottom);
+  }
+
+  expect([...seen].sort()).toEqual(['shares', 'under']);
+});
+
 test('a quote in the body is as wide as the bubble, with a bar, and its picture at the end', async ({
   page,
 }) => {

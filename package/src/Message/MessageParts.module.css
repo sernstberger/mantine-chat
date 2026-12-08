@@ -129,15 +129,6 @@ button.quickReaction {
   color: var(--message-dimmed);
 }
 
-.link {
-  color: var(--message-accent);
-
-  /* The link color is unreadable on the filled bubble; the underline marks the link */
-  :where([data-variant='bubble'][data-own]) & {
-    color: inherit;
-  }
-}
-
 .file {
   display: inline-flex;
   align-items: center;
@@ -286,29 +277,6 @@ button.quickReaction {
   margin-top: rem(4px);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.markdown {
-  min-width: 0;
-  font-size: inherit;
-  line-height: inherit;
-  overflow-wrap: anywhere;
-
-  & :where(table) {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-  }
-}
-
-/* Typography takes the underline off its links and colors them */
-.markdown .link {
-  color: var(--message-accent);
-  text-decoration: underline;
-
-  :where([data-variant='bubble'][data-own]) & {
-    color: inherit;
-  }
 }
 
 .codeBlock {

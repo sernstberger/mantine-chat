@@ -1,5 +1,6 @@
 import { Code, Stack } from '@mantine/core';
 import React from 'react';
+import Markdown from 'react-markdown';
 import { assistantMessages, DEMO_TIME_ZONE, threads } from '../../../docs/demos/data';
 import { messageActionsPosition } from '../../../docs/demos/Message.demo.actionsPosition';
 import { messageAuthorColors } from '../../../docs/demos/Message.demo.authorColors';
@@ -14,6 +15,8 @@ import { messageRowLayout } from '../../../docs/demos/Message.demo.rowLayout';
 import { messageSystem } from '../../../docs/demos/Message.demo.system';
 import { messageTimeDisplay } from '../../../docs/demos/Message.demo.timeDisplay';
 import { logoImages, logoVideo, voiceMessage } from '../../../docs/demos/media';
+import { MarkdownAdapterProvider } from '../Markdown/MarkdownAdapterProvider';
+import { createReactMarkdownAdapter } from '../Markdown/react-markdown-adapter';
 import type { ChatMessage } from '../types';
 import { MessageList } from '../MessageList/MessageList';
 import { Message } from './Message';
@@ -208,3 +211,27 @@ export const QuoteTop = demoStory(messageQuoteTop);
 export const DeleteConfirm = demoStory(messageDeleteConfirm);
 export const AuthorColors = demoStory(messageAuthorColors);
 export const TimeDisplay = demoStory(messageTimeDisplay);
+
+const markdown = createReactMarkdownAdapter(Markdown);
+
+export function InlineTimeMarkdown() {
+  const message: ChatMessage = {
+    ...own,
+    parts: [
+      { type: 'text', text: 'Two paragraphs.\n\nThe time sits at the end of the **last** one.' },
+    ],
+  };
+
+  return (
+    <MarkdownAdapterProvider adapter={markdown}>
+      <Stack p={40} maw={360}>
+        <Message message={message} own timeZone={DEMO_TIME_ZONE} keepBubble>
+          <Message.Body>
+            <Message.Parts />
+            <Message.Meta />
+          </Message.Body>
+        </Message>
+      </Stack>
+    </MarkdownAdapterProvider>
+  );
+}
