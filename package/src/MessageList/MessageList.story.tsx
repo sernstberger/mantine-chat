@@ -150,3 +150,19 @@ export function EmptySection() {
     </div>
   );
 }
+
+export function FloatingToolbar() {
+  return (
+    <div style={{ padding: 40, maxWidth: 560 }}>
+      <MessageList
+        h={400}
+        messages={page(75, 80)}
+        renderMessage={(message) => (
+          <Message message={message} timeZone="UTC" actionsPosition="floating" />
+        )}
+        timeZone="UTC"
+        withDateDividers={false}
+      />
+    </div>
+  );
+}

@@ -1083,7 +1083,8 @@ free side of a bubble, centered on it, and at the top right of a row. Room for i
 so it never covers the name, the quote, the reactions or another message; set
 `--message-actions-space` on the root to change how much. `actionsPosition` moves it: `'bottom'`
 is a row under the body, at the end of an own bubble, and `'floating'` is a toolbar above the
-message, at its end, as in the [row layout](#row-layout). It holds what you pass:
+message, at its end, as in the [row layout](#row-layout); on the first item of a `MessageList`, where
+nothing scrolls into view above it, it goes below the message. It holds what you pass:
 
 - `onReply`: Reply. Set `replyTo` of [Composer](#reply-bar) there.
 - `onReact`: the react button, see [Reactions](#reactions).
