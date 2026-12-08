@@ -270,7 +270,7 @@ button.menuControl {
 
   /* Forced colors drop the fill of the count */
   @media (forced-colors: active) {
-    border: 1px solid CanvasText;
+    border: rem(1px) solid CanvasText;
   }
 }
 

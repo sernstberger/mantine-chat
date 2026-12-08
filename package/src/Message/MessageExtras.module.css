@@ -5,7 +5,7 @@ button.reactionAdd {
   height: auto;
   min-height: rem(24px);
   padding: rem(1px) rem(8px);
-  border: 1px dashed var(--mantine-color-default-border);
+  border: rem(1px) dashed var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-xl);
   color: var(--message-dimmed);
 
@@ -39,7 +39,7 @@ button.reactionAdd {
   gap: rem(6px);
   max-width: 100%;
   padding: rem(4px) var(--mantine-spacing-xs);
-  border: 1px solid var(--mantine-color-default-border);
+  border: rem(1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
 
   & > :where(svg, span:first-child) {
