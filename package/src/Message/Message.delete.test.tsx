@@ -1,3 +1,4 @@
+import { Group, Text } from '@mantine/core';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import { waitFor } from '@testing-library/react';
 import React from 'react';
@@ -22,6 +23,19 @@ async function pressDelete(options?: Parameters<typeof userEvent.click>[1]) {
 }
 
 describe('Message delete', () => {
+  it('passes unstyled to the text and the buttons of the dialog', async () => {
+    render(<Message {...props} unstyled onDelete={jest.fn()} />);
+    await pressDelete();
+
+    const dialog = await screen.findByRole('dialog');
+    for (const Component of [Text, Group]) {
+      const element = dialog.querySelector(
+        `.mantine-${Component.displayName!.split('/').pop()}-root`
+      );
+      expect(element).not.toHaveClass(Component.classes.root);
+    }
+  });
+
   it('asks first: a dialog with Cancel and Delete, and onDelete only after Delete', async () => {
     const onDelete = jest.fn();
     render(<Message {...props} onDelete={onDelete} />);
