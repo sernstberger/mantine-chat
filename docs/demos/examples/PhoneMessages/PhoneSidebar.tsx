@@ -47,7 +47,7 @@ export function PhoneSidebar(props: PhoneSidebarProps) {
           conversations={props.conversations}
           value={props.value}
           onChange={props.onChange}
-          renderMenu={({ id }) =>
+          renderMenu={({ conversation: { id } }) =>
             pinned.includes(id) ? (
               <Menu.Item leftSection={<IconPinnedOff size={16} />} onClick={() => onPin(id, false)}>
                 {text.unpin}

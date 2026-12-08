@@ -97,13 +97,14 @@ export function Sidebar({ chats, onOpen, onClose, closeRef }: SidebarProps) {
       >
         <ConversationList
           conversations={TEXT.days.map((group, day) => ({
+            id: String(day),
             group,
             items: chats.chats.filter((chat) => chat.day === day),
           }))}
           value={chats.active?.id ?? null}
           onChange={onOpen}
           labels={{ list: TEXT.chats, empty: TEXT.noChats, menu: TEXT.rowMenu }}
-          renderMenu={(chat) => (
+          renderMenu={({ conversation: chat }) => (
             <>
               <Menu.Item
                 leftSection={<IconPencil size={16} />}

@@ -12,9 +12,9 @@ import { conversations as initialConversations } from './data';
 
 function Demo() {
   const [conversations, setConversations] = useState(initialConversations);
-  const setUnread = (id: string, unreadCount: number) =>
+  const setUnread = (id: string, unread: number) =>
     setConversations((current) =>
-      current.map((item) => (item.id === id ? { ...item, unreadCount } : item))
+      current.map((item) => (item.id === id ? { ...item, unread } : item))
     );
 
   return (
@@ -22,8 +22,8 @@ function Demo() {
       conversations={conversations}
       defaultValue="maya"
       onChange={(id) => setUnread(id, 0)}
-      renderMenu={({ id, unreadCount }) =>
-        unreadCount ? (
+      renderMenu={({ conversation: { id, unread } }) =>
+        unread ? (
           <Menu.Item onClick={() => setUnread(id, 0)}>Mark as read</Menu.Item>
         ) : (
           <Menu.Item onClick={() => setUnread(id, 1)}>Mark as unread</Menu.Item>
@@ -36,9 +36,9 @@ function Demo() {
 
 function MenuDemo() {
   const [conversations, setConversations] = useState(initialConversations);
-  const setUnread = (id: string, unreadCount: number) =>
+  const setUnread = (id: string, unread: number) =>
     setConversations((current) =>
-      current.map((item) => (item.id === id ? { ...item, unreadCount } : item))
+      current.map((item) => (item.id === id ? { ...item, unread } : item))
     );
 
   return (
@@ -47,8 +47,8 @@ function MenuDemo() {
       defaultValue="maya"
       onChange={(id) => setUnread(id, 0)}
       timeZone={DEMO_TIME_ZONE}
-      renderMenu={({ id, unreadCount }) =>
-        unreadCount ? (
+      renderMenu={({ conversation: { id, unread } }) =>
+        unread ? (
           <Menu.Item onClick={() => setUnread(id, 0)}>Mark as read</Menu.Item>
         ) : (
           <Menu.Item onClick={() => setUnread(id, 1)}>Mark as unread</Menu.Item>

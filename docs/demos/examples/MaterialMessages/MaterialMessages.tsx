@@ -110,7 +110,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
         preview: preview(item, last),
         draft: item.id === active ? undefined : drafts[item.id]?.text || undefined,
         lastMessageAt: last?.createdAt,
-        unreadCount: unread[item.id],
+        unread: unread[item.id],
       };
     })
     .filter((item) =>

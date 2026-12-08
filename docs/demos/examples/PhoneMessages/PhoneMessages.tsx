@@ -123,7 +123,7 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
         preview: preview(item, last),
         draft: item.id === active ? undefined : drafts[item.id]?.text || undefined,
         lastMessageAt: last?.createdAt,
-        unreadCount: unread[item.id],
+        unread: unread[item.id],
       };
     })
     .filter((item) =>
@@ -133,8 +133,8 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
       (a, b) => Number(new Date(b.lastMessageAt ?? 0)) - Number(new Date(a.lastMessageAt ?? 0))
     );
   const sections: ChatConversationGroup[] = [
-    { group: text.pinned, items: rows.filter((item) => pinned.includes(item.id)) },
-    { group: text.others, items: rows.filter((item) => !pinned.includes(item.id)) },
+    { id: 'pinned', group: text.pinned, items: rows.filter((item) => pinned.includes(item.id)) },
+    { id: 'others', group: text.others, items: rows.filter((item) => !pinned.includes(item.id)) },
   ];
   const otherUnread = conversations
     .filter((item) => item.id !== active && !item.muted)

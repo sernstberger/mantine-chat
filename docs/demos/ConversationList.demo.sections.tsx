@@ -13,8 +13,9 @@ function Demo() {
   return (
     <ConversationList
       conversations={[
-        { group: 'Pinned', items: conversations.filter((item) => pinned.includes(item.id)) },
+        { id: 'pinned', group: 'Pinned', items: conversations.filter((item) => pinned.includes(item.id)) },
         {
+          id: 'direct',
           group: 'Direct messages',
           items: conversations.filter((item) => !pinned.includes(item.id)),
         },
@@ -31,8 +32,13 @@ function Demo() {
   return (
     <ConversationList
       conversations={[
-        { group: 'Pinned', items: conversations.filter((item) => pinned.includes(item.id)) },
         {
+          id: 'pinned',
+          group: 'Pinned',
+          items: conversations.filter((item) => pinned.includes(item.id)),
+        },
+        {
+          id: 'direct',
           group: 'Direct messages',
           items: conversations.filter((item) => !pinned.includes(item.id)),
         },

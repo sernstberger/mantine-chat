@@ -36,7 +36,7 @@ export function conversationRows(
       draft: unsent?.text || unsent?.files[0]?.name,
       preview: `${sender}${body}`,
       lastMessageAt: last.createdAt,
-      unreadCount: unread[item.id],
+      unread: unread[item.id],
     };
   });
 }
@@ -47,8 +47,8 @@ export function conversationSections(
   pinned: string[]
 ): ChatConversationGroup[] {
   return [
-    { group: 'Pinned', items: rows.filter((item) => pinned.includes(item.id)) },
-    { group: 'Messages', items: rows.filter((item) => !pinned.includes(item.id)) },
+    { id: 'pinned', group: 'Pinned', items: rows.filter((item) => pinned.includes(item.id)) },
+    { id: 'messages', group: 'Messages', items: rows.filter((item) => !pinned.includes(item.id)) },
   ];
 }
 

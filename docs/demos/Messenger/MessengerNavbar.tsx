@@ -50,10 +50,10 @@ export function MessengerNavbar(props: MessengerNavbarProps) {
           timeZone={DEMO_TIME_ZONE}
           labels={{ empty: 'No conversations match' }}
           // As in iOS Messages, an open conversation that is marked as unread stays open, and is read when it is opened again
-          renderMenu={({ id, unreadCount }) =>
+          renderMenu={({ conversation: { id, unread } }) =>
             id === DRAFT ? null : (
               <>
-                {unreadCount ? (
+                {unread ? (
                   <Menu.Item
                     leftSection={<IconMailOpened size={16} />}
                     onClick={() => onMarkUnread(id, 0)}

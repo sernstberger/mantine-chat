@@ -11,18 +11,18 @@ import { ChatConversation, ConversationList } from 'mantine-chat';
 
 const channels: ChatConversation[] = [
   { id: 'general', title: 'general' },
-  { id: 'design', title: 'design', unreadCount: 4 },
-  { id: 'launch', title: 'launch-plan', unreadCount: 1 },
+  { id: 'design', title: 'design', unread: 4 },
+  { id: 'launch', title: 'launch-plan', unread: 1 },
   { id: 'random', title: 'random' },
 ];
 
 const people: ChatConversation[] = [
-  { id: 'maya', title: 'Maya Chen', unreadCount: 2 },
+  { id: 'maya', title: 'Maya Chen', unread: 2 },
   { id: 'sam', title: 'Sam Rivera' },
 ];
 
 function Row({ conversation }: { conversation: ChatConversation }) {
-  const unread = conversation.unreadCount ?? 0;
+  const unread = Number(conversation.unread ?? 0);
   const person = people.includes(conversation);
 
   return (
@@ -51,12 +51,12 @@ function Demo() {
   return (
     <ConversationList
       conversations={[
-        { group: 'Channels', items: channels },
-        { group: 'Direct messages', items: people },
+        { id: 'channels', group: 'Channels', items: channels },
+        { id: 'people', group: 'Direct messages', items: people },
       ]}
       defaultValue="general"
       labels={{ list: 'Channels and direct messages' }}
-      renderConversation={(conversation) => <Row conversation={conversation} />}
+      renderConversation={({ conversation }) => <Row conversation={conversation} />}
     />
   );
 }
@@ -64,18 +64,18 @@ function Demo() {
 
 const channels: ChatConversation[] = [
   { id: 'general', title: 'general' },
-  { id: 'design', title: 'design', unreadCount: 4 },
-  { id: 'launch', title: 'launch-plan', unreadCount: 1 },
+  { id: 'design', title: 'design', unread: 4 },
+  { id: 'launch', title: 'launch-plan', unread: 1 },
   { id: 'random', title: 'random' },
 ];
 
 const people: ChatConversation[] = [
-  { id: 'maya', title: 'Maya Chen', unreadCount: 2 },
+  { id: 'maya', title: 'Maya Chen', unread: 2 },
   { id: 'sam', title: 'Sam Rivera' },
 ];
 
 function Row({ conversation }: { conversation: ChatConversation }) {
-  const unread = conversation.unreadCount ?? 0;
+  const unread = Number(conversation.unread ?? 0);
   const person = people.includes(conversation);
 
   return (
@@ -104,12 +104,12 @@ function Demo() {
   return (
     <ConversationList
       conversations={[
-        { group: 'Channels', items: channels },
-        { group: 'Direct messages', items: people },
+        { id: 'channels', group: 'Channels', items: channels },
+        { id: 'people', group: 'Direct messages', items: people },
       ]}
       defaultValue="general"
       labels={{ list: 'Channels and direct messages' }}
-      renderConversation={(conversation) => <Row conversation={conversation} />}
+      renderConversation={({ conversation }) => <Row conversation={conversation} />}
     />
   );
 }

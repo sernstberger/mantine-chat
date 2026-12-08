@@ -33,7 +33,7 @@ function row(id: string, title: string, messages: ChatMessage[], unread: number)
     title,
     preview: `${sender}: ${words ?? last.parts.find((part) => part.type === 'file')?.name}`,
     lastMessageAt: last.createdAt,
-    unreadCount: unread,
+    unread,
   };
 }
 

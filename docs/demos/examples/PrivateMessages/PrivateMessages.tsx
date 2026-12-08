@@ -72,7 +72,7 @@ export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
       ...item,
       last: threads[item.id].at(-1),
       typing: typingIn.includes(item.id),
-      unreadCount: unread[item.id],
+      unread: unread[item.id],
     }))
     .filter((item) =>
       `${item.title} ${item.last ? previewOf(item, item.last).words : ''}`

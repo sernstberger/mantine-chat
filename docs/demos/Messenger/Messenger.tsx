@@ -86,7 +86,7 @@ export function Messenger({ headerSection }: MessengerProps) {
     }
   }, [to]);
   const [unread, setUnread] = useState<Record<string, number>>(() =>
-    Object.fromEntries(initialConversations.map((item) => [item.id, item.unreadCount ?? 0]))
+    Object.fromEntries(initialConversations.map((item) => [item.id, Number(item.unread ?? 0)]))
   );
   // Conversations whose other person is typing a reply
   const [typingIn, setTypingIn] = useState<string[]>([]);
@@ -136,7 +136,7 @@ export function Messenger({ headerSection }: MessengerProps) {
     }));
   const otherUnread = list
     .filter((item) => item.id !== conversation?.id && !item.muted)
-    .reduce((total, item) => total + (item.unreadCount ?? 0), 0);
+    .reduce((total, item) => total + Number(item.unread ?? 0), 0);
   const firstNames = recipients.map((person) => person.name.split(' ')[0]).join(', ');
   const sections = conversationSections(
     list.filter((item) => item.title.toLowerCase().includes(query.trim().toLowerCase())),

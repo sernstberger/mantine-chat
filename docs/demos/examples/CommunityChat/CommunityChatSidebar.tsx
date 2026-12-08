@@ -9,7 +9,7 @@ import {
 } from '@mantine/core';
 import { IconHash, IconVolume } from '@tabler/icons-react';
 import { ChatConversation, ConversationList } from 'mantine-chat';
-import React, { useState } from 'react';
+import React from 'react';
 import { Channel, me, servers, voiceChannels } from './community-chat-data';
 import { text } from './community-chat-text';
 import classes from './CommunityChat.module.css';
@@ -36,14 +36,11 @@ export function CommunityChatSidebar({
 }: CommunityChatSidebarProps) {
   const open = channels.find((item) => item.id === value)!;
   const server = servers.find((item) => item.id === open.server)!;
-  // The categories that are folded: the open channel stays in view in a folded one
-  const [folded, setFolded] = useState<string[]>([]);
-  const category = (name: string, items: ChatConversation[]) => ({
-    group: name,
+  const category = (id: string, group: string, items: ChatConversation[]) => ({
+    id,
+    group,
     items,
-    collapsed: folded.includes(name),
-    onCollapsedChange: (collapsed: boolean) =>
-      setFolded(collapsed ? [...folded, name] : folded.filter((item) => item !== name)),
+    collapsible: true,
   });
   const textChannels = channels
     .filter((item) => item.server === server.id)
@@ -52,7 +49,7 @@ export function CommunityChatSidebar({
       title: item.name,
       // Bold while unread, and the count of mentions on the badge
       unread: (item.unread ?? 0) > 0,
-      mentionCount: item.mentions,
+      mentions: item.mentions,
       leftSection: <IconHash size={18} aria-hidden />,
     }));
   // Listed only: a row that cannot be opened, with the people in it at its end
@@ -89,8 +86,8 @@ export function CommunityChatSidebar({
         <AppShell.Section grow component={ScrollArea}>
           <ConversationList
             conversations={[
-              category(text.textChannels, textChannels),
-              category(text.voiceChannels, voice),
+              category('text', text.textChannels, textChannels),
+              category('voice', text.voiceChannels, voice),
             ]}
             value={value}
             onChange={onChange}

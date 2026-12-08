@@ -179,6 +179,7 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
         </ul>
         <ConversationList
           conversations={TEXT.days.map((group, day) => ({
+            id: String(day),
             group,
             items: shown.filter((chat) => chat.day === day),
           }))}
@@ -189,7 +190,7 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
             empty: words ? TEXT.noMatches : TEXT.noChats,
             menu: TEXT.rowMenu,
           }}
-          renderMenu={(chat) => (
+          renderMenu={({ conversation: chat }) => (
             <>
               <Menu.Item
                 leftSection={<IconShare2 size={16} />}

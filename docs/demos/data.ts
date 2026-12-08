@@ -46,14 +46,14 @@ export const conversations: ChatConversation[] = [
     participants: [omar, priya, lena, jonas, me],
     preview: 'Omar: New mockups are in the folder',
     lastMessageAt: '2026-11-13T08:15:00Z',
-    unreadCount: 3,
+    unread: 3,
   },
   {
     id: 'omar',
     title: omar.name,
     preview: 'Thanks for the review!',
     lastMessageAt: '2026-11-12T17:02:00Z',
-    unreadCount: 12,
+    unread: 12,
     muted: true,
   },
   {

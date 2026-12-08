@@ -57,13 +57,21 @@ export function TeamChatSidebar({ ref, inert, channels, value, onChange }: TeamC
       id: item.id,
       title: item.name,
       unread: (item.unread ?? 0) > 0,
-      mentionCount: item.mentions,
+      mentions: item.mentions,
       leftSection: <ChannelIcon channel={item} />,
     }));
   const sections = [
-    { group: text.starred, items: rows(own.filter((item) => item.starred)) },
-    { group: text.channels, items: rows(own.filter((item) => !item.starred && !item.person)) },
-    { group: text.directMessages, items: rows(own.filter((item) => !item.starred && item.person)) },
+    { id: 'starred', group: text.starred, items: rows(own.filter((item) => item.starred)) },
+    {
+      id: 'channels',
+      group: text.channels,
+      items: rows(own.filter((item) => !item.starred && !item.person)),
+    },
+    {
+      id: 'direct',
+      group: text.directMessages,
+      items: rows(own.filter((item) => !item.starred && item.person)),
+    },
   ].filter((section) => section.items.length > 0);
 
   return (
