@@ -59,4 +59,10 @@ export const EXAMPLES: ExampleApp[] = [
     title: 'Chat assistant',
     description: 'An AI chat with a sidebar of chats, a model picker, versions and voice.',
   },
+  {
+    slug: 'comments',
+    title: 'Comments',
+    description:
+      'The discussion under a task: @mentions, files, replies and changes to the task between the comments.',
+  },
 ];

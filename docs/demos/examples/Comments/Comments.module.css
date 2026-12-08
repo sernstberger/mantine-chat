@@ -1,0 +1,54 @@
+/* Mantine's dimmed text is below 4.5:1 on the gray page */
+.root {
+  --mantine-color-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+.main {
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+}
+
+.activityHeader {
+  padding-block-end: var(--mantine-spacing-xs);
+  border-block-end: rem(1px) solid var(--mantine-color-default-border);
+}
+
+/* The page scrolls, not the list: the activity is as tall as its comments */
+.activity {
+  flex: none;
+}
+
+/* A change to the task: icon, sentence and time on one line, lined up with the avatars */
+.event[data-role='system'] {
+  flex-direction: row;
+  gap: var(--mantine-spacing-xs);
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline-start: calc(var(--message-avatar-size) / 2 - rem(11px));
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
+}
+
+.mention {
+  padding-inline: rem(2px);
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--mantine-primary-color-light);
+  font-weight: 500;
+  color: var(--mantine-primary-color-light-color);
+
+  &[data-me] {
+    font-weight: 700;
+  }
+}
+
+.mentions {
+  flex: 1;
+}
+
+.mentionHighlight {
+  border-radius: var(--mantine-radius-sm);
+}
+
+/* White on the default filled primary color is below 4.5:1 */
+.mentionOption[data-combobox-selected] {
+  background-color: var(--mantine-primary-color-8);
+}
