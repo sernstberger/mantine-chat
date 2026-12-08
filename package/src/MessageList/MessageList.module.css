@@ -95,6 +95,7 @@
 }
 
 .typingLabel {
+  min-width: 0;
 }
 
 .typingDots {
