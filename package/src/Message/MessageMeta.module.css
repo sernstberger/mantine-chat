@@ -113,7 +113,12 @@
     opacity: 0;
   }
 
-  :where([data-continued]):hover > &,
+  @media (hover: hover) {
+    :where([data-continued]):hover > & {
+      opacity: 1;
+    }
+  }
+
   :focus-visible > :where([data-continued]) > &,
   :where([data-continued]):focus-within > & {
     opacity: 1;
@@ -124,7 +129,12 @@
     opacity: 0;
   }
 
-  :where([data-time-display='hover']):hover &,
+  @media (hover: hover) {
+    :where([data-time-display='hover']):hover & {
+      opacity: 1;
+    }
+  }
+
   :focus-visible > :where([data-time-display='hover']) &,
   :where([data-time-display='hover']):focus-within & {
     opacity: 1;

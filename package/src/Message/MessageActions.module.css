@@ -23,7 +23,13 @@
     margin-inline: 0 var(--mantine-spacing-xs);
   }
 
-  :where([data-actions-display]):hover > &,
+  @media (hover: hover) {
+    :where([data-actions-display]):hover > & {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
   /* The message of a list has focus: the keyboard user sees what Enter leads to */
   :focus-visible > :where([data-actions-display]) > &,
   &:focus-within,

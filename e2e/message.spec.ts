@@ -403,3 +403,26 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+test('where nothing hovers, a pointer over a message does not show its time or its actions', async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium emulates a device without hover');
+  const context = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 740 },
+  });
+  const page = await context.newPage();
+  await openStory(page, 'message--time-display', { reducedMotion: true });
+  const message = part(page, 'root').first();
+  await message.hover();
+  await expect(part(message, 'time')).toHaveCSS('opacity', '0');
+
+  await openStory(page, 'message--usage', { reducedMotion: true });
+  const withActions = page.locator('.mantine-Message-root:has(.mantine-Message-actions)').first();
+  await withActions.hover();
+  await expect(part(withActions, 'actions')).toHaveCSS('opacity', '0');
+  await context.close();
+});
