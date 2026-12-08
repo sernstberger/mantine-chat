@@ -649,81 +649,151 @@ test('on a touch screen a long press opens every action of a row as one menu', a
   await context.close();
 });
 
+/** Each state is reached from the one before it, in a fresh page: one axe scan per test */
+const DESKTOP_STATES: { state: string; reach: (page: Page) => Promise<void> }[] = [
+  {
+    state: 'the channel with the member list',
+    reach: async (page) => {
+      await expect(feedOf(page)).toBeVisible();
+    },
+  },
+  {
+    state: 'a hovered row with its toolbar and gutter time',
+    reach: async (page) => {
+      await message(page, 'mind if I link your tiles').first().hover();
+    },
+  },
+  {
+    state: 'a hovered row that mentions you',
+    reach: async (page) => {
+      await message(page, 'can you pin the palette guide').hover();
+    },
+  },
+  {
+    state: 'the More menu',
+    reach: async (page) => {
+      await openMenu(page, message(page, 'mind if I link your tiles').first());
+    },
+  },
+  {
+    state: 'the delete dialog',
+    reach: async (page) => {
+      await page.getByRole('menuitem', { name: 'Delete' }).click();
+      await expect(page.getByRole('dialog', { name: 'Delete message?' })).toHaveCSS('opacity', '1');
+      await expect(page.getByRole('menu')).toHaveCount(0);
+    },
+  },
+  {
+    state: 'the reply bar of the composer',
+    reach: async (page) => {
+      const confirm = page.getByRole('dialog', { name: 'Delete message?' });
+      await confirm.getByRole('button', { name: 'Cancel' }).click();
+      await expect(confirm).toBeHidden();
+      const row = message(page, 'mind if I link your tiles').first();
+      await row.hover();
+      await row.getByRole('button', { name: 'Reply' }).click();
+      await expect(page.getByRole('main').locator('.mantine-Composer-replyAuthor')).toBeVisible();
+      // The tooltip of Reply fades out: its text is not judged halfway
+      await expect(page.getByRole('tooltip')).toHaveCount(0);
+    },
+  },
+  {
+    state: 'an answer with its line, while someone types',
+    reach: async (page) => {
+      await composerOf(page).fill('Yes, please.');
+      await page.keyboard.press('Enter');
+      await expect(page.getByText('Alex is typing…')).toBeVisible();
+    },
+  },
+  {
+    state: 'a new thread',
+    reach: async (page) => {
+      const row = message(page, 'mind if I link your tiles').first();
+      await row.hover();
+      await row.getByRole('button', { name: 'Create thread' }).click();
+      await expect(thread(page).getByText('No replies yet.')).toBeVisible();
+      await expect(page.getByRole('tooltip')).toHaveCount(0);
+    },
+  },
+  {
+    state: 'a thread with replies',
+    reach: async (page) => {
+      await page.keyboard.press('Escape');
+      await message(page, 'Question for the tile people')
+        .getByRole('button', { name: /3 replies/ })
+        .click();
+      await expect(thread(page).getByRole('feed')).toBeVisible();
+    },
+  },
+  {
+    state: 'a busy channel with its intro and the new messages bar',
+    reach: async (page) => {
+      await page.keyboard.press('Escape');
+      await channel(page, /game-jam/).click();
+      await expect(feedOf(page).getByText('New messages')).toBeVisible();
+      await scrollerOf(page).evaluate((node) => node.scrollTo({ top: 0 }));
+      await expect(
+        page.getByRole('main').getByRole('button', { name: /new messages/ })
+      ).toBeVisible({ timeout: 15_000 });
+    },
+  },
+];
+
+const PHONE_STATES: { state: string; reach: (page: Page) => Promise<void> }[] = [
+  { state: 'the servers and channels', reach: async () => {} },
+  {
+    state: 'the channel',
+    reach: async (page) => {
+      await channel(page, /^general/).tap();
+      await expect(feedOf(page)).toBeVisible();
+    },
+  },
+  {
+    state: 'the member list',
+    reach: async (page) => {
+      await page.getByRole('button', { name: 'Members' }).tap();
+      await expect(members(page)).toBeInViewport();
+    },
+  },
+  {
+    state: 'the thread',
+    reach: async (page) => {
+      await members(page).getByRole('button', { name: 'Hide member list' }).tap();
+      await message(page, 'Question for the tile people')
+        .getByRole('button', { name: /3 replies/ })
+        .tap();
+      await expect(thread(page).getByRole('feed')).toBeVisible();
+    },
+  },
+];
+
 for (const theme of ['dark', 'light'] as const) {
-  test(`has no axe violations on a desktop: ${theme}`, async ({ page, browserName }) => {
-    test.skip(
-      browserName === 'firefox',
-      'Firefox 159 segfaults in this example once axe-core has read ariaLabelledByElements of a section and the page changes'
-    );
-    await openStory(page, STORY, { theme, reducedMotion: true });
-    await expect(feedOf(page)).toBeVisible();
-    await expectNoAxeViolations(page, 'the channel with the member list');
-
-    const row = message(page, 'mind if I link your tiles').first();
-    await row.hover();
-    await expectNoAxeViolations(page, 'a hovered row with its toolbar and gutter time');
-    await message(page, 'can you pin the palette guide').hover();
-    await expectNoAxeViolations(page, 'a hovered row that mentions you');
-
-    await openMenu(page, row);
-    await expectNoAxeViolations(page, 'the More menu');
-    await page.getByRole('menuitem', { name: 'Delete' }).click();
-    const confirm = page.getByRole('dialog', { name: 'Delete message?' });
-    await expect(confirm).toHaveCSS('opacity', '1');
-    await expect(page.getByRole('menu')).toHaveCount(0);
-    await expectNoAxeViolations(page, 'the delete dialog');
-    await confirm.getByRole('button', { name: 'Cancel' }).click();
-    await expect(confirm).toBeHidden();
-
-    await row.hover();
-    await row.getByRole('button', { name: 'Reply' }).click();
-    await expect(page.getByRole('main').locator('.mantine-Composer-replyAuthor')).toBeVisible();
-    // The tooltip of Reply fades out: its text is not judged halfway
-    await expect(page.getByRole('tooltip')).toHaveCount(0);
-    await expectNoAxeViolations(page, 'the reply bar of the composer');
-    await composerOf(page).fill('Yes, please.');
-    await page.keyboard.press('Enter');
-    await expect(page.getByText('Alex is typing…')).toBeVisible();
-    await expectNoAxeViolations(page, 'an answer with its line, while someone types');
-
-    await row.hover();
-    await row.getByRole('button', { name: 'Create thread' }).click();
-    await expect(thread(page).getByText('No replies yet.')).toBeVisible();
-    await expect(page.getByRole('tooltip')).toHaveCount(0);
-    await expectNoAxeViolations(page, 'a new thread');
-    await page.keyboard.press('Escape');
-    await message(page, 'Question for the tile people')
-      .getByRole('button', { name: /3 replies/ })
-      .click();
-    await expect(thread(page).getByRole('feed')).toBeVisible();
-    await expectNoAxeViolations(page, 'a thread with replies');
-    await page.keyboard.press('Escape');
-
-    await channel(page, /game-jam/).click();
-    await expect(feedOf(page).getByText('New messages')).toBeVisible();
-    await scrollerOf(page).evaluate((node) => node.scrollTo({ top: 0 }));
-    await expect(page.getByRole('main').getByRole('button', { name: /new messages/ })).toBeVisible({
-      timeout: 15_000,
+  DESKTOP_STATES.forEach(({ state }, index) => {
+    test(`has no axe violations on a desktop: ${theme}, ${state}`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName === 'firefox',
+        'Firefox 159 segfaults in this example once axe-core has read ariaLabelledByElements of a section and the page changes'
+      );
+      await openStory(page, STORY, { theme, reducedMotion: true });
+      for (const step of DESKTOP_STATES.slice(0, index + 1)) {
+        await step.reach(page);
+      }
+      await expectNoAxeViolations(page, state);
     });
-    await expectNoAxeViolations(page, 'a busy channel with its intro and the new messages bar');
   });
 
-  test(`has no axe violations on a phone: ${theme}`, async ({ browser }) => {
-    const { context, page, unexpected } = await openPhone(browser, theme);
-    await expectNoAxeViolations(page, 'the servers and channels');
-    await channel(page, /^general/).tap();
-    await expect(feedOf(page)).toBeVisible();
-    await expectNoAxeViolations(page, 'the channel');
-    await page.getByRole('button', { name: 'Members' }).tap();
-    await expect(members(page)).toBeInViewport();
-    await expectNoAxeViolations(page, 'the member list');
-    await members(page).getByRole('button', { name: 'Hide member list' }).tap();
-    await message(page, 'Question for the tile people')
-      .getByRole('button', { name: /3 replies/ })
-      .tap();
-    await expect(thread(page).getByRole('feed')).toBeVisible();
-    await expectNoAxeViolations(page, 'the thread');
-    expect(unexpected()).toEqual([]);
-    await context.close();
+  PHONE_STATES.forEach(({ state }, index) => {
+    test(`has no axe violations on a phone: ${theme}, ${state}`, async ({ browser }) => {
+      const { context, page, unexpected } = await openPhone(browser, theme);
+      for (const step of PHONE_STATES.slice(0, index + 1)) {
+        await step.reach(page);
+      }
+      await expectNoAxeViolations(page, state);
+      expect(unexpected()).toEqual([]);
+      await context.close();
+    });
   });
 }
