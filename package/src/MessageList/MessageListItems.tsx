@@ -96,6 +96,7 @@ const Item = memo(function Item(props: ItemProps) {
         aria-labelledby={`${dividerIds}${labelledBy ?? ''}`.trim() || undefined}
         aria-posinset={rendered.index + 1}
         aria-setsize={setSize}
+        aria-busy={rendered.message.status === 'streaming' || undefined}
         data-message-id={rendered.message.id}
         tabIndex={-1}
         mod={{ highlighted }}

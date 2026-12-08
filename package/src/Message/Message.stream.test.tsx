@@ -170,4 +170,12 @@ describe('Message images and tool steps', () => {
     expect(all(container, 'toolState')[0]).not.toHaveAttribute('data-hidden');
     expect(container.querySelector('.mantine-Message-root')).not.toHaveAttribute('toolvariant');
   });
+
+  it('is an aria-busy article while the answer streams', () => {
+    const { rerender } = render(<Message {...props} message={answer({ status: 'streaming' })} />);
+    expect(screen.getByRole('article')).toHaveAttribute('aria-busy', 'true');
+
+    rerender(<Message {...props} message={answer()} />);
+    expect(screen.getByRole('article')).not.toHaveAttribute('aria-busy');
+  });
 });

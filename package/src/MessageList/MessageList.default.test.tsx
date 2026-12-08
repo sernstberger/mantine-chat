@@ -37,6 +37,14 @@ describe('MessageList without renderMessage', () => {
     expect(message('a')).toHaveTextContent('note a');
   });
 
+  it('marks the article of a streaming message aria-busy, and only it', () => {
+    renderList({ messages: [note('a'), note('b', { role: 'assistant', status: 'streaming' })] });
+    const [first, second] = screen.getAllByRole('article');
+    expect(first).not.toHaveAttribute('aria-busy');
+    expect(second).toHaveAttribute('aria-busy', 'true');
+    expect(second.querySelector('[aria-busy]')).toBeNull();
+  });
+
   it('marks the messages of the current user as own: by currentUserId, or by role without it', () => {
     const { rerender } = renderList({ currentUserId: 'omar' });
     expect(message('a')).not.toHaveAttribute('data-own');

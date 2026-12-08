@@ -112,7 +112,13 @@ export function useMessageFeedback(options: Options) {
     announce,
     react,
     focusItem: item?.focus,
-    article: item ? undefined : { role: 'article', 'aria-labelledby': labelledBy },
+    article: item
+      ? undefined
+      : {
+          role: 'article',
+          'aria-labelledby': labelledBy,
+          'aria-busy': message.status === 'streaming' || undefined,
+        },
     who: (
       <>
         {options.selected && (
