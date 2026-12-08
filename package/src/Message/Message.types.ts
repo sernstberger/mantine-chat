@@ -206,7 +206,7 @@ export interface MessageProps
   /** `'bubble'` puts own messages on the right in a filled bubble, `'row'` shows every message as a full-width row @default 'bubble' */
   variant?: MessageVariant;
 
-  /** The current user wrote the message; in a `MessageList` with `currentUserId` it comes from the list, and is `message.role === 'user'` otherwise */
+  /** The current user wrote the message; in a `MessageList` with `currentUserId` it comes from the list, and is `message.role === 'user'` otherwise. With `variant="row"` it only sets `data-own` and the default of `canEdit` and `canDelete` */
   own?: boolean;
 
   /** Shows the avatar and the author; `false` hides them, for example on assistant answers. Not on own bubbles and `continued` messages by default */
@@ -221,10 +221,10 @@ export interface MessageProps
   /** `'always'` shows the time; `'hover'` keeps its place and shows it while the message is hovered or has focus; `'click'` shows it after a press on the body and while the keyboard is in the message, and hides it on the next press; `'never'` hides it, and it is the `title` of the body, while a status still shows. Screen readers hear the time either way @default 'always' */
   timeDisplay?: MessageTimeDisplay;
 
-  /** Where the action bar is: `'side'` is beside the body, `'bottom'` is a row under it, `'floating'` is a toolbar over the top corner at the end. By default `'bottom'` under an assistant answer and `'side'` elsewhere */
+  /** Where the action bar is: `'side'` is beside the body, `'bottom'` is a row under it, `'floating'` is a toolbar over the top corner at the end. By default `'bottom'` under an assistant answer and `'side'` elsewhere. `'floating'`, and `'bottom'` except under an assistant answer, move the bar only: ignored for the menu of `actionsDisplay="menu"` */
   actionsPosition?: MessageActionsPosition;
 
-  /** Keeps the fill of the bubble on a deleted message and on one of only emoji, which are plain by default @default false */
+  /** Keeps the fill of the bubble on a deleted message and on one of only emoji, which are plain by default; does nothing for `variant="row"` @default false */
   keepBubble?: boolean;
 
   /** Content under the parts of the message, as wide as the message: for example quick replies */
@@ -251,7 +251,7 @@ export interface MessageProps
   /** Called with the message when the user presses Retry, which shows after the status of a message with `status: 'error'`, and in the alert under an assistant answer that failed */
   onRetry?: (message: ChatMessage) => void;
 
-  /** Called with the message when the user presses Regenerate in the action bar of an assistant answer; pass it for the last answer only */
+  /** Called with the message when the user presses Regenerate in the action bar of an assistant answer; pass it for the last answer only. Does nothing for other roles, and while the answer is streaming or failed */
   onRegenerate?: (message: ChatMessage) => void;
 
   /** Renders the words of a text part between its links, for example to mark @mentions; not used for markdown */
@@ -272,22 +272,22 @@ export interface MessageProps
   /** Called with the message and the scope when the user deletes it; adds Delete to the menu of the messages `canDelete` allows. Set `deleted` on the message or remove it here */
   onDelete?: (message: ChatMessage, scope: MessageDeleteScope) => void;
 
-  /** Asks in a dialog before `onDelete` is called; Shift held while Delete is pressed skips it @default true */
+  /** Asks in a dialog before `onDelete` is called; Shift held while Delete is pressed skips it. Ignored if `onDeleteRequest` is set @default true */
   withDeleteConfirm?: boolean;
 
-  /** Who a message can be deleted for: with more than one scope the dialog has a button for each, for example `['me', 'everyone']` @default ['everyone'] */
+  /** Who a message can be deleted for: with more than one scope the dialog has a button for each, for example `['me', 'everyone']`. Used with `onDelete`, ignored if `onDeleteRequest` is set @default ['everyone'] */
   deleteScopes?: (message: ChatMessage) => MessageDeleteScope[];
 
   /** Called with the message instead of opening the dialog when the user presses Delete: show your own confirmation or an undo toast, and delete the message yourself */
   onDeleteRequest?: (message: ChatMessage) => void;
 
-  /** Props passed down to the `Modal` that asks before deleting */
+  /** Props passed down to the `Modal` that asks before deleting; ignored if `onDeleteRequest` is set or `withDeleteConfirm={false}` */
   deleteModalProps?: Partial<ModalProps>;
 
-  /** Whether Edit shows for a message, for example for a moderator; own messages by default */
+  /** Whether Edit shows for a message, for example for a moderator; own messages by default. Used only with `onEdit` */
   canEdit?: (message: ChatMessage) => boolean;
 
-  /** Whether Delete shows for a message, for example for an admin; own messages by default */
+  /** Whether Delete shows for a message, for example for an admin; own messages by default. Used only with `onDelete` or `onDeleteRequest` */
   canDelete?: (message: ChatMessage) => boolean;
 
   /** Content of the "More actions" menu, for example `Message.Action` and the built-in actions; messages it returns nothing for have no menu. `Message.EditAction` and `Message.DeleteAction` by default */
@@ -317,7 +317,7 @@ export interface MessageProps
   /** Called with the file part and the message when a file that `isViewable` allows is opened, for example to show it in `Lightbox` of `@mantine/lightbox`. Makes an image a button, adds a button to a video, and makes a PDF file a button with a download link next to it; without it an image and a file are links that open in a new tab */
   onMediaClick?: (part: ChatFilePart, message: ChatMessage) => void;
 
-  /** Whether `onMediaClick` can show the file; a file it cannot show stays a link @default images, videos and PDF files */
+  /** Whether `onMediaClick` can show the file; a file it cannot show stays a link Used only with `onMediaClick` @default images, videos and PDF files */
   isViewable?: (part: ChatFilePart) => boolean;
 
   /** `id` of the current user: their reactions are marked and read as "You"; `currentUserId` of the `MessageList` by default */
@@ -329,19 +329,19 @@ export interface MessageProps
   /** Ends the reactions of a message with a button that adds one, with `onReact` @default false */
   withAddReactionButton?: boolean;
 
-  /** Emoji shown when the react button is pressed @default ['👍', '❤️', '😂', '😮', '😢', '🙏'] */
+  /** Emoji shown when the react button is pressed; used with `onReact`, of the message or of a `Message.ReactionPicker` in it @default ['👍', '❤️', '😂', '😮', '😢', '🙏'] */
   quickReactions?: string[];
 
-  /** Data for the emoji picker of `@mantine/emoji`, opened from the quick reactions: `emojiMartAdapter(data)` or `emojibaseAdapter(data)`. Without it only the quick reactions show */
+  /** Data for the emoji picker of `@mantine/emoji`, opened from the quick reactions: `emojiMartAdapter(data)` or `emojibaseAdapter(data)`. Without it only the quick reactions show; used with `onReact`, of the message or of a `Message.ReactionPicker` in it */
   emojiData?: EmojiPickerData;
 
-  /** Key of `theme.colors` or any valid CSS color of own bubbles @default theme.primaryColor */
+  /** Key of `theme.colors` or any valid CSS color of own bubbles; does nothing for `variant="row"` @default theme.primaryColor */
   color?: MantineColor;
 
-  /** Adjusts the text color of own bubbles based on their background */
+  /** Adjusts the text color of own bubbles based on their background; does nothing for `variant="row"` */
   autoContrast?: boolean;
 
-  /** Key of `theme.radius` or any valid CSS value to set the `border-radius` of bubbles @default 'lg' */
+  /** Key of `theme.radius` or any valid CSS value to set the `border-radius` of bubbles; does nothing for `variant="row"` @default 'lg' */
   radius?: MantineRadius;
 
   /** Shows the delivery status: sending, sent, delivered and read. `false` hides it, for example on every message but your last one; a send that failed and an answer that was stopped always show @default true */

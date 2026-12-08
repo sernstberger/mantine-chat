@@ -108,13 +108,13 @@ export interface ConversationListProps
     context: ConversationListItemContext
   ) => React.ReactNode;
 
-  /** Avatar in each row; a conversation with a `leftSection` shows that in either case @default true */
+  /** Avatar in each row; a conversation with a `leftSection` shows that in either case. Ignored if `renderConversation` is set @default true */
   withAvatar?: boolean;
 
-  /** Second line of each row: the preview or draft, and the time. Without it rows are one line with the title, the muted icon and the unread or mention count @default true */
+  /** Second line of each row: the preview or draft, and the time. Without it rows are one line with the title, the muted icon and the unread or mention count. Ignored if `renderConversation` is set @default true */
   withPreview?: boolean;
 
-  /** Props passed down to the `Menu` of each row */
+  /** Props passed down to the `Menu` of each row; used only with `renderMenu` */
   menuProps?: Partial<MenuProps>;
 
   /** Key of `theme.colors` or any valid CSS color of the open conversation and the unread or mention count @default theme.primaryColor */

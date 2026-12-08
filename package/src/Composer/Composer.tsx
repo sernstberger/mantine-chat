@@ -108,19 +108,19 @@ export interface ComposerProps
   /** The send button after the text box; `false` leaves it out, to place `Composer.Send` in a section or another button in its place @default true */
   withSendButton?: boolean;
 
-  /** Mime types of the files that can be attached. By default, all file types are accepted. */
+  /** Mime types of the files that can be attached. By default, all file types are accepted. Used with `withAttachments` */
   accept?: DropzoneProps['accept'];
 
-  /** Maximum file size in bytes */
+  /** Maximum file size in bytes; used with `withAttachments` */
   maxSize?: number;
 
-  /** Maximum number of files that can be attached to one message, files over the limit are rejected */
+  /** Maximum number of files that can be attached to one message, files over the limit are rejected; used with `withAttachments` */
   maxFiles?: number;
 
-  /** Called when picked, pasted or dropped files do not meet file restrictions */
+  /** Called when picked, pasted or dropped files do not meet file restrictions; used with `withAttachments` */
   onReject?: (fileRejections: FileRejection[]) => void;
 
-  /** Props passed down to `Dropzone.FullScreen` */
+  /** Props passed down to `Dropzone.FullScreen`; used only with `withAttachments` */
   dropzoneProps?: Partial<DropzoneFullScreenProps>;
 
   /** Locale for file sizes @default 'en' */
@@ -147,10 +147,10 @@ export interface ComposerProps
   /** Content in place of the text box, for example the timer of a voice recording; the composer keeps its text, files and reply meanwhile */
   inputSection?: React.ReactNode;
 
-  /** Placeholder of the text box; `labels.input` by default */
+  /** Placeholder of the text box; `labels.input` by default. Ignored if `inputSection` is set */
   placeholder?: string;
 
-  /** Rows the box grows to before it scrolls @default 8 */
+  /** Rows the box grows to before it scrolls; ignored if `inputSection` is set @default 8 */
   maxRows?: number;
 
   /** Disables the text box and the send button */
@@ -162,16 +162,16 @@ export interface ComposerProps
   /** Key of `theme.radius` or any valid CSS value to set `border-radius` @default 'xl' */
   radius?: MantineRadius;
 
-  /** Ref of the textarea */
+  /** Ref of the textarea; not set while `inputSection` is set */
   inputRef?: React.Ref<HTMLTextAreaElement>;
 
   /** Gets a function that puts text in the box at the caret, in place of what is selected, for example the emoji of a picker; focus stays where it is */
   insertRef?: React.Ref<(text: string) => void>;
 
-  /** Gets a function that opens the file picker of `withAttachments`, for example for an item of your own menu; the files go through `accept`, `maxSize` and `maxFiles` as any other */
+  /** Gets a function that opens the file picker of `withAttachments`, for example for an item of your own menu; the files go through `accept`, `maxSize` and `maxFiles` as any other. Used only with `withAttachments` */
   openPickerRef?: React.Ref<() => void>;
 
-  /** Props passed down to the `Textarea` */
+  /** Props passed down to the `Textarea`; ignored if `inputSection` is set */
   textareaProps?: Omit<TextareaProps, 'value' | 'defaultValue'> & DataAttributes;
 
   /** Text, for translation */
