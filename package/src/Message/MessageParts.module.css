@@ -203,7 +203,7 @@ button.quickReaction {
   max-height: rem(240px);
   border-radius: var(--mantine-radius-md);
 
-  /* An SVG without a width and a height has no size of its own, and is 0 wide in a box that fits its content */
+  /* An SVG without a width and a height has no size of its own, and is 0 wide in a box that fits its content; one with a size keeps it */
   &:where([data-vector]) {
     width: rem(320px);
     object-fit: contain;

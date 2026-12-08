@@ -345,7 +345,7 @@ test('where nothing hovers, the row of actionsDisplay="bar" takes no room until 
   await context.close();
 });
 
-test('an SVG image without a width and a height still shows, in a row and in a bubble', async ({
+test('an SVG image without a width and a height still shows, in a row and in a bubble, and a small one keeps its size', async ({
   page,
 }) => {
   await openStory(page, 'message--plain-parts');
@@ -356,6 +356,10 @@ test('an SVG image without a width and a height still shows, in a row and in a b
     expect(bottom - top).toBeLessThanOrEqual(240);
     // A data: address is no link: a tab cannot open it
     await expect(image.locator('xpath=ancestor::a')).toHaveCount(0);
+  }
+  // One with a size of its own keeps it
+  for (const image of await page.getByRole('img', { name: 'small.svg' }).all()) {
+    expect((await rect(image)).width).toBe(24);
   }
 });
 

@@ -342,7 +342,8 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     {
       modifier: 'data-vector',
       selector: 'image',
-      condition: 'The picture is an SVG, which may have no size of its own',
+      condition:
+        'The picture is an SVG with no size of its own, which shows 0 wide without a width',
     },
     {
       modifier: 'data-hidden',

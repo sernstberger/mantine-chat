@@ -146,6 +146,9 @@ export function TouchBar() {
 const NO_SIZE = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320"><rect width="480" height="320" fill="#1c7ed6"/></svg>'
 )}`;
+const SMALL = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="12" fill="#1c7ed6"/></svg>'
+)}`;
 
 export function PlainParts() {
   const parts: ChatMessage = {
@@ -156,6 +159,7 @@ export function PlainParts() {
       { type: 'tool', name: 'read_file', title: 'Read theme.ts', state: 'done', output: 'ok' },
       { type: 'tool', name: 'run_tests', title: 'Ran the tests', state: 'error' },
       { type: 'file', name: 'no-size.svg', mediaType: 'image/svg+xml', url: NO_SIZE },
+      { type: 'file', name: 'small.svg', mediaType: 'image/svg+xml', url: SMALL },
       { type: 'text', text: 'Being written' },
     ],
   };
