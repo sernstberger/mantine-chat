@@ -30,7 +30,7 @@ import {
   IconSparkles,
   IconTrash,
 } from '@tabler/icons-react';
-import { type ChatConversation, ConversationList, readableInitials } from 'mantine-chat';
+import { type ChatConversation, ConversationList, INITIALS_COLORS } from 'mantine-chat';
 import React, { useState } from 'react';
 import classes from './ChatAssistant.module.css';
 import { ASSISTANTS, type CustomAssistant, TEXT } from './text';
@@ -222,10 +222,15 @@ export function Sidebar({ chats, assistantId, onOpen, onClose, closeRef }: Sideb
       </AppShell.Section>
 
       <AppShell.Section>
-        <Menu position="top-start" width="target">
+        <Menu withInitialFocusPlaceholder={false} position="top-start" width="target">
           <Menu.Target>
             <UnstyledButton className={classes.account}>
-              <Avatar size={32} name={TEXT.userName} color="initials" vars={readableInitials} />
+              <Avatar
+                size={32}
+                name={TEXT.userName}
+                color="initials"
+                allowedInitialsColors={INITIALS_COLORS}
+              />
               <span>
                 <Text size="sm" fw={500} lineClamp={1}>
                   {TEXT.userName}

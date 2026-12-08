@@ -16,6 +16,9 @@ export const DRAFT = 'draft';
 
 interface MessengerNavbarProps {
   ref: React.Ref<HTMLDivElement>;
+
+  /** The list is off screen: AppShell collapsed it */
+  inert: boolean;
   conversations: ConversationListProps['conversations'];
 
   /** `id` of each pinned conversation */
@@ -38,7 +41,7 @@ export function MessengerNavbar(props: MessengerNavbarProps) {
   const { pinned, onPin } = props;
 
   return (
-    <AppShell.Navbar ref={props.ref} aria-label="Conversations">
+    <AppShell.Navbar ref={props.ref} aria-label="Conversations" inert={props.inert}>
       <AppShell.Section grow component={ScrollArea}>
         <ConversationList
           conversations={conversations}

@@ -44,7 +44,13 @@ function AddMenu({ tools, onToolsChange, onAddFiles }: AddMenuProps) {
 
   return (
     <>
-      <Menu position="top-start" withinPortal opened={opened} onChange={setOpened}>
+      <Menu
+        withInitialFocusPlaceholder={false}
+        position="top-start"
+        withinPortal
+        opened={opened}
+        onChange={setOpened}
+      >
         <Tooltip label={TEXT.add} disabled={opened}>
           <Menu.Target>
             <ActionIcon variant="subtle" color="gray" size="lg" radius="xl" aria-label={TEXT.add}>

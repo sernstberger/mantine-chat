@@ -67,7 +67,7 @@ function SendOrMic() {
 }
 
 export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
-  const { listOpen, showThread, showList } = useListScreen();
+  const { listOpen, listHidden, showThread, showList } = useListScreen();
   const [sample] = useState(() => createSample(Date.now()));
   const [conversations, setConversations] = useState(sample.conversations);
   const [threads, setThreads] = useState(sample.threads);
@@ -298,6 +298,7 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
 
         <PhoneSidebar
           ref={navbar}
+          inert={listHidden}
           conversations={sections}
           value={addressing ? null : active}
           onChange={select}

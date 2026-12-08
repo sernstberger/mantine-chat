@@ -239,7 +239,7 @@ function App({ headerSection }: ChatAssistantProps) {
           <VisuallyHidden>
             <Title order={1}>{chats.active?.title ?? assistant?.name ?? TEXT.newChat}</Title>
           </VisuallyHidden>
-          <Menu position="bottom-start" width={300}>
+          <Menu withInitialFocusPlaceholder={false} position="bottom-start" width={300}>
             <Menu.Target>
               <Button
                 variant="subtle"

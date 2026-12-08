@@ -9,7 +9,7 @@ import {
   VisuallyHidden,
 } from '@mantine/core';
 import { IconChevronLeft } from '@tabler/icons-react';
-import { type ChatUser, readableInitials } from 'mantine-chat';
+import { type ChatUser, INITIALS_COLORS } from 'mantine-chat';
 import React from 'react';
 import classes from './PhoneMessages.module.css';
 import type { PhoneConversation } from './phone-messages-data';
@@ -44,7 +44,12 @@ export function ConversationHeader({ conversation, otherUnread, onBack }: Conver
       </Group>
       <Avatar.Group aria-hidden>
         {people.map((person) => (
-          <Avatar key={person.id} name={person.name} color="initials" vars={readableInitials} />
+          <Avatar
+            key={person.id}
+            name={person.name}
+            color="initials"
+            allowedInitialsColors={INITIALS_COLORS}
+          />
         ))}
       </Avatar.Group>
       <Text component="h2" size="xs" fw={500}>

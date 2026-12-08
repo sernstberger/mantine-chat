@@ -61,7 +61,7 @@ export function ComposerAttachMenu({ media, children }: ComposerAttachMenuProps)
         <Picker ref={camera} accept={images} capture="environment" onFiles={onFiles} />
       )}
       <Picker ref={library} accept={media} multiple={maxFiles !== 1} onFiles={onFiles} />
-      <Menu position="top-start" unstyled={unstyled}>
+      <Menu position="top-start" unstyled={unstyled} withInitialFocusPlaceholder={false}>
         <Menu.Target>{children}</Menu.Target>
         <Menu.Dropdown>
           {images.length > 0 && (

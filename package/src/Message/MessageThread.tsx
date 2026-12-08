@@ -10,7 +10,7 @@ import {
   useProps,
 } from '@mantine/core';
 import React from 'react';
-import { readableInitials } from '../utils/colors';
+import { INITIALS_COLORS } from '../utils/colors';
 import { formatShort, toDate } from '../utils/format';
 import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
@@ -69,7 +69,7 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
               src={user.avatar}
               name={user.name}
               color="initials"
-              vars={readableInitials}
+              allowedInitialsColors={INITIALS_COLORS}
               size="sm"
               unstyled={unstyled}
             />

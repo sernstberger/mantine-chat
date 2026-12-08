@@ -9,9 +9,10 @@ import {
   ThemeIcon,
   Title,
   Tooltip,
+  useMantineTheme,
 } from '@mantine/core';
 import { EmojiPickerPopover } from '@mantine/emoji';
-import { useDidUpdate, useDisclosure } from '@mantine/hooks';
+import { useDidUpdate, useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconChevronLeft, IconHash, IconMoodSmile, IconUsers } from '@tabler/icons-react';
 import { ChatMessage, Composer, MessageList, MessageListItemContext } from 'mantine-chat';
 import React, { useCallback, useRef } from 'react';
@@ -71,7 +72,7 @@ function ChannelHeader(props: ChannelHeaderProps) {
         const label = open ? text.hideMembers : text.showMembers;
 
         return (
-          <Tooltip key={screen} label={label}>
+          <Tooltip key={screen} label={label} floatingStrategy="fixed">
             <ActionIcon
               className={classes.membersToggle}
               variant="subtle"
@@ -113,10 +114,12 @@ function ChannelIntro({ channel }: { channel: Channel }) {
 export function CommunityChat({ headerSection }: CommunityChatProps) {
   const chat = useCommunityChat();
   const { channel, actions } = chat;
-  const { listOpen, showThread: showChannel, showList } = useListScreen();
+  const { listOpen, listHidden, showThread: showChannel, showList } = useListScreen();
   // The member list is open on a wide screen and closed on a narrow one, each with its own switch
   const [wideMembers, wide] = useDisclosure(true);
   const [narrowMembers, narrow] = useDisclosure(false);
+  const theme = useMantineTheme();
+  const wideScreen = useMediaQuery(`(min-width: ${theme.breakpoints.md})`, true);
   const navbar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const insert = useRef<(text: string) => void>(null);
@@ -166,6 +169,7 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
 
         <CommunityChatSidebar
           ref={navbar}
+          inert={listHidden}
           channels={chat.channels}
           value={channel.id}
           onChange={(id) => {
@@ -235,10 +239,7 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
         <AppShell.Aside
           className={classes.aside}
           aria-label={thread ? text.thread : text.members}
-          mod={{
-            'narrow-closed': !thread && !narrowMembers,
-            'wide-closed': !thread && !wideMembers,
-          }}
+          inert={!thread && !(wideScreen ? wideMembers : narrowMembers)}
           onKeyDown={(event) => {
             if (event.key === 'Escape' && !event.defaultPrevented && thread) {
               chat.closeThread();

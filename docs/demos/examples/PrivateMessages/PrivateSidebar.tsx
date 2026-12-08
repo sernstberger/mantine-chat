@@ -1,6 +1,6 @@
 import { AppShell, Avatar, ScrollArea, TextInput, Title, VisuallyHidden } from '@mantine/core';
 import { IconFile, IconMicrophone, IconPhoto, IconSearch, IconUsers } from '@tabler/icons-react';
-import { ConversationList, readableInitials } from 'mantine-chat';
+import { ConversationList, INITIALS_COLORS } from 'mantine-chat';
 import React from 'react';
 import { me } from '../../data';
 import classes from './PrivateMessages.module.css';
@@ -45,7 +45,13 @@ export function ChatAvatar({ chat, size }: { chat: PrivateConversation; size: nu
       <IconUsers size={size / 2} />
     </Avatar>
   ) : (
-    <Avatar size={size} name={chat.title} color="initials" vars={readableInitials} aria-hidden />
+    <Avatar
+      size={size}
+      name={chat.title}
+      color="initials"
+      allowedInitialsColors={INITIALS_COLORS}
+      aria-hidden
+    />
   );
 }
 
@@ -80,6 +86,9 @@ function rowPreview(chat: ChatRow) {
 
 interface PrivateSidebarProps {
   ref: React.Ref<HTMLDivElement>;
+
+  /** The list is off screen: AppShell collapsed it */
+  inert: boolean;
   chats: ChatRow[];
   value: string;
   onChange: (id: string) => void;
@@ -90,7 +99,7 @@ interface PrivateSidebarProps {
 /** The first screen: the title, the search box and the chats */
 export function PrivateSidebar(props: PrivateSidebarProps) {
   return (
-    <AppShell.Navbar ref={props.ref} aria-label={text.chats}>
+    <AppShell.Navbar ref={props.ref} aria-label={text.chats} inert={props.inert}>
       <Title order={2} size="h3" px="md" pt="sm">
         {text.chats}
       </Title>

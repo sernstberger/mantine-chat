@@ -92,6 +92,7 @@ export function ConversationListMenu(props: ConversationListMenuProps) {
     <Menu
       position="bottom-end"
       unstyled={unstyled}
+      withInitialFocusPlaceholder={false}
       {...menuProps}
       onClose={() => {
         // Focus is back on the button before an item opens a dialog, which returns focus to what had it

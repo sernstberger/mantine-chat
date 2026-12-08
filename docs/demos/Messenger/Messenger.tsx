@@ -47,7 +47,7 @@ const REPLY_AFTER_MS = 2600;
 const REPLIES = ['Sounds good!', 'Got it, thanks.', 'Let me check and get back to you.'];
 
 export function Messenger({ headerSection }: MessengerProps) {
-  const { listOpen, showThread, showList } = useListScreen();
+  const { listOpen, listHidden, showThread, showList } = useListScreen();
   const navbar = useRef<HTMLDivElement>(null);
   // The text box when a search hides the row
   // A search can hide the open row; on a phone the text box hides with the thread: the search box is left
@@ -314,6 +314,7 @@ export function Messenger({ headerSection }: MessengerProps) {
 
       <MessengerNavbar
         ref={navbar}
+        inert={listHidden}
         conversations={
           to
             ? [{ id: DRAFT, title: 'New message', preview: firstNames || undefined }, ...sections]

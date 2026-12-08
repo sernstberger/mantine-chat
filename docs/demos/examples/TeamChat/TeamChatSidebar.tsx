@@ -16,6 +16,9 @@ import classes from './TeamChat.module.css';
 
 interface TeamChatSidebarProps {
   ref: React.Ref<HTMLDivElement>;
+
+  /** The list is off screen: AppShell collapsed it */
+  inert: boolean;
   channels: Channel[];
 
   /** `id` of the open channel */
@@ -44,7 +47,7 @@ function ChannelIcon({ channel }: { channel: Channel }) {
 }
 
 /** The workspace rail and the channels of the open workspace */
-export function TeamChatSidebar({ ref, channels, value, onChange }: TeamChatSidebarProps) {
+export function TeamChatSidebar({ ref, inert, channels, value, onChange }: TeamChatSidebarProps) {
   const open = channels.find((item) => item.id === value)!;
   const workspace = workspaces.find((item) => item.id === open.workspace)!;
   const own = channels.filter((item) => item.workspace === workspace.id);
@@ -64,7 +67,7 @@ export function TeamChatSidebar({ ref, channels, value, onChange }: TeamChatSide
   ].filter((section) => section.items.length > 0);
 
   return (
-    <AppShell.Navbar ref={ref} className={classes.navbar} aria-label={text.sidebar}>
+    <AppShell.Navbar ref={ref} className={classes.navbar} aria-label={text.sidebar} inert={inert}>
       <div role="group" className={classes.rail} aria-label={text.workspaces}>
         {workspaces.map((item) => (
           <Tooltip key={item.id} label={item.name} position="right">

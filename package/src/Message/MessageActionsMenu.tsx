@@ -35,7 +35,13 @@ export function MessageActionsMenu(props: ActionsMenuProps) {
   });
 
   return (
-    <Menu position={position} unstyled={unstyled} opened={opened} onChange={setOpened}>
+    <Menu
+      position={position}
+      unstyled={unstyled}
+      opened={opened}
+      onChange={setOpened}
+      withInitialFocusPlaceholder={false}
+    >
       <IconTooltip label={label} unstyled={unstyled} disabled={opened}>
         <Menu.Target>
           <ActionIcon

@@ -9,7 +9,7 @@ import {
   IconTrash,
   IconX,
 } from '@tabler/icons-react';
-import { Message, readableInitials } from 'mantine-chat';
+import { Message, INITIALS_COLORS } from 'mantine-chat';
 import React from 'react';
 import classes from './MaterialMessages.module.css';
 import type { MaterialConversation } from './material-messages-data';
@@ -39,7 +39,12 @@ export function ConversationBar({ conversation, onBack }: ConversationBarProps) 
       </ActionIcon>
       <Avatar.Group aria-hidden>
         {people.map((person) => (
-          <Avatar key={person.id} name={person.name} color="initials" vars={readableInitials} />
+          <Avatar
+            key={person.id}
+            name={person.name}
+            color="initials"
+            allowedInitialsColors={INITIALS_COLORS}
+          />
         ))}
       </Avatar.Group>
       <div className={classes.barTitle}>
@@ -116,7 +121,7 @@ export function SelectionBar(props: SelectionBarProps) {
       <BarAction label={text.delete} onClick={props.onDelete}>
         <IconTrash size={24} />
       </BarAction>
-      <Menu position="bottom-end">
+      <Menu withInitialFocusPlaceholder={false} position="bottom-end">
         <Menu.Target>
           <BarAction label={text.more}>
             <IconDotsVertical size={24} />

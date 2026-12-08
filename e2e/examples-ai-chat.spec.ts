@@ -254,7 +254,6 @@ test('the keyboard reaches everything in order, and the model menu picks a model
     'true'
   );
   await expect(page.getByRole('menu')).toHaveCSS('opacity', '1');
-  await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitemradio', { name: /Quill Swift/ })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Model: Quill Swift' })).toBeFocused();

@@ -504,7 +504,7 @@ test('the member list groups people by role with their presence, and closes', as
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   const wide = (await feedOf(page).boundingBox())!.width;
   await toggle.click();
-  await expect(list).toBeHidden();
+  await expect(list).not.toBeInViewport();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(async () => (await feedOf(page).boundingBox())!.width).toBeGreaterThan(wide);
 

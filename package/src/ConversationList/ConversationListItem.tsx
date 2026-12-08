@@ -15,7 +15,7 @@ import {
 import { useId } from '@mantine/hooks';
 import React from 'react';
 import type { ChatConversation } from '../types';
-import { readableFilled, readableInitials } from '../utils/colors';
+import { readableFilled, INITIALS_COLORS } from '../utils/colors';
 import { createIcon } from '../utils/create-icon';
 import { formatShort } from '../utils/format';
 import type {
@@ -72,7 +72,7 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
             src={person.avatar}
             name={person.name}
             color="initials"
-            vars={readableInitials}
+            allowedInitialsColors={INITIALS_COLORS}
             alt=""
             size={26}
             unstyled={unstyled}
@@ -87,7 +87,11 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
   return (
     <Persona
       component="span"
-      avatar={{ src: conversation.avatar, name: conversation.title, vars: readableInitials }}
+      avatar={{
+        src: conversation.avatar,
+        name: conversation.title,
+        allowedInitialsColors: INITIALS_COLORS,
+      }}
       presence={conversation.presence}
       labels={labels.presence}
       unstyled={unstyled}

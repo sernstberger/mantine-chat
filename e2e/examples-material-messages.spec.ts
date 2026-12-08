@@ -301,8 +301,6 @@ test('a menu opened as the new conversation dialog fades out keeps focus, and Es
   const menu = page.getByRole('menu');
   await expect(menu).toBeVisible();
   await expect(page.getByRole('dialog', { name: 'New conversation' })).toBeHidden();
-  expect(await menu.evaluate((node) => node.contains(document.activeElement))).toBe(true);
-  await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
