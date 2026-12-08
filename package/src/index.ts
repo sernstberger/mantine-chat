@@ -13,6 +13,7 @@ export type {
 
 export { MessageList } from './MessageList/MessageList';
 export { DEFAULT_MESSAGE_LIST_LABELS } from './MessageList/MessageList.labels';
+export { MessageListTyping } from './MessageList/MessageListTyping';
 export type {
   MessageListProps,
   MessageListFactory,
@@ -28,6 +29,30 @@ export type {
 } from './MessageList/MessageList';
 
 export { Message } from './Message/Message';
+export { MessageAvatar } from './Message/MessageAvatar';
+export { MessageAuthor } from './Message/MessageAuthor';
+export { MessageBody } from './Message/MessageBody';
+export { MessageMeta } from './Message/MessageMeta';
+export { MessageTime } from './Message/MessageTime';
+export { MessageEdited } from './Message/MessageEdited';
+export { MessageStatus } from './Message/MessageStatus';
+export { MessageParts } from './Message/MessageParts';
+export { MessageReactions } from './Message/MessageReactions';
+export { MessageReactionPicker } from './Message/MessageReactionPicker';
+export { MessageQuote } from './Message/MessageQuote';
+export { MessageLink } from './Message/MessageLink';
+export { MessageActions } from './Message/MessageActions';
+export { MessageAction } from './Message/MessageAction';
+export { MessageReactAction } from './Message/MessageReactAction';
+export {
+  MessageReplyAction,
+  MessageCopyAction,
+  MessageEditAction,
+  MessageDeleteAction,
+  MessageRegenerateAction,
+  MessageMoreAction,
+} from './Message/MessageBuiltInActions';
+export { MessageThread } from './Message/MessageThread';
 export { useMessageContext } from './Message/Message.context';
 export { DEFAULT_MESSAGE_LABELS } from './Message/Message.labels';
 export type { MessageContextValue } from './Message/Message.context';
@@ -51,6 +76,8 @@ export type {
   MessageMetaFactory,
   MessageTimeProps,
   MessageTimeFactory,
+  MessagePartsProps,
+  MessagePartsFactory,
   MessageEditedProps,
   MessageEditedFactory,
   MessageStatusProps,
@@ -98,6 +125,8 @@ export type { ReactMarkdownAdapterOptions } from './Markdown/react-markdown-adap
 
 export { Composer } from './Composer/Composer';
 export { DEFAULT_COMPOSER_LABELS } from './Composer/Composer.labels';
+export { ComposerSend } from './Composer/ComposerSend';
+export { ComposerAttach } from './Composer/ComposerAttach';
 export { useComposerContext } from './Composer/Composer.context';
 export type {
   ComposerProps,
