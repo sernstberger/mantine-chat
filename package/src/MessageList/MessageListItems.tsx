@@ -120,6 +120,7 @@ export function Items(props: ItemsProps) {
   const { messages, unreadFrom, getStyles, unstyled } = props;
   const { withDateDividers, withTimeDividers, timeDividerGap, locale, timeZone } = props;
   const [days] = useState(() => new Map<string, number>());
+  const selected = useMemo(() => new Set(props.selectedIds), [props.selectedIds]);
   const timesKey = messages.map((message) => toDate(message.createdAt).getTime()).join(' ');
   const { dividers, dividerLabels } = useMemo(() => {
     const times = timesKey.split(' ').map(Number);
@@ -189,7 +190,7 @@ export function Items(props: ItemsProps) {
           continued={isContinued(message, messages[index - 1], afterDivider)}
           lastInGroup={!next || !isContinued(next, message, afterDividers[index + 1])}
           lastOwn={index === lastOwn}
-          selected={!!props.selectedIds?.includes(message.id)}
+          selected={selected.has(message.id)}
           dividerIds={`${dividers[index] ? `${dividerId} ` : ''}${unread ? `${unreadId} ` : ''}`}
           highlighted={message.id === props.highlighted}
           // The feed pattern: the size is not known while older messages can still load
