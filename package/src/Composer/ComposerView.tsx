@@ -1,6 +1,7 @@
 import { Box, type GetStylesApi } from '@mantine/core';
-import { assignRef, useMergedRef } from '@mantine/hooks';
+import { useIsomorphicEffect, useMergedRef } from '@mantine/hooks';
 import React, { useRef } from 'react';
+import { useController } from '../utils/use-controller';
 import { isSubmitKey } from '../utils/keys';
 import type { ComposerFactory, ComposerProps } from './Composer';
 import { ComposerProvider } from './Composer.context';
@@ -12,6 +13,7 @@ import { ComposerInput } from './ComposerInput';
 import { ComposerReply } from './ComposerReply';
 import { ComposerSend } from './ComposerSend';
 import { useComposer } from './use-composer';
+import { useComposerState } from './use-composer-state';
 import { useFocusFallback } from './use-focus-fallback';
 
 export interface ComposerViewProps extends Omit<ComposerProps, 'labels'> {
@@ -22,13 +24,20 @@ export interface ComposerViewProps extends Omit<ComposerProps, 'labels'> {
 interface SectionProps extends Pick<ComposerViewProps, 'getStyles'> {
   position: 'left' | 'right' | 'bottom' | 'outside' | 'input';
   onSend: () => void;
+  onReplyCancel?: () => void;
   children: React.ReactNode;
   ref?: React.Ref<HTMLDivElement>;
   focusHandlers?: ReturnType<typeof useFocusFallback>;
 }
 
-/** A section of `Composer`. Enter on a checkbox, switch or radio in it sends, as it submits the form they are in */
-function Section({ position, onSend, children, getStyles, ref, focusHandlers }: SectionProps) {
+/**
+ * A section of `Composer`. Enter on a checkbox, switch or radio in it sends, as it submits the form
+ * they are in. In place of the text box, Enter in a text box of it sends and Escape cancels the reply,
+ * unless a control in it used the key, as a list of suggestions does
+ */
+function Section(props: SectionProps) {
+  const { position, onSend, onReplyCancel, children, getStyles, ref, focusHandlers } = props;
+
   return (
     <div
       ref={ref}
@@ -39,13 +48,23 @@ function Section({ position, onSend, children, getStyles, ref, focusHandlers }: 
       data-position={position}
       {...focusHandlers}
       onKeyDown={(event) => {
-        const choice = (event.target as HTMLElement).matches(
-          'input:is([type=checkbox], [type=radio])'
-        );
+        const target = event.target as HTMLElement;
+        const choice = target.matches('input:is([type=checkbox], [type=radio])');
+        const text = position === 'input' && target.matches('textarea');
 
-        if (choice && isSubmitKey(event) && !event.defaultPrevented) {
+        if (event.defaultPrevented) {
+          return;
+        }
+
+        if ((choice || text) && isSubmitKey(event)) {
           event.preventDefault();
           onSend();
+        }
+
+        if (event.key === 'Escape' && onReplyCancel) {
+          // The key ends here: a dialog around the chat stays open
+          event.stopPropagation();
+          onReplyCancel();
         }
       }}
       {...getStyles('section')}
@@ -58,19 +77,31 @@ function Section({ position, onSend, children, getStyles, ref, focusHandlers }: 
 /** What is inside the root of `Composer`: the field with the files, the text box and the buttons, and what stands after it */
 export function ComposerView(props: ComposerViewProps) {
   const { getStyles, withAttachments, outsideSection, disabled } = props;
-  const composer = useComposer(props);
+  const controller = useController(useComposer, props.controller, props);
+  const composer = useComposerState(controller, props);
   const inputRef = useMergedRef(composer.inputRef, props.inputRef);
   const openRef = useRef<() => void>(null);
-  const openPicker = () => openRef.current?.();
-  assignRef(props.insertRef, composer.insert);
-  assignRef(props.openPickerRef, openPicker);
+  const openFilePicker = () => openRef.current?.();
+  const { registerComposer } = controller;
+
+  useIsomorphicEffect(
+    () =>
+      registerComposer({
+        getInput: () => composer.inputRef.current,
+        focus: composer.focusInput,
+        openFilePicker,
+        clearErrors: composer.clearErrors,
+      }),
+    [registerComposer]
+  );
+
   const context = {
     ...props,
+    controller,
     canSend: composer.canSend,
     send: composer.send,
     stop: composer.stop,
     addFiles: composer.addFiles,
-    openPicker,
   };
   const section = { onSend: composer.send, getStyles };
   const focusHandlers = useFocusFallback(composer.focusInput);
@@ -101,7 +132,12 @@ export function ComposerView(props: ComposerViewProps) {
           </Section>
         )}
         {props.inputSection ? (
-          <Section position="input" ref={composer.inputSectionRef} {...section}>
+          <Section
+            position="input"
+            ref={composer.inputSectionRef}
+            onReplyCancel={props.replyTo ? cancelReply : undefined}
+            {...section}
+          >
             {props.inputSection}
           </Section>
         ) : (

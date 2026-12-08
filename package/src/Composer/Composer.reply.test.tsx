@@ -81,7 +81,7 @@ describe('Composer reply bar', () => {
 
     rerender(<Composer onSend={onSend} />);
     await userEvent.type(box(), 'OK{Enter}');
-    expect(onSend).toHaveBeenLastCalledWith({ text: 'OK', files: [] });
+    expect(onSend).toHaveBeenLastCalledWith({ text: 'OK', files: [], replyTo: null });
   });
 
   it('takes its words from labels and shows a reply to a message without an author', () => {

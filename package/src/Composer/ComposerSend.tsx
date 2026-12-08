@@ -50,7 +50,10 @@ export const ComposerSend = factory<ComposerSendFactory>((_props) => {
         radius="var(--composer-radius, var(--mantine-radius-xl))"
         unstyled={unstyled}
         aria-label={label}
-        disabled={!streaming && !ctx.canSend}
+        disabled={!streaming && !ctx.disabled && !ctx.canSend}
+        // Not the disabled attribute: focus on the button stays when the composer is disabled
+        data-disabled={(!streaming && ctx.disabled) || undefined}
+        aria-disabled={(!streaming && ctx.disabled) || undefined}
         onClick={streaming ? ctx.stop : ctx.send}
         mod={{ streaming }}
         {...ctx.getStyles('send', { className, style, classNames, styles })}

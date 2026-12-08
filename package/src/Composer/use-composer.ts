@@ -1,146 +1,160 @@
-import type { FileRejection } from '@mantine/dropzone';
 import { useIsomorphicEffect, useUncontrolled } from '@mantine/hooks';
-import { useEffect, useRef, useState } from 'react';
-import { validateFiles } from '../utils/files';
-import { formatBytes } from '../utils/format';
-import type { ComposerProps } from './Composer';
-import type { ComposerLabels } from './Composer.labels';
-import { focusTargetIn } from './use-focus-fallback';
+import { useCallback, useMemo, useRef } from 'react';
 
-type Options = Pick<
-  ComposerProps,
-  | 'value'
-  | 'defaultValue'
-  | 'onChange'
-  | 'files'
-  | 'defaultFiles'
-  | 'onFilesChange'
-  | 'onSend'
-  | 'replyTo'
-  | 'onStop'
-  | 'onReject'
-  | 'accept'
-  | 'maxSize'
-  | 'maxFiles'
-  | 'locale'
-  | 'disabled'
-  | 'streaming'
-> & { labels: ComposerLabels };
+export interface ComposerControllerOptions {
+  /** Text in the box, controlled */
+  value?: string;
 
-/** One line per kind of rejection: why files were not attached */
-function rejectionErrors(rejections: FileRejection[], options: Options) {
-  const { labels, maxSize, maxFiles, locale } = options;
-  const messages: Record<string, (name: string) => string> = {
-    'file-invalid-type': labels.rejectType,
-    'file-too-large': (name) => labels.rejectSize(name, formatBytes(maxSize!, locale)),
-    'too-many-files': () => labels.rejectCount(maxFiles!),
-  };
+  /** Text in the box at first, uncontrolled */
+  defaultValue?: string;
 
-  return [...new Set(rejections.map(({ file, errors: [{ code }] }) => messages[code](file.name)))];
+  /** Called when the text changes */
+  onChange?: (value: string) => void;
+
+  /** Attached files, controlled */
+  files?: File[];
+
+  /** Attached files at first, uncontrolled */
+  defaultFiles?: File[];
+
+  /** Called when files are attached or removed, and with an empty array when they are sent */
+  onFilesChange?: (files: File[]) => void;
 }
 
-/** Puts text in the box at the caret, in place of what is selected, and the caret after it */
-function useInsert(
-  inputRef: React.RefObject<HTMLTextAreaElement | null>,
-  text: string,
-  setText: (text: string) => void
-) {
-  // Where the caret goes once the inserted text is in the box
-  const caret = useRef<number | null>(null);
+/** What the associated `Composer` gives its controller */
+export interface ComposerRegisteredSettings {
+  /** The text box, `null` while `inputSection` stands in for it */
+  getInput: () => HTMLTextAreaElement | null;
 
-  useIsomorphicEffect(() => {
-    if (caret.current !== null) {
-      inputRef.current?.setSelectionRange(caret.current, caret.current);
-      caret.current = null;
-    }
+  /** Moves focus to the text box, or to the section that stands in for it */
+  focus: () => void;
+
+  /** Opens the file picker of `withAttachments` */
+  openFilePicker: () => void;
+
+  /** Hides the messages about rejected files */
+  clearErrors: () => void;
+}
+
+export interface ComposerController {
+  /** Text in the box */
+  value: string;
+
+  /** Sets the text in the box */
+  setValue: (value: string) => void;
+
+  /** Attached files */
+  files: File[];
+
+  /** Sets the attached files; they do not go through `accept`, `maxSize` and `maxFiles` */
+  setFiles: (files: File[]) => void;
+
+  /** Puts text in the box at the caret, in place of what is selected, for example the emoji of a picker; focus stays where it is. Without a text box the text goes to the end */
+  insert: (text: string) => void;
+
+  /** Opens the file picker; the files go through `accept`, `maxSize` and `maxFiles` as any other. Does nothing without `withAttachments` */
+  openFilePicker: () => void;
+
+  /** Moves focus to the text box, or to `inputSection` while it stands in for it */
+  focus: () => void;
+
+  /** Empties the box and removes the attached files */
+  clear: () => void;
+
+  /** Registers the associated `Composer`, used internally by `Composer` */
+  registerComposer: (settings: ComposerRegisteredSettings) => () => void;
+}
+
+const EMPTY_SETTINGS: ComposerRegisteredSettings = {
+  getInput: () => null,
+  focus: () => {},
+  openFilePicker: () => {},
+  clearErrors: () => {},
+};
+
+/** Text and files of a `Composer`, and actions on it from anywhere in the app: pass the result to its `controller` prop */
+export function useComposer(options: ComposerControllerOptions = {}): ComposerController {
+  const [value, setValueState] = useUncontrolled({
+    value: options.value,
+    defaultValue: options.defaultValue,
+    finalValue: '',
+    onChange: options.onChange,
   });
-
-  return (inserted: string) => {
-    // No text box while an `inputSection` stands in for it: the text goes to the end
-    const { selectionStart, selectionEnd } = inputRef.current ?? {
-      selectionStart: text.length,
-      selectionEnd: text.length,
-    };
-    setText(text.slice(0, selectionStart) + inserted + text.slice(selectionEnd));
-    caret.current = selectionStart + inserted.length;
-  };
-}
-
-/** Text, attached files and their errors of a `Composer`, and what its buttons do */
-export function useComposer(options: Options) {
-  const { value, defaultValue, onChange, onSend, onStop, onReject, disabled, streaming } = options;
-  const [text, setText] = useUncontrolled({ value, defaultValue, finalValue: '', onChange });
-  const [files, setFiles] = useUncontrolled<File[]>({
+  const [files, setFilesState] = useUncontrolled<File[]>({
     value: options.files,
     defaultValue: options.defaultFiles,
     finalValue: [],
     onChange: options.onFilesChange,
   });
-  const [rejections, setRejections] = useState<FileRejection[]>([]);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  const canSend = !disabled && !streaming && (text.trim().length > 0 || files.length > 0);
 
-  const inputSectionRef = useRef<HTMLDivElement>(null);
+  // The actions are stable: they read the latest state and setters from here
+  const latest = useRef({ value, files, setValueState, setFilesState });
+  latest.current = { value, files, setValueState, setFilesState };
+  const settings = useRef(EMPTY_SETTINGS);
+  // Where the caret goes once the inserted text is in the box
+  const caret = useRef<number | null>(null);
 
-  // Each action would leave focus on a button that goes away or is disabled; keep it in the box, or in the section that stands in for it
-  const focusInput = () => (inputRef.current ?? focusTargetIn(inputSectionRef.current))?.focus();
-
-  const addFiles = (added: File[]) => {
-    const result = validateFiles(added, options, files.length);
-    setFiles([...files, ...result.accepted]);
-    setRejections(result.rejections);
-
-    if (result.rejections.length > 0) {
-      onReject?.(result.rejections);
+  useIsomorphicEffect(() => {
+    if (caret.current !== null) {
+      settings.current.getInput()?.setSelectionRange(caret.current, caret.current);
+      caret.current = null;
     }
+  });
 
-    focusInput();
-  };
+  const setValue = useCallback((next: string) => {
+    latest.current.value = next;
+    latest.current.setValueState(next);
+  }, []);
 
-  const removeFile = (index: number) => {
-    setFiles(files.filter((_, item) => item !== index));
-    setRejections([]);
-    focusInput();
-  };
+  const setFiles = useCallback((next: File[]) => {
+    latest.current.files = next;
+    latest.current.setFilesState(next);
+  }, []);
 
-  const send = () => {
-    if (canSend) {
-      onSend?.({ text: text.trim(), files, ...(options.replyTo && { replyTo: options.replyTo }) });
-      setText('');
-      setFiles([]);
-      setRejections([]);
-      focusInput();
-    }
-  };
+  const insert = useCallback(
+    (text: string) => {
+      const current = latest.current.value;
+      const { selectionStart, selectionEnd } = settings.current.getInput() ?? {
+        selectionStart: current.length,
+        selectionEnd: current.length,
+      };
+      setValue(current.slice(0, selectionStart) + text + current.slice(selectionEnd));
+      caret.current = selectionStart + text.length;
+    },
+    [setValue]
+  );
 
-  // A reply starts with a button on a message: move to the box, so the answer can be typed at once
-  const replyId = options.replyTo?.id;
-  useEffect(() => {
-    if (replyId !== undefined) {
-      inputRef.current?.focus();
-    }
-  }, [replyId]);
+  const clear = useCallback(() => {
+    setValue('');
+    setFiles([]);
+    settings.current.clearErrors();
+  }, [setValue, setFiles]);
 
-  const insert = useInsert(inputRef, text, setText);
+  const openFilePicker = useCallback(() => settings.current.openFilePicker(), []);
+  const focus = useCallback(() => settings.current.focus(), []);
 
-  const stop = () => {
-    onStop?.();
-    focusInput();
-  };
+  const registerComposer = useCallback((next: ComposerRegisteredSettings) => {
+    settings.current = next;
 
-  return {
-    text,
-    setText,
-    files,
-    errors: rejectionErrors(rejections, options),
-    inputRef,
-    inputSectionRef,
-    focusInput,
-    canSend,
-    addFiles,
-    removeFile,
-    send,
-    insert,
-    stop,
-  };
+    return () => {
+      if (settings.current === next) {
+        settings.current = EMPTY_SETTINGS;
+      }
+    };
+  }, []);
+
+  return useMemo(
+    () => ({
+      value,
+      setValue,
+      files,
+      setFiles,
+      insert,
+      openFilePicker,
+      focus,
+      clear,
+      registerComposer,
+    }),
+    [value, files]
+  );
 }

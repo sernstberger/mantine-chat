@@ -18,7 +18,7 @@ describe('Composer.Send', () => {
     render(<Composer withSendButton={false} onSend={onSend} />);
     expect(screen.queryByRole('button')).toBeNull();
     await userEvent.type(box(), 'Hi{Enter}');
-    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [] });
+    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [], replyTo: null });
   });
 
   it('is the same button where the app places it: disabled when empty, sends, keeps focus in the box', async () => {
@@ -37,7 +37,7 @@ describe('Composer.Send', () => {
     expect(send()).toBeDisabled();
     await userEvent.type(box(), 'Hi');
     await userEvent.click(send());
-    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [] });
+    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [], replyTo: null });
     expect(box()).toHaveFocus();
   });
 
@@ -181,7 +181,7 @@ describe('Composer.Attach', () => {
       />
     );
     expect(ref.current).toBe(attach()[0]);
-    expect(attach()[0]).toBeDisabled();
+    expect(attach()[0]).toHaveAttribute('aria-disabled', 'true');
     expect(attach()[0]).toContainElement(screen.getByTestId('plus'));
     expect(attach()[0].querySelector('svg')).toBeNull();
   });

@@ -55,8 +55,10 @@ export const ComposerAttach = factory<ComposerAttachFactory>((_props) => {
       radius="var(--composer-radius, var(--mantine-radius-xl))"
       unstyled={unstyled}
       aria-label={labels.attach}
-      disabled={ctx.disabled}
-      onClick={withMenu ? undefined : ctx.openPicker}
+      // Not the disabled attribute: focus on the button stays when the composer is disabled
+      data-disabled={ctx.disabled || undefined}
+      aria-disabled={ctx.disabled || undefined}
+      onClick={withMenu || ctx.disabled ? undefined : ctx.controller.openFilePicker}
       {...ctx.getStyles('attach', { className, style, classNames, styles })}
       {...others}
     >
@@ -65,7 +67,9 @@ export const ComposerAttach = factory<ComposerAttachFactory>((_props) => {
   );
 
   return withMenu ? (
-    <ComposerAttachMenu media={media}>{button}</ComposerAttachMenu>
+    <ComposerAttachMenu media={media} disabled={ctx.disabled}>
+      {button}
+    </ComposerAttachMenu>
   ) : (
     <IconTooltip label={labels.attach} unstyled={unstyled}>
       {button}

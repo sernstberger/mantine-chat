@@ -3,6 +3,7 @@ import { act, fireEvent } from '@testing-library/react';
 import React, { useState } from 'react';
 import { Composer, ComposerProps } from './Composer';
 import { useComposerContext } from './Composer.context';
+import { useComposer } from './use-composer';
 
 const box = () => screen.getByRole('textbox', { name: 'Message' });
 const root = () => document.querySelector<HTMLElement>('.mantine-Composer-root')!;
@@ -42,7 +43,7 @@ describe('Composer sections', () => {
       expect(section('outside')).toContainElement(send);
       await userEvent.type(box(), 'Hi');
       await userEvent.click(send);
-      expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [] });
+      expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [], replyTo: null });
       expect(box()).toHaveFocus();
     });
 
@@ -146,20 +147,25 @@ describe('Composer sections', () => {
       const onSend = jest.fn();
       const onStop = jest.fn();
       const onReplyCancel = jest.fn();
-      const insertRef = React.createRef<(text: string) => void>();
+      let insert = (_text: string) => {};
+      function Host(hostProps: ComposerProps) {
+        const controller = useComposer({
+          defaultValue: 'Hi',
+          defaultFiles: [file('photo.png', 'image/png')],
+        });
+        insert = controller.insert;
+        return <Composer controller={controller} {...hostProps} />;
+      }
       const props: ComposerProps = {
-        defaultValue: 'Hi',
-        defaultFiles: [file('photo.png', 'image/png')],
         withAttachments: true,
         inputSection: recorder,
-        insertRef,
         onSend,
         onStop,
         onReplyCancel,
         replyTo: { id: 'm1', text: 'See you at 10' },
       };
-      const { rerender } = render(<Composer {...props} />);
-      act(() => insertRef.current!(' there'));
+      const { rerender } = render(<Host {...props} />);
+      act(() => insert(' there'));
       await userEvent.click(screen.getByRole('button', { name: 'Cancel reply' }));
       expect(onReplyCancel).toHaveBeenCalledTimes(1);
       await userEvent.click(screen.getByRole('button', { name: 'Remove photo.png' }));
@@ -171,7 +177,7 @@ describe('Composer sections', () => {
         expect.objectContaining({ text: 'Hi there', files: [expect.any(File)] })
       );
 
-      rerender(<Composer {...props} streaming />);
+      rerender(<Host {...props} streaming />);
       await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
       expect(onStop).toHaveBeenCalledTimes(1);
     });
@@ -302,37 +308,69 @@ describe('Composer sections', () => {
     });
   });
 
-  describe('openPickerRef', () => {
-    it('opens the file picker from the app, and the files go through the same checks', async () => {
-      const openPickerRef = React.createRef<() => void>();
-      const onReject = jest.fn();
-      render(
-        <Composer
-          withAttachments
-          withAttachButton={false}
-          accept={['image/png']}
-          onReject={onReject}
-          openPickerRef={openPickerRef}
+  describe('a text box in inputSection', () => {
+    const reply = { id: 'm1', text: 'See you at 10' };
+
+    function Picker({ picking = false }: { picking?: boolean }) {
+      const { controller } = useComposerContext();
+      return (
+        <textarea
+          aria-label="Comment"
+          value={controller.value}
+          onChange={(event) => controller.setValue(event.currentTarget.value)}
+          onKeyDown={(event) => picking && event.preventDefault()}
         />
       );
-      const click = jest.spyOn(picker(), 'click');
-      act(() => openPickerRef.current!());
-      expect(click).toHaveBeenCalledTimes(1);
+    }
 
-      fireEvent.change(picker(), {
-        target: { files: [file('photo.png', 'image/png'), file('notes.txt', 'text/plain')] },
-      });
-      expect(await screen.findByText('photo.png')).toBeInTheDocument();
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'notes.txt: this file type cannot be attached'
+    const comment = () => screen.getByRole('textbox', { name: 'Comment' });
+
+    it('sends with Enter and cancels the reply with Escape', async () => {
+      const onSend = jest.fn();
+      const onReplyCancel = jest.fn();
+      render(
+        <Composer
+          inputSection={<Picker />}
+          replyTo={reply}
+          onSend={onSend}
+          onReplyCancel={onReplyCancel}
+        />
       );
-      expect(onReject).toHaveBeenCalledTimes(1);
+      expect(comment()).toHaveFocus();
+      await userEvent.type(comment(), 'On my way{Shift>}{Enter}{/Shift}!{Enter}');
+      expect(onSend).toHaveBeenCalledWith({ text: 'On my way\n!', files: [], replyTo: reply });
+      expect(comment()).toHaveValue('');
+      await userEvent.keyboard('{Escape}');
+      expect(onReplyCancel).toHaveBeenCalledTimes(1);
     });
 
-    it('does nothing without withAttachments, which has no picker', () => {
-      const openPickerRef = React.createRef<() => void>();
-      render(<Composer openPickerRef={openPickerRef} />);
-      expect(() => openPickerRef.current!()).not.toThrow();
+    it('leaves Enter and Escape to a picker in it that used them', async () => {
+      const onSend = jest.fn();
+      const onReplyCancel = jest.fn();
+      render(
+        <Composer
+          defaultValue="@ma"
+          inputSection={<Picker picking />}
+          replyTo={reply}
+          onSend={onSend}
+          onReplyCancel={onReplyCancel}
+        />
+      );
+      await userEvent.keyboard('{Enter}{Escape}');
+      expect(onSend).not.toHaveBeenCalled();
+      expect(onReplyCancel).not.toHaveBeenCalled();
+    });
+
+    it('leaves Escape alone without a reply', async () => {
+      const onKeyDown = jest.fn();
+      render(
+        <div role="presentation" onKeyDown={(event) => onKeyDown(event.key)}>
+          <Composer inputSection={<Picker />} />
+        </div>
+      );
+      comment().focus();
+      await userEvent.keyboard('{Escape}');
+      expect(onKeyDown).toHaveBeenCalledWith('Escape');
     });
   });
 

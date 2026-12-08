@@ -1,5 +1,5 @@
 import { render, screen, tests, userEvent } from '@mantine-tests/core';
-import { fireEvent, within } from '@testing-library/react';
+import { act, fireEvent, within } from '@testing-library/react';
 import { Menu } from '@mantine/core';
 import React, { useState } from 'react';
 import { Composer, ComposerProps, ComposerStylesNames } from './Composer';
@@ -64,7 +64,7 @@ describe('Composer', () => {
     const onSend = jest.fn();
     render(<Composer onSend={onSend} />);
     await userEvent.type(box(), '  Hello{Enter}');
-    expect(onSend).toHaveBeenCalledWith({ text: 'Hello', files: [] });
+    expect(onSend).toHaveBeenCalledWith({ text: 'Hello', files: [], replyTo: null });
     expect(box()).toHaveValue('');
     expect(box()).toHaveFocus();
   });
@@ -111,7 +111,7 @@ describe('Composer', () => {
     expect(onSend).not.toHaveBeenCalled();
     await userEvent.type(box(), 'Hi');
     await userEvent.click(send);
-    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [] });
+    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [], replyTo: null });
     expect(box()).toHaveFocus();
   });
 
@@ -129,7 +129,7 @@ describe('Composer', () => {
     expect(onChange).toHaveBeenLastCalledWith('Draft!');
     expect(box()).toHaveValue('Draft');
     await userEvent.type(box(), '{Enter}');
-    expect(onSend).toHaveBeenCalledWith({ text: 'Draft', files: [] });
+    expect(onSend).toHaveBeenCalledWith({ text: 'Draft', files: [], replyTo: null });
     expect(onChange).toHaveBeenLastCalledWith('');
   });
 
@@ -166,11 +166,30 @@ describe('Composer', () => {
     expect(box()).toHaveFocus();
   });
 
-  it('disables the box and the button', () => {
-    const { container } = render(<Composer disabled defaultValue="Hi" />);
-    expect(box()).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+  it('disables the box and the button, and keeps the focus in the box', async () => {
+    const onSend = jest.fn();
+    let disable = () => {};
+    function SlowMode() {
+      const [disabled, setDisabled] = useState(false);
+      disable = () => setDisabled(true);
+      return <Composer disabled={disabled} defaultValue="Hi" onSend={onSend} />;
+    }
+    const { container } = render(<SlowMode />);
+    box().focus();
+    act(() => disable());
+    expect(box()).toHaveFocus();
+    expect(box()).toHaveAttribute('aria-disabled', 'true');
+    expect(box()).toHaveAttribute('data-disabled', 'true');
+    expect(box()).toHaveAttribute('readonly');
+    const send = screen.getByRole('button', { name: 'Send' });
+    expect(send).toHaveAttribute('aria-disabled', 'true');
+    expect(send).not.toBeDisabled();
     expect(getRoot(container)).toHaveAttribute('data-disabled', 'true');
+
+    await userEvent.type(box(), 'there{Enter}');
+    await userEvent.click(send);
+    expect(box()).toHaveValue('Hi');
+    expect(onSend).not.toHaveBeenCalled();
   });
 
   it('keeps its own data attributes next to the ones from mod', () => {
@@ -227,7 +246,7 @@ describe('Composer', () => {
     await userEvent.type(box(), 'Hi{Enter}');
     expect(onChange).toHaveBeenCalledTimes(2);
     expect(onKeyDown).toHaveBeenCalledTimes(3);
-    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [] });
+    expect(onSend).toHaveBeenCalledWith({ text: 'Hi', files: [], replyTo: null });
   });
 
   it('sets the radius and color variables', () => {
@@ -298,7 +317,7 @@ describe('Composer', () => {
       paste(png);
       expect(send).toBeEnabled();
       await userEvent.click(send);
-      expect(onSend).toHaveBeenCalledWith({ text: '', files: [png] });
+      expect(onSend).toHaveBeenCalledWith({ text: '', files: [png], replyTo: null });
       expect(screen.queryByRole('list')).not.toBeInTheDocument();
       expect(send).toBeDisabled();
     });
@@ -308,7 +327,7 @@ describe('Composer', () => {
       render(<Composer withAttachments onSend={onSend} />);
       paste(png, pdf);
       await userEvent.type(box(), 'Here{Enter}');
-      expect(onSend).toHaveBeenCalledWith({ text: 'Here', files: [png, pdf] });
+      expect(onSend).toHaveBeenCalledWith({ text: 'Here', files: [png, pdf], replyTo: null });
     });
 
     it('controls the attached files with files and onFilesChange, and starts with defaultFiles', async () => {
@@ -452,10 +471,18 @@ describe('Composer', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Höchstens 1');
     });
 
-    it('disables the attach button and dropping when disabled', () => {
+    it('disables the attach button, pasting and dropping when disabled', async () => {
       render(<Composer withAttachments disabled dropzoneProps={{ withinPortal: false }} />);
-      expect(screen.getByRole('button', { name: 'Attach files' })).toBeDisabled();
+      const click = jest.spyOn(picker(), 'click');
+      await userEvent.click(screen.getByRole('button', { name: 'Attach files' }));
+      expect(click).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: 'Attach files' })).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      );
       expect(picker().parentElement).toHaveAttribute('data-disabled', 'true');
+      paste(png);
+      expect(screen.queryByRole('list', { name: 'Attached files' })).not.toBeInTheDocument();
     });
 
     it('names the parts of attached files and the error for the Styles API', () => {
@@ -594,7 +621,8 @@ describe('Composer', () => {
 
     it('does not open the menu when disabled, and passes unstyled to it', async () => {
       const { rerender } = render(<Composer withAttachments disabled />);
-      expect(screen.getByRole('button', { name: 'Attach files' })).toBeDisabled();
+      await openMenu();
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 
       rerender(<Composer withAttachments unstyled />);
       await openMenu();

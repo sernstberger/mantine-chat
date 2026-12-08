@@ -35,6 +35,7 @@ const partNames = Object.entries(parts).flatMap(([component, names]) =>
 
 describe('mantine-chat', () => {
   // INITIALS_COLORS and formatShortDate: the avatars and rows an app draws next to the components need the same initials colors and dates
+  // useComposer: the controller of a composer, to insert, focus or open the file picker from the app
   // useComposerContext: content of a section reads `canSend` and the props of the composer
   // useMessageContext: a part an app renders inside a message, as the link of markdown, reads the message
   // DEFAULT_*_LABELS: the English text, to spread into a translation
@@ -53,6 +54,7 @@ describe('mantine-chat', () => {
         'MessageList',
         'createReactMarkdownAdapter',
         'formatShortDate',
+        'useComposer',
         'useComposerContext',
         'useMessageContext',
         ...partNames,
