@@ -85,7 +85,7 @@ describe('Message time and status', () => {
         </Message.Body>
       </Message>
     );
-    expect(screen.getByRole('status', { name: 'Writing' })).toBeInTheDocument();
+    expect(screen.getByText('Writing')).toHaveAttribute('role', 'status');
   });
 
   it.each<[ChatMessageStatus, string]>([

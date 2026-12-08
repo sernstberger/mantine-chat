@@ -305,13 +305,13 @@ describe('Message', () => {
     expect(screen.getByText('Seen')).toBeInTheDocument();
   });
 
-  it('shows a labeled loader while an answer streams with no parts yet', () => {
+  it('shows a loader and says "Writing" in a status while an answer streams with no parts yet', () => {
     const { rerender } = render(
       <Message {...defaultProps} message={{ ...message, status: 'streaming', parts: [] }} />
     );
-    expect(screen.getByLabelText('Writing')).toBeInTheDocument();
+    expect(screen.getByText('Writing')).toHaveAttribute('role', 'status');
     rerender(<Message {...defaultProps} message={{ ...message, status: 'streaming' }} />);
-    expect(screen.queryByLabelText('Writing')).not.toBeInTheDocument();
+    expect(screen.queryByText('Writing')).not.toBeInTheDocument();
   });
 
   it('formats the time in the locale and time zone', () => {

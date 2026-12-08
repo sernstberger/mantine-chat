@@ -1,4 +1,4 @@
-import { factory, Factory, Loader, useProps } from '@mantine/core';
+import { factory, Factory, Loader, useProps, VisuallyHidden } from '@mantine/core';
 import React from 'react';
 import type { ChatMessagePart } from '../types';
 import { useMessageContext } from './Message.context';
@@ -42,14 +42,16 @@ export const MessageParts = factory<MessagePartsFactory>((_props) => {
         );
       })}
       {status === 'streaming' && parts.length === 0 && (
-        <Loader
-          type="dots"
-          size="sm"
-          unstyled={ctx.unstyled}
-          {...ctx.getStyles('loader')}
-          role="status"
-          aria-label={ctx.labels.streaming}
-        />
+        <>
+          <Loader
+            type="dots"
+            size="sm"
+            unstyled={ctx.unstyled}
+            {...ctx.getStyles('loader')}
+            aria-hidden
+          />
+          <VisuallyHidden role="status">{ctx.labels.streaming}</VisuallyHidden>
+        </>
       )}
     </>
   );

@@ -44,8 +44,8 @@ describe('mantine-chat/MessageParts', () => {
     expect(container).toHaveTextContent('OwnSecond');
   });
 
-  it('shows a loader with the loader selector while an answer has no parts yet', () => {
-    render(
+  it('shows a hidden loader with the loader selector, and says "Writing" in a status, while an answer has no parts yet', () => {
+    const { container } = render(
       <Message
         {...testProps}
         message={{ ...testAnswer, status: 'streaming', parts: [] }}
@@ -54,9 +54,8 @@ describe('mantine-chat/MessageParts', () => {
         <Message.Parts />
       </Message>
     );
-    expect(screen.getByRole('status', { name: 'Writing' })).toHaveClass(
-      'mantine-Message-loader',
-      'own-loader'
-    );
+    expect(container.querySelector('.own-loader')).toHaveClass('mantine-Message-loader');
+    expect(container.querySelector('.own-loader')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Writing')).toHaveAttribute('role', 'status');
   });
 });
