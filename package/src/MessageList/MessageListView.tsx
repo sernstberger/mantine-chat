@@ -1,11 +1,13 @@
 import { Box, Button, Center, GetStylesApi, Loader, ScrollArea } from '@mantine/core';
-import { assignRef, useCallbackRef, useMediaQuery, useMergedRef } from '@mantine/hooks';
+import { useCallbackRef, useMediaQuery, useMergedRef } from '@mantine/hooks';
 import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
 import { getMessageText } from '../utils/message';
 import { createIcon } from '../utils/create-icon';
 import { useAnnouncer } from '../utils/use-announcer';
 import type {
+  MessageListAnnounce,
+  MessageListDividers,
   MessageListFactory,
   MessageListLabels,
   MessageListProps,
@@ -15,16 +17,25 @@ import { isOwnMessage, isOwnSince } from './get-dividers';
 import { MessageListAnnounceProvider } from './MessageList.context';
 import { Items } from './MessageListItems';
 import { TypingContent } from './MessageListTyping';
-import { useMessageList, useScrollToMessage } from './use-message-list';
+import { useListScroll, useScrollToMessage } from './use-list-scroll';
+import {
+  toggleSelected,
+  type MessageListBehavior,
+  type MessageListStore,
+} from './use-message-list';
 import { MessageRows, useMessageNavigation } from './use-message-navigation';
 import { useVirtualMessages, VirtualMessages } from './use-virtual-messages';
 
-export interface MessageListViewProps extends Omit<MessageListProps, 'labels'> {
+export interface MessageListViewProps extends Omit<MessageListProps, 'labels' | 'store'> {
+  store: MessageListStore;
   getStyles: GetStylesApi<MessageListFactory>;
   labels: MessageListLabels;
+  dividers: MessageListDividers;
   timeDividerGap: number;
   autoScroll: boolean;
   typingPosition: MessageListTypingPosition;
+  announce: MessageListAnnounce;
+  locale: string;
 }
 
 const ArrowDownIcon = createIcon('M12 5v14M5 12l7 7 7-7', { size: 14 });
@@ -85,10 +96,23 @@ function Jump({ arrived, onClick, getStyles, labels, unstyled, jumpProps }: Jump
   );
 }
 
+/** Whether `announce` lets screen readers hear a message of someone else that arrives */
+function heard(rule: MessageListAnnounce, message: ChatMessage, behavior: MessageListBehavior) {
+  if (typeof rule === 'function') {
+    return rule(message);
+  }
+
+  if (rule === 'mentions') {
+    return Boolean(behavior.isMentioned?.(message, behavior.currentUserId));
+  }
+
+  return rule === 'all';
+}
+
 interface Arrival {
   messages: ChatMessage[];
   isOwn: (message: ChatMessage) => boolean;
-  shouldAnnounce: MessageListProps['shouldAnnounce'];
+  shouldAnnounce: (message: ChatMessage) => boolean;
   labels: MessageListLabels;
 
   /** Focus is on the message with `id`, the newest one before the new ones arrived: the reader reads them there */
@@ -110,7 +134,7 @@ function useArrivalAnnouncement(arrival: Arrival) {
     const arrived = messages
       .slice(from + 1)
       .filter((message) => !isOwn(message) && message.status !== 'streaming')
-      .filter((message) => shouldAnnounce?.(message) ?? true);
+      .filter(shouldAnnounce);
     previous.current = lastId;
 
     if (from !== -1 && arrived.length > 0 && !reading(seen)) {
@@ -122,14 +146,6 @@ function useArrivalAnnouncement(arrival: Arrival) {
       );
     }
   }, [lastId]);
-}
-
-/** Picks or drops a message; false when the app keeps no selection, so the key stays its own */
-function toggleSelected({ selectedIds = [], onSelectionChange }: MessageListViewProps, id: string) {
-  onSelectionChange?.(
-    selectedIds.includes(id) ? selectedIds.filter((item) => item !== id) : [...selectedIds, id]
-  );
-  return !!onSelectionChange;
 }
 
 /** The messages by index, when virtualization renders only some of them */
@@ -156,7 +172,9 @@ function virtualRows(
 
 /** The scroll area, the feed and the jump button of `MessageList` */
 export function MessageListView(props: MessageListViewProps) {
-  const { messages, currentUserId, onFollowChange, labels, getStyles, unstyled } = props;
+  const { store, onFollowChange, labels, getStyles, unstyled } = props;
+  const { messages, currentUserId } = store;
+  const { onLoadOlder, hasOlder, loadingOlder } = store.options;
   // Set while the reader is away from the newest message, with the messages there when they left
   const [away, setAway] = useState<Set<string> | null>(null);
   const last = messages.at(-1);
@@ -172,8 +190,11 @@ export function MessageListView(props: MessageListViewProps) {
     viewportRef,
     config: props.virtualScrollConfig,
   });
-  const list = useMessageList({
-    ...props,
+  const list = useListScroll({
+    autoScroll: props.autoScroll,
+    onLoadOlder,
+    hasOlder,
+    loadingOlder,
     viewportRef,
     scrollBy: virtual.scrollBy,
     firstId: messages[0]?.id,
@@ -181,25 +202,38 @@ export function MessageListView(props: MessageListViewProps) {
     ownSince: (id) => isOwnSince(messages, currentUserId, id),
     onFollowChange: (following) => {
       setAway(following ? null : new Set(messages.map((message) => message.id)));
+      store.setFollowing(following);
       onFollowChange?.(following);
     },
   });
   const { scrollToBottom } = list;
   const onScrolled = useCallbackRef(list.onScrollPositionChange);
   const { highlighted, scrollToMessage } = useScrollToMessage(onScrolled, virtual.reveal);
-  assignRef(props.scrollToMessageRef, scrollToMessage);
   const navigation = useMessageNavigation(
     viewportRef,
-    (id) => toggleSelected(props, id),
+    (id) => toggleSelected(store, id),
     virtual.enabled ? () => virtualRows(messages, virtual, onScrolled) : undefined
   );
   const { announce, region } = useAnnouncer();
   const touch = useMediaQuery('(hover: none)');
-  assignRef(props.announceRef, announce);
+  const handle = useRef({ scrollToMessage, scrollToBottom, announce });
+  handle.current = { scrollToMessage, scrollToBottom, announce };
+  const { register } = store;
+
+  useEffect(
+    () =>
+      register({
+        scrollToMessage: (id) => handle.current.scrollToMessage(id),
+        scrollToBottom: () => handle.current.scrollToBottom(),
+        announce: (text) => handle.current.announce(text),
+      }),
+    [register]
+  );
+
   useArrivalAnnouncement({
     messages,
     isOwn,
-    shouldAnnounce: props.shouldAnnounce,
+    shouldAnnounce: (message) => heard(props.announce, message, store.behavior),
     labels,
     announce,
     reading: (id) =>
@@ -232,13 +266,26 @@ export function MessageListView(props: MessageListViewProps) {
         )}
         {messages.length === 0 ? (
           // No empty feed: a feed without an article is not valid
-          props.emptySection && <div {...getStyles('emptySection')}>{props.emptySection}</div>
+          props.emptyState && (
+            <div {...getStyles('emptyState')}>
+              {typeof props.emptyState === 'function'
+                ? props.emptyState({ loadingOlder: Boolean(loadingOlder) })
+                : props.emptyState}
+            </div>
+          )
         ) : (
           <Box
             role="feed"
             aria-label={props['aria-label'] ?? labels.list}
             aria-busy={list.busy || undefined}
             {...navigation.handlers}
+            onKeyDown={(event) => {
+              navigation.handlers.onKeyDown(event);
+
+              if (event.key === 'Escape' && store.selectedIds.length > 0) {
+                store.setSelectedIds([]);
+              }
+            }}
             onFocus={(event) => {
               navigation.handlers.onFocus(event);
               virtual.onFocus(event);
@@ -248,7 +295,7 @@ export function MessageListView(props: MessageListViewProps) {
             <Items
               {...props}
               highlighted={highlighted}
-              announce={announce}
+              say={announce}
               touch={touch}
               virtual={virtual}
             />
@@ -258,7 +305,7 @@ export function MessageListView(props: MessageListViewProps) {
         {region}
       </ScrollArea>
       {below && <Typing {...props} />}
-      {props.loadingOlder && <OlderLoader {...props} />}
+      {loadingOlder && <OlderLoader {...props} />}
       {away && (
         <Jump
           {...props}

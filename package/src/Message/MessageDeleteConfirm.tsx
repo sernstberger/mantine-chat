@@ -2,7 +2,7 @@ import { Button, Group, Modal, Text } from '@mantine/core';
 import React from 'react';
 import { useMessageContext } from './Message.context';
 import type { MessageLabels } from './Message.labels';
-import type { MessageDeleteScope } from './Message.types';
+import type { MessageDeleteScope } from '../MessageList/use-message-list';
 
 const SCOPE_LABELS = {
   me: 'deleteForMe',
@@ -29,7 +29,7 @@ export function MessageDeleteConfirm() {
       returnFocus={false}
       closeButtonProps={{ 'aria-label': labels.close }}
       unstyled={unstyled}
-      {...ctx.deleteModalProps}
+      {...ctx.confirmProps}
     >
       <Text size="sm" unstyled={unstyled}>
         {labels.deleteDescription}

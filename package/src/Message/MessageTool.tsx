@@ -1,7 +1,7 @@
 import { Box, Code, Loader } from '@mantine/core';
-import React from 'react';
+import React, { use } from 'react';
 import type { ChatToolPart } from '../types';
-import { useMessageContext } from './Message.context';
+import { PartsContext, useMessageContext } from './Message.context';
 import { CheckIcon, ChevronIcon, ErrorIcon } from './Message.icons';
 import { TOOL_LABELS } from './Message.words';
 
@@ -16,7 +16,8 @@ const asText = (value: unknown) =>
 
 /** A tool an assistant called: one line with its state, which opens to show the input and the output when the part has them */
 export function ToolPart({ part }: { part: ChatToolPart }) {
-  const { getStyles, unstyled, labels, toolVariant } = useMessageContext();
+  const { getStyles, unstyled, labels } = useMessageContext();
+  const { toolVariant } = use(PartsContext);
   const plain = toolVariant === 'plain';
   const mod = { state: part.state, variant: plain ? 'plain' : undefined };
   const results = [

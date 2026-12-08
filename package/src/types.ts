@@ -1,4 +1,4 @@
-import type { PersonaPresenceValue } from '@mantine/core';
+import type { MantineColor, PersonaPresenceValue } from '@mantine/core';
 
 /** A value that `new Date()` accepts */
 export type ChatDate = Date | string | number;
@@ -10,6 +10,9 @@ export interface ChatUser {
 
   /** Image url for the avatar; initials are shown when it is missing */
   avatar?: string;
+
+  /** Key of `theme.colors` or any valid CSS color of the name in `Message.Author` and of the bar of a quote of this user. A theme color without a shade is readable in both color schemes */
+  color?: MantineColor;
 }
 
 /** Text of a message: shown as it is, or as markdown inside a `MarkdownAdapterProvider` */
@@ -143,8 +146,8 @@ export type ChatMessageStatus =
   | 'error'
   | 'cancelled';
 
-/** A message in a conversation between people, or with an assistant */
-export interface ChatMessage {
+/** A message in a conversation between people, or with an assistant; `Payload` types the data of your app in `payload` */
+export interface ChatMessage<Payload = unknown> {
   id: string;
 
   /** `'user'` for what people write, `'assistant'` for answers, `'system'` for notices */
@@ -171,8 +174,11 @@ export interface ChatMessage {
   /** The message this one answers, shown as a quote above the body */
   replyTo?: ChatReply;
 
-  /** Reactions under the message; your app adds and removes users in `onReact` of `Message` */
+  /** Reactions under the message; your app adds and removes users in `onReact` of `useMessageList` */
   reactions?: ChatReaction[];
+
+  /** Data of your app, for example `{ pinned: true }`; the components never read it */
+  payload?: Payload;
 }
 
 /** One row of a conversation list */

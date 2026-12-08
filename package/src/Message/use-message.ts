@@ -1,54 +1,71 @@
 import type { GetStylesApi } from '@mantine/core';
 import React, { useEffect, useState } from 'react';
+import { isOwnMessage } from '../MessageList/get-dividers';
 import { useMessageListItem } from '../MessageList/MessageList.context';
+import { DEFAULT_QUICK_REACTIONS, type MessageListBehavior } from '../MessageList/use-message-list';
 import { isEmojiOnlyMessage } from '../utils/message';
 import type { MessageContextValue } from './Message.context';
 import { DEFAULT_MESSAGE_LABELS } from './Message.labels';
-import type { MessageActionsPosition, MessageFactory, MessageProps } from './Message.types';
+import type { MessageFactory, MessageProps } from './Message.types';
 import { useEditing } from './MessageEditor';
-import { useActionsMenu } from './use-actions-menu';
+import { useActionsMenu, useActionsSettings } from './use-actions-menu';
 import { useMessageActions } from './use-message-actions';
 import { useMessageFeedback } from './use-message-feedback';
 
-type Defaults =
-  | 'variant'
-  | 'quickReactions'
-  | 'actionsDisplay'
-  | 'isViewable'
-  | 'timeDisplay'
-  | 'avatarPosition';
-type WithDefaults = MessageProps & Required<Pick<MessageProps, Defaults>>;
-type ResolvedProps = WithDefaults & {
-  own: boolean;
-  actionsPosition: MessageActionsPosition;
-  withAuthor: boolean;
-  withAvatar: boolean;
-  mentioned: boolean;
+type Defaults = 'variant' | 'timeDisplay' | 'avatarPosition';
+export type WithDefaults = MessageProps & Required<Pick<MessageProps, Defaults>>;
+export type ResolvedProps = Omit<WithDefaults, 'store' | 'renderPart' | 'locale'> &
+  MessageListBehavior & {
+    renderPart?: MessageContextValue['renderPart'];
+    locale: string;
+    own: boolean;
+    withAuthor: boolean;
+    withAvatar: boolean;
+    mentioned: boolean;
+    last: boolean;
+  };
+
+/** A message without a store, and a `system` message: no actions */
+const READ_ONLY: MessageListBehavior = {
+  quickReactions: DEFAULT_QUICK_REACTIONS,
+  withDeleteConfirm: true,
+  withCopyButton: true,
+  canRegenerate: () => false,
+  canOpenMedia: () => false,
+  getQuoteClick: () => undefined,
 };
 
-/** Props with the defaults that depend on the message and on the `MessageList` it is in */
+/** Props with the defaults that depend on the message, its store and the `MessageList` it is in */
 export function useResolvedProps(props: WithDefaults): ResolvedProps {
+  const { store, renderPart, ...rest } = props;
   const item = useMessageListItem();
-  const own = props.own ?? item?.own ?? props.message.role === 'user';
+  const behavior = store?.behavior ?? item?.behavior ?? READ_ONLY;
+  const { currentUserId } = behavior;
+  const own = props.own ?? isOwnMessage(props.message, currentUserId);
+  const continued = props.continued ?? item?.continued;
+  const lastInGroup = props.lastInGroup ?? item?.lastInGroup;
   const named = props.message.role !== 'system' && !(own && props.variant === 'bubble');
-  const withAuthor = props.withAuthor ?? (named && !props.continued);
+  const withAuthor = props.withAuthor ?? (named && !continued);
   // At the bottom the avatar is on the last message of a run, wherever the author is
   const withAvatar =
     props.avatarPosition === 'bottom'
-      ? (props.withAuthor ?? named) && Boolean(props.lastInGroup)
+      ? (props.withAuthor ?? named) && Boolean(lastInGroup)
       : withAuthor;
-
-  const currentUserId = props.currentUserId ?? item?.currentUserId;
-  // Under an assistant answer the bar is a row below it
-  const actionsPosition =
-    props.actionsPosition ?? (props.message.role === 'assistant' ? 'bottom' : 'side');
+  const mentioned =
+    props.mentioned ?? Boolean(behavior.isMentioned?.(props.message, currentUserId));
 
   return {
-    ...props,
+    ...rest,
+    ...(props.message.role === 'system' ? { ...READ_ONLY, currentUserId } : behavior),
+    renderPart: renderPart as ResolvedProps['renderPart'],
     own,
-    currentUserId,
-    actionsPosition,
-    mentioned: Boolean(props.isMentioned?.(props.message, currentUserId)),
+    continued,
+    lastInGroup,
+    selected: props.selected ?? item?.selected,
+    locale: props.locale ?? item?.locale ?? 'en',
+    timeZone: props.timeZone ?? item?.timeZone,
+    last: item?.last ?? true,
+    mentioned,
     withAuthor,
     withAvatar,
   };
@@ -91,8 +108,16 @@ export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<Me
   const { article, who, region, ...spoken } = feedback;
   const editing = useEditing(feedback.focusItem);
   const actions = useMessageActions({ ...props, ...editing, ...spoken, labels });
-  const { pressProps, outsideRef, ...menu } = useActionsMenu({ ...props, ...editing });
+  const settings = useActionsSettings();
+  const { pressProps, outsideRef, ...menu } = useActionsMenu({
+    ...settings.settings,
+    message: props.message,
+    editing: editing.editing,
+    onLongPress: props.onLongPress,
+    actionsChange: settings.actionsChange,
+  });
   const time = useTimeDisplay(props);
+  const position = settings.settings.position;
   const context: MessageContextValue = {
     ...props,
     ...time,
@@ -100,11 +125,24 @@ export function useMessageState(props: ResolvedProps, getStyles: GetStylesApi<Me
     ...spoken,
     ...actions,
     ...menu,
+    setActionsSettings: settings.setSettings,
+    actionsChange: settings.actionsChange,
+    // Under an assistant answer the bar is a row below it
+    actionsPosition: position ?? (props.message.role === 'assistant' ? 'bottom' : 'side'),
     getStyles,
     labels,
   };
 
-  return { context, article, who, region, pressProps, outsideRef, longPress: menu.longPress };
+  return {
+    context,
+    article,
+    who,
+    region,
+    pressProps,
+    outsideRef,
+    longPress: menu.longPress,
+    display: settings.settings.display ?? 'auto',
+  };
 }
 
 export function getMessageMods(ctx: MessageContextValue) {
@@ -143,55 +181,44 @@ export function getRootProps(props: ResolvedProps) {
     own,
     continued,
     lastInGroup,
+    selected,
+    mentioned,
     avatarPosition,
     timeDisplay,
-    actionsPosition,
     keepBubble,
     bottomSection,
     withAvatar,
-    mentioned,
-    selected,
-    isMentioned,
-    getAuthorColor,
-    renderText,
-    withAddReactionButton,
     renderPart,
-    toolVariant,
-    onRetry,
-    onRegenerate,
-    onQuoteClick,
-    onThreadOpen,
-    onReply,
-    onEdit,
-    onDelete,
-    onDeleteRequest,
-    withDeleteConfirm,
-    deleteScopes,
-    deleteModalProps,
-    canEdit,
-    canDelete,
-    renderMenu,
-    menuProps,
-    actionsDisplay,
-    actionsOpened,
-    defaultActionsOpened,
-    onActionsOpenedChange,
-    onLongPress,
-    withCopyButton,
-    onMediaClick,
-    isViewable,
-    currentUserId,
-    onReact,
-    quickReactions,
-    emojiData,
     color,
     autoContrast,
     radius,
     withStatus,
-    withStatusIcons,
     locale,
     timeZone,
     labels,
+    last,
+    currentUserId,
+    isMentioned,
+    onReply,
+    onReact,
+    quickReactions,
+    emojiData,
+    onEdit,
+    canEdit,
+    onDelete,
+    canDelete,
+    deleteScopes,
+    withDeleteConfirm,
+    onRetry,
+    onRegenerate,
+    canRegenerate,
+    onThreadOpen,
+    getQuoteClick,
+    onMediaClick,
+    canOpenMedia,
+    renderMenu,
+    withCopyButton,
+    onLongPress,
     ...others
   } = props;
 

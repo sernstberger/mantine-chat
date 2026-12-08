@@ -6,6 +6,7 @@ import {
   factory,
   Factory,
   Menu,
+  type MenuProps,
   useProps,
 } from '@mantine/core';
 import React, { createContext, useContext } from 'react';
@@ -23,6 +24,9 @@ const DisplayContext = createContext<ActionDisplay>('bar');
 
 export const MessageActionsDisplayProvider = DisplayContext.Provider;
 export const useActionsDisplay = () => useContext(DisplayContext);
+
+/** `menuProps` of `Message.Actions`, for `Message.MoreAction` */
+export const ActionsMenuPropsContext = createContext<Partial<MenuProps> | undefined>(undefined);
 
 /** Closes the menu that an action is an item of */
 export const MenuCloseContext = createContext<(() => void) | null>(null);

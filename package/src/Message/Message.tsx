@@ -1,8 +1,15 @@
-import { Box, createVarsResolver, factory, getRadius, useProps, useStyles } from '@mantine/core';
+import {
+  Box,
+  createVarsResolver,
+  genericFactory,
+  getRadius,
+  useProps,
+  useStyles,
+} from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
 import React from 'react';
 import { readableFilled } from '../utils/colors';
-import { isViewableFile } from '../utils/media';
+import type { ChatMessage } from '../types';
 import { classes } from './Message.classes';
 import { MessageProvider } from './Message.context';
 import type * as Types from './Message.types';
@@ -24,28 +31,25 @@ import { MessageQuote } from './MessageQuote';
 import { MessageStatus } from './MessageStatus';
 import { MessageTime } from './MessageTime';
 import { MessageReactAction } from './MessageReactAction';
-import { DEFAULT_QUICK_REACTIONS, MessageReactionPicker } from './MessageReactionPicker';
+import { MessageReactionPicker } from './MessageReactionPicker';
 import { MessageReactions } from './MessageReactions';
 import { MessageThread } from './MessageThread';
-import { getMessageMods, getRootProps, useMessageState, useResolvedProps } from './use-message';
+import {
+  getMessageMods,
+  getRootProps,
+  useMessageState,
+  useResolvedProps,
+  type WithDefaults,
+} from './use-message';
 
 export type * from './Message.types';
 
 const defaultProps = {
-  quickReactions: DEFAULT_QUICK_REACTIONS,
   variant: 'bubble',
   avatarPosition: 'top',
   timeDisplay: 'always',
-  actionsDisplay: 'auto',
   keepBubble: false,
-  toolVariant: 'default',
-  withCopyButton: true,
-  withDeleteConfirm: true,
-  withAddReactionButton: false,
   withStatus: true,
-  withStatusIcons: false,
-  locale: 'en',
-  isViewable: isViewableFile,
 } satisfies Partial<MessageProps>;
 
 const varsResolver = createVarsResolver<MessageFactory>(
@@ -71,14 +75,15 @@ const varsResolver = createVarsResolver<MessageFactory>(
         '--message-error': undefined,
         '--message-accent': undefined,
         '--message-mark': undefined,
+        '--message-emoji-size': undefined,
       },
     };
   }
 );
 
-/** One message: an avatar, the author, the parts of the body and the time */
-export const Message = factory<MessageFactory>((_props) => {
-  const props = useResolvedProps(useProps('Message', defaultProps, _props));
+/** One message: an avatar, the author, the parts of the body and the time. In a `MessageList` it gets the actions of the store of the list; outside one, pass `store` */
+export const Message = genericFactory<MessageFactory>((_props) => {
+  const props = useResolvedProps(useProps('Message', defaultProps, _props) as WithDefaults);
   const { classNames, className, style, styles, unstyled, vars, attributes } = props;
   const { ref, variant, withAuthor, children, mod, ...others } = getRootProps(props);
   const { bottomSection } = props;
@@ -107,7 +112,10 @@ export const Message = factory<MessageFactory>((_props) => {
         variant={variant}
         mod={[
           getMessageMods(context),
-          { 'actions-display': props.actionsDisplay, 'long-press': state.longPress },
+          {
+            'actions-display': state.display,
+            'long-press': state.longPress,
+          },
           mod,
         ]}
         {...article}
@@ -155,7 +163,7 @@ Message.MoreAction = BuiltIn.MessageMoreAction;
 Message.Thread = MessageThread;
 
 export namespace Message {
-  export type Props = Types.MessageProps;
+  export type Props<T extends ChatMessage = ChatMessage> = Types.MessageProps<T>;
   export type StylesNames = Types.MessageStylesNames;
   export type Factory = Types.MessageFactory;
   export type CssVariables = Types.MessageCssVariables;
@@ -195,8 +203,8 @@ export namespace Message {
   }
 
   export namespace DeleteAction {
-    export type Props = Types.MessageBuiltInActionProps;
-    export type Factory = Types.MessageBuiltInActionFactory;
+    export type Props = Types.MessageDeleteActionProps;
+    export type Factory = Types.MessageBuiltInActionFactory<Props>;
   }
 
   export namespace RegenerateAction {

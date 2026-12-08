@@ -2,59 +2,37 @@ import { Box, Divider } from '@mantine/core';
 import { useId } from '@mantine/hooks';
 import React, { memo, useMemo, useRef, useState } from 'react';
 import { Message } from '../Message/Message';
-import type { ChatMessage } from '../types';
 import { formatDay, formatDayTime, toDate } from '../utils/format';
 import { getDividers, isContinued, isOwnMessage } from './get-dividers';
-import type { MessageListItemContext, MessageListProps } from './MessageList';
+import type { MessageListItem } from './MessageList';
 import { MessageListItemProvider } from './MessageList.context';
 import type { MessageListViewProps } from './MessageListView';
+import {
+  toggleSelected,
+  type MessageListBehavior,
+  type MessageListStore,
+} from './use-message-list';
 import type { VirtualMessages } from './use-virtual-messages';
 
-interface RenderedProps
-  extends MessageListItemContext, Pick<MessageListProps, 'renderMessage' | 'messageProps'> {
-  message: ChatMessage;
-  currentUserId?: string;
-  locale?: string;
-  timeZone?: string;
+interface RenderedProps extends MessageListItem, Pick<MessageListViewProps, 'renderMessage'> {
+  /** Time lines above the bursts tell the time: the messages do not repeat it */
   withTime: boolean;
 }
 
-const Rendered = memo(function Rendered(props: RenderedProps) {
-  const { message, renderMessage, messageProps, currentUserId, locale, timeZone, withTime } = props;
-  const { index, previous, next, afterDivider, own, continued, lastInGroup, lastOwn } = props;
-  const { selected } = props;
-  const context = {
-    index,
-    previous,
-    next,
-    afterDivider,
-    own,
-    continued,
-    lastInGroup,
-    lastOwn,
-    selected,
-  };
-
+const Rendered = memo(function Rendered({ renderMessage, withTime, ...item }: RenderedProps) {
   return renderMessage ? (
-    renderMessage(message, context)
+    renderMessage(item)
   ) : (
-    <Message
-      message={message}
-      own={own}
-      continued={continued}
-      lastInGroup={lastInGroup}
-      selected={selected}
-      currentUserId={currentUserId}
-      locale={locale}
-      timeZone={timeZone}
-      // Time lines above the bursts tell the time: the messages do not repeat it
-      {...(!withTime && { timeDisplay: 'never' as const })}
-      {...messageProps}
-    />
+    <Message message={item.message} {...(!withTime && { timeDisplay: 'never' as const })} />
   );
 });
 
 interface ItemProps extends RenderedProps {
+  behavior: MessageListBehavior;
+  store: MessageListStore;
+  locale?: string;
+  timeZone?: string;
+
   /** `getStyles('item')`, the same object while the styles do not change, so the item stays memoized */
   itemStyles: ReturnType<MessageListViewProps['getStyles']>;
 
@@ -62,17 +40,21 @@ interface ItemProps extends RenderedProps {
   dividerIds: string;
   highlighted: boolean;
   setSize: number;
+
+  /** A press picks or drops the message: some message is picked, with `withSelection` */
+  selecting: boolean;
   announce: (text: string) => void;
   touch: boolean;
 }
 
 /** One message of the feed: an article named by the dividers above it and the message in it, which takes focus as a whole */
 const Item = memo(function Item(props: ItemProps) {
-  const { dividerIds, highlighted, setSize, announce, touch, itemStyles, ...rendered } = props;
+  const { dividerIds, highlighted, setSize, announce, touch, itemStyles, ...rest } = props;
+  const { behavior, store, locale, timeZone, selecting, ...rendered } = rest;
   const [labelledBy, setLabelledBy] = useState<string>();
   const ref = useRef<HTMLDivElement>(null);
   const keyDown = useRef<React.KeyboardEventHandler<HTMLElement>>(undefined);
-  const { currentUserId, own } = rendered;
+  const { continued, lastInGroup, selected, last } = rendered;
   const value = useMemo(
     () => ({
       setLabelledBy,
@@ -81,11 +63,16 @@ const Item = memo(function Item(props: ItemProps) {
       },
       announce,
       focus: () => ref.current!.focus(),
-      currentUserId,
-      own,
+      behavior,
+      continued,
+      lastInGroup,
+      selected,
+      last,
+      locale,
+      timeZone,
       touch,
     }),
-    [announce, currentUserId, own, touch]
+    [announce, behavior, continued, lastInGroup, selected, last, locale, timeZone, touch]
   );
 
   return (
@@ -101,6 +88,7 @@ const Item = memo(function Item(props: ItemProps) {
         tabIndex={-1}
         mod={{ highlighted }}
         onKeyDown={(event) => event.target === event.currentTarget && keyDown.current?.(event)}
+        onClick={selecting ? () => toggleSelected(store, rendered.message.id) : undefined}
         {...itemStyles}
       >
         <Rendered {...rendered} />
@@ -112,16 +100,21 @@ const Item = memo(function Item(props: ItemProps) {
 interface ItemsProps extends MessageListViewProps {
   highlighted: string | null;
   touch: boolean;
-  announce: (text: string) => void;
+
+  /** Says a text in the polite live region of the list */
+  say: (text: string) => void;
   virtual: VirtualMessages;
 }
 
 /** The messages of `MessageList` with the dividers between them */
 export function Items(props: ItemsProps) {
-  const { messages, unreadFrom, getStyles, unstyled } = props;
-  const { withDateDividers, withTimeDividers, timeDividerGap, locale, timeZone } = props;
+  const { store, unreadFrom, getStyles, unstyled, timeDividerGap, locale, timeZone } = props;
+  const { messages, behavior, currentUserId } = store;
+  const withDateDividers = props.dividers !== 'none';
+  const withTimeDividers = props.dividers === 'time';
   const [days] = useState(() => new Map<string, number>());
-  const selected = useMemo(() => new Set(props.selectedIds), [props.selectedIds]);
+  const selected = useMemo(() => new Set(store.selectedIds), [store.selectedIds]);
+  const selecting = Boolean(store.options.withSelection) && selected.size > 0;
   const timesKey = messages.map((message) => toDate(message.createdAt).getTime()).join(' ');
   const { dividers, dividerLabels } = useMemo(() => {
     const times = timesKey.split(' ').map(Number);
@@ -141,9 +134,7 @@ export function Items(props: ItemsProps) {
   const afterDividers = messages.map(
     (message, index) => dividers[index] || message.id === unreadFrom
   );
-  const lastOwn = messages
-    .map((message) => isOwnMessage(message, props.currentUserId))
-    .lastIndexOf(true);
+  const lastOwn = messages.map((message) => isOwnMessage(message, currentUserId)).lastIndexOf(true);
 
   const renderRow = (index: number) => {
     const message = messages[index];
@@ -180,25 +171,26 @@ export function Items(props: ItemsProps) {
         <Item
           message={message}
           renderMessage={props.renderMessage}
-          messageProps={props.messageProps}
-          currentUserId={props.currentUserId}
-          locale={props.locale}
-          timeZone={props.timeZone}
+          behavior={behavior}
+          store={store}
+          locale={locale}
+          timeZone={timeZone}
           withTime={!withTimeDividers}
           index={index}
-          previous={messages[index - 1]}
-          next={next}
           afterDivider={afterDivider}
-          own={isOwnMessage(message, props.currentUserId)}
+          own={isOwnMessage(message, currentUserId)}
           continued={isContinued(message, messages[index - 1], afterDivider)}
           lastInGroup={!next || !isContinued(next, message, afterDividers[index + 1])}
+          last={!next}
           lastOwn={index === lastOwn}
           selected={selected.has(message.id)}
+          mentioned={Boolean(behavior.isMentioned?.(message, currentUserId))}
+          selecting={selecting}
           dividerIds={`${dividers[index] ? `${dividerId} ` : ''}${unread ? `${unreadId} ` : ''}`}
           highlighted={message.id === props.highlighted}
           // The feed pattern: the size is not known while older messages can still load
-          setSize={props.hasOlder ? -1 : messages.length}
-          announce={props.announce}
+          setSize={store.options.hasOlder ? -1 : messages.length}
+          announce={props.say}
           touch={props.touch}
           itemStyles={itemStyles}
         />

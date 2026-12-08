@@ -196,7 +196,7 @@
 
   /* One to three emoji and nothing else: large, and without the bubble unless keepBubble is set */
   :where([data-emoji-only]) & {
-    font-size: var(--mantine-h1-font-size);
+    font-size: var(--message-emoji-size, var(--mantine-h1-font-size));
     line-height: var(--mantine-h1-line-height);
   }
 
@@ -205,6 +205,21 @@
     border-color: transparent;
     background-color: transparent;
     color: inherit;
+  }
+}
+
+/* Message.Author inside Message.Body: the name, and the text after it on the same line */
+.body:where(:has(> [data-inline-author])) {
+  display: block;
+}
+
+.author:where([data-inline-author]) {
+  display: inline;
+  margin-inline-end: rem(6px);
+
+  &:where([data-with-right-section]) {
+    display: inline-flex;
+    vertical-align: baseline;
   }
 }
 

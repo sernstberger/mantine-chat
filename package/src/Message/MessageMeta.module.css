@@ -1,6 +1,11 @@
 .text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  /* After Message.Author inside Message.Body: on the line of the name */
+  :where([data-inline-author]) + & {
+    display: inline;
+  }
 }
 
 .link {

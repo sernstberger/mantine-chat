@@ -1,5 +1,5 @@
 import { Anchor, Box, Text, UnstyledButton, VisuallyHidden } from '@mantine/core';
-import React from 'react';
+import React, { use } from 'react';
 import type { ChatMessagePart } from '../types';
 import { formatBytes } from '../utils/format';
 import { IconTooltip } from '../utils/IconTooltip';
@@ -7,7 +7,7 @@ import { splitLinks } from '../utils/links';
 import { useMarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
 import { mediaKind } from '../utils/media';
 import { isUnfinished } from '../utils/message';
-import { useMessageContext } from './Message.context';
+import { PartsContext, useMessageContext } from './Message.context';
 import { DownloadIcon, FileIcon } from './Message.icons';
 import type { MessageLabels } from './Message.labels';
 import { MessageLink } from './MessageLink';
@@ -18,7 +18,8 @@ import { ToolPart } from './MessageTool';
 type PartProps<T extends ChatMessagePart['type']> = { part: Extract<ChatMessagePart, { type: T }> };
 
 function TextPart({ part }: PartProps<'text'>) {
-  const { getStyles, unstyled, message, renderText } = useMessageContext();
+  const { getStyles, unstyled, message } = useMessageContext();
+  const { renderText } = use(PartsContext);
   const adapter = useMarkdownAdapter();
   const last = part === message.parts.at(-1);
   const writing = last && message.status === 'streaming';

@@ -1,4 +1,5 @@
 import React, { createContext, useContext } from 'react';
+import type { MessageListBehavior } from './use-message-list';
 
 /** What a `Message` gets from the `MessageList` item it is rendered in */
 export interface MessageListItemValue {
@@ -14,11 +15,20 @@ export interface MessageListItemValue {
   /** Sets what gets the keys pressed on the item while it has focus, before the list moves with them: `onKeyDown` of the message */
   setKeyDown: (handler?: React.KeyboardEventHandler<HTMLElement>) => void;
 
-  /** `currentUserId` of the list */
-  currentUserId?: string;
+  /** What the message does: the behavior of the store of the list */
+  behavior: MessageListBehavior;
 
-  /** The current user wrote the message: by `currentUserId`, or by `role: 'user'` without it */
-  own: boolean;
+  /** Where the message is in the list, for the props of `Message` of the same names */
+  continued: boolean;
+  lastInGroup: boolean;
+  selected: boolean;
+
+  /** The newest message of the list */
+  last: boolean;
+
+  /** `locale` and `timeZone` of the list */
+  locale?: string;
+  timeZone?: string;
 
   /** Nothing hovers, `(hover: none)`: read once by the list for all its messages */
   touch?: boolean;

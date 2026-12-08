@@ -1,3 +1,17 @@
+const SAFE_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:'];
+
+/** The `href` of a link in a message when it is safe to follow: a web, mail or phone address, or one without a scheme; `undefined` for `javascript:`, `data:` and the like */
+export function safeHref(href: string | undefined) {
+  // Browsers drop tabs, line breaks and leading control characters and spaces before they read the scheme
+  const cleaned = Array.from(href ?? '')
+    .filter((char) => char.charCodeAt(0) > 32)
+    .join('');
+  const scheme = cleaned.match(/^([^/?#]*?):/)?.[1];
+  return scheme === undefined || SAFE_PROTOCOLS.includes(`${scheme.toLowerCase()}:`)
+    ? href
+    : undefined;
+}
+
 export interface TextLink {
   /** The address as it was written */
   text: string;

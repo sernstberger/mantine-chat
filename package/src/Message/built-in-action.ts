@@ -1,4 +1,4 @@
-import type { Factory } from '@mantine/core';
+import type { Factory, ModalProps } from '@mantine/core';
 import type React from 'react';
 import { canRegenerate } from '../utils/message';
 import type { MessageContextValue } from './Message.context';
@@ -22,8 +22,13 @@ export interface MessageRegenerateActionProps extends MessageBuiltInActionProps 
 }
 
 export interface MessageMoreActionProps extends MessageBuiltInActionProps {
-  /** Items of the menu, for example `Message.Action` components; `renderMenu` of `Message` by default */
+  /** Items of the menu, for example `Message.Action` components; `renderMenu` of the store by default */
   children?: React.ReactNode;
+}
+
+export interface MessageDeleteActionProps extends MessageBuiltInActionProps {
+  /** Props passed down to the `Modal` that asks before deleting */
+  confirmProps?: Partial<ModalProps>;
 }
 
 /** The handler of the app runs first, then what the action does */
@@ -38,5 +43,6 @@ export const after =
 export const hasCopy = (ctx: MessageContextValue) =>
   Boolean(ctx.withCopyButton && ctx.text && ctx.message.status !== 'streaming');
 
+/** An answer that is done, with `onRegenerate`, that `canRegenerate` of the store allows */
 export const hasRegenerate = (ctx: MessageContextValue) =>
-  Boolean(ctx.onRegenerate && canRegenerate(ctx.message));
+  Boolean(ctx.onRegenerate && canRegenerate(ctx.message) && ctx.canRegenerate(ctx.message));

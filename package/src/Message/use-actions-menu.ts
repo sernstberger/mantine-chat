@@ -1,33 +1,42 @@
+import { useProps } from '@mantine/core';
 import { useClickOutside, useLongPress, useMediaQuery, useUncontrolled } from '@mantine/hooks';
-import type React from 'react';
+import React, { useRef, useState } from 'react';
 import { useMessageListItem } from '../MessageList/MessageList.context';
-import type { MessageProps } from './Message.types';
+import type { ChatMessage } from '../types';
+import type { MessageActionsSettings } from './Message.context';
 
-interface Options extends Pick<
-  MessageProps,
-  | 'message'
-  | 'actionsDisplay'
-  | 'actionsOpened'
-  | 'defaultActionsOpened'
-  | 'onActionsOpenedChange'
-  | 'onLongPress'
-> {
+/**
+ * `display`, `position` and `opened` of `Message.Actions`, which the root needs for the long press
+ * and its data attributes: the theme defaults of `MessageActions`, and the props of the part once
+ * it sets them
+ */
+export function useActionsSettings() {
+  const theme = useProps<MessageActionsSettings>('MessageActions', {}, {});
+  const [own, setSettings] = useState<MessageActionsSettings | null>(null);
+  const actionsChange = useRef<((opened: boolean) => void) | undefined>(undefined);
+  return { settings: { ...theme, ...own }, setSettings, actionsChange };
+}
+
+interface Options extends MessageActionsSettings {
+  message: ChatMessage;
   editing: boolean;
+  onLongPress?: (message: ChatMessage) => void;
+  actionsChange: React.RefObject<((opened: boolean) => void) | undefined>;
 }
 
 /**
  * How the actions show: a bar, or one menu that a long press and the context menu of the
  * message open. `'auto'` is the menu where nothing hovers; an assistant answer keeps its row.
  * Where nothing hovers a long press shows the bar as well, until a press outside the message;
- * `onLongPress` takes the long press for the app instead
+ * with `withSelection` of the store the long press picks the message instead
  */
 export function useActionsMenu(options: Options) {
-  const { message, actionsDisplay, editing, onLongPress } = options;
+  const { message, display: actionsDisplay = 'auto', editing, onLongPress } = options;
   const [actionsOpened, setActionsOpened] = useUncontrolled({
-    value: options.actionsOpened,
-    defaultValue: options.defaultActionsOpened,
+    value: options.opened,
+    defaultValue: options.defaultOpened,
     finalValue: false,
-    onChange: options.onActionsOpenedChange,
+    onChange: (opened) => options.actionsChange.current?.(opened),
   });
   const listTouch = useMessageListItem()?.touch;
   const inList = listTouch !== undefined;
@@ -38,7 +47,7 @@ export function useActionsMenu(options: Options) {
   const auto = touch && !answer ? 'menu' : 'bar';
   const display = actionsDisplay === 'bar' || actionsDisplay === 'menu' ? actionsDisplay : auto;
   const touchBar = Boolean(touch) && display === 'bar' && !answer;
-  const opens = display === 'menu' || touchBar;
+  const opens = message.role !== 'system' && (display === 'menu' || touchBar);
   const longPress = !editing && !message.deleted && Boolean(onLongPress || opens);
   const open = () => (onLongPress ? onLongPress(message) : setActionsOpened(true));
   const press = useLongPress(open, {
@@ -53,15 +62,17 @@ export function useActionsMenu(options: Options) {
     touchBar && actionsOpened
   );
 
-  // A long touch brings the context menu of the browser as well: there it is kept away, and `onLongPress` alone answers
+  // A long touch brings the context menu of the browser as well: it is kept away. With a selection the context menu picks the message
   const onContextMenu = (event: React.MouseEvent) => {
     event.preventDefault();
 
-    if (opens && !(onLongPress && touch)) {
+    if (onLongPress) {
+      onLongPress(message);
+    } else if (opens) {
       setActionsOpened(true);
     }
   };
-  const pressProps = { ...press, ...((opens || touch) && { onContextMenu }) };
+  const pressProps = { ...press, ...((opens || touch || onLongPress) && { onContextMenu }) };
 
   return {
     actionsDisplay: display as 'bar' | 'menu',
