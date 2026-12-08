@@ -118,7 +118,7 @@ function ChannelIntro({ channel }: { channel: Channel }) {
 export function TeamChat({ headerSection }: TeamChatProps) {
   const chat = useTeamChat();
   const { channel, actions } = chat;
-  const { listOpen, showThread, showList } = useListScreen();
+  const { listOpen, listHidden, showThread, showList } = useListScreen();
   const navbar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   // Back from a channel on a phone: focus goes to its row, not to the page
@@ -163,6 +163,7 @@ export function TeamChat({ headerSection }: TeamChatProps) {
 
         <TeamChatSidebar
           ref={navbar}
+          inert={listHidden}
           channels={chat.channels}
           value={channel.id}
           onChange={(id) => {

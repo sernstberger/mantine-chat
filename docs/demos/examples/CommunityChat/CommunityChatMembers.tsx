@@ -1,5 +1,5 @@
 import { Persona, ScrollArea } from '@mantine/core';
-import { readableInitials } from 'mantine-chat';
+import { INITIALS_COLORS } from 'mantine-chat';
 import React from 'react';
 import { Member, members } from './community-chat-data';
 import { text } from './community-chat-text';
@@ -44,7 +44,11 @@ export function CommunityChatMembers() {
                   size="sm"
                   name={member.name}
                   secondaryText={member.activity}
-                  avatar={{ name: member.name, color: 'initials', vars: readableInitials }}
+                  avatar={{
+                    name: member.name,
+                    color: 'initials',
+                    allowedInitialsColors: INITIALS_COLORS,
+                  }}
                   presence={member.presence}
                   labels={text.presence}
                   mod={{ role: online(member) ? member.role : undefined, offline: !online(member) }}

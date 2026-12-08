@@ -96,6 +96,28 @@ test('on a phone the list and the thread are two screens, with a back arrow and 
   await expect(heading).toBeInViewport();
 });
 
+test('on a phone Tab skips the list while it is off screen, and reaches it again when it is back', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openStory(page, 'apps-messenger--messenger');
+  const list = page.getByRole('navigation', { name: 'Conversations' });
+  await page.getByRole('button', { name: /Omar Haddad/ }).click();
+  await expect(page.getByRole('heading', { name: 'Omar Haddad' })).toBeInViewport();
+
+  const inList: boolean[] = [];
+  for (let step = 0; step < 15; step += 1) {
+    await page.keyboard.press('Tab');
+    inList.push(await list.evaluate((nav) => nav.contains(document.activeElement)));
+  }
+  expect(inList).not.toContain(true);
+
+  await page.getByRole('button', { name: /^Conversations/ }).click();
+  await expect(list).not.toHaveAttribute('inert');
+  await page.getByRole('button', { name: /Omar Haddad/ }).focus();
+  await expect(page.getByRole('button', { name: /Omar Haddad/ })).toBeFocused();
+});
+
 test('on a desktop both panes show and there is no back arrow', async ({ page }) => {
   await openStory(page, 'apps-messenger--messenger');
   await page.getByRole('button', { name: /Omar Haddad/ }).click();

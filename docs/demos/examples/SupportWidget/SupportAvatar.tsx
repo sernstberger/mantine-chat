@@ -1,5 +1,5 @@
 import { Avatar, AvatarProps } from '@mantine/core';
-import { type ChatUser, readableInitials } from 'mantine-chat';
+import { type ChatUser, INITIALS_COLORS } from 'mantine-chat';
 import React from 'react';
 
 interface SupportAvatarProps extends AvatarProps {
@@ -13,7 +13,7 @@ export function SupportAvatar({ user, ...others }: SupportAvatarProps) {
       src={user.avatar}
       name={user.name}
       color="initials"
-      vars={readableInitials}
+      allowedInitialsColors={INITIALS_COLORS}
       alt=""
       {...others}
     />

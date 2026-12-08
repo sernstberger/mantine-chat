@@ -13,7 +13,7 @@ interface ModelProps {
 /** A menu of made-up models */
 function ModelPicker({ model, onModelChange }: ModelProps) {
   return (
-    <Menu position="top-start" withinPortal>
+    <Menu withInitialFocusPlaceholder={false} position="top-start" withinPortal>
       <Menu.Target>
         <Button
           variant="subtle"

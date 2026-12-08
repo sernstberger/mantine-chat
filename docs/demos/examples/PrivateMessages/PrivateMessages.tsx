@@ -31,7 +31,7 @@ const ANSWER_AFTER_MS = 3600;
 const EMPTY: Draft = { text: '', files: [] };
 
 export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
-  const { listOpen, showThread, showList } = useListScreen();
+  const { listOpen, listHidden, showThread, showList } = useListScreen();
   const [sample] = useState(() => createSample(Date.now()));
   const [threads, setThreads] = useState(sample.threads);
   const [unread, setUnread] = useState(sample.unread);
@@ -221,6 +221,7 @@ export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
 
         <PrivateSidebar
           ref={navbar}
+          inert={listHidden}
           chats={rows}
           value={active}
           onChange={select}

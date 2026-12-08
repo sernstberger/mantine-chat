@@ -79,7 +79,10 @@ export function ArtifactPanel({ artifact, onClose }: ArtifactPanelProps) {
         </Box>
         <CopyButton value={artifact.content}>
           {({ copied, copy }) => (
-            <Tooltip label={copied ? TEXT.copiedArtifact : TEXT.copyArtifact}>
+            <Tooltip
+              label={copied ? TEXT.copiedArtifact : TEXT.copyArtifact}
+              floatingStrategy="fixed"
+            >
               <ActionIcon
                 variant="subtle"
                 color="gray"

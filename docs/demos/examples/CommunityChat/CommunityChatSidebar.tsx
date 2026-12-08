@@ -16,6 +16,9 @@ import classes from './CommunityChat.module.css';
 
 interface CommunityChatSidebarProps {
   ref: React.Ref<HTMLDivElement>;
+
+  /** The list is off screen: AppShell collapsed it */
+  inert: boolean;
   channels: Channel[];
 
   /** `id` of the open channel */
@@ -26,6 +29,7 @@ interface CommunityChatSidebarProps {
 /** The server rail, the channels of the open server and your own status */
 export function CommunityChatSidebar({
   ref,
+  inert,
   channels,
   value,
   onChange,
@@ -63,7 +67,7 @@ export function CommunityChatSidebar({
     }));
 
   return (
-    <AppShell.Navbar ref={ref} className={classes.navbar} aria-label={text.sidebar}>
+    <AppShell.Navbar ref={ref} className={classes.navbar} aria-label={text.sidebar} inert={inert}>
       <div role="group" className={classes.rail} aria-label={text.servers}>
         {servers.map((item) => (
           <Tooltip key={item.id} label={item.name} position="right">

@@ -417,7 +417,6 @@ test('the keyboard reaches everything in order', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Add files and tools' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menu')).toHaveCSS('opacity', '1');
-  await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: 'Add photos and files' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');

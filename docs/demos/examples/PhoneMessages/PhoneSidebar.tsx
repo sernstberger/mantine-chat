@@ -7,6 +7,9 @@ import { text } from './phone-messages-text';
 
 interface PhoneSidebarProps {
   ref: React.Ref<HTMLDivElement>;
+
+  /** The list is off screen: AppShell collapsed it */
+  inert: boolean;
   conversations: ConversationListProps['conversations'];
   value: string | null;
   onChange: (id: string) => void;
@@ -24,7 +27,7 @@ export function PhoneSidebar(props: PhoneSidebarProps) {
   const { pinned, onPin } = props;
 
   return (
-    <AppShell.Navbar ref={props.ref} aria-label={text.conversations}>
+    <AppShell.Navbar ref={props.ref} aria-label={text.conversations} inert={props.inert}>
       <Group justify="space-between" px="md" pt="sm">
         <Title order={2} size="h3">
           {text.conversations}

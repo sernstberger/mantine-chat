@@ -1,6 +1,6 @@
 import { Badge, Button, Group, MultiSelect, Persona, Text } from '@mantine/core';
 import { IconChevronLeft } from '@tabler/icons-react';
-import { type ChatConversation, readableInitials } from 'mantine-chat';
+import { type ChatConversation, INITIALS_COLORS } from 'mantine-chat';
 import React from 'react';
 import { contacts } from '../data';
 import classes from './Messenger.module.css';
@@ -86,7 +86,7 @@ export function ConversationHeader({ conversation, otherUnread, onBack }: Conver
         )}
       </Button>
       <Persona size="sm" name={conversation.title} flex={1} miw={0}>
-        <Persona.Avatar src={conversation.avatar} vars={readableInitials} />
+        <Persona.Avatar src={conversation.avatar} allowedInitialsColors={INITIALS_COLORS} />
         <Persona.Presence presence={conversation.presence} />
         <Persona.Text component="h2" m={0}>
           {conversation.title}

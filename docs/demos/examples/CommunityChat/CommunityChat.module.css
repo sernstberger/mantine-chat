@@ -360,20 +360,6 @@
   background-color: var(--community-chat-side);
 }
 
-/* A closed panel slides out of view: it leaves the keyboard and screen readers too. From the md
-   breakpoint the panel stops covering the channel */
-.aside[data-narrow-closed] {
-  @mixin smaller-than $mantine-breakpoint-md {
-    visibility: hidden;
-  }
-}
-
-.aside[data-wide-closed] {
-  @mixin larger-than $mantine-breakpoint-md {
-    visibility: hidden;
-  }
-}
-
 .members {
   flex: 1;
   padding-inline: var(--mantine-spacing-xs);

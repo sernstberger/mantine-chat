@@ -110,6 +110,6 @@ export type {
   ComposerAttachFactory,
 } from './Composer/Composer';
 
-export { readableInitials } from './utils/colors';
+export { INITIALS_COLORS } from './utils/colors';
 export { formatShort as formatShortDate } from './utils/format';
 export type { DateSettings } from './utils/format';

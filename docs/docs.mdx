@@ -1683,15 +1683,16 @@ dark in both color schemes:
 
 ### Avatars next to the chat
 
-The avatars of `Message` and `ConversationList` show initials in the text color, because the
-light variant of Mantine's `Avatar` colors them below 4.5:1 on its tint. For an avatar of your
-own with `color="initials"`, in a header or a member list, pass `readableInitials` as its `vars`:
+The avatars of `Message` and `ConversationList` pick the color of their initials from
+`INITIALS_COLORS`, the theme colors whose light variant keeps the initials at 4.5:1 in both color
+schemes. Pass it as `allowedInitialsColors` to an avatar of your own with `color="initials"`, in a
+header or a member list, so a name gets the same color there:
 
 ```tsx
 import { Avatar } from '@mantine/core';
-import { readableInitials } from 'mantine-chat';
+import { INITIALS_COLORS } from 'mantine-chat';
 
-<Avatar name="Maya Chen" color="initials" vars={readableInitials} />;
+<Avatar name="Maya Chen" color="initials" allowedInitialsColors={INITIALS_COLORS} />;
 ```
 
 ### App-wide settings

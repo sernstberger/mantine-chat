@@ -72,7 +72,7 @@ export function MaterialComposer({
         </div>
       )}
       <div className={classes.composerRow}>
-        <Menu position="top-start">
+        <Menu withInitialFocusPlaceholder={false} position="top-start">
           <Menu.Target>
             <ActionIcon
               variant="subtle"

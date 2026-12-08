@@ -1,9 +1,4 @@
-import {
-  parseThemeColor,
-  type AvatarProps,
-  type MantineColor,
-  type MantineTheme,
-} from '@mantine/core';
+import { parseThemeColor, type MantineColor, type MantineTheme } from '@mantine/core';
 
 /**
  * The color to fill with under white text. White on the filled shade of most theme colors is
@@ -36,10 +31,17 @@ export function readableText(color: MantineColor | undefined, theme: MantineThem
 }
 
 /**
- * `vars` for a Mantine `Avatar` with `color="initials"`: the initials take the text color, as the
- * avatars of `Message` and `ConversationList` have them. The light variant of `Avatar` colors
- * them below 4.5:1 on its tint
+ * `allowedInitialsColors` for a Mantine `Avatar` with `color="initials"`, as the avatars of
+ * `Message` and `ConversationList` have them: the colors whose light variant keeps the initials
+ * at 4.5:1 in both color schemes. Pass it to the avatars an app draws next to the components so a
+ * name gets the same color everywhere
  */
-export const readableInitials: AvatarProps['vars'] = () => ({
-  root: { '--avatar-color': 'var(--mantine-color-text)' },
-});
+export const INITIALS_COLORS: MantineColor[] = [
+  'blue',
+  'cyan',
+  'grape',
+  'indigo',
+  'pink',
+  'red',
+  'violet',
+];
