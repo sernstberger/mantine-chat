@@ -13,7 +13,8 @@ import {
   useStyles,
 } from '@mantine/core';
 import { type EmojiPickerData, EmojiPickerPopover } from '@mantine/emoji';
-import React, { cloneElement, use, useState } from 'react';
+import { useDisclosure } from '@mantine/hooks';
+import React, { cloneElement, use } from 'react';
 import { IconTooltip } from '../utils/IconTooltip';
 import { classes } from './Message.classes';
 import { useMessageContext, useOptionalMessageContext } from './Message.context';
@@ -141,12 +142,11 @@ function PickerView(props: ViewProps) {
   const { quickReactions = DEFAULT_QUICK_REACTIONS, emojiData, popoverProps, ...button } = rest;
   const { classNames, className, style, styles, vars, onClick, labels: _, ...others } = button;
   const labels = { ...DEFAULT_MESSAGE_LABELS, ...props.labels };
-  const [opened, setOpened] = useState(false);
-  const toggle = () => setOpened(!opened);
+  const [opened, { toggle, close, set: setOpened }] = useDisclosure(false);
   const own = { classNames, styles };
 
   const pick = (emoji: string) => {
-    setOpened(false);
+    close();
     onReact(emoji);
   };
 
