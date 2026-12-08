@@ -7,7 +7,7 @@
   min-height: rem(24px);
   max-width: var(--message-bubble-max);
   padding-inline-start: var(--mantine-spacing-xs);
-  /* getAuthorColor: the color of who wrote the quoted message */
+  /* The color of who wrote the quoted message: ChatUser.color */
   border-inline-start: rem(3px) solid
     var(--message-quote-color, var(--mantine-color-default-border));
   border-radius: var(--mantine-radius-xs);

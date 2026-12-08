@@ -27,7 +27,7 @@ export const TOOL_LABELS = {
 
 interface StatusSettings {
   /** The status shows as an icon: `sent` has one, and no word */
-  withStatusIcons?: boolean;
+  withIcons?: boolean;
 
   /** `false` hides the delivery statuses */
   withStatus?: boolean;
@@ -44,7 +44,7 @@ export function getStatusLabel(message: ChatMessage, settings: StatusSettings) {
     return undefined;
   }
 
-  return settings.withStatusIcons && status === 'sent' ? 'sent' : STATUS_LABELS[status];
+  return settings.withIcons && status === 'sent' ? 'sent' : STATUS_LABELS[status];
 }
 
 /** The words of a status: "Read 3:30 PM" for a message with `readAt` */

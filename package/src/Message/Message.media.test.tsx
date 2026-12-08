@@ -145,7 +145,7 @@ describe('Message media', () => {
     expect(screen.getByRole('link', { name: 'plan.pdf herunterladen' })).toBeInTheDocument();
   });
 
-  it('lets isViewable decide which files onMediaClick shows', () => {
+  it('lets canOpenMedia decide which files onMediaClick shows', () => {
     const sheet = { ...pdf, name: 'costs.csv', url: '/costs.csv', mediaType: 'text/csv' };
     const onMediaClick = jest.fn();
     const message = withParts(image, video, pdf, sheet);

@@ -47,7 +47,7 @@ export const MessageStatus = factory<MessageStatusFactory>((_props) => {
   const { labels, unstyled, getStyles } = ctx;
   const { status } = ctx.message;
   const iconsOn = Boolean(withIcons);
-  const label = getStatusLabel(ctx.message, { ...ctx, withStatusIcons: iconsOn });
+  const label = getStatusLabel(ctx.message, { ...ctx, withIcons: iconsOn });
   const word = label && getStatusWord(label, ctx.message, ctx);
   const icon = iconsOn && label && { ...STATUS_ICONS, ...icons }[status!];
   const own = { classNames, styles };

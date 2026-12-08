@@ -26,7 +26,7 @@ export interface MessageLabels {
   /** Accessible label of the loader shown while an answer has no parts yet */
   streaming: string;
 
-  /** Statuses shown after the time; `streaming` shows nothing, and `sent` only names its icon with `withStatusIcons` */
+  /** Statuses shown after the time; `streaming` shows nothing, and `sent` only names its icon with `Message.Status withIcons` */
   sending: string;
   sent: string;
   delivered: string;

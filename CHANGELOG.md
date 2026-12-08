@@ -35,6 +35,7 @@ Breaking: what messages do moves from `Message` and `MessageList` props into the
 - `shouldAnnounce` → `announce`: `'all'` (default), `'mentions'`, `'none'` or a function of the message
 - `interface TeamMessage extends ChatMessage { pinned }` → `ChatMessage<{ pinned }>` and `message.payload.pinned`
 - New: `Message.Author` inside `Message.Body` renders inline before the text, with `data-inline-author`; `--message-emoji-size` sets the size of emoji-only messages; `onFollowChange` on `MessageList`; `store.scrollToBottom()` and `store.following`
+- New: `avatarProps` on `ConversationList` and `Message.Thread`, passed to their avatars (for example `allowedInitialsColors`), as `Message.Avatar` already takes Avatar props
 
 `Message` changes, with what replaces each removed prop:
 

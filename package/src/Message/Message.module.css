@@ -106,7 +106,7 @@
   grid-column: 2 / -1;
   min-width: 0;
   overflow-wrap: anywhere;
-  /* The color of Message.Author and getAuthorColor */
+  /* The author color: ChatUser.color, or Message.Author color */
   color: var(--message-author-color, inherit);
   font-weight: 600;
 

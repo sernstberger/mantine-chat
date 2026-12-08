@@ -303,7 +303,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'PDF viewer',
-        'Click a PDF file to read it in the image viewer, between the pictures. With onMediaClick the file is a button with a download link next to it; isViewable picks the files your app can show.',
+        'Click a PDF file to read it in the image viewer, between the pictures. With onMediaClick the file is a button with a download link next to it; canOpenMedia picks the files your app can show.',
         'built',
         'no',
         'no',
@@ -399,7 +399,7 @@ export const FEATURE_AREAS: FeatureArea[] = [
       ),
       feature(
         'Delete confirmation',
-        'Delete asks in a dialog first. It can be turned off, skipped with Shift, or replaced with onDeleteRequest.',
+        'Delete asks in a dialog first. It can be turned off, skipped with Shift, or replaced by your own dialog with withDeleteConfirm: false.',
         'built',
         'no',
         'no',
