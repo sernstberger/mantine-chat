@@ -91,8 +91,8 @@ interface Arrival {
   shouldAnnounce: MessageListProps['shouldAnnounce'];
   labels: MessageListLabels;
 
-  /** The reader is on the messages and at the newest one: they read it there */
-  reading: () => boolean;
+  /** Focus is on the message with `id`, the newest one before the new ones arrived: the reader reads them there */
+  reading: (id: string | undefined) => boolean;
   announce: (text: string) => void;
 }
 
@@ -105,14 +105,15 @@ function useArrivalAnnouncement(arrival: Arrival) {
 
   useEffect(() => {
     const { messages, isOwn, shouldAnnounce, labels, reading, announce } = latest.current;
-    const from = messages.findIndex((message) => message.id === previous.current);
+    const seen = previous.current;
+    const from = messages.findIndex((message) => message.id === seen);
     const arrived = messages
       .slice(from + 1)
       .filter((message) => !isOwn(message) && message.status !== 'streaming')
       .filter((message) => shouldAnnounce?.(message) ?? true);
     previous.current = lastId;
 
-    if (from !== -1 && arrived.length > 0 && !reading()) {
+    if (from !== -1 && arrived.length > 0 && !reading(seen)) {
       const text = getMessageText(arrived[0]);
       announce(
         arrived.length === 1 && text
@@ -199,7 +200,10 @@ export function MessageListView(props: MessageListViewProps) {
     shouldAnnounce: props.shouldAnnounce,
     labels,
     announce,
-    reading: () => !away && viewportRef.current!.contains(document.activeElement),
+    reading: (id) =>
+      !away &&
+      viewportRef.current!.contains(document.activeElement) &&
+      document.activeElement!.closest<HTMLElement>('[data-message-id]')?.dataset.messageId === id,
   });
   // The messages after the newest one the reader saw; one deleted since is not new
   const arrived = messages.length - 1 - messages.findLastIndex((message) => away?.has(message.id));

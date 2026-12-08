@@ -75,6 +75,18 @@ describe('MessageList announcements', () => {
     expect(said().textContent).toBe('');
   });
 
+  it('says a message while the reader is on an older message, or elsewhere in the list', () => {
+    const topSection = <button type="button">Intro</button>;
+    const { rerender } = setup({ topSection });
+    act(() => screen.getAllByRole('article')[0].focus());
+    rerender(list([...start, note('c')], { topSection }));
+    expect(said()).toHaveTextContent('Maya Chen: note c');
+
+    act(() => screen.getByRole('button', { name: 'Intro' }).focus());
+    rerender(list([...start, note('c'), note('d')], { topSection }));
+    expect(said()).toHaveTextContent('Maya Chen: note d');
+  });
+
   it('says only the messages that shouldAnnounce lets through', () => {
     const shouldAnnounce = (message: ChatMessage) => !message.id.startsWith('c');
     const { rerender } = setup({ shouldAnnounce });
