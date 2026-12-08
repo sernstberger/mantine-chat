@@ -34,7 +34,7 @@
   padding: var(--mantine-spacing-md) var(--mantine-spacing-md) 0;
 }
 
-.emptySection {
+.emptyState {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -46,7 +46,7 @@
 }
 
 /* The content of ScrollArea fills the view, so the empty section sits in the middle of it */
-.scrollArea :where(div):has(> .emptySection) {
+.scrollArea :where(div):has(> .emptyState) {
   display: flex;
   flex-direction: column;
   min-height: 100%;
