@@ -282,38 +282,65 @@ test.describe('on a phone', () => {
   });
 });
 
+/** Each state is reached from the one before it, in a fresh page: one axe scan per test */
+const AXE_STATES: { state: string; reach: (page: Page) => Promise<void> }[] = [
+  { state: 'the page', reach: async () => {} },
+  {
+    state: 'the home view',
+    reach: async (page) => {
+      await page.getByRole('button', { name: /^Open chat/ }).click();
+      await expect(page.getByRole('dialog', { name: 'Fernhill support' })).toHaveCSS(
+        'opacity',
+        '1'
+      );
+    },
+  },
+  {
+    state: 'the suggested replies',
+    reach: async (page) => {
+      const panel = page.getByRole('dialog', { name: 'Fernhill support' });
+      await panel.getByRole('button', { name: 'Send us a message' }).click();
+      await expect(panel.getByRole('group', { name: 'Suggested replies' })).toBeVisible();
+    },
+  },
+  {
+    state: 'the email form and its error',
+    reach: async (page) => {
+      const panel = page.getByRole('dialog', { name: 'Fernhill support' });
+      await panel.getByRole('button', { name: 'Billing' }).click();
+      await panel.getByRole('button', { name: 'Save email' }).click();
+      await expect(panel.getByText('Enter your email')).toBeVisible();
+    },
+  },
+  {
+    state: 'the handoff, a file and the rating',
+    reach: async (page) => {
+      const panel = page.getByRole('dialog', { name: 'Fernhill support' });
+      await panel.getByRole('textbox', { name: 'Email' }).fill('riley@example.com');
+      await panel.getByRole('button', { name: 'Save email' }).click();
+      await expect(panel.getByText('What is going wrong?')).toBeVisible();
+      await composer(page).fill('It shows last week');
+      await composer(page).press('Enter');
+      await expect(panel.getByText('How was your conversation with Sam?')).toBeVisible();
+      await rate(panel, 4);
+      await expect(panel.getByText('Thank you!')).toBeVisible();
+    },
+  },
+];
+
 for (const theme of ['light', 'dark'] as const) {
   for (const viewport of [{ width: 1280, height: 900 }, PHONE]) {
     test.describe(`axe, ${theme} at ${viewport.width}px`, () => {
       test.use({ viewport });
 
-      test('the page, the home view and a conversation with every part', async ({ page }) => {
-        await openStory(page, STORY, { theme });
-        await expectNoAxeViolations(page, 'the page');
-
-        await page.getByRole('button', { name: /^Open chat/ }).click();
-        const panel = page.getByRole('dialog', { name: 'Fernhill support' });
-        await expect(panel).toHaveCSS('opacity', '1');
-        await expectNoAxeViolations(page, 'the home view');
-
-        await panel.getByRole('button', { name: 'Send us a message' }).click();
-        await expect(panel.getByRole('group', { name: 'Suggested replies' })).toBeVisible();
-        await expectNoAxeViolations(page, 'the suggested replies');
-
-        await panel.getByRole('button', { name: 'Billing' }).click();
-        await panel.getByRole('button', { name: 'Save email' }).click();
-        await expect(panel.getByText('Enter your email')).toBeVisible();
-        await expectNoAxeViolations(page, 'the email form and its error');
-
-        await panel.getByRole('textbox', { name: 'Email' }).fill('riley@example.com');
-        await panel.getByRole('button', { name: 'Save email' }).click();
-        await expect(panel.getByText('What is going wrong?')).toBeVisible();
-        await composer(page).fill('It shows last week');
-        await composer(page).press('Enter');
-        await expect(panel.getByText('How was your conversation with Sam?')).toBeVisible();
-        await rate(panel, 4);
-        await expect(panel.getByText('Thank you!')).toBeVisible();
-        await expectNoAxeViolations(page, 'the handoff, a file and the rating');
+      AXE_STATES.forEach(({ state }, index) => {
+        test(state, async ({ page }) => {
+          await openStory(page, STORY, { theme });
+          for (const step of AXE_STATES.slice(0, index + 1)) {
+            await step.reach(page);
+          }
+          await expectNoAxeViolations(page, state);
+        });
       });
     });
   }

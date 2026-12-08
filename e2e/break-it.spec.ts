@@ -177,7 +177,7 @@ test('Phone: on a phone, Cancel of a new message while a search hides every row 
   await expect(search).toBeFocused();
 });
 
-test('Team chat: a double Enter in the note shares the message once and throws nothing', async ({
+test('Team chat: a double Enter in the note shares the message once, leaves focus on it and throws nothing', async ({
   page,
 }) => {
   await openStory(page, 'apps-teamchat--team-chat');
@@ -186,11 +186,34 @@ test('Team chat: a double Enter in the note shares the message once and throws n
   await row.getByRole('button', { name: 'Share message' }).click();
   const dialog = page.getByRole('dialog', { name: 'Share this message' });
   await dialog.getByLabel('Share to').selectOption({ label: '#random' });
-  const note = dialog.getByLabel('Add a note');
-  await note.press('Enter');
-  await note.press('Enter');
+  await dialog.getByLabel('Add a note').fill('Twice?');
+  await page.keyboard.press('Enter');
+  await expect(row).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(dialog).toBeHidden();
   await expect(page.getByText('Shared to #random')).toHaveCount(1);
+  await expect(row.locator(':focus')).toHaveCount(1);
+  await page
+    .getByRole('navigation', { name: 'Channels and direct messages' })
+    .getByRole('button', { name: /random/ })
+    .click();
+  await expect(page.locator('[data-message-id]', { hasText: 'Twice?' })).toHaveCount(1);
+});
+
+test('Team chat: Escape in the share dialog shares nothing and puts focus back on Share', async ({
+  page,
+}) => {
+  await openStory(page, 'apps-teamchat--team-chat');
+  const row = page.locator('[data-message-id]', { hasText: 'Standup moves to 9:30' });
+  await row.hover();
+  const share = row.getByRole('button', { name: 'Share message' });
+  await share.click();
+  const dialog = page.getByRole('dialog', { name: 'Share this message' });
+  await dialog.getByLabel('Add a note').fill('Never sent');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(share).toBeFocused();
+  await expect(page.getByRole('status').filter({ hasText: 'Shared to' })).toHaveCount(0);
 });
 
 test('Messenger: on a phone, Cancel of a new message while a search hides every row puts focus in the search box', async ({
