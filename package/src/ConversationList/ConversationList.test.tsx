@@ -371,6 +371,19 @@ describe('ConversationList', () => {
       expect(row(/Maya Chen/)).toHaveFocus();
     });
 
+    it('moves from a menu button to the rows around it with Arrow Up, Arrow Down, Home and End', async () => {
+      render(<ConversationList conversations={conversations} renderMenu={renderMenu} />);
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowDown}{ArrowRight}{ArrowDown}');
+      expect(row(/Omar Haddad/)).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}{ArrowUp}');
+      expect(row(/Design team/)).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}{Home}');
+      expect(row(/Maya Chen/)).toHaveFocus();
+      await userEvent.keyboard('{ArrowRight}{End}');
+      expect(row(/Omar Haddad/)).toHaveFocus();
+    });
+
     it('leaves the list with Tab from a menu button, and Shift+Tab goes back to its row', async () => {
       render(
         <>

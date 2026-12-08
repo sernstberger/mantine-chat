@@ -264,7 +264,8 @@ heading is never a stop; the heading of a [collapsible group](#collapsible-group
 among the rows, with `aria-expanded`. A [disabled row](#rows-that-cannot-be-opened) takes focus
 and says that it is unavailable. With `renderMenu`, the menu button is part of the same tab stop: Arrow Right
 moves from the focused row to its menu button and Arrow Left back, as into and out of a submenu
-of `Menu` (the two are swapped in a right-to-left page). Tab leaves the list from either. Screen readers hear the
+of `Menu` (the two are swapped in a right-to-left page). Arrow Up, Arrow Down, Home and End move from the
+menu button to the rows as they do from its row. Tab leaves the list from either. Screen readers hear the
 button as "More actions" with the title of the conversation as its description. The open row has `aria-current="true"`, a tint and an edge, so it never
 depends on color alone. Screen readers hear "3 unread", "2 mentions", "Unread" and "Muted" after
 the row; change the words with `labels`.
