@@ -94,6 +94,7 @@ export function ConversationListMenu(props: ConversationListMenuProps) {
       unstyled={unstyled}
       withInitialFocusPlaceholder={false}
       {...menuProps}
+      returnFocus={false}
       onClose={() => {
         // Focus is back on the button before an item opens a dialog, which returns focus to what had it
         const active = document.activeElement;

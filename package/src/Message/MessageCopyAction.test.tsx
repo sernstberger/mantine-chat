@@ -1,4 +1,5 @@
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { act } from '@testing-library/react';
 import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
@@ -27,7 +28,8 @@ describe('mantine-chat/MessageCopyAction', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(await screen.findByRole('button', { name: 'Copied' })).toHaveAttribute('data-copied');
     expect(container).toHaveTextContent('Copied');
-    expect(await navigator.clipboard.readText()).toBe('Launch is on');
+    // In act: the tooltip of the button finishes its transition while the clipboard is read
+    expect(await act(() => navigator.clipboard.readText())).toBe('Launch is on');
   });
 
   it('renders nothing with withCopyButton={false}', () => {
