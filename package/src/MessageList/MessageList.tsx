@@ -176,7 +176,7 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   /** Called when the list stops following the newest message (`false`) and when it follows again (`true`) */
   onFollowChange?: (following: boolean) => void;
 
-  /** Renders only the messages in view, a few around them and the newest one, for long conversations @default false */
+  /** Renders only the messages in view, a few around them and the newest one, for long conversations. Find in page and the browse mode of screen readers reach only the rendered messages @default false */
   virtualize?: boolean;
 
   /** `overscan` and `estimateSize` of the virtualizer, with `virtualize` */
