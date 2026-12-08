@@ -1,4 +1,5 @@
 import {
+  AvatarProps,
   Box,
   BoxProps,
   createVarsResolver,
@@ -134,6 +135,9 @@ export interface ConversationListProps<P = unknown>
   /** Props passed down to the `Menu` of each row; used only with `renderMenu` */
   menuProps?: Partial<MenuProps>;
 
+  /** Props passed down to the `Avatar` of each row, and to each avatar of a group conversation, for example `allowedInitialsColors`; used only with `withAvatar` */
+  avatarProps?: Partial<AvatarProps>;
+
   /** Key of `theme.colors` or any valid CSS color of the open conversation and the unread or mention count @default theme.primaryColor */
   color?: MantineColor;
 
@@ -249,6 +253,7 @@ export const ConversationList = genericFactory<ConversationListFactory>((_props)
     emptyState,
     renderMenu,
     menuProps,
+    avatarProps,
     renderConversation,
     withAvatar,
     withPreview,

@@ -172,6 +172,20 @@ describe('ConversationList', () => {
     expect(row(/Launch crew/)).toHaveAccessibleName('Launch crew');
   });
 
+  it('passes avatarProps to the avatar of each row and to each avatar of a group', () => {
+    const participants = ['Omar Haddad', 'Priya Nair'].map((name) => ({ id: name, name }));
+    const { container } = render(
+      <ConversationList
+        conversations={[
+          { id: 'maya', title: 'Maya Chen' },
+          { id: 'group', title: 'Launch crew', participants },
+        ]}
+        avatarProps={{ className: 'own-avatar', allowedInitialsColors: ['teal'] }}
+      />
+    );
+    expect(container.querySelectorAll('.own-avatar')).toHaveLength(3);
+  });
+
   it('shows the draft of a conversation instead of its preview, marked with a word', () => {
     const { container, rerender } = render(
       <ConversationList

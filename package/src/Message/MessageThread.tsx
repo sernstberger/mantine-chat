@@ -1,4 +1,5 @@
 import {
+  AvatarProps,
   Avatar,
   Box,
   BoxProps,
@@ -16,7 +17,10 @@ import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
 
 export interface MessageThreadProps
-  extends BoxProps, CompoundStylesApiProps<MessageThreadFactory>, ElementProps<'div'> {}
+  extends BoxProps, CompoundStylesApiProps<MessageThreadFactory>, ElementProps<'div'> {
+  /** Props passed down to each avatar of the people who replied, for example `allowedInitialsColors` */
+  avatarProps?: Partial<AvatarProps>;
+}
 
 export type MessageThreadStylesNames =
   | 'thread'
@@ -34,7 +38,7 @@ export type MessageThreadFactory = Factory<{
 
 /** Summary of the thread under the message: who replied last, how many replies and when the last one came. A button when `onThreadOpen` is set */
 export const MessageThread = factory<MessageThreadFactory>((_props) => {
-  const { classNames, className, style, styles, vars, ...others } = useProps(
+  const { classNames, className, style, styles, vars, avatarProps, ...others } = useProps(
     'MessageThread',
     null,
     _props
@@ -72,6 +76,7 @@ export const MessageThread = factory<MessageThreadFactory>((_props) => {
               allowedInitialsColors={INITIALS_COLORS}
               size="sm"
               unstyled={unstyled}
+              {...avatarProps}
             />
           ))}
         </Avatar.Group>

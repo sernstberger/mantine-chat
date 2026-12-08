@@ -43,6 +43,15 @@ describe('mantine-chat/MessageThread', () => {
     expect(screen.getByText('1 new')).toHaveClass('own-unread');
   });
 
+  it('passes avatarProps to each avatar of the people who replied', () => {
+    const { container } = render(
+      <TestMessage {...testProps} message={started}>
+        <Message.Thread avatarProps={{ className: 'own-avatar' }} />
+      </TestMessage>
+    );
+    expect(container.querySelectorAll('.own-avatar')).toHaveLength(1);
+  });
+
   it('renders nothing for a message without a thread', () => {
     const { container } = render(
       <TestMessage {...testProps}>

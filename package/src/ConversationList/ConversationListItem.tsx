@@ -38,6 +38,7 @@ export interface ConversationListItemProps extends Pick<
   | 'timeZone'
   | 'renderMenu'
   | 'menuProps'
+  | 'avatarProps'
   | 'renderConversation'
   | 'withAvatar'
   | 'withPreview'
@@ -60,7 +61,13 @@ type PartProps = Pick<
 
 type StatusProps = PartProps & Pick<ConversationListItemProps, 'color'>;
 
-function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
+function ItemAvatar({
+  conversation,
+  getStyles,
+  unstyled,
+  labels,
+  avatarProps,
+}: PartProps & Pick<ConversationListItemProps, 'avatarProps'>) {
   const people = conversation.participants ?? [];
 
   if (!conversation.avatar && people.length > 1) {
@@ -76,6 +83,7 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
             alt=""
             size={26}
             unstyled={unstyled}
+            {...avatarProps}
           >
             {person.name.charAt(0)}
           </Avatar>
@@ -91,6 +99,7 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
         src: conversation.avatar,
         name: conversation.title,
         allowedInitialsColors: INITIALS_COLORS,
+        ...avatarProps,
       }}
       presence={conversation.presence}
       labels={labels.presence}
