@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const replyTo = {
   id: '0',
@@ -23,12 +24,12 @@ describe('mantine-chat/MessageQuote', () => {
 
   it('passes its classNames and styles to the author, the text and the picture', () => {
     const { container } = render(
-      <Message {...testProps} message={reply}>
+      <TestMessage {...testProps} message={reply}>
         <Message.Quote
           classNames={{ quoteAuthor: 'own-author', quoteText: 'own-text', quoteImage: 'own-image' }}
           styles={{ quoteText: { opacity: 0.5 } }}
         />
-      </Message>
+      </TestMessage>
     );
     expect(screen.getByText('Steve')).toHaveClass('mantine-Message-quoteAuthor', 'own-author');
     expect(screen.getByText('Are we on?')).toHaveClass('own-text');
@@ -38,9 +39,9 @@ describe('mantine-chat/MessageQuote', () => {
 
   it('renders nothing for a message that answers no other', () => {
     const { container } = render(
-      <Message {...testProps}>
+      <TestMessage {...testProps}>
         <Message.Quote />
-      </Message>
+      </TestMessage>
     );
     expect(container.querySelector('.mantine-Message-quote')).not.toBeInTheDocument();
   });

@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import type { ChatMessage } from '../types';
-import { MessageList, MessageListProps } from './MessageList';
+import { TestList, type TestListProps } from '../../../test-utils/test-list';
+import type { MessageListItem } from './MessageList';
 
 interface Note extends ChatMessage {
   controls?: React.ReactNode;
@@ -34,16 +35,16 @@ const messages = [
   note('c', { controls: buttons('c') }),
   note('d', { controls: buttons('d') }),
 ];
-const renderMessage = (message: Note) => (
+const renderMessage = ({ message }: MessageListItem<Note>) => (
   <div>
     {message.id}
     {message.controls}
   </div>
 );
-const list = (props: Partial<MessageListProps<Note>> = {}) => (
-  <MessageList<Note> messages={messages} renderMessage={renderMessage} {...props} />
+const list = (props: Partial<TestListProps<Note>> = {}) => (
+  <TestList<Note> messages={messages} renderMessage={renderMessage} {...props} />
 );
-const setup = (props: Partial<MessageListProps<Note>> = {}) =>
+const setup = (props: Partial<TestListProps<Note>> = {}) =>
   render(list(props), { wrapper: MantineProvider });
 const item = (id: string) => document.querySelector<HTMLElement>(`[data-message-id="${id}"]`)!;
 const button = (name: string) => screen.getByRole('button', { name });

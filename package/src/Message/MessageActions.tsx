@@ -104,14 +104,8 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
     const own = { display, position, opened, defaultOpened };
     const set = Object.values(own).some((value) => value !== undefined);
     setActionsSettings(set ? own : null);
-
-    if (defaultOpened) {
-      ctx.setActionsOpened(true);
-    }
-
     return () => setActionsSettings(null);
-    // `defaultOpened` counts once, on mount
-  }, [display, position, opened, setActionsSettings]);
+  }, [display, position, opened, defaultOpened, setActionsSettings]);
   const hidden = ctx.message.deleted || ctx.editing || (children === undefined && isEmpty(ctx));
 
   if (hidden) {

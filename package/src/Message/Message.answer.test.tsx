@@ -2,7 +2,8 @@ import { render, screen, tests, userEvent } from '@mantine-tests/core';
 import { act, waitFor } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const answer: ChatMessage = {
   id: '1',
@@ -15,24 +16,24 @@ const answer: ChatMessage = {
   ],
 };
 const failed: ChatMessage = { ...answer, status: 'error' };
-const defaultProps: MessageProps = { message: answer, timeZone: 'UTC', withCopyButton: false };
+const defaultProps: TestMessageProps = { message: answer, timeZone: 'UTC', withCopyButton: false };
 
 const button = (name: string) => screen.queryByRole('button', { name });
 const bar = (container: HTMLElement) => container.querySelector('.mantine-Message-actions');
 
 describe('Message answer actions', () => {
   tests.axe([
-    <Message {...defaultProps} withCopyButton onRegenerate={() => {}} />,
-    <Message {...defaultProps} message={failed} onRetry={() => {}} />,
+    <TestMessage {...defaultProps} withCopyButton onRegenerate={() => {}} />,
+    <TestMessage {...defaultProps} message={failed} onRetry={() => {}} />,
   ]);
 
   it('shows Regenerate in the action bar with onRegenerate, after Copy, and calls it with the message', async () => {
     const onRegenerate = jest.fn();
-    const { container, rerender } = render(<Message {...defaultProps} withCopyButton />);
+    const { container, rerender } = render(<TestMessage {...defaultProps} withCopyButton />);
     expect(button('Regenerate')).not.toBeInTheDocument();
     expect(bar(container)).not.toHaveAttribute('data-pinned');
 
-    rerender(<Message {...defaultProps} withCopyButton onRegenerate={onRegenerate} />);
+    rerender(<TestMessage {...defaultProps} withCopyButton onRegenerate={onRegenerate} />);
     const regenerate = button('Regenerate')!;
     expect(regenerate).toHaveClass('mantine-Message-action');
     expect(bar(container)!.lastElementChild).toBe(regenerate);
@@ -42,7 +43,7 @@ describe('Message answer actions', () => {
   });
 
   it('keeps the bar of the answer that has Regenerate in view', () => {
-    const { container } = render(<Message {...defaultProps} onRegenerate={() => {}} />);
+    const { container } = render(<TestMessage {...defaultProps} onRegenerate={() => {}} />);
     expect(bar(container)).toHaveAttribute('data-pinned');
   });
 
@@ -52,15 +53,39 @@ describe('Message answer actions', () => {
     ['an answer that failed', failed],
   ])('has no Regenerate and no bar for %s', (_, message) => {
     const { container } = render(
-      <Message {...defaultProps} message={message} onRegenerate={() => {}} />
+      <TestMessage {...defaultProps} message={message} onRegenerate={() => {}} />
     );
     expect(button('Regenerate')).not.toBeInTheDocument();
     expect(bar(container)).not.toBeInTheDocument();
   });
 
+  it('offers Regenerate on every done answer by default, and canRegenerate hides it', () => {
+    const older = { ...answer, id: 'older' };
+    const { rerender } = render(
+      <TestMessage
+        {...defaultProps}
+        message={older}
+        messages={[older, answer]}
+        onRegenerate={() => {}}
+      />
+    );
+    expect(button('Regenerate')).toBeInTheDocument();
+
+    rerender(
+      <TestMessage
+        {...defaultProps}
+        message={older}
+        messages={[older, answer]}
+        onRegenerate={() => {}}
+        canRegenerate={(item) => item.id === answer.id}
+      />
+    );
+    expect(button('Regenerate')).not.toBeInTheDocument();
+  });
+
   it('offers Regenerate on an answer that was stopped', () => {
     render(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={{ ...answer, status: 'cancelled' }}
         onRegenerate={() => {}}
@@ -72,7 +97,7 @@ describe('Message answer actions', () => {
   it('reaches Copy and Regenerate with the keyboard, in order, and runs them with Enter', async () => {
     const user = userEvent.setup();
     const onRegenerate = jest.fn();
-    render(<Message {...defaultProps} withCopyButton onRegenerate={onRegenerate} />);
+    render(<TestMessage {...defaultProps} withCopyButton onRegenerate={onRegenerate} />);
     act(() => button('Copy')!.focus());
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Copy');
     await user.keyboard('{Enter}');
@@ -89,7 +114,7 @@ describe('Message answer actions', () => {
 
   it('says that an answer failed in an alert with Retry, instead of the status of a message', async () => {
     const onRetry = jest.fn();
-    render(<Message {...defaultProps} message={failed} onRetry={onRetry} />);
+    render(<TestMessage {...defaultProps} message={failed} onRetry={onRetry} />);
     const alert = screen.getByRole('alert');
     expect(alert).toHaveClass('mantine-Message-answerError');
     expect(alert).toHaveTextContent('Something went wrong');
@@ -103,12 +128,12 @@ describe('Message answer actions', () => {
   });
 
   it('shows the alert without Retry when there is no onRetry, and keeps the status of a message a person sent', () => {
-    const { rerender } = render(<Message {...defaultProps} message={failed} />);
+    const { rerender } = render(<TestMessage {...defaultProps} message={failed} />);
     expect(screen.getByRole('alert')).toBeInTheDocument();
     expect(button('Retry')).not.toBeInTheDocument();
 
     rerender(
-      <Message {...defaultProps} message={{ ...failed, role: 'user' }} onRetry={() => {}} />
+      <TestMessage {...defaultProps} message={{ ...failed, role: 'user' }} onRetry={() => {}} />
     );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByText('Not delivered')).toBeInTheDocument();
@@ -117,10 +142,10 @@ describe('Message answer actions', () => {
 
   it('shows the alert of a failed answer when the parts are placed as children', () => {
     render(
-      <Message {...defaultProps} message={failed}>
+      <TestMessage {...defaultProps} message={failed}>
         <Message.Body />
         <Message.Meta />
-      </Message>
+      </TestMessage>
     );
     expect(screen.getByRole('alert')).toBeInTheDocument();
     expect(screen.queryByText('Not delivered')).not.toBeInTheDocument();
@@ -129,17 +154,17 @@ describe('Message answer actions', () => {
   it('takes every word from labels', () => {
     const labels = { regenerate: 'Neu schreiben', answerError: 'Nicht geklappt', retry: 'Nochmal' };
     const { rerender } = render(
-      <Message {...defaultProps} labels={labels} onRegenerate={() => {}} />
+      <TestMessage {...defaultProps} labels={labels} onRegenerate={() => {}} />
     );
     expect(button('Neu schreiben')).toBeInTheDocument();
 
-    rerender(<Message {...defaultProps} labels={labels} message={failed} onRetry={() => {}} />);
+    rerender(<TestMessage {...defaultProps} labels={labels} message={failed} onRetry={() => {}} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Nicht geklappt');
     expect(button('Nochmal')).toBeInTheDocument();
   });
 
   it('passes unstyled to the alert', () => {
-    render(<Message {...defaultProps} unstyled message={failed} onRetry={() => {}} />);
+    render(<TestMessage {...defaultProps} unstyled message={failed} onRetry={() => {}} />);
     expect(screen.getByRole('alert')).not.toHaveClass(Message.classes.answerError);
   });
 });

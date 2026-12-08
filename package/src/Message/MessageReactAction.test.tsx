@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const inBar = (part: React.ReactNode) => <Message.Actions>{part}</Message.Actions>;
 
@@ -20,9 +21,9 @@ describe('mantine-chat/MessageReactAction', () => {
     const onClick = jest.fn();
     const onReact = jest.fn();
     render(
-      <Message {...testProps} onReact={onReact}>
+      <TestMessage {...testProps} onReact={onReact}>
         {inBar(<Message.ReactAction label="React" quickReactions={['🎉']} onClick={onClick} />)}
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(screen.getByRole('button', { name: 'React' }));
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -33,7 +34,7 @@ describe('mantine-chat/MessageReactAction', () => {
 
   it('is the quick reactions in a menu, with its className and Styles API, and nothing without onReact', async () => {
     const { rerender } = render(
-      <Message {...testProps} onReact={() => {}}>
+      <TestMessage {...testProps} onReact={() => {}}>
         <Message.Actions>
           <Message.MoreAction>
             <Message.ReactAction
@@ -43,13 +44,13 @@ describe('mantine-chat/MessageReactAction', () => {
             />
           </Message.MoreAction>
         </Message.Actions>
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     expect(await screen.findByRole('group', { name: 'Add reaction' })).toHaveClass('own-class');
     expect(screen.getByRole('menuitem', { name: '🎉' })).toHaveClass('from-part');
 
-    rerender(<Message {...testProps}>{inBar(<Message.ReactAction />)}</Message>);
+    rerender(<TestMessage {...testProps}>{inBar(<Message.ReactAction />)}</TestMessage>);
     expect(screen.queryByRole('button', { name: 'Add reaction' })).not.toBeInTheDocument();
   });
 });

@@ -2,7 +2,9 @@ import { MantineProvider } from '@mantine/core';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { MessageList, MessageListProps } from './MessageList';
+import { TestList, type TestListProps } from '../../../test-utils/test-list';
+import { MessageList, type MessageListItem } from './MessageList';
+import type { MessageListStore } from './use-message-list';
 
 const item = (id: string, authorId = 'maya'): ChatMessage => ({
   id,
@@ -45,14 +47,14 @@ beforeEach(() => {
 
 afterEach(() => jest.restoreAllMocks());
 
-function setup(props: Partial<MessageListProps> = {}, items = start) {
-  const renderMessage = (entry: ChatMessage) => <span>{entry.id}</span>;
-  const view = render(<MessageList messages={items} renderMessage={renderMessage} {...props} />, {
+function setup(props: Partial<TestListProps> = {}, items = start) {
+  const renderMessage = ({ message: entry }: MessageListItem) => <span>{entry.id}</span>;
+  const view = render(<TestList messages={items} renderMessage={renderMessage} {...props} />, {
     wrapper: MantineProvider,
   });
   const viewport = view.container.querySelector<HTMLDivElement>('.mantine-ScrollArea-viewport')!;
-  const rerender = (next: ChatMessage[], nextProps: Partial<MessageListProps> = props) =>
-    view.rerender(<MessageList messages={next} renderMessage={renderMessage} {...nextProps} />);
+  const rerender = (next: ChatMessage[], nextProps: Partial<TestListProps> = props) =>
+    view.rerender(<TestList messages={next} renderMessage={renderMessage} {...nextProps} />);
   const userScrollsTo = (top: number) => {
     setScrollTop(viewport, top);
     fireEvent.scroll(viewport);
@@ -234,9 +236,12 @@ describe('MessageList scrolling', () => {
 
     it('disconnects on unmount', () => {
       disconnect.mockClear();
-      const view = render(<MessageList messages={start} renderMessage={(entry) => entry.id} />, {
-        wrapper: MantineProvider,
-      });
+      const view = render(
+        <MessageList messages={start} renderMessage={({ message }) => message.id} />,
+        {
+          wrapper: MantineProvider,
+        }
+      );
       view.unmount();
       expect(disconnect).toHaveBeenCalled();
     });
@@ -447,17 +452,17 @@ describe('MessageList scrolling', () => {
     );
   });
 
-  it('scrolls to a message by id through scrollToMessageRef, focuses it and flashes it briefly', () => {
+  it('scrolls to a message by id through scrollToMessage of the store, focuses it and flashes it briefly', () => {
     jest.useFakeTimers();
     const scrollIntoView = jest.spyOn(Element.prototype, 'scrollIntoView');
-    const scrollToMessageRef = React.createRef<(messageId: string) => void>();
-    const { viewport } = setup({ scrollToMessageRef });
+    const storeRef = React.createRef<MessageListStore>();
+    const { viewport } = setup({ storeRef });
     const target = viewport.querySelector<HTMLElement>('[data-message-id="b"]')!;
 
-    act(() => scrollToMessageRef.current!('missing'));
+    act(() => expect(storeRef.current!.scrollToMessage('missing')).toBe(false));
     expect(scrollIntoView).not.toHaveBeenCalled();
 
-    act(() => scrollToMessageRef.current!('b'));
+    act(() => expect(storeRef.current!.scrollToMessage('b')).toBe(true));
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     expect(scrollIntoView.mock.contexts[0]).toBe(target);
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'smooth' });
@@ -481,14 +486,39 @@ describe('MessageList scrolling', () => {
         }) as any
     );
     const scrollIntoView = jest.spyOn(Element.prototype, 'scrollIntoView');
-    const scrollToMessageRef = React.createRef<(messageId: string) => void>();
-    const { userScrollsTo } = setup({ labels: { jumpToLatest: 'Newest' }, scrollToMessageRef });
+    const storeRef = React.createRef<MessageListStore>();
+    const { userScrollsTo } = setup({ labels: { jumpToLatest: 'Newest' }, storeRef });
     userScrollsTo(300);
     fireEvent.click(screen.getByRole('button', { name: 'Newest' }));
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: 'auto' });
 
-    act(() => scrollToMessageRef.current!('b'));
+    act(() => {
+      storeRef.current!.scrollToMessage('b');
+    });
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' });
+  });
+
+  it('keeps following in the store, and scrolls to the newest message from it', () => {
+    jest.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener: jest.fn(),
+          removeEventListener: jest.fn(),
+        }) as any
+    );
+    const storeRef = React.createRef<MessageListStore>();
+    const { userScrollsTo } = setup({ storeRef });
+    expect(storeRef.current!.following).toBe(true);
+
+    userScrollsTo(100);
+    expect(storeRef.current!.following).toBe(false);
+    expect(screen.getByRole('button', { name: 'Jump to latest' })).toBeInTheDocument();
+
+    act(() => storeRef.current!.scrollToBottom());
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: 'smooth' });
+    expect(storeRef.current!.following).toBe(true);
   });
 
   describe('asking for older items without a scroll', () => {

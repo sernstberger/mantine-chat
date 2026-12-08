@@ -3,7 +3,8 @@ import { Code } from '@mantine/core';
 import React from 'react';
 import { MarkdownAdapterProvider, type MarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const answer = (text: string, rest: Partial<ChatMessage> = {}): ChatMessage => ({
   id: '1',
@@ -38,9 +39,9 @@ const elements: MarkdownAdapter = {
   ),
 };
 
-const markdown = (props: Partial<MessageProps>, with_: MarkdownAdapter = adapter) => (
+const markdown = (props: Partial<TestMessageProps>, with_: MarkdownAdapter = adapter) => (
   <MarkdownAdapterProvider adapter={with_}>
-    <Message message={answer('Hi')} timeZone="UTC" {...props} />
+    <TestMessage message={answer('Hi')} timeZone="UTC" {...props} />
   </MarkdownAdapterProvider>
 );
 

@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const reacted = {
   ...testMessage,
@@ -20,12 +21,13 @@ describe('mantine-chat/MessageReactions', () => {
 
   it('passes its classNames and styles to each reaction, its count and the button that adds one', () => {
     const { container } = render(
-      <Message {...testProps} message={reacted} onReact={() => {}} withAddReactionButton>
+      <TestMessage {...testProps} message={reacted} onReact={() => {}}>
         <Message.Reactions
+          withAddButton
           classNames={{ reaction: 'own-chip', reactionCount: 'own-count', reactionAdd: 'own-add' }}
           styles={{ reaction: { opacity: 0.5 }, reactionAdd: { order: 2 } }}
         />
-      </Message>
+      </TestMessage>
     );
     const chip = container.querySelector('.mantine-Message-reaction');
     expect(chip).toHaveClass('own-chip');
@@ -40,9 +42,9 @@ describe('mantine-chat/MessageReactions', () => {
 
   it('renders nothing for a message without reactions', () => {
     const { container } = render(
-      <Message {...testProps}>
+      <TestMessage {...testProps}>
         <Message.Reactions />
-      </Message>
+      </TestMessage>
     );
     expect(container.querySelector('.mantine-Message-reactions')).not.toBeInTheDocument();
   });

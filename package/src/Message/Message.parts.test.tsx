@@ -1,7 +1,8 @@
 import { render, screen, userEvent } from '@mantine-tests/core';
 import React from 'react';
 import type { ChatDataPart, ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const message: ChatMessage = {
   id: '1',
@@ -10,7 +11,7 @@ const message: ChatMessage = {
   createdAt: '2026-11-13T09:41:00Z',
   parts: [],
 };
-const defaultProps: MessageProps = { message, timeZone: 'UTC', withCopyButton: false };
+const defaultProps: TestMessageProps = { message, timeZone: 'UTC', withCopyButton: false };
 const withParts = (...parts: ChatMessage['parts']): ChatMessage => ({ ...message, parts });
 
 describe('Message parts', () => {
@@ -19,14 +20,14 @@ describe('Message parts', () => {
     const replies: QuickReplies = { type: 'data-quick-replies', data: { options: ['Yes', 'No'] } };
     const onPick = jest.fn();
     const withReplies = withParts({ type: 'text', text: 'Did that help?' }, replies);
-    const { container, rerender } = render(<Message {...defaultProps} message={withReplies} />);
+    const { container, rerender } = render(<TestMessage {...defaultProps} message={withReplies} />);
     expect(container.querySelector('.mantine-Message-body')).toHaveTextContent(/^Did that help\?$/);
 
     rerender(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={withReplies}
-        renderPart={(part) =>
+        renderPart={({ part }) =>
           part.type === 'data-quick-replies'
             ? (part as QuickReplies).data.options.map((option) => (
                 <button key={option} type="button" onClick={() => onPick(option)}>
@@ -44,7 +45,7 @@ describe('Message parts', () => {
 
   it('says how long the reasoning took when the part has a duration', () => {
     const { container, rerender } = render(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={withParts({ type: 'reasoning', text: 'Hm', state: 'done', duration: 12 })}
       />
@@ -53,7 +54,7 @@ describe('Message parts', () => {
     expect(label()).toHaveTextContent(/^Thought for 12s$/);
 
     rerender(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={withParts({ type: 'reasoning', text: 'Hm', state: 'streaming', duration: 3 })}
       />
@@ -61,7 +62,7 @@ describe('Message parts', () => {
     expect(label()).toHaveTextContent(/^Thinking$/);
 
     rerender(
-      <Message
+      <TestMessage
         {...defaultProps}
         labels={{ reasoningDuration: (seconds) => `${seconds} Sekunden nachgedacht` }}
         message={withParts({ type: 'reasoning', text: 'Hm', duration: 0 })}
@@ -72,7 +73,7 @@ describe('Message parts', () => {
 
   it('expands a tool step that has an input or an output', async () => {
     const { container } = render(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={withParts({
           type: 'tool',
@@ -100,7 +101,7 @@ describe('Message parts', () => {
 
   it('shows only what a tool step has, and no details without an input or an output', () => {
     const { container, rerender } = render(
-      <Message
+      <TestMessage
         {...defaultProps}
         labels={{ toolOutput: 'Ergebnis' }}
         message={withParts({ type: 'tool', name: 'run', state: 'error', output: { code: 1 } })}
@@ -111,7 +112,7 @@ describe('Message parts', () => {
     );
 
     rerender(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={withParts({ type: 'tool', name: 'run', state: 'done' })}
       />
@@ -127,11 +128,14 @@ describe('Message parts', () => {
         .map((piece, index) => (piece.startsWith('@') ? <mark key={index}>{piece}</mark> : piece))
     );
     const { container } = render(
-      <Message
+      <TestMessage
         {...defaultProps}
-        renderText={renderText}
         message={withParts({ type: 'text', text: 'Hi @maya see https://mantine.dev now' })}
-      />
+      >
+        <Message.Body>
+          <Message.Parts renderText={renderText} />
+        </Message.Body>
+      </TestMessage>
     );
     expect([...new Set(renderText.mock.calls.map(([text]) => text))]).toEqual([
       'Hi @maya see ',

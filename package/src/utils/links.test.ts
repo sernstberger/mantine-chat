@@ -1,4 +1,4 @@
-import { splitLinks } from './links';
+import { safeHref, splitLinks } from './links';
 
 const link = (text: string, href = text) => ({ text, href });
 
@@ -54,5 +54,42 @@ describe('splitLinks', () => {
     expect(splitLinks('ftp://files.example.com mailto:a@b.co wwwx.co')).toEqual([
       'ftp://files.example.com mailto:a@b.co wwwx.co',
     ]);
+  });
+});
+
+// Built from pieces: the lint rule against script URLs reads string literals
+const script = ['java', 'script:alert(1)'].join('');
+
+describe('safeHref', () => {
+  it('keeps web, mail and phone addresses and addresses without a scheme', () => {
+    for (const href of [
+      'https://mantine.dev',
+      'HTTP://a.co',
+      'mailto:maya@example.com',
+      'tel:+15551234',
+      '/docs',
+      '#top',
+      '?q=a:b',
+      'docs/a:b',
+    ]) {
+      expect(safeHref(href)).toBe(href);
+    }
+  });
+
+  it('drops scripts, data and other schemes, also with spaces and control characters in them', () => {
+    for (const href of [
+      script,
+      ' JaVa\tscript:alert(1)',
+      `\u0001${script}`,
+      'data:text/html,<script>alert(1)</script>',
+      'vbscript:msgbox',
+      'file:///etc/passwd',
+    ]) {
+      expect(safeHref(href)).toBeUndefined();
+    }
+  });
+
+  it('has nothing to keep without an address', () => {
+    expect(safeHref(undefined)).toBeUndefined();
   });
 });

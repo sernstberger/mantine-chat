@@ -3,6 +3,7 @@ import React from 'react';
 import { getRenderError } from '../../../test-utils/get-render-error';
 import { testAnswer, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 describe('mantine-chat/MessageParts', () => {
   it('has its display name, and throws outside a Message', () => {
@@ -18,16 +19,16 @@ describe('mantine-chat/MessageParts', () => {
       { type: 'text', text: 'Second' },
     ] as const;
     const { container } = render(
-      <Message {...testProps} message={{ ...testAnswer, parts: [...parts] }}>
+      <TestMessage {...testProps} message={{ ...testAnswer, parts: [...parts] }}>
         <Message.Parts />
-      </Message>
+      </TestMessage>
     );
     expect(container).toHaveTextContent('FirstSecond');
   });
 
-  it('renders parts with its own renderPart over the one of the message, and keeps the default for undefined', () => {
+  it('renders parts with renderPart of the message, which gets the message, and keeps the default for undefined', () => {
     const { container } = render(
-      <Message
+      <TestMessage
         {...testProps}
         message={{
           ...testAnswer,
@@ -36,23 +37,23 @@ describe('mantine-chat/MessageParts', () => {
             { type: 'text', text: 'Second' },
           ],
         }}
-        renderPart={() => 'From message'}
+        renderPart={({ index, message }) => (index === 0 ? `Own ${message.id}` : undefined)}
       >
-        <Message.Parts renderPart={(_, index) => (index === 0 ? 'Own' : undefined)} />
-      </Message>
+        <Message.Parts />
+      </TestMessage>
     );
-    expect(container).toHaveTextContent('OwnSecond');
+    expect(container).toHaveTextContent('Own 1Second');
   });
 
   it('shows a hidden loader with the loader selector, and says "Writing" in a status, while an answer has no parts yet', () => {
     const { container } = render(
-      <Message
+      <TestMessage
         {...testProps}
         message={{ ...testAnswer, status: 'streaming', parts: [] }}
         classNames={{ loader: 'own-loader' }}
       >
         <Message.Parts />
-      </Message>
+      </TestMessage>
     );
     expect(container.querySelector('.own-loader')).toHaveClass('mantine-Message-loader');
     expect(container.querySelector('.own-loader')).toHaveAttribute('aria-hidden', 'true');

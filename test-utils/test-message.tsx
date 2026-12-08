@@ -1,5 +1,10 @@
+import { MantineThemeProvider } from '@mantine/core';
 import React from 'react';
-import { Message, type MessageProps } from '../package/src/Message/Message';
+import {
+  Message,
+  type MessageActionsProps,
+  type MessageProps,
+} from '../package/src/Message/Message';
 import {
   useMessageList,
   type UseMessageListOptions,
@@ -37,6 +42,12 @@ export type TestMessageProps = MessageProps &
   Omit<UseMessageListOptions, 'messages'> & {
     /** The messages of the store; the message alone by default */
     messages?: UseMessageListOptions['messages'];
+
+    /** Theme defaults of `MessageActions`, as an app sets them */
+    actions?: Partial<MessageActionsProps>;
+
+    /** Theme defaults of other parts by name, for example `{ MessageStatus: { withIcons: true } }` */
+    parts?: Record<string, Record<string, unknown>>;
   };
 
 /** A `Message` with a store of `useMessageList` that holds the message, and the options among the props */
@@ -49,6 +60,18 @@ export function TestMessage(props: TestMessageProps) {
   }
 
   const store = useMessageList({ ...options, messages: props.messages ?? [props.message] });
-  const { messages: _, ...messageProps } = rest as unknown as TestMessageProps;
-  return <Message {...messageProps} store={store} />;
+  const { messages: _, actions, parts, ...messageProps } = rest as unknown as TestMessageProps;
+  const message = <Message {...messageProps} store={store} />;
+  const defaults = { ...parts, ...(actions && { MessageActions: actions }) };
+  const components = Object.fromEntries(
+    Object.entries(defaults).map(([name, defaultProps]) => [name, { defaultProps }])
+  );
+
+  return actions || parts ? (
+    <MantineThemeProvider theme={{ components }} inherit>
+      {message}
+    </MantineThemeProvider>
+  ) : (
+    message
+  );
 }

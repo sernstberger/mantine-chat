@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { MessageList } from '../MessageList/MessageList';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const maya = { id: 'maya', name: 'Maya Chen' };
 const me = { id: 'me', name: 'Steve' };
@@ -15,7 +16,7 @@ const message: ChatMessage = {
   createdAt: '2026-11-13T09:41:00Z',
   parts: [{ type: 'text', text: 'Launch is on' }],
 };
-const props: MessageProps = { message, timeZone: 'UTC', currentUserId: 'me' };
+const props: TestMessageProps = { message, timeZone: 'UTC', currentUserId: 'me' };
 const own = { ...message, role: 'user' as const, author: me };
 const render = (ui: React.ReactElement) =>
   renderRoot(ui, {
@@ -27,48 +28,50 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
 describe('Message for screen readers', () => {
   it('is one article named by its own parts: who wrote it, when, and what it says', () => {
-    render(<Message {...props} />);
+    render(<TestMessage {...props} />);
     expect(article()).toHaveAccessibleName('Maya Chen 9:41 AM Launch is on');
     expect(article()).toHaveClass('mantine-Message-root');
   });
 
   it('names own bubbles "You" and continued messages by their author, then whether it was edited and the status', () => {
     const { rerender } = render(
-      <Message {...props} message={{ ...own, status: 'read', edited: true }} />
+      <TestMessage {...props} message={{ ...own, status: 'read', edited: true }} />
     );
     expect(article()).toHaveAccessibleName('You 9:41 AM Launch is on Edited Read');
 
-    rerender(<Message {...props} message={{ ...own, status: 'sent' }} labels={{ you: 'Ich' }} />);
+    rerender(
+      <TestMessage {...props} message={{ ...own, status: 'sent' }} labels={{ you: 'Ich' }} />
+    );
     expect(article()).toHaveAccessibleName('Ich 9:41 AM Launch is on');
 
-    rerender(<Message {...props} continued />);
+    rerender(<TestMessage {...props} continued />);
     expect(article()).toHaveAccessibleName('Maya Chen 9:41 AM Launch is on');
-    rerender(<Message {...props} message={{ ...message, author: undefined }} continued />);
+    rerender(<TestMessage {...props} message={{ ...message, author: undefined }} continued />);
     expect(article()).toHaveAccessibleName('9:41 AM Launch is on');
-    rerender(<Message {...props} message={own} variant="row" />);
+    rerender(<TestMessage {...props} message={own} variant="row" />);
     expect(article()).toHaveAccessibleName('Steve 9:41 AM Launch is on');
   });
 
   it('names a composed message by its author when its children leave Message.Author out', () => {
     const { rerender } = render(
-      <Message {...props}>
+      <TestMessage {...props}>
         <Message.Body />
-      </Message>
+      </TestMessage>
     );
     expect(article()).toHaveAccessibleName('Maya Chen Launch is on');
 
     rerender(
-      <Message {...props}>
+      <TestMessage {...props}>
         <Message.Author />
         <Message.Body />
-      </Message>
+      </TestMessage>
     );
     expect(article()).toHaveAccessibleName('Maya Chen Launch is on');
   });
 
   it('says the reactions, what the message answers and its thread, in that order', () => {
     render(
-      <Message
+      <TestMessage
         {...props}
         message={{
           ...message,
@@ -88,7 +91,7 @@ describe('Message for screen readers', () => {
 
   it('says files, reasoning and tool steps, and skips parts it does not know', () => {
     render(
-      <Message
+      <TestMessage
         {...props}
         message={{
           ...message,
@@ -111,17 +114,19 @@ describe('Message for screen readers', () => {
 
   it('says a deleted message, an answer that is being written and one that failed', () => {
     const { rerender } = render(
-      <Message
+      <TestMessage
         {...props}
         message={{ ...message, deleted: true, edited: true, thread: { count: 0 } }}
       />
     );
     expect(article()).toHaveAccessibleName('Maya Chen 9:41 AM Message deleted');
 
-    rerender(<Message {...props} message={{ ...message, parts: [], status: 'streaming' }} />);
+    rerender(<TestMessage {...props} message={{ ...message, parts: [], status: 'streaming' }} />);
     expect(article()).toHaveAccessibleName('Maya Chen 9:41 AM Writing');
 
-    rerender(<Message {...props} message={{ ...message, author: undefined, status: 'error' }} />);
+    rerender(
+      <TestMessage {...props} message={{ ...message, author: undefined, status: 'error' }} />
+    );
     expect(article()).toHaveAccessibleName('9:41 AM Launch is on Something went wrong');
   });
 
@@ -129,8 +134,8 @@ describe('Message for screen readers', () => {
     render(
       <MessageList
         messages={[message]}
-        withDateDividers={false}
-        renderMessage={(item) => <Message {...props} message={item} />}
+        dividers="none"
+        renderMessage={({ message: item }) => <TestMessage {...props} message={item} />}
       />
     );
     expect(article()).toHaveAccessibleName('Maya Chen 9:41 AM Launch is on');
@@ -140,7 +145,7 @@ describe('Message for screen readers', () => {
   });
 
   it('says "Copied" each time the text is copied', async () => {
-    render(<Message {...props} withCopyButton />);
+    render(<TestMessage {...props} withCopyButton />);
     expect(said()).toHaveAttribute('role', 'status');
     await userEvent.click(button(/^Cop/));
     expect(said()).toHaveTextContent('Copied');
@@ -156,7 +161,7 @@ describe('Message for screen readers', () => {
       { emoji: '👍', users: [me] },
       { emoji: '🎉', users: [maya] },
     ];
-    render(<Message {...props} message={{ ...message, reactions }} onReact={onReact} />);
+    render(<TestMessage {...props} message={{ ...message, reactions }} onReact={onReact} />);
     await userEvent.click(button('🎉 1: Maya Chen'));
     expect(onReact).toHaveBeenLastCalledWith(expect.objectContaining({ id: '1' }), '🎉');
     expect(said()).toHaveTextContent('You reacted with 🎉');
@@ -172,7 +177,7 @@ describe('Message for screen readers', () => {
   });
 
   it('says a message was deleted', async () => {
-    render(<Message {...props} message={own} onDelete={jest.fn()} />);
+    render(<TestMessage {...props} message={own} onDelete={jest.fn()} />);
     await userEvent.click(button('More actions'));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
@@ -180,34 +185,34 @@ describe('Message for screen readers', () => {
   });
 
   it('says a send failed, an answer finished and an answer was stopped, when the status changes', () => {
-    const { rerender } = render(<Message {...props} message={{ ...own, status: 'sending' }} />);
+    const { rerender } = render(<TestMessage {...props} message={{ ...own, status: 'sending' }} />);
     expect(said().textContent).toBe('');
-    rerender(<Message {...props} message={{ ...own, status: 'error' }} />);
+    rerender(<TestMessage {...props} message={{ ...own, status: 'error' }} />);
     expect(said()).toHaveTextContent('Not delivered');
-    rerender(<Message {...props} message={{ ...own, status: 'sent' }} />);
+    rerender(<TestMessage {...props} message={{ ...own, status: 'sent' }} />);
     expect(said()).toHaveTextContent('Not delivered');
 
-    rerender(<Message {...props} message={{ ...message, status: 'streaming' }} />);
+    rerender(<TestMessage {...props} message={{ ...message, status: 'streaming' }} />);
     rerender(
-      <Message
+      <TestMessage
         {...props}
         message={{ ...message, status: 'streaming', parts: [{ type: 'text', text: 'More' }] }}
       />
     );
     expect(said()).toHaveTextContent('Not delivered');
-    rerender(<Message {...props} message={message} />);
+    rerender(<TestMessage {...props} message={message} />);
     expect(said()).toHaveTextContent('Answer finished');
 
-    rerender(<Message {...props} message={{ ...message, status: 'streaming' }} />);
-    rerender(<Message {...props} message={{ ...message, status: 'cancelled' }} />);
+    rerender(<TestMessage {...props} message={{ ...message, status: 'streaming' }} />);
+    rerender(<TestMessage {...props} message={{ ...message, status: 'cancelled' }} />);
     expect(said()).toHaveTextContent('Stopped');
   });
 
   it('leaves a failed answer to its alert', () => {
     const { rerender } = render(
-      <Message {...props} message={{ ...message, status: 'streaming' }} />
+      <TestMessage {...props} message={{ ...message, status: 'streaming' }} />
     );
-    rerender(<Message {...props} message={{ ...message, status: 'error' }} />);
+    rerender(<TestMessage {...props} message={{ ...message, status: 'error' }} />);
     expect(said().textContent).toBe('');
     expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong');
   });
@@ -216,7 +221,9 @@ describe('Message for screen readers', () => {
     render(
       <MessageList
         messages={[own]}
-        renderMessage={(item) => <Message {...props} message={item} onEdit={jest.fn()} />}
+        renderMessage={({ message: item }) => (
+          <TestMessage {...props} message={item} onEdit={jest.fn()} />
+        )}
       />
     );
     await userEvent.click(button('More actions'));

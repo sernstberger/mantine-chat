@@ -2,10 +2,11 @@ import { render, screen, tests, userEvent } from '@mantine-tests/core';
 import { Anchor, Avatar, Loader, Text } from '@mantine/core';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps, MessageStylesNames } from './Message';
+import { Message, MessageStylesNames } from './Message';
 import { getRenderError } from '../../../test-utils/get-render-error';
 import { itHasStaticVarsResolver } from '../../../test-utils/it-has-static-vars-resolver';
 import { itSupportsAttributes } from '../../../test-utils/it-supports-attributes';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const message: ChatMessage = {
   id: '1',
@@ -20,7 +21,7 @@ const message: ChatMessage = {
   ],
 };
 const prompt: ChatMessage = { ...message, id: '2', role: 'user', parts: [message.parts[2]] };
-const defaultProps: MessageProps = { message, timeZone: 'UTC', withCopyButton: false };
+const defaultProps: TestMessageProps = { message, timeZone: 'UTC', withCopyButton: false };
 
 const getRoot = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('.mantine-Message-root')!;
@@ -28,13 +29,13 @@ const withParts = (...parts: ChatMessage['parts']): ChatMessage => ({ ...message
 
 describe('Message', () => {
   tests.axe([
-    <Message {...defaultProps} />,
-    <Message {...defaultProps} variant="row" />,
-    <Message {...defaultProps} message={{ ...prompt, status: 'error' }} />,
-    <Message {...defaultProps} message={{ ...message, status: 'streaming', parts: [] }} />,
+    <TestMessage {...defaultProps} />,
+    <TestMessage {...defaultProps} variant="row" />,
+    <TestMessage {...defaultProps} message={{ ...prompt, status: 'error' }} />,
+    <TestMessage {...defaultProps} message={{ ...message, status: 'streaming', parts: [] }} />,
   ]);
 
-  tests.itSupportsSystemProps<MessageProps, MessageStylesNames>({
+  tests.itSupportsSystemProps<TestMessageProps, MessageStylesNames>({
     component: Message,
     props: defaultProps,
     styleProps: true,
@@ -76,7 +77,7 @@ describe('Message', () => {
 
   it('turns addresses in text into links that open in a new tab, but not inside code', () => {
     render(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={withParts({
           type: 'text',
@@ -98,7 +99,7 @@ describe('Message', () => {
 
   it('marks a message of one to three emoji and nothing else, so they show large without a bubble', () => {
     const { container, rerender } = render(
-      <Message {...defaultProps} message={withParts({ type: 'text', text: '🎉 🚀' })} />
+      <TestMessage {...defaultProps} message={withParts({ type: 'text', text: '🎉 🚀' })} />
     );
     expect(getRoot(container)).toHaveAttribute('data-emoji-only', 'true');
 
@@ -112,13 +113,13 @@ describe('Message', () => {
       [{ type: 'file', name: 'plan.pdf', url: '/plan.pdf' }],
       [],
     ] as ChatMessage['parts'][]) {
-      rerender(<Message {...defaultProps} message={withParts(...parts)} />);
+      rerender(<TestMessage {...defaultProps} message={withParts(...parts)} />);
       expect(getRoot(container)).not.toHaveAttribute('data-emoji-only');
     }
   });
 
   it('shows the avatar, author, parts and time of a message', () => {
-    const { container } = render(<Message {...defaultProps} />);
+    const { container } = render(<TestMessage {...defaultProps} />);
     expect(screen.getByText('MC')).toBeInTheDocument();
     expect(container.querySelector('.mantine-Message-author')).toHaveTextContent('Maya Chen');
     expect(screen.getByText('Hello there')).toBeInTheDocument();
@@ -126,27 +127,27 @@ describe('Message', () => {
   });
 
   it('treats user messages as own, unless own says otherwise, and leaves the avatar and author off own bubbles', () => {
-    const { container, rerender } = render(<Message {...defaultProps} message={prompt} />);
+    const { container, rerender } = render(<TestMessage {...defaultProps} message={prompt} />);
     expect(getRoot(container)).toHaveAttribute('data-own', 'true');
     expect(getRoot(container)).toHaveAttribute('data-variant', 'bubble');
     expect(getRoot(container)).toHaveAttribute('data-role', 'user');
     expect(container.querySelector('.mantine-Message-avatar')).toBeNull();
     expect(container.querySelector('.mantine-Message-author')).toBeNull();
 
-    rerender(<Message {...defaultProps} message={prompt} own={false} />);
+    rerender(<TestMessage {...defaultProps} message={prompt} own={false} />);
     expect(getRoot(container)).not.toHaveAttribute('data-own');
     expect(container.querySelector('.mantine-Message-author')).toBeInTheDocument();
 
-    rerender(<Message {...defaultProps} message={prompt} variant="row" />);
+    rerender(<TestMessage {...defaultProps} message={prompt} variant="row" />);
     expect(getRoot(container)).toHaveAttribute('data-variant', 'row');
     expect(container.querySelector('.mantine-Message-author')).toBeInTheDocument();
 
-    rerender(<Message {...defaultProps} own />);
+    rerender(<TestMessage {...defaultProps} own />);
     expect(getRoot(container)).toHaveAttribute('data-own', 'true');
   });
 
   it('leaves the avatar and author off a continued message, and marks it so the body lines up', () => {
-    const { container } = render(<Message {...defaultProps} continued />);
+    const { container } = render(<TestMessage {...defaultProps} continued />);
     expect(getRoot(container)).toHaveAttribute('data-continued', 'true');
     expect(container.querySelector('.mantine-Message-avatar')).toBeNull();
     expect(container.querySelector('.mantine-Message-author')).toBeNull();
@@ -155,12 +156,12 @@ describe('Message', () => {
 
   it('shows a file as a link with its size, when it has one', () => {
     const file = { type: 'file', name: 'plan.pdf', url: '/plan.pdf' } as const;
-    const { rerender } = render(<Message {...defaultProps} />);
+    const { rerender } = render(<TestMessage {...defaultProps} />);
     expect(screen.getByRole('link', { name: 'plan.pdf 1.5 kB' })).toHaveAttribute(
       'href',
       '/plan.pdf'
     );
-    rerender(<Message {...defaultProps} message={withParts(file)} />);
+    rerender(<TestMessage {...defaultProps} message={withParts(file)} />);
     expect(screen.getByRole('link', { name: 'plan.pdf' })).toBeInTheDocument();
   });
 
@@ -171,7 +172,7 @@ describe('Message', () => {
       url: '/chart.png',
       mediaType: 'image/png',
     } as const;
-    render(<Message {...defaultProps} message={withParts(image)} />);
+    render(<TestMessage {...defaultProps} message={withParts(image)} />);
     const picture = screen.getByRole('img', { name: 'chart.png' });
     expect(picture).toHaveAttribute('src', '/chart.png');
     expect(picture).toHaveClass('mantine-Message-image');
@@ -181,14 +182,14 @@ describe('Message', () => {
   });
 
   it('collapses reasoning under a summary, and keeps it open while it streams', async () => {
-    const { container, rerender } = render(<Message {...defaultProps} />);
+    const { container, rerender } = render(<TestMessage {...defaultProps} />);
     const details = () => container.querySelector('details')!;
     expect(details()).not.toHaveAttribute('open');
     await userEvent.click(screen.getByText('Reasoning'));
     expect(details()).toHaveAttribute('open');
 
     rerender(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={withParts({ type: 'reasoning', text: 'Hm', state: 'streaming' })}
         labels={{ reasoningStreaming: 'Pondering' }}
@@ -204,7 +205,7 @@ describe('Message', () => {
     ['error', 'Failed'],
   ] as const)('shows a %s tool step with its title and state in words', (state, label) => {
     const { container } = render(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={withParts({ type: 'tool', name: 'search_docs', title: 'Search docs', state })}
       />
@@ -215,7 +216,7 @@ describe('Message', () => {
   });
 
   it('shows the tool name without a title', () => {
-    render(<Message {...defaultProps} />);
+    render(<TestMessage {...defaultProps} />);
     expect(screen.getByText('search_docs')).toBeInTheDocument();
   });
 
@@ -225,7 +226,7 @@ describe('Message', () => {
       url: 'https://example.com',
     } as unknown as ChatMessage['parts'][number];
     const { container } = render(
-      <Message {...defaultProps} message={withParts(unknown, { type: 'text', text: 'Hi' })} />
+      <TestMessage {...defaultProps} message={withParts(unknown, { type: 'text', text: 'Hi' })} />
     );
     expect(container.querySelector('.mantine-Message-tool')).not.toBeInTheDocument();
     expect(container.querySelector('.mantine-Message-body')).toHaveTextContent(/^Hi$/);
@@ -233,7 +234,7 @@ describe('Message', () => {
 
   it('isolates text and reasoning, so their direction comes from what was written and not from the page', () => {
     render(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={withParts(
           { type: 'reasoning', text: 'فكر', state: 'streaming' },
@@ -247,9 +248,9 @@ describe('Message', () => {
 
   it('renders a part with renderPart, and keeps the default when it returns undefined', () => {
     render(
-      <Message
+      <TestMessage
         {...defaultProps}
-        renderPart={(part, index) =>
+        renderPart={({ part, index }) =>
           part.type === 'text' ? <strong>{`${index}: ${part.text}`}</strong> : undefined
         }
       />
@@ -265,38 +266,45 @@ describe('Message', () => {
     ['error', 'Not delivered'],
     ['cancelled', 'Stopped'],
   ] as const)('says a %s status in words after the time', (status, label) => {
-    render(<Message {...defaultProps} message={{ ...prompt, status }} />);
+    render(<TestMessage {...defaultProps} message={{ ...prompt, status }} />);
     expect(screen.getByText(label)).toHaveAttribute('data-status', status);
   });
 
   it('offers Retry on a message that was not delivered, and calls onRetry with the message', async () => {
     const failed = { ...prompt, status: 'error' } as const;
     const onRetry = jest.fn();
-    const { rerender } = render(<Message {...defaultProps} message={failed} onRetry={onRetry} />);
+    const { rerender } = render(
+      <TestMessage {...defaultProps} message={failed} onRetry={onRetry} />
+    );
     const retry = screen.getByRole('button', { name: 'Retry' });
     expect(retry).toHaveClass('mantine-Message-retry');
     await userEvent.click(retry);
     expect(onRetry).toHaveBeenCalledWith(failed);
 
     rerender(
-      <Message {...defaultProps} message={failed} onRetry={onRetry} labels={{ retry: 'Nochmal' }} />
+      <TestMessage
+        {...defaultProps}
+        message={failed}
+        onRetry={onRetry}
+        labels={{ retry: 'Nochmal' }}
+      />
     );
     expect(screen.getByRole('button', { name: 'Nochmal' })).toBeInTheDocument();
 
-    rerender(<Message {...defaultProps} message={failed} />);
+    rerender(<TestMessage {...defaultProps} message={failed} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    rerender(<Message {...defaultProps} message={prompt} onRetry={onRetry} />);
+    rerender(<TestMessage {...defaultProps} message={prompt} onRetry={onRetry} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('shows no status for sent messages, and takes labels', () => {
     const { container, rerender } = render(
-      <Message {...defaultProps} message={{ ...prompt, status: 'sent' }} />
+      <TestMessage {...defaultProps} message={{ ...prompt, status: 'sent' }} />
     );
     expect(container.querySelector('[data-status]:not(.mantine-Message-root)')).toBeNull();
     expect(getRoot(container)).toHaveAttribute('data-status', 'sent');
     rerender(
-      <Message
+      <TestMessage
         {...defaultProps}
         message={{ ...prompt, status: 'read' }}
         labels={{ read: 'Seen' }}
@@ -307,20 +315,20 @@ describe('Message', () => {
 
   it('shows a loader and says "Writing" in a status while an answer streams with no parts yet', () => {
     const { rerender } = render(
-      <Message {...defaultProps} message={{ ...message, status: 'streaming', parts: [] }} />
+      <TestMessage {...defaultProps} message={{ ...message, status: 'streaming', parts: [] }} />
     );
     expect(screen.getByText('Writing')).toHaveAttribute('role', 'status');
-    rerender(<Message {...defaultProps} message={{ ...message, status: 'streaming' }} />);
+    rerender(<TestMessage {...defaultProps} message={{ ...message, status: 'streaming' }} />);
     expect(screen.queryByText('Writing')).not.toBeInTheDocument();
   });
 
   it('formats the time in the locale and time zone', () => {
-    render(<Message message={message} locale="de" timeZone="Europe/Berlin" />);
+    render(<TestMessage message={message} locale="de" timeZone="Europe/Berlin" />);
     expect(screen.getByText('10:41')).toBeInTheDocument();
   });
 
   it('without the time, keeps it for screen readers and as a title of the body', () => {
-    const { container } = render(<Message {...defaultProps} timeDisplay="never" />);
+    const { container } = render(<TestMessage {...defaultProps} timeDisplay="never" />);
     const meta = container.querySelector('.mantine-Message-meta')!;
     expect(meta).toHaveAttribute('data-hidden', 'true');
     expect(screen.getByText('9:41 AM')).toHaveAttribute('datetime', '2026-11-13T09:41:00.000Z');
@@ -330,20 +338,20 @@ describe('Message', () => {
   it('without the time, still shows a status, and the time only for screen readers', () => {
     const read = { ...message, status: 'read' } as const;
     const { container, rerender } = render(
-      <Message {...defaultProps} message={read} timeDisplay="never" />
+      <TestMessage {...defaultProps} message={read} timeDisplay="never" />
     );
     const meta = () => container.querySelector('.mantine-Message-meta')!;
     expect(meta()).not.toHaveAttribute('data-hidden');
     expect(meta().textContent).toBe('9:41 AMRead');
     expect(container.querySelector('.mantine-Message-time')).toHaveAttribute('data-hidden', 'true');
-    rerender(<Message {...defaultProps} message={read} />);
+    rerender(<TestMessage {...defaultProps} message={read} />);
     expect(meta().textContent).toBe('9:41 AMRead');
     expect(container.querySelector('.mantine-Message-body')).not.toHaveAttribute('title');
   });
 
   it('without the time, gives the body no title when createdAt is not a date or the body has its own', () => {
     const { container, rerender } = render(
-      <Message
+      <TestMessage
         {...defaultProps}
         timeDisplay="never"
         message={{ ...message, createdAt: 'not a date' }}
@@ -352,27 +360,27 @@ describe('Message', () => {
     const body = () => container.querySelector('.mantine-Message-body')!;
     expect(body()).not.toHaveAttribute('title');
     rerender(
-      <Message {...defaultProps} timeDisplay="never">
+      <TestMessage {...defaultProps} timeDisplay="never">
         <Message.Body title="Mine" />
-      </Message>
+      </TestMessage>
     );
     expect(body()).toHaveAttribute('title', 'Mine');
   });
 
   it('shows a message whose createdAt is not a date, without a time', () => {
-    render(<Message {...defaultProps} message={{ ...message, createdAt: 'not a date' }} />);
+    render(<TestMessage {...defaultProps} message={{ ...message, createdAt: 'not a date' }} />);
     expect(screen.getByText('Hello there')).toBeInTheDocument();
     expect(screen.queryByRole('time')).not.toBeInTheDocument();
   });
 
   it('renders its parts as children in any order, each with its own children', () => {
     const { container } = render(
-      <Message {...defaultProps}>
+      <TestMessage {...defaultProps}>
         <Message.Meta>Just now</Message.Meta>
         <Message.Body>Custom body</Message.Body>
         <Message.Author>Maya</Message.Author>
         <Message.Avatar radius="sm" />
-      </Message>
+      </TestMessage>
     );
     expect(getRoot(container).textContent).toBe('Just nowCustom bodyMayaMC');
     expect(screen.queryByText('Hello there')).not.toBeInTheDocument();
@@ -380,37 +388,44 @@ describe('Message', () => {
 
   it('shows no author name for a message without an author', () => {
     const { container } = render(
-      <Message {...defaultProps} message={{ ...message, author: undefined }} />
+      <TestMessage {...defaultProps} message={{ ...message, author: undefined }} />
     );
     expect(container.querySelector('.mantine-Message-author')).toBeEmptyDOMElement();
   });
 
   it('sets the radius and own bubble colors from radius, color and autoContrast', () => {
-    const { container, rerender } = render(<Message {...defaultProps} />);
+    const { container, rerender } = render(<TestMessage {...defaultProps} />);
     const value = (name: string) => getRoot(container).style.getPropertyValue(name);
     expect(value('--message-radius')).toBe('');
     expect(value('--message-own-bg')).toBe('');
     expect(value('--message-own-color')).toBe('');
 
-    rerender(<Message {...defaultProps} radius="sm" color="yellow" autoContrast />);
+    rerender(<TestMessage {...defaultProps} radius="sm" color="yellow" autoContrast />);
     expect(value('--message-radius')).toBe('var(--mantine-radius-sm)');
     // Shade 8 of a theme color: white text on its filled shade is below 4.5:1 in the light scheme
     expect(value('--message-own-bg')).toBe('var(--mantine-color-yellow-8)');
     expect(value('--message-own-color')).toBe('var(--mantine-color-black)');
 
-    rerender(<Message {...defaultProps} color="blue.4" />);
+    rerender(<TestMessage {...defaultProps} color="blue.4" />);
     expect(value('--message-own-bg')).toBe('var(--mantine-color-blue-4)');
-    rerender(<Message {...defaultProps} color="#123456" />);
+    rerender(<TestMessage {...defaultProps} color="#123456" />);
     expect(value('--message-own-bg')).toBe('#123456');
 
-    rerender(<Message {...defaultProps} autoContrast />);
+    rerender(<TestMessage {...defaultProps} autoContrast />);
     expect(value('--message-own-bg')).toBe('');
     expect(value('--message-own-color')).not.toBe('');
   });
 
+  it('sets the size of emoji-only messages with the --message-emoji-size variable', () => {
+    const { container } = render(
+      <TestMessage {...defaultProps} vars={() => ({ root: { '--message-emoji-size': '20px' } })} />
+    );
+    expect(getRoot(container).style.getPropertyValue('--message-emoji-size')).toBe('20px');
+  });
+
   it('passes unstyled to its parts', () => {
     const { container } = render(
-      <Message
+      <TestMessage
         {...defaultProps}
         unstyled
         message={withParts(...message.parts, { type: 'tool', name: 'run', state: 'running' })}

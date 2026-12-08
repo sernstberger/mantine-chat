@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const thread = {
   count: 2,
@@ -23,7 +24,7 @@ describe('mantine-chat/MessageThread', () => {
 
   it('passes its classNames and styles to the avatars, the count, the time and the unread replies', () => {
     const { container } = render(
-      <Message {...testProps} message={started}>
+      <TestMessage {...testProps} message={started}>
         <Message.Thread
           classNames={{
             threadAvatars: 'own-avatars',
@@ -33,7 +34,7 @@ describe('mantine-chat/MessageThread', () => {
           }}
           styles={{ threadCount: { opacity: 0.5 } }}
         />
-      </Message>
+      </TestMessage>
     );
     expect(container.querySelector('.mantine-Message-threadAvatars')).toHaveClass('own-avatars');
     expect(screen.getByText('2 replies')).toHaveClass('own-count');
@@ -44,9 +45,9 @@ describe('mantine-chat/MessageThread', () => {
 
   it('renders nothing for a message without a thread', () => {
     const { container } = render(
-      <Message {...testProps}>
+      <TestMessage {...testProps}>
         <Message.Thread />
-      </Message>
+      </TestMessage>
     );
     expect(container.querySelector('.mantine-Message-thread')).not.toBeInTheDocument();
   });

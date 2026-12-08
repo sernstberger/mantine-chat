@@ -2,7 +2,8 @@ import { render, screen, userEvent } from '@mantine-tests/core';
 import type { EmojiPickerData } from '@mantine/emoji';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const maya = { id: 'maya', name: 'Maya Chen' };
 const omar = { id: 'omar', name: 'Omar Haddad' };
@@ -23,7 +24,7 @@ const emojiData: EmojiPickerData = {
   categories: [{ id: 'people', label: 'Smileys', emojis: ['grinning'] }],
   emojis: { grinning: { id: 'grinning', name: 'Grinning Face', keywords: ['smile'], emoji: '😀' } },
 };
-const props: MessageProps = {
+const props: TestMessageProps = {
   message,
   own: false,
   timeZone: 'UTC',
@@ -36,17 +37,17 @@ describe('Message reactions', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('shows each reaction that has users with its count, and nothing for a message without any', () => {
-    const { container, rerender } = render(<Message {...props} />);
+    const { container, rerender } = render(<TestMessage {...props} />);
     const chips = [...container.querySelectorAll('.mantine-Message-reaction')];
     expect(chips.map((chip) => chip.textContent)).toEqual(['👍2', '🎉1']);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
 
-    rerender(<Message {...props} message={{ ...message, reactions: undefined }} />);
+    rerender(<TestMessage {...props} message={{ ...message, reactions: undefined }} />);
     expect(row(container)).not.toBeInTheDocument();
   });
 
   it('marks the reactions of the current user with more than color and names who reacted', () => {
-    render(<Message {...props} onReact={jest.fn()} />);
+    render(<TestMessage {...props} onReact={jest.fn()} />);
     const mine = screen.getByRole('button', { name: '👍 2: Maya Chen and You' });
     expect(mine).toHaveAttribute('aria-pressed', 'true');
     expect(mine).toHaveAttribute('data-active', 'true');
@@ -56,20 +57,20 @@ describe('Message reactions', () => {
   });
 
   it('without onReact, shows reactions as images that cannot be pressed', () => {
-    render(<Message {...props} />);
+    render(<TestMessage {...props} />);
     expect(screen.getByRole('img', { name: '👍 2: Maya Chen and You' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add reaction' })).not.toBeInTheDocument();
   });
 
   it('calls onReact with the message and the emoji of the reaction that is pressed', async () => {
     const onReact = jest.fn();
-    render(<Message {...props} onReact={onReact} />);
+    render(<TestMessage {...props} onReact={onReact} />);
     await userEvent.click(screen.getByRole('button', { name: /^🎉/ }));
     expect(onReact).toHaveBeenCalledWith(message, '🎉');
   });
 
   it('shows who reacted on hover and on focus', async () => {
-    render(<Message {...props} onReact={jest.fn()} />);
+    render(<TestMessage {...props} onReact={jest.fn()} />);
     await userEvent.hover(screen.getByRole('button', { name: /^👍/ }));
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Maya Chen and You');
     await userEvent.unhover(screen.getByRole('button', { name: /^👍/ }));
@@ -85,7 +86,7 @@ describe('Message reactions', () => {
   it('opens quick reactions from the react button, reacts with the one picked and closes', async () => {
     const onReact = jest.fn();
     const { container } = render(
-      <Message {...props} message={{ ...message, reactions: [] }} onReact={onReact} />
+      <TestMessage {...props} message={{ ...message, reactions: [] }} onReact={onReact} />
     );
     expect(row(container)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Add reaction' }));
@@ -96,7 +97,7 @@ describe('Message reactions', () => {
   });
 
   it('closes the quick reactions when the react button is pressed again, and takes its own emoji', async () => {
-    render(<Message {...props} onReact={jest.fn()} quickReactions={['🚀', '👀']} />);
+    render(<TestMessage {...props} onReact={jest.fn()} quickReactions={['🚀', '👀']} />);
     const react = screen.getByRole('button', { name: 'Add reaction' });
     await userEvent.click(react);
     expect(await screen.findByRole('button', { name: '🚀' })).toBeInTheDocument();
@@ -110,7 +111,7 @@ describe('Message reactions', () => {
     jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400);
     jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320);
     const onReact = jest.fn();
-    render(<Message {...props} onReact={onReact} emojiData={emojiData} />);
+    render(<TestMessage {...props} onReact={onReact} emojiData={emojiData} />);
     await userEvent.click(screen.getByRole('button', { name: 'Add reaction' }));
     await userEvent.click(await screen.findByRole('button', { name: 'More emoji' }));
     await userEvent.click(await screen.findByRole('gridcell', { name: 'Grinning Face' }));
@@ -120,7 +121,7 @@ describe('Message reactions', () => {
 
   it('takes its words from labels and the list of names from the locale', () => {
     render(
-      <Message
+      <TestMessage
         {...props}
         locale="de"
         onReact={jest.fn()}
@@ -137,10 +138,10 @@ describe('Message reactions', () => {
 
   it('renders Message.Reactions where it is placed, with its own class name', () => {
     const { container } = render(
-      <Message {...props}>
+      <TestMessage {...props}>
         <Message.Reactions className="mine" data-test="row" />
         <Message.Body />
-      </Message>
+      </TestMessage>
     );
     expect(row(container)).toHaveClass('mine');
     expect(row(container)).toHaveAttribute('data-test', 'row');

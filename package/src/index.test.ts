@@ -38,7 +38,8 @@ describe('mantine-chat', () => {
   // useComposerContext: content of a section reads `canSend` and the props of the composer
   // useMessageContext: a part an app renders inside a message, as the link of markdown, reads the message
   // DEFAULT_*_LABELS: the English text, to spread into a translation
-  it('exports the four components and their parts, the markdown adapter, the default labels, the avatar and date helpers and nothing else at runtime', () => {
+  // useMessageList: the store of a MessageList, with the messages and what their actions do
+  it('exports the four components and their parts, the store hook, the markdown adapter, the default labels, the avatar and date helpers and nothing else at runtime', () => {
     expect(Object.keys(chat).sort()).toEqual(
       [
         'Composer',
@@ -55,6 +56,7 @@ describe('mantine-chat', () => {
         'formatShortDate',
         'useComposerContext',
         'useMessageContext',
+        'useMessageList',
         ...partNames,
       ].sort()
     );

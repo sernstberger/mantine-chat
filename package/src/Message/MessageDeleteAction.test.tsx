@@ -4,6 +4,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const inBar = (part: React.ReactNode) => <Message.Actions>{part}</Message.Actions>;
 const props = { ...testProps, own: true, withDeleteConfirm: false };
@@ -22,9 +23,9 @@ describe('mantine-chat/MessageDeleteAction', () => {
     const onClick = jest.fn();
     const onDelete = jest.fn();
     render(
-      <Message {...props} onDelete={onDelete}>
+      <TestMessage {...props} onDelete={onDelete}>
         {inBar(<Message.DeleteAction onClick={onClick} />)}
-      </Message>
+      </TestMessage>
     );
     const button = screen.getByRole('button', { name: 'Delete' });
     expect(button).toHaveAttribute('data-danger');
@@ -39,9 +40,9 @@ describe('mantine-chat/MessageDeleteAction', () => {
     const onKeyDown = jest.fn();
     const onDelete = jest.fn();
     render(
-      <Message {...props} withDeleteConfirm onDelete={onDelete}>
+      <TestMessage {...props} withDeleteConfirm onDelete={onDelete}>
         {inBar(<Message.DeleteAction onKeyDown={onKeyDown} />)}
-      </Message>
+      </TestMessage>
     );
     const button = screen.getByRole('button', { name: 'Delete' });
 
@@ -63,14 +64,14 @@ describe('mantine-chat/MessageDeleteAction', () => {
   });
 
   it('is a dangerous item in a menu, and nothing on a message that cannot be deleted', async () => {
-    const { rerender } = render(<Message {...props} onDelete={() => {}} />);
+    const { rerender } = render(<TestMessage {...props} onDelete={() => {}} />);
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     expect(await screen.findByRole('menuitem', { name: 'Delete' })).toHaveAttribute('data-danger');
 
     rerender(
-      <Message {...props} onDelete={() => {}} canDelete={() => false}>
+      <TestMessage {...props} onDelete={() => {}} canDelete={() => false}>
         {inBar(<Message.DeleteAction />)}
-      </Message>
+      </TestMessage>
     );
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });

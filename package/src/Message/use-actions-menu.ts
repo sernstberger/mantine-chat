@@ -1,5 +1,5 @@
 import { useProps } from '@mantine/core';
-import { useClickOutside, useLongPress, useMediaQuery, useUncontrolled } from '@mantine/hooks';
+import { useClickOutside, useLongPress, useMediaQuery } from '@mantine/hooks';
 import React, { useRef, useState } from 'react';
 import { useMessageListItem } from '../MessageList/MessageList.context';
 import type { ChatMessage } from '../types';
@@ -32,12 +32,20 @@ interface Options extends MessageActionsSettings {
  */
 export function useActionsMenu(options: Options) {
   const { message, display: actionsDisplay = 'auto', editing, onLongPress } = options;
-  const [actionsOpened, setActionsOpened] = useUncontrolled({
-    value: options.opened,
-    defaultValue: options.defaultOpened,
-    finalValue: false,
-    onChange: (opened) => options.actionsChange.current?.(opened),
-  });
+  const [uncontrolled, setUncontrolled] = useState(Boolean(options.defaultOpened));
+  const defaulted = useRef(options.defaultOpened);
+
+  // `defaultOpened` of `Message.Actions` comes after the first render: it opens, and nothing has changed
+  if (options.defaultOpened && !defaulted.current) {
+    defaulted.current = true;
+    setUncontrolled(true);
+  }
+
+  const actionsOpened = options.opened ?? uncontrolled;
+  const setActionsOpened = (opened: boolean) => {
+    setUncontrolled(opened);
+    options.actionsChange.current?.(opened);
+  };
   const listTouch = useMessageListItem()?.touch;
   const inList = listTouch !== undefined;
   // In a list the list reads the query once; 'not all' never matches, so this never updates

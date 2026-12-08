@@ -2,7 +2,7 @@ import { MantineProvider } from '@mantine/core';
 import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { MessageList } from './MessageList';
+import { MessageList, type MessageListItem } from './MessageList';
 
 interface Note extends ChatMessage {
   chunks?: number;
@@ -16,7 +16,7 @@ const note = (id: string, chunks = 0): Note => ({
   chunks,
 });
 
-const renderMessage = (message: Note) => (
+const renderMessage = ({ message }: MessageListItem<Note>) => (
   <div>
     <button type="button">{`Copy ${message.id}`}</button>
     {Array.from({ length: message.chunks! }, (_, index) => (

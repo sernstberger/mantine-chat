@@ -3,7 +3,7 @@ import { fireEvent } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 import type { ChatFilePart, ChatFileTrack, ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const image: ChatFilePart = {
   type: 'file',
@@ -37,14 +37,14 @@ const withParts = (...parts: ChatMessage['parts']): ChatMessage => ({
   createdAt: '2026-11-13T09:41:00Z',
   parts,
 });
-const props: MessageProps = { message: withParts(image), timeZone: 'UTC' };
+const props: TestMessageProps = { message: withParts(image), timeZone: 'UTC' };
 
 describe('Message media', () => {
-  tests.axe([<Message {...props} />, <Message {...props} onMediaClick={() => {}} />]);
+  tests.axe([<TestMessage {...props} />, <TestMessage {...props} onMediaClick={() => {}} />]);
 
   it('has no accessibility violations with players', async () => {
     const { container } = render(
-      <Message {...props} message={withParts(audio, video)} onMediaClick={() => {}} />
+      <TestMessage {...props} message={withParts(audio, video)} onMediaClick={() => {}} />
     );
     // axe waits for media to load before it checks, and jsdom loads none
     const result = await axe(container, { preload: false, rules: { region: { enabled: false } } });
@@ -52,14 +52,14 @@ describe('Message media', () => {
   });
 
   it('shows an image as a link that opens it in a new tab, without onMediaClick', () => {
-    render(<Message {...props} />);
+    render(<TestMessage {...props} />);
     expect(screen.getByRole('link', { name: 'chart.png' })).toHaveAttribute('href', '/chart.png');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('shows an image as a labeled button that calls onMediaClick with the part and the message', () => {
     const onMediaClick = jest.fn();
-    render(<Message {...props} onMediaClick={onMediaClick} />);
+    render(<TestMessage {...props} onMediaClick={onMediaClick} />);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     const button = screen.getByRole('button', { name: 'Open image chart.png' });
     expect(button).toHaveClass('mantine-Message-imageLink');
@@ -67,11 +67,11 @@ describe('Message media', () => {
 
     fireEvent.click(button);
     expect(onMediaClick).toHaveBeenCalledTimes(1);
-    expect(onMediaClick).toHaveBeenCalledWith(image, props.message);
+    expect(onMediaClick).toHaveBeenCalledWith(props.message, image);
   });
 
   it('moves focus to the image that was pressed, so a viewer returns focus to it when it closes', () => {
-    render(<Message {...props} onMediaClick={() => {}} />);
+    render(<TestMessage {...props} onMediaClick={() => {}} />);
     const button = screen.getByRole('button');
     // Safari does not focus a button on click; fireEvent does not either
     fireEvent.click(button);
@@ -80,7 +80,7 @@ describe('Message media', () => {
 
   it('takes the label of the image button from labels', () => {
     render(
-      <Message
+      <TestMessage
         {...props}
         onMediaClick={() => {}}
         labels={{ openImage: (name) => `Bild ${name} öffnen` }}
@@ -91,13 +91,13 @@ describe('Message media', () => {
 
   it('keeps other files as links with onMediaClick', () => {
     const file = { type: 'file', name: 'plan.pdf', url: '/plan.pdf' } as const;
-    render(<Message {...props} message={withParts(file)} onMediaClick={() => {}} />);
+    render(<TestMessage {...props} message={withParts(file)} onMediaClick={() => {}} />);
     expect(screen.getByRole('link', { name: 'plan.pdf' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('keeps a PDF file a link without onMediaClick', () => {
-    render(<Message {...props} message={withParts(pdf)} />);
+    render(<TestMessage {...props} message={withParts(pdf)} />);
     expect(screen.getByRole('link', { name: 'plan.pdf 2 kB' })).toHaveAttribute(
       'href',
       '/plan.pdf'
@@ -110,7 +110,7 @@ describe('Message media', () => {
     const onMediaClick = jest.fn();
     const message = withParts(pdf);
     const { container } = render(
-      <Message {...props} message={message} onMediaClick={onMediaClick} />
+      <TestMessage {...props} message={message} onMediaClick={onMediaClick} />
     );
     const button = screen.getByRole('button', { name: 'Open file plan.pdf 2 kB' });
     expect(button).toHaveClass('mantine-Message-file');
@@ -118,7 +118,7 @@ describe('Message media', () => {
 
     fireEvent.click(button);
     expect(onMediaClick).toHaveBeenCalledTimes(1);
-    expect(onMediaClick).toHaveBeenCalledWith(pdf, message);
+    expect(onMediaClick).toHaveBeenCalledWith(message, pdf);
     expect(button).toHaveFocus();
 
     const download = screen.getByRole('link', { name: 'Download plan.pdf' });
@@ -131,7 +131,7 @@ describe('Message media', () => {
 
   it('takes the labels of the file button and its download link from labels', () => {
     render(
-      <Message
+      <TestMessage
         {...props}
         message={withParts(pdf)}
         onMediaClick={() => {}}
@@ -150,11 +150,11 @@ describe('Message media', () => {
     const onMediaClick = jest.fn();
     const message = withParts(image, video, pdf, sheet);
     render(
-      <Message
+      <TestMessage
         {...props}
         message={message}
         onMediaClick={onMediaClick}
-        isViewable={(part) => part.mediaType === 'text/csv'}
+        canOpenMedia={(part) => part.mediaType === 'text/csv'}
       />
     );
     expect(screen.getByRole('link', { name: 'chart.png' })).toBeInTheDocument();
@@ -162,11 +162,11 @@ describe('Message media', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open file costs.csv 2 kB' }));
-    expect(onMediaClick).toHaveBeenCalledWith(sheet, message);
+    expect(onMediaClick).toHaveBeenCalledWith(message, sheet);
   });
 
   it('plays an audio file inline with the native player, labeled with its name', () => {
-    const { container } = render(<Message {...props} message={withParts(audio)} />);
+    const { container } = render(<TestMessage {...props} message={withParts(audio)} />);
     const player = container.querySelector('audio')!;
     expect(player).toHaveClass('mantine-Message-audio');
     expect(player).toHaveAttribute('src', '/voice.mp3');
@@ -177,7 +177,7 @@ describe('Message media', () => {
   });
 
   it('plays a video file inline with the native player, labeled with its name', () => {
-    const { container } = render(<Message {...props} message={withParts(video)} />);
+    const { container } = render(<TestMessage {...props} message={withParts(video)} />);
     const player = container.querySelector('video')!;
     expect(player).toHaveClass('mantine-Message-video');
     expect(player.parentElement).toHaveClass('mantine-Message-videoWrapper');
@@ -194,13 +194,13 @@ describe('Message media', () => {
     const pause = jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     const onMediaClick = jest.fn();
     const message = withParts(video);
-    render(<Message {...props} message={message} onMediaClick={onMediaClick} />);
+    render(<TestMessage {...props} message={message} onMediaClick={onMediaClick} />);
     const button = screen.getByRole('button', { name: 'Open video clip.mp4' });
     expect(button).toHaveClass('mantine-Message-videoOpen');
 
     fireEvent.click(button);
     expect(pause).toHaveBeenCalledTimes(1);
-    expect(onMediaClick).toHaveBeenCalledWith(video, message);
+    expect(onMediaClick).toHaveBeenCalledWith(message, video);
     expect(button).toHaveFocus();
     pause.mockRestore();
   });
@@ -213,7 +213,7 @@ describe('Message media', () => {
       label: 'English',
     };
     const { container } = render(
-      <Message
+      <TestMessage
         {...props}
         message={withParts({ ...audio, tracks: [track] }, { ...video, tracks: [track] })}
       />
@@ -231,13 +231,13 @@ describe('Message media', () => {
   });
 
   it('adds no button to an audio file with onMediaClick', () => {
-    render(<Message {...props} message={withParts(audio)} onMediaClick={() => {}} />);
+    render(<TestMessage {...props} message={withParts(audio)} onMediaClick={() => {}} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('takes the labels of the players and of the video button from labels', () => {
     const { container } = render(
-      <Message
+      <TestMessage
         {...props}
         message={withParts(audio, video)}
         onMediaClick={() => {}}
@@ -255,10 +255,10 @@ describe('Message media', () => {
 
   it('lets renderPart swap the player of an audio file', () => {
     const { container } = render(
-      <Message
+      <TestMessage
         {...props}
         message={withParts(audio, video)}
-        renderPart={(part) =>
+        renderPart={({ part }) =>
           part.type === 'file' && part.mediaType?.startsWith('audio/') ? (
             <button type="button">Play {part.name}</button>
           ) : undefined

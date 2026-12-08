@@ -56,7 +56,9 @@ export function useResolvedProps(props: WithDefaults): ResolvedProps {
 
   return {
     ...rest,
-    ...(props.message.role === 'system' ? { ...READ_ONLY, currentUserId } : behavior),
+    ...(props.message.role === 'system'
+      ? { ...READ_ONLY, withCopyButton: false, currentUserId }
+      : behavior),
     renderPart: renderPart as ResolvedProps['renderPart'],
     own,
     continued,

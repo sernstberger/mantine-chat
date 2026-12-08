@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 describe('mantine-chat/MessageBody', () => {
   itIsMessagePart({
@@ -15,16 +16,16 @@ describe('mantine-chat/MessageBody', () => {
 
   it('holds the parts of the message, or its children', () => {
     const { container, rerender } = render(
-      <Message {...testProps}>
+      <TestMessage {...testProps}>
         <Message.Body />
-      </Message>
+      </TestMessage>
     );
     expect(container.querySelector('.mantine-Message-body')).toHaveTextContent(/^Launch is on$/);
 
     rerender(
-      <Message {...testProps}>
+      <TestMessage {...testProps}>
         <Message.Body>Mine</Message.Body>
-      </Message>
+      </TestMessage>
     );
     expect(container.querySelector('.mantine-Message-body')).toHaveTextContent(/^Mine$/);
   });
@@ -32,9 +33,9 @@ describe('mantine-chat/MessageBody', () => {
   it('calls its own onClick, then shows the time with timeDisplay="click"', async () => {
     const onClick = jest.fn();
     const { container } = render(
-      <Message {...testProps} timeDisplay="click">
+      <TestMessage {...testProps} timeDisplay="click">
         <Message.Body onClick={onClick} />
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(screen.getByText('Launch is on'));
     expect(onClick).toHaveBeenCalledTimes(1);

@@ -2,7 +2,8 @@ import { render, screen, userEvent } from '@mantine-tests/core';
 import { act, fireEvent } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const message: ChatMessage = {
   id: '1',
@@ -15,7 +16,7 @@ const message: ChatMessage = {
     { type: 'text', text: 'See the plan' },
   ],
 };
-const props: MessageProps = {
+const props: TestMessageProps = {
   message,
   own: true,
   timeZone: 'UTC',
@@ -40,16 +41,18 @@ describe('Message actions', () => {
   afterEach(() => jest.useRealTimers());
 
   it.each(['bar', 'menu'] as const)(
-    'passes menuProps to the Menu of More actions with actionsDisplay="%s", and keeps its own open state',
-    async (actionsDisplay) => {
+    'passes menuProps of Message.Actions to the Menu of More actions with display="%s", and keeps its own open state',
+    async (display) => {
       const onChange = jest.fn();
       const onOpen = jest.fn();
       render(
-        <Message
+        <TestMessage
           {...props}
           onDelete={jest.fn()}
-          actionsDisplay={actionsDisplay}
-          menuProps={{ onChange, onOpen, opened: false, classNames: { dropdown: 'own-menu' } }}
+          actions={{
+            display,
+            menuProps: { onChange, onOpen, opened: false, classNames: { dropdown: 'own-menu' } },
+          }}
         />
       );
       expect(await openMenu()).toHaveClass('own-menu');
@@ -59,26 +62,28 @@ describe('Message actions', () => {
   );
 
   it('has no action bar without actions, for a deleted message, or for text-less Copy', () => {
-    const { container, rerender } = render(<Message {...props} />);
+    const { container, rerender } = render(<TestMessage {...props} />);
     expect(bar(container)).not.toBeInTheDocument();
 
-    rerender(<Message {...props} onReply={jest.fn()} message={{ ...message, deleted: true }} />);
+    rerender(
+      <TestMessage {...props} onReply={jest.fn()} message={{ ...message, deleted: true }} />
+    );
     expect(bar(container)).not.toBeInTheDocument();
 
-    rerender(<Message {...props} withCopyButton message={{ ...message, parts: [] }} />);
+    rerender(<TestMessage {...props} withCopyButton message={{ ...message, parts: [] }} />);
     expect(bar(container)).not.toBeInTheDocument();
   });
 
   it('calls onReply with the message', async () => {
     const onReply = jest.fn();
-    render(<Message {...props} onReply={onReply} />);
+    render(<TestMessage {...props} onReply={onReply} />);
     await userEvent.click(button('Reply'));
     expect(onReply).toHaveBeenCalledWith(message);
   });
 
   it('has the react button in the bar with onReact', async () => {
     const onReact = jest.fn();
-    const { container } = render(<Message {...props} onReact={onReact} />);
+    const { container } = render(<TestMessage {...props} onReact={onReact} />);
     expect(bar(container)).toContainElement(button('Add reaction'));
     await userEvent.click(button('Add reaction'));
     await userEvent.click(await screen.findByRole('button', { name: '👍' }));
@@ -89,7 +94,7 @@ describe('Message actions', () => {
     jest.useFakeTimers();
     const writeText = jest.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    render(<Message {...props} withCopyButton />);
+    render(<TestMessage {...props} withCopyButton />);
 
     await act(async () => {
       fireEvent.click(button('Copy'));
@@ -103,20 +108,22 @@ describe('Message actions', () => {
 
   it('shows the menu only on own messages, with Edit only when the message has text', async () => {
     const handlers = { onEdit: jest.fn(), onDelete: jest.fn() };
-    const { rerender } = render(<Message {...props} own={false} {...handlers} />);
+    const { rerender } = render(<TestMessage {...props} own={false} {...handlers} />);
     expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
 
-    rerender(<Message {...props} onEdit={handlers.onEdit} message={{ ...message, parts: [] }} />);
+    rerender(
+      <TestMessage {...props} onEdit={handlers.onEdit} message={{ ...message, parts: [] }} />
+    );
     expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
 
-    rerender(<Message {...props} {...handlers} message={{ ...message, parts: [] }} />);
+    rerender(<TestMessage {...props} {...handlers} message={{ ...message, parts: [] }} />);
     await openMenu();
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Delete']);
   });
 
   it('calls onDelete with the message from the menu', async () => {
     const onDelete = jest.fn();
-    render(<Message {...props} onDelete={onDelete} />);
+    render(<TestMessage {...props} onDelete={onDelete} />);
     await openMenu();
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Delete']);
     await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
@@ -125,7 +132,7 @@ describe('Message actions', () => {
 
   it('edits the text in place: Enter saves the trimmed text and focus returns to the menu button', async () => {
     const onEdit = jest.fn();
-    const { container } = render(<Message {...props} onEdit={onEdit} onReply={jest.fn()} />);
+    const { container } = render(<TestMessage {...props} onEdit={onEdit} onReply={jest.fn()} />);
     await startEditing();
 
     expect(container.querySelector('.mantine-Message-root')).toHaveAttribute(
@@ -149,7 +156,7 @@ describe('Message actions', () => {
 
   it('saves with the Save button, which is disabled for empty text', async () => {
     const onEdit = jest.fn();
-    render(<Message {...props} onEdit={onEdit} />);
+    render(<TestMessage {...props} onEdit={onEdit} />);
     await startEditing();
     await userEvent.clear(editBox());
     await userEvent.type(editBox(), '  ');
@@ -161,7 +168,7 @@ describe('Message actions', () => {
 
   it('cancels with Escape or Cancel, does not save unchanged text, and ignores Enter of an IME', async () => {
     const onEdit = jest.fn();
-    render(<Message {...props} onEdit={onEdit} />);
+    render(<TestMessage {...props} onEdit={onEdit} />);
     await startEditing();
     await userEvent.type(editBox(), ' more');
     await userEvent.keyboard('{Escape}');
@@ -183,19 +190,19 @@ describe('Message actions', () => {
 
   it('says a message was edited next to the time, also when the time is hidden', () => {
     const { container, rerender } = render(
-      <Message {...props} message={{ ...message, edited: true }} />
+      <TestMessage {...props} message={{ ...message, edited: true }} />
     );
     const meta = () => container.querySelector('.mantine-Message-meta')!;
     expect(meta()).toHaveTextContent('9:41 AMEdited');
 
-    rerender(<Message {...props} timeDisplay="never" message={{ ...message, edited: true }} />);
+    rerender(<TestMessage {...props} timeDisplay="never" message={{ ...message, edited: true }} />);
     expect(meta()).toHaveTextContent('Edited');
     expect(meta()).not.toHaveAttribute('data-hidden');
   });
 
   it('shows "Message deleted" in place of the parts, quote, reactions, status and edited note', () => {
     const { container } = render(
-      <Message
+      <TestMessage
         {...props}
         onReact={jest.fn()}
         onRetry={jest.fn()}
@@ -223,20 +230,20 @@ describe('Message actions', () => {
   it('does not show a deleted or edited emoji-only message large', async () => {
     const emoji: ChatMessage = { ...message, parts: [{ type: 'text', text: '🎉' }] };
     const { container, rerender } = render(
-      <Message {...props} message={emoji} onEdit={jest.fn()} />
+      <TestMessage {...props} message={emoji} onEdit={jest.fn()} />
     );
     const root = container.querySelector('.mantine-Message-root')!;
     expect(root).toHaveAttribute('data-emoji-only', 'true');
     await startEditing();
     expect(root).not.toHaveAttribute('data-emoji-only');
 
-    rerender(<Message {...props} message={{ ...emoji, deleted: true }} />);
+    rerender(<TestMessage {...props} message={{ ...emoji, deleted: true }} />);
     expect(root).not.toHaveAttribute('data-emoji-only');
   });
 
   it('takes its words from labels', async () => {
     render(
-      <Message
+      <TestMessage
         {...props}
         withCopyButton
         onReply={jest.fn()}
@@ -269,10 +276,10 @@ describe('Message actions', () => {
 
   it('renders Message.Actions where it is placed, with its own props', () => {
     const { container } = render(
-      <Message {...props} onReply={jest.fn()}>
+      <TestMessage {...props} onReply={jest.fn()}>
         <Message.Actions className="mine" data-test="actions" />
         <Message.Body />
-      </Message>
+      </TestMessage>
     );
     expect(bar(container)).toHaveClass('mine');
     expect(bar(container)).toHaveAttribute('data-test', 'actions');

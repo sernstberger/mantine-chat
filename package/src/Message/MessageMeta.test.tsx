@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const classNamesOf = (element: Element) =>
   [...element.children].map((child) => /mantine-Message-(\w+)/.exec(child.className)![1]);
@@ -19,19 +20,19 @@ describe('mantine-chat/MessageMeta', () => {
   it('holds the time, the edited note and the status, or its children', () => {
     const message = { ...testMessage, edited: true, status: 'read' as const };
     const { container, rerender } = render(
-      <Message {...testProps} message={message}>
+      <TestMessage {...testProps} message={message}>
         <Message.Meta />
-      </Message>
+      </TestMessage>
     );
     const meta = () => container.querySelector('.mantine-Message-meta')!;
     expect(classNamesOf(meta())).toEqual(['time', 'edited', 'status']);
 
     rerender(
-      <Message {...testProps} message={message}>
+      <TestMessage {...testProps} message={message}>
         <Message.Meta>
           <Message.Status />
         </Message.Meta>
-      </Message>
+      </TestMessage>
     );
     expect(classNamesOf(meta())).toEqual(['status']);
     expect(screen.getByText('Read')).toBeInTheDocument();

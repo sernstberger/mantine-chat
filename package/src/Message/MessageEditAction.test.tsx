@@ -3,6 +3,7 @@ import React, { createRef } from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const inBar = (part: React.ReactNode) => (
   <>
@@ -26,7 +27,9 @@ describe('mantine-chat/MessageEditAction', () => {
     const onClick = jest.fn();
     const ref = createRef<HTMLButtonElement>();
     render(
-      <Message {...props}>{inBar(<Message.EditAction ref={ref} onClick={onClick} />)}</Message>
+      <TestMessage {...props}>
+        {inBar(<Message.EditAction ref={ref} onClick={onClick} />)}
+      </TestMessage>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -38,9 +41,9 @@ describe('mantine-chat/MessageEditAction', () => {
 
   it('renders nothing on a message that cannot be edited', () => {
     render(
-      <Message {...props} canEdit={() => false}>
+      <TestMessage {...props} canEdit={() => false}>
         {inBar(<Message.EditAction />)}
-      </Message>
+      </TestMessage>
     );
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });

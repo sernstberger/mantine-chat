@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testAnswer, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const inBar = (part: React.ReactNode) => <Message.Actions>{part}</Message.Actions>;
 const props = { ...testProps, message: testAnswer, onRegenerate: () => {} };
@@ -21,9 +22,9 @@ describe('mantine-chat/MessageRegenerateAction', () => {
     const calls: string[] = [];
     const onRegenerate = jest.fn(() => calls.push('regenerate'));
     render(
-      <Message {...props} onRegenerate={onRegenerate}>
+      <TestMessage {...props} onRegenerate={onRegenerate}>
         {inBar(<Message.RegenerateAction onClick={() => calls.push('click')} />)}
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
     expect(calls).toEqual(['click', 'regenerate']);
@@ -33,7 +34,7 @@ describe('mantine-chat/MessageRegenerateAction', () => {
   it('passes its props and its Styles API to the button of its menu, which keeps the action class', async () => {
     const onClick = jest.fn();
     render(
-      <Message {...props}>
+      <TestMessage {...props}>
         {inBar(
           <Message.RegenerateAction
             className="own-class"
@@ -43,7 +44,7 @@ describe('mantine-chat/MessageRegenerateAction', () => {
             <Message.Action label="Shorter" />
           </Message.RegenerateAction>
         )}
-      </Message>
+      </TestMessage>
     );
     const button = screen.getByRole('button', { name: 'Regenerate' });
     expect(button).toHaveClass('mantine-Message-action', 'own-class', 'from-part');

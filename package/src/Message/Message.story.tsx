@@ -17,7 +17,8 @@ import { logoImages, logoVideo, voiceMessage } from '../../../docs/demos/media';
 import { MarkdownAdapterProvider } from '../Markdown/MarkdownAdapterProvider';
 import { createReactMarkdownAdapter } from '../Markdown/react-markdown-adapter';
 import type { ChatMessage } from '../types';
-import { MessageList } from '../MessageList/MessageList';
+import { MessageList, type MessageListItem } from '../MessageList/MessageList';
+import { useMessageList } from '../MessageList/use-message-list';
 import { Message } from './Message';
 
 export default { title: 'Message' };
@@ -83,7 +84,9 @@ export function WithRenderPart() {
         message={answer}
         variant="row"
         timeZone={DEMO_TIME_ZONE}
-        renderPart={(part) => (part.type === 'text' ? <Code block>{part.text}</Code> : undefined)}
+        renderPart={({ part }) =>
+          part.type === 'text' ? <Code block>{part.text}</Code> : undefined
+        }
       />
     </Stack>
   );
@@ -117,27 +120,28 @@ export function WithColor() {
   );
 }
 
+const media: ChatMessage = { ...withFile, parts: [logoImages[0], voiceMessage, logoVideo] };
+
 export function Media() {
-  const media: ChatMessage = { ...withFile, parts: [logoImages[0], voiceMessage, logoVideo] };
+  const store = useMessageList({ messages: [media], onMediaClick: () => {} });
   return (
     <Stack p={40} maw={640}>
-      <Message message={media} own={false} timeZone={DEMO_TIME_ZONE} onMediaClick={() => {}} />
+      <Message message={media} store={store} timeZone={DEMO_TIME_ZONE} />
       <Message message={media} own timeZone={DEMO_TIME_ZONE} />
     </Stack>
   );
 }
 
 export function TouchBar() {
+  const store = useMessageList({ messages: [own], currentUserId: 'me', onReply: () => {} });
   return (
     <Stack p={40} maw={640}>
-      <Message
-        message={own}
-        own
-        actionsDisplay="bar"
-        onReply={() => {}}
-        timeZone={DEMO_TIME_ZONE}
-      />
-      <Message message={answer} actionsDisplay="bar" timeZone={DEMO_TIME_ZONE} />
+      <Message message={own} store={store} timeZone={DEMO_TIME_ZONE}>
+        <Message.Body />
+        <Message.Actions display="bar" />
+        <Message.Meta />
+      </Message>
+      <Message message={answer} timeZone={DEMO_TIME_ZONE} />
     </Stack>
   );
 }
@@ -164,11 +168,21 @@ export function PlainParts() {
   };
   return (
     <Stack p={40} maw={640}>
-      <Message message={parts} variant="row" toolVariant="plain" timeZone={DEMO_TIME_ZONE} />
+      <Message message={parts} variant="row" timeZone={DEMO_TIME_ZONE}>
+        <Message.Avatar />
+        <Message.Author />
+        <Message.Body>
+          <Message.Parts toolVariant="plain" />
+        </Message.Body>
+      </Message>
       <Message message={{ ...parts, status: undefined }} own={false} timeZone={DEMO_TIME_ZONE} />
     </Stack>
   );
 }
+
+const renderClickTime = ({ message }: MessageListItem) => (
+  <Message message={message} timeDisplay="click" />
+);
 
 /** Messages whose time shows on a press, in a list and on its own with a link, for the keyboard */
 export function ClickTime() {
@@ -178,13 +192,19 @@ export function ClickTime() {
     parts: [{ type: 'text', text: 'The notes are at https://mantine.dev' }],
   };
 
+  const store = useMessageList({
+    messages: threads.maya.slice(0, 3),
+    currentUserId: 'me',
+    onReply: () => {},
+    onReact: () => {},
+  });
+
   return (
     <Stack p={40} maw={640}>
       <MessageList
-        messages={threads.maya.slice(0, 3)}
-        currentUserId="me"
+        store={store}
+        renderMessage={renderClickTime}
         timeZone={DEMO_TIME_ZONE}
-        messageProps={{ timeDisplay: 'click', onReply: () => {}, onReact: () => {} }}
         h={320}
       />
       <Message message={linked} own timeDisplay="click" timeZone={DEMO_TIME_ZONE} />

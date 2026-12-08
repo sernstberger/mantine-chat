@@ -4,7 +4,8 @@ import { waitFor } from '@testing-library/react';
 import React from 'react';
 import { MessageList } from '../MessageList/MessageList';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const message: ChatMessage = {
   id: '1',
@@ -13,7 +14,7 @@ const message: ChatMessage = {
   createdAt: '2026-11-13T09:41:00Z',
   parts: [{ type: 'text', text: 'Launch is on' }],
 };
-const props: MessageProps = { message, own: true, timeZone: 'UTC', withCopyButton: false };
+const props: TestMessageProps = { message, own: true, timeZone: 'UTC', withCopyButton: false };
 const button = (name: string) => screen.getByRole('button', { name });
 const noDialog = () => expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
@@ -24,7 +25,7 @@ async function pressDelete(options?: Parameters<typeof userEvent.click>[1]) {
 
 describe('Message delete', () => {
   it('passes unstyled to the text and the buttons of the dialog', async () => {
-    render(<Message {...props} unstyled onDelete={jest.fn()} />);
+    render(<TestMessage {...props} unstyled onDelete={jest.fn()} />);
     await pressDelete();
 
     const dialog = await screen.findByRole('dialog');
@@ -38,7 +39,7 @@ describe('Message delete', () => {
 
   it('asks first: a dialog with Cancel and Delete, and onDelete only after Delete', async () => {
     const onDelete = jest.fn();
-    render(<Message {...props} onDelete={onDelete} />);
+    render(<TestMessage {...props} onDelete={onDelete} />);
     await pressDelete();
 
     const dialog = await screen.findByRole('dialog', { name: 'Delete message?' });
@@ -54,7 +55,7 @@ describe('Message delete', () => {
 
   it('does not delete on Cancel, and gives focus back to the button of the menu', async () => {
     const onDelete = jest.fn();
-    render(<Message {...props} onDelete={onDelete} />);
+    render(<TestMessage {...props} onDelete={onDelete} />);
     await pressDelete();
     await screen.findByRole('dialog');
     await userEvent.click(button('Cancel'));
@@ -68,7 +69,9 @@ describe('Message delete', () => {
     render(
       <MessageList
         messages={[message]}
-        renderMessage={(item) => <Message {...props} message={item} onDelete={jest.fn()} />}
+        renderMessage={({ message: item }) => (
+          <TestMessage {...props} message={item} onDelete={jest.fn()} />
+        )}
       />
     );
     await pressDelete();
@@ -82,7 +85,7 @@ describe('Message delete', () => {
   it('offers a button for each scope of deleteScopes, and passes the one picked', async () => {
     const onDelete = jest.fn();
     const deleteScopes = jest.fn((): Message.DeleteScope[] => ['me', 'everyone']);
-    render(<Message {...props} onDelete={onDelete} deleteScopes={deleteScopes} />);
+    render(<TestMessage {...props} onDelete={onDelete} deleteScopes={deleteScopes} />);
     await pressDelete();
     await screen.findByRole('dialog');
 
@@ -96,13 +99,15 @@ describe('Message delete', () => {
   it('deletes at once without withDeleteConfirm, and with Shift held: the first scope', async () => {
     const onDelete = jest.fn();
     const { rerender } = render(
-      <Message {...props} onDelete={onDelete} withDeleteConfirm={false} />
+      <TestMessage {...props} onDelete={onDelete} withDeleteConfirm={false} />
     );
     await pressDelete();
     noDialog();
     expect(onDelete).toHaveBeenLastCalledWith(message, 'everyone');
 
-    rerender(<Message {...props} onDelete={onDelete} deleteScopes={() => ['me', 'everyone']} />);
+    rerender(
+      <TestMessage {...props} onDelete={onDelete} deleteScopes={() => ['me', 'everyone']} />
+    );
     const user = userEvent.setup();
     await user.click(button('More actions'));
     await user.keyboard('{Shift>}');
@@ -112,28 +117,12 @@ describe('Message delete', () => {
     expect(onDelete).toHaveBeenCalledTimes(2);
   });
 
-  it('hands Delete to onDeleteRequest instead of the dialog, also without onDelete', async () => {
-    const onDeleteRequest = jest.fn();
-    const onDelete = jest.fn();
-    const { rerender } = render(<Message {...props} onDeleteRequest={onDeleteRequest} />);
-    await pressDelete();
-    noDialog();
-    expect(onDeleteRequest).toHaveBeenCalledWith(message);
-
-    rerender(<Message {...props} onDeleteRequest={onDeleteRequest} onDelete={onDelete} />);
-    await pressDelete();
-    noDialog();
-    expect(onDeleteRequest).toHaveBeenCalledTimes(2);
-    expect(onDelete).not.toHaveBeenCalled();
-  });
-
-  it('takes the words of the dialog from labels, and passes deleteModalProps to the Modal', async () => {
+  it('takes the words of the dialog from labels, and passes confirmProps of Message.DeleteAction to the Modal', async () => {
     render(
-      <Message
+      <TestMessage
         {...props}
         onDelete={jest.fn()}
         deleteScopes={() => ['me', 'everyone']}
-        deleteModalProps={{ id: 'confirm' }}
         labels={{
           delete: 'Löschen',
           deleteTitle: 'Nachricht löschen?',
@@ -142,7 +131,14 @@ describe('Message delete', () => {
           deleteForEveryone: 'Für alle löschen',
           cancel: 'Abbrechen',
         }}
-      />
+      >
+        <Message.Body />
+        <Message.Actions>
+          <Message.MoreAction>
+            <Message.DeleteAction confirmProps={{ id: 'confirm' }} />
+          </Message.MoreAction>
+        </Message.Actions>
+      </TestMessage>
     );
     await userEvent.click(button('More actions'));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Löschen' }));

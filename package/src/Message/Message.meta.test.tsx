@@ -1,7 +1,8 @@
 import { render, screen, userEvent } from '@mantine-tests/core';
 import React from 'react';
 import type { ChatMessage, ChatMessageStatus } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const message: ChatMessage = {
   id: '1',
@@ -10,7 +11,7 @@ const message: ChatMessage = {
   createdAt: '2026-11-13T09:41:00Z',
   parts: [{ type: 'text', text: 'Launch is on' }],
 };
-const props: MessageProps = { message, own: true, timeZone: 'UTC', withCopyButton: false };
+const props: TestMessageProps = { message, own: true, timeZone: 'UTC', withCopyButton: false };
 const withStatus = (status: ChatMessageStatus, more?: Partial<ChatMessage>) => ({
   ...message,
   status,
@@ -22,7 +23,7 @@ const part = (container: HTMLElement, name: string) =>
 describe('Message time and status', () => {
   it('composes Message.Meta from Message.Time, Message.Edited and Message.Status', () => {
     const { container } = render(
-      <Message {...props} message={withStatus('read', { edited: true })} />
+      <TestMessage {...props} message={withStatus('read', { edited: true })} />
     );
     const meta = part(container, 'meta')!;
     expect([...meta.children].map((child) => child.className.split(' ')[0])).toEqual([
@@ -39,17 +40,17 @@ describe('Message time and status', () => {
   });
 
   it('renders no status part for a message that has neither a status nor an edit, and no time for a bad date', () => {
-    const { container, rerender } = render(<Message {...props} message={withStatus('sent')} />);
+    const { container, rerender } = render(<TestMessage {...props} message={withStatus('sent')} />);
     expect(part(container, 'status')).not.toBeInTheDocument();
     expect(part(container, 'time')).toHaveTextContent('9:41 AM');
 
-    rerender(<Message {...props} message={{ ...message, createdAt: 'soon' }} />);
+    rerender(<TestMessage {...props} message={{ ...message, createdAt: 'soon' }} />);
     expect(part(container, 'time')).not.toBeInTheDocument();
   });
 
   it('puts the default parts, the time and the status inside the bubble with Message.Parts', () => {
     const { container } = render(
-      <Message {...props} message={withStatus('delivered')}>
+      <TestMessage {...props} message={withStatus('delivered')}>
         <Message.Body>
           <Message.Parts />
           <Message.Time className="mine" data-test="time">
@@ -57,7 +58,7 @@ describe('Message time and status', () => {
           </Message.Time>
           <Message.Status className="mine" data-test="status" />
         </Message.Body>
-      </Message>
+      </TestMessage>
     );
     const body = part(container, 'body')!;
     expect(body).toHaveTextContent('Launch is onJust nowDelivered');
@@ -70,20 +71,20 @@ describe('Message time and status', () => {
 
   it('keeps the editor, the deleted note and the loader in Message.Parts', () => {
     const { container, rerender } = render(
-      <Message {...props} message={{ ...message, deleted: true }}>
+      <TestMessage {...props} message={{ ...message, deleted: true }}>
         <Message.Body>
           <Message.Parts />
         </Message.Body>
-      </Message>
+      </TestMessage>
     );
     expect(part(container, 'deleted')).toHaveTextContent('Message deleted');
 
     rerender(
-      <Message {...props} message={{ ...message, parts: [], status: 'streaming' }}>
+      <TestMessage {...props} message={{ ...message, parts: [], status: 'streaming' }}>
         <Message.Body>
           <Message.Parts />
         </Message.Body>
-      </Message>
+      </TestMessage>
     );
     expect(screen.getByText('Writing')).toHaveAttribute('role', 'status');
   });
@@ -94,51 +95,73 @@ describe('Message time and status', () => {
     ['delivered', 'Delivered'],
     ['read', 'Read'],
     ['error', 'Not delivered'],
-  ])('shows the %s status as an icon named in words with withStatusIcons', async (status, name) => {
-    const { container } = render(
-      <Message {...props} withStatusIcons message={withStatus(status)} onRetry={jest.fn()} />
-    );
-    const icon = screen.getByRole('img', { name });
-    expect(icon).toHaveClass('mantine-Message-statusIcon');
-    expect(icon).toHaveAttribute('data-status', status);
-    expect(icon.querySelector('svg')).toBeInTheDocument();
-    expect(part(container, 'state')).toHaveTextContent(/^$/);
-    expect(screen.getByRole('article')).toHaveAccessibleName(`You 9:41 AM Launch is on ${name}`);
+  ])(
+    'shows the %s status as an icon named in words with withIcons of Message.Status',
+    async (status, name) => {
+      const { container } = render(
+        <TestMessage
+          {...props}
+          parts={{ MessageStatus: { withIcons: true } }}
+          message={withStatus(status)}
+          onRetry={jest.fn()}
+        />
+      );
+      const icon = screen.getByRole('img', { name });
+      expect(icon).toHaveClass('mantine-Message-statusIcon');
+      expect(icon).toHaveAttribute('data-status', status);
+      expect(icon.querySelector('svg')).toBeInTheDocument();
+      expect(part(container, 'state')).toHaveTextContent(/^$/);
+      expect(screen.getByRole('article')).toHaveAccessibleName(`You 9:41 AM Launch is on ${name}`);
 
-    await userEvent.hover(icon);
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(name);
-  });
+      await userEvent.hover(icon);
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(name);
+    }
+  );
 
   it('keeps words for a status without an icon, and Retry after the error icon', () => {
     const onRetry = jest.fn();
     const { container, rerender } = render(
-      <Message {...props} withStatusIcons message={withStatus('cancelled')} />
+      <TestMessage
+        {...props}
+        parts={{ MessageStatus: { withIcons: true } }}
+        message={withStatus('cancelled')}
+      />
     );
     expect(part(container, 'state')).toHaveTextContent('Stopped');
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
 
     rerender(
-      <Message {...props} withStatusIcons message={withStatus('error')} onRetry={onRetry} />
+      <TestMessage
+        {...props}
+        parts={{ MessageStatus: { withIcons: true } }}
+        message={withStatus('error')}
+        onRetry={onRetry}
+      />
     );
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
     expect(part(container, 'status')).toContainElement(screen.getByRole('button'));
 
-    rerender(<Message {...props} message={withStatus('sent')} />);
+    rerender(<TestMessage {...props} message={withStatus('sent')} />);
     expect(part(container, 'status')).not.toBeInTheDocument();
   });
 
   it('takes icons and withIcons on Message.Status', () => {
     const { rerender } = render(
-      <Message {...props} message={withStatus('read')}>
+      <TestMessage {...props} message={withStatus('read')}>
         <Message.Status withIcons icons={{ read: <svg data-testid="eye" /> }} />
-      </Message>
+      </TestMessage>
     );
     expect(screen.getByRole('img', { name: 'Read' })).toContainElement(screen.getByTestId('eye'));
 
     rerender(
-      <Message {...props} withStatusIcons message={withStatus('read')} labels={{ read: 'Gelesen' }}>
+      <TestMessage
+        {...props}
+        parts={{ MessageStatus: { withIcons: true } }}
+        message={withStatus('read')}
+        labels={{ read: 'Gelesen' }}
+      >
         <Message.Status withIcons={false} />
-      </Message>
+      </TestMessage>
     );
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByText('Gelesen')).toBeInTheDocument();
