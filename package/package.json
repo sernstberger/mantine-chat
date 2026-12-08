@@ -50,6 +50,7 @@
     "@mantine/dropzone": "^9.9.0",
     "@mantine/emoji": "^9.9.0",
     "@mantine/hooks": "^9.9.0",
+    "@tanstack/react-virtual": "^3.14.26",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

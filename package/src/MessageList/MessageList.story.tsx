@@ -1,5 +1,5 @@
 import { Button, Group } from '@mantine/core';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
 import { Message } from '../Message/Message';
 import { MessageList } from './MessageList';
@@ -21,15 +21,25 @@ const page = (from: number, to: number) =>
 
 const renderMessage = (message: ChatMessage) => <Message message={message} timeZone="UTC" />;
 
-export function Usage() {
+interface StoryProps {
+  virtualize?: boolean;
+}
+
+export function Usage({ virtualize }: StoryProps) {
   return (
     <div style={{ padding: 40, maxWidth: 560 }}>
-      <MessageList h={400} messages={page(61, 80)} renderMessage={renderMessage} timeZone="UTC" />
+      <MessageList
+        h={400}
+        messages={page(61, 80)}
+        renderMessage={renderMessage}
+        timeZone="UTC"
+        virtualize={virtualize}
+      />
     </div>
   );
 }
 
-export function LoadOlder() {
+export function LoadOlder({ virtualize }: StoryProps) {
   const [messages, setMessages] = useState(() => page(41, 80));
   const [loading, setLoading] = useState(false);
   const first = Number(messages[0].id);
@@ -52,12 +62,13 @@ export function LoadOlder() {
         hasOlder={first > 1}
         loadingOlder={loading}
         onLoadOlder={loadOlder}
+        virtualize={virtualize}
       />
     </div>
   );
 }
 
-export function Streaming() {
+export function Streaming({ virtualize }: StoryProps) {
   const [messages, setMessages] = useState(() => page(71, 80));
   const last = messages[messages.length - 1];
   const streaming = last.status === 'streaming';
@@ -71,7 +82,13 @@ export function Streaming() {
 
   return (
     <div style={{ padding: 40, maxWidth: 560 }}>
-      <MessageList h={400} messages={messages} renderMessage={renderMessage} timeZone="UTC" />
+      <MessageList
+        h={400}
+        messages={messages}
+        renderMessage={renderMessage}
+        timeZone="UTC"
+        virtualize={virtualize}
+      />
       <Group mt="md">
         <Button
           variant="default"
@@ -119,13 +136,14 @@ export function DefaultMessages() {
   );
 }
 
-export function TopSection() {
+export function TopSection({ virtualize }: StoryProps) {
   return (
     <div style={{ padding: 40, maxWidth: 560 }}>
       <MessageList
         h={400}
         messages={page(71, 80)}
         timeZone="UTC"
+        virtualize={virtualize}
         topSection={<p style={{ margin: 0 }}>This is the start of the conversation.</p>}
       />
     </div>
@@ -147,6 +165,73 @@ export function EmptySection() {
           </>
         }
       />
+    </div>
+  );
+}
+
+export const UsageVirtualized = () => <Usage virtualize />;
+export const LoadOlderVirtualized = () => <LoadOlder virtualize />;
+export const StreamingVirtualized = () => <Streaming virtualize />;
+export const TopSectionVirtualized = () => <TopSection virtualize />;
+
+const LONG = 3000;
+const SENTENCE = 'A longer message wraps onto more lines, so the rows differ in height.';
+
+const long = Array.from({ length: LONG }, (_, index): ChatMessage => {
+  const number = index + 1;
+  const text = `Message ${number} of ${LONG}. ${SENTENCE.repeat(number % 4)}`;
+  return {
+    id: String(number),
+    role: number % 3 === 0 ? 'user' : 'assistant',
+    createdAt: new Date(Date.UTC(2026, 10, 13, 9) - (LONG - number) * 20 * 60_000),
+    parts: [{ type: 'text', text }],
+  };
+});
+
+const renderWithReply = (message: ChatMessage) => (
+  <Message message={message} timeZone="UTC">
+    <Message.Body />
+    <Group gap="xs">
+      <Button size="compact-xs" variant="default">{`Reply to ${message.id}`}</Button>
+    </Group>
+  </Message>
+);
+
+/** 3,000 messages of different heights, rendered as they come into view */
+export function Virtualized() {
+  const [messages, setMessages] = useState(long);
+  const scrollToMessage = useRef<(id: string) => void>(null);
+
+  const receive = () =>
+    setMessages((current) => [
+      ...current,
+      {
+        id: `new-${current.length}`,
+        role: 'assistant',
+        createdAt: new Date(Date.UTC(2026, 10, 13, 9, 1)),
+        parts: [{ type: 'text', text: `New message ${current.length + 1}` }],
+      },
+    ]);
+
+  return (
+    <div style={{ padding: 40, maxWidth: 560 }}>
+      <MessageList
+        h={400}
+        messages={messages}
+        renderMessage={renderWithReply}
+        timeZone="UTC"
+        unreadFrom="2999"
+        scrollToMessageRef={scrollToMessage}
+        virtualize
+      />
+      <Group mt="md">
+        <Button variant="default" onClick={receive}>
+          Receive
+        </Button>
+        <Button variant="default" onClick={() => scrollToMessage.current?.('10')}>
+          Go to message 10
+        </Button>
+      </Group>
     </div>
   );
 }

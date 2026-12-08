@@ -4,7 +4,7 @@ import * as demos from './demos';
 
 ## Installation
 
-<InstallScript packages="mantine-chat @mantine/dropzone @mantine/emoji @mantine/code-highlight" />
+<InstallScript packages="mantine-chat @mantine/dropzone @mantine/emoji @mantine/code-highlight @tanstack/react-virtual" />
 
 Import the styles once, after Mantine's:
 
@@ -575,6 +575,28 @@ them, or `true` only for the ones that matter to the reader. The messages still 
 
 Each message is memoized on its own data and its neighbors. Define `renderMessage` outside the
 component, or wrap it in `useCallback`, and only the messages that change render again.
+
+### Virtualization
+
+A list renders every message it gets: 3,000 messages take seconds. With `virtualize` it renders
+only the messages in view, a few around them and the newest one, so the length of a conversation
+does not matter. It uses [@tanstack/react-virtual](https://tanstack.com/virtual), a peer
+dependency as for Mantine's `DataGrid`, installed with the other packages above.
+
+Everything else works as without it: the list opens at the newest message and follows it, older
+messages load at the top without a jump, the unread line, "Jump to latest", the keys and the
+announcements. Messages are measured as they render, so threads, reactions and images that change
+their height later stay in place. The message the reader is on stays rendered while they scroll
+away from it, so the list is still one tab stop, and the keys move to messages that were not
+rendered and scroll them into view. `aria-posinset` and `aria-setsize` tell screen readers where
+each message is.
+
+`virtualScrollConfig` sets `overscan`, the number of messages rendered above and below the view
+(10 by default), and `estimateSize`, the height in px of a message before it is measured (72 by
+default). An estimate close to your messages keeps the scrollbar steady. This example has 5,000
+messages:
+
+<Demo data={demos.messageListVirtualized} />
 
 ## Message
 

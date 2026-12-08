@@ -77,6 +77,7 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
     typingLabel: 'The words that say who is typing',
     loader: 'Loader shown while older messages load',
     item: 'Wrapper of one message',
+    virtualRow: 'With `virtualize`, a message and the dividers above it, placed by the virtualizer',
     jump: 'Jump to latest button, a `Button` that takes `jumpProps`',
   },
   vars: {},

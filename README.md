@@ -9,10 +9,10 @@ Your app keeps the state. There is no data store, transport or markdown engine i
 ## Install
 
 ```bash
-yarn add mantine-chat @mantine/core @mantine/hooks @mantine/dropzone @mantine/emoji @mantine/code-highlight react react-dom
+yarn add mantine-chat @mantine/core @mantine/hooks @mantine/dropzone @mantine/emoji @mantine/code-highlight @tanstack/react-virtual react react-dom
 ```
 
-Peers: `@mantine/core`, `@mantine/hooks`, `@mantine/dropzone`, `@mantine/emoji` and `@mantine/code-highlight` ^9.9.0, `react` and `react-dom` ^19.2.0.
+Peers: `@mantine/core`, `@mantine/hooks`, `@mantine/dropzone`, `@mantine/emoji` and `@mantine/code-highlight` ^9.9.0, `@tanstack/react-virtual` ^3.14.26, `react` and `react-dom` ^19.2.0.
 
 ## Components
 

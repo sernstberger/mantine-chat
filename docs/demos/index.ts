@@ -33,6 +33,7 @@ export { messageListThread } from './MessageList.demo.thread';
 export { messageListTopSection } from './MessageList.demo.topSection';
 export { messageListTyping } from './MessageList.demo.typing';
 export { messageListUnread } from './MessageList.demo.unread';
+export { messageListVirtualized } from './MessageList.demo.virtualized';
 export { messageLongPress } from './Message.demo.longPress';
 export { messageMarkdown } from './Message.demo.markdown';
 export { messageMedia } from './Message.demo.media';

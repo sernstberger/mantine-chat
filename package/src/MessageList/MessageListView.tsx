@@ -16,7 +16,8 @@ import { MessageListAnnounceProvider } from './MessageList.context';
 import { Items } from './MessageListItems';
 import { TypingContent } from './MessageListTyping';
 import { useMessageList, useScrollToMessage } from './use-message-list';
-import { useMessageNavigation } from './use-message-navigation';
+import { MessageRows, useMessageNavigation } from './use-message-navigation';
+import { useVirtualMessages, VirtualMessages } from './use-virtual-messages';
 
 export interface MessageListViewProps extends Omit<MessageListProps, 'labels'> {
   getStyles: GetStylesApi<MessageListFactory>;
@@ -130,6 +131,28 @@ function toggleSelected({ selectedIds = [], onSelectionChange }: MessageListView
   return !!onSelectionChange;
 }
 
+/** The messages by index, when virtualization renders only some of them */
+function virtualRows(
+  messages: ChatMessage[],
+  virtual: VirtualMessages,
+  onScrolled: () => void
+): MessageRows {
+  const ids = messages.map((message) => message.id);
+  return {
+    count: ids.length,
+    indexOf: (item) => ids.indexOf(item.dataset.messageId!),
+    top: (index) => virtual.virtualizer.measurementsCache[index].start,
+    focus: (index) =>
+      virtual.reveal(ids[index], (item) => {
+        item.focus({ preventScroll: true });
+        // Also once the messages around it are measured
+        virtual.virtualizer.scrollToIndex(index);
+        // After a render, which would take the scroll for the list's own
+        onScrolled();
+      }),
+  };
+}
+
 /** The scroll area, the feed and the jump button of `MessageList` */
 export function MessageListView(props: MessageListViewProps) {
   const { messages, currentUserId, onFollowChange, labels, getStyles, unstyled } = props;
@@ -138,8 +161,18 @@ export function MessageListView(props: MessageListViewProps) {
   const last = messages.at(-1);
   const isOwn = (message: ChatMessage) => isOwnMessage(message, currentUserId);
   const below = props.typingPosition === 'below';
+  const viewportRef = useRef<HTMLDivElement>(null);
+  // Before the scroll code of the list, so the virtualizer has the view in place when it runs
+  const virtual = useVirtualMessages({
+    enabled: !!props.virtualize,
+    messages,
+    viewportRef,
+    config: props.virtualScrollConfig,
+  });
   const list = useMessageList({
     ...props,
+    viewportRef,
+    scrollBy: virtual.scrollBy,
     firstId: messages[0]?.id,
     lastId: last?.id,
     ownSince: (id) => isOwnSince(messages, currentUserId, id),
@@ -148,13 +181,15 @@ export function MessageListView(props: MessageListViewProps) {
       onFollowChange?.(following);
     },
   });
-  const { viewportRef, scrollToBottom } = list;
-  const { highlighted, scrollToMessage } = useScrollToMessage(
-    viewportRef,
-    useCallbackRef(list.onScrollPositionChange)
-  );
+  const { scrollToBottom } = list;
+  const onScrolled = useCallbackRef(list.onScrollPositionChange);
+  const { highlighted, scrollToMessage } = useScrollToMessage(onScrolled, virtual.reveal);
   assignRef(props.scrollToMessageRef, scrollToMessage);
-  const navigation = useMessageNavigation(viewportRef, (id) => toggleSelected(props, id));
+  const navigation = useMessageNavigation(
+    viewportRef,
+    (id) => toggleSelected(props, id),
+    virtual.enabled ? () => virtualRows(messages, virtual, onScrolled) : undefined
+  );
   const { announce, region } = useAnnouncer();
   assignRef(props.announceRef, announce);
   useArrivalAnnouncement({
@@ -186,9 +221,13 @@ export function MessageListView(props: MessageListViewProps) {
             aria-label={props['aria-label'] ?? labels.list}
             aria-busy={list.busy || undefined}
             {...navigation.handlers}
+            onFocus={(event) => {
+              navigation.handlers.onFocus(event);
+              virtual.onFocus(event);
+            }}
             {...getStyles('list')}
           >
-            <Items {...props} highlighted={highlighted} announce={announce} />
+            <Items {...props} highlighted={highlighted} announce={announce} virtual={virtual} />
           </Box>
         )}
         {!below && <Typing {...props} />}

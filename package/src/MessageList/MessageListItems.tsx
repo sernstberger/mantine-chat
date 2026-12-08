@@ -8,6 +8,7 @@ import { getDividers, isContinued, isOwnMessage } from './get-dividers';
 import type { MessageListItemContext, MessageListProps } from './MessageList';
 import { MessageListItemProvider } from './MessageList.context';
 import type { MessageListViewProps } from './MessageListView';
+import type { VirtualMessages } from './use-virtual-messages';
 
 interface RenderedProps
   extends MessageListItemContext, Pick<MessageListProps, 'renderMessage' | 'messageProps'> {
@@ -105,6 +106,7 @@ function Item(props: ItemProps) {
 interface ItemsProps extends MessageListViewProps {
   highlighted: string | null;
   announce: (text: string) => void;
+  virtual: VirtualMessages;
 }
 
 /** The messages of `MessageList` with the dividers between them */
@@ -120,7 +122,8 @@ export function Items(props: ItemsProps) {
     .map((message) => isOwnMessage(message, props.currentUserId))
     .lastIndexOf(true);
 
-  return messages.map((message, index) => {
+  const renderRow = (index: number) => {
+    const message = messages[index];
     const unread = message.id === unreadFrom;
     const dividerId = `${listId}-divider-${index}`;
     const unreadId = `${listId}-unread`;
@@ -128,7 +131,7 @@ export function Items(props: ItemsProps) {
     const next = messages[index + 1];
 
     return (
-      <React.Fragment key={message.id}>
+      <>
         {dividers[index] && (
           <Divider
             label={formatDivider(message.createdAt, props)}
@@ -175,7 +178,32 @@ export function Items(props: ItemsProps) {
           announce={props.announce}
           getStyles={getStyles}
         />
-      </React.Fragment>
+      </>
     );
-  });
+  };
+
+  if (!props.virtual.enabled) {
+    return messages.map((message, index) => (
+      <React.Fragment key={message.id}>{renderRow(index)}</React.Fragment>
+    ));
+  }
+
+  const { virtualizer, sizerRef } = props.virtual;
+
+  return (
+    <div ref={sizerRef} style={{ position: 'relative', height: virtualizer.getTotalSize() }}>
+      {virtualizer.getVirtualItems().map((row) => (
+        <div
+          key={row.key}
+          ref={virtualizer.measureElement}
+          data-index={row.index}
+          {...getStyles('virtualRow', {
+            style: { transform: `translateY(${row.start - virtualizer.options.scrollMargin}px)` },
+          })}
+        >
+          {renderRow(row.index)}
+        </div>
+      ))}
+    </div>
+  );
 }

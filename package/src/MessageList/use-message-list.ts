@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLoadOlder } from './use-load-older';
 
 export interface UseMessageListOptions {
+  viewportRef: React.RefObject<HTMLDivElement | null>;
+
   /** Keep the newest message in view */
   autoScroll: boolean;
 
@@ -20,11 +22,17 @@ export interface UseMessageListOptions {
 
   /** Called when the list stops following the newest message (`false`) and starts again (`true`) */
   onFollowChange?: (following: boolean) => void;
+
+  /** Scrolls through the virtualizer, which renders only some messages and keeps them in place itself */
+  scrollBy?: (delta: number) => void;
 }
 
 interface Anchor {
   id: string;
   top: number;
+
+  /** `offsetTop` of the message: in its row with virtualization */
+  offset: number;
 }
 
 interface Snapshot {
@@ -50,12 +58,29 @@ function firstItemInView(viewport: HTMLElement): Anchor | null {
   const found = Array.from(viewport.querySelectorAll<HTMLElement>('[data-message-id]')).find(
     (element) => element.getBoundingClientRect().bottom > viewportTop
   );
-  return found ? { id: found.dataset.messageId!, top: topIn(viewport, found) } : null;
+  return found
+    ? { id: found.dataset.messageId!, top: topIn(viewport, found), offset: found.offsetTop }
+    : null;
 }
 
 /** Puts the message that was in view back where it was, after older messages were added above it */
-function keepInView(viewport: HTMLElement, anchor: Anchor | null, heightBefore: number) {
+function keepInView(
+  viewport: HTMLElement,
+  anchor: Anchor | null,
+  heightBefore: number,
+  scrollBy: UseMessageListOptions['scrollBy']
+) {
   const element = anchor && findItem(viewport, anchor.id);
+
+  // The virtualizer keeps the row of the message in place; a divider that went away above the message moves it in its row
+  if (scrollBy) {
+    if (element) {
+      scrollBy(element.offsetTop - anchor.offset);
+    }
+
+    return;
+  }
+
   viewport.scrollTop += element
     ? topIn(viewport, element) - anchor.top
     : viewport.scrollHeight - heightBefore;
@@ -157,10 +182,10 @@ function useFollowing(
 
 const HIGHLIGHT_MS = 1500;
 
-/** Scrolls to a message by `id`, moves focus to it and returns the `id` while it flashes */
+/** Scrolls to a message by `id` once `reveal` has it rendered, moves focus to it and returns the `id` while it flashes */
 export function useScrollToMessage(
-  viewportRef: React.RefObject<HTMLDivElement | null>,
-  onScrolled: () => void
+  onScrolled: () => void,
+  reveal: (id: string, then: (item: HTMLElement) => void) => void
 ) {
   const reduceMotion = useReducedMotion();
   const [highlighted, setHighlighted] = useState<string | null>(null);
@@ -175,18 +200,15 @@ export function useScrollToMessage(
   }, [highlighted]);
 
   const scrollToMessage = useCallback(
-    (messageId: string) => {
-      const item = findItem(viewportRef.current!, messageId);
-
-      if (item) {
+    (messageId: string) =>
+      reveal(messageId, (item) => {
         item.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
         item.focus({ preventScroll: true });
         // An instant scroll is over before the render below, which would take it for the list's own
         onScrolled();
         setHighlighted(messageId);
-      }
-    },
-    [viewportRef, reduceMotion, onScrolled]
+      }),
+    [reveal, reduceMotion, onScrolled]
   );
 
   return { highlighted, scrollToMessage };
@@ -200,8 +222,7 @@ export function useScrollToMessage(
  * scrolls never do.
  */
 export function useMessageList(options: UseMessageListOptions) {
-  const { autoScroll, firstId, lastId, ownSince, loadingOlder = false } = options;
-  const viewportRef = useRef<HTMLDivElement>(null);
+  const { viewportRef, autoScroll, firstId, lastId, ownSince, loadingOlder = false } = options;
   const lastScrollTop = useRef(0);
   const previous = useRef<Snapshot>({ height: 0 });
   const { atBottom, setFollowing, scrollToBottom } = useFollowing(
@@ -225,7 +246,7 @@ export function useMessageList(options: UseMessageListOptions) {
     }
 
     if (prepended) {
-      keepInView(viewport, anchor.current, before.height);
+      keepInView(viewport, anchor.current, before.height, options.scrollBy);
     }
 
     if (autoScroll && newLast && (fresh || atBottom.current || ownSince(before.last))) {
@@ -240,7 +261,7 @@ export function useMessageList(options: UseMessageListOptions) {
   });
 
   // After the effect above, so the list is at the newest message before it asks for older ones
-  const maybeLoadOlder = useLoadOlder({ ...options, viewportRef });
+  const maybeLoadOlder = useLoadOlder(options);
 
   useViewportResize(viewportRef, (viewport) => {
     if (autoScroll && atBottom.current) {
@@ -273,7 +294,6 @@ export function useMessageList(options: UseMessageListOptions) {
   };
 
   return {
-    viewportRef,
     onScrollPositionChange,
     scrollToBottom,
     busy: loadingOlder || prependingOlder,
