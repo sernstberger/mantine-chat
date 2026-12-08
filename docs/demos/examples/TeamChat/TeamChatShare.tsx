@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Channel, channelLabel, messageText, TeamMessage } from './team-chat-data';
 import { text } from './team-chat-text';
 
@@ -27,15 +27,35 @@ export function TeamChatShare({ message, channels, onShare, onClose }: TeamChatS
   const [to, setTo] = useState(channels[0].id);
   const [note, setNote] = useState('');
   const target = channels.some((item) => item.id === to) ? to : channels[0].id;
+  const opener = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (message) {
+      opener.current = document.activeElement as HTMLElement | null;
+    }
+  }, [message]);
+
+  const cancel = () => {
+    opener.current?.focus();
+    onClose();
+  };
 
   return (
-    <Modal opened={message !== null} onClose={onClose} title={text.shareTitle} centered>
+    <Modal
+      opened={message !== null}
+      onClose={cancel}
+      // After a share focus goes to the shared message, where a second Enter cannot open the dialog again
+      returnFocus={false}
+      title={text.shareTitle}
+      centered
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault();
 
           // A second Enter while the dialog fades out finds no message
           if (message) {
+            opener.current?.closest<HTMLElement>('[data-message-id]')?.focus();
             onShare(target, note.trim());
             setNote('');
           }
@@ -62,7 +82,7 @@ export function TeamChatShare({ message, channels, onShare, onClose }: TeamChatS
             </Blockquote>
           )}
           <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
+            <Button variant="default" onClick={cancel}>
               {text.cancel}
             </Button>
             <Button type="submit">{text.shareSubmit}</Button>

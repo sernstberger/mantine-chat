@@ -432,8 +432,9 @@ test('the whole example works without a mouse', async ({ page }) => {
   await expect(toast(page, 'Shared to #general')).toBeVisible();
 
   await expect(dialog).toHaveCount(0);
-  await expect(newest.getByRole('button', { name: 'Share message' })).toBeFocused();
-  // Focus came back into the message: Tab still goes around its controls
+  // A share is done: focus is on the shared message, and Enter goes back into its controls
+  await expect(newest).toBeFocused();
+  await page.keyboard.press('Enter');
   await pressUntilFocused(page, newest.getByRole('button', { name: 'More actions' }));
   await page.keyboard.press('Enter');
   await pressUntilFocused(page, page.getByRole('menuitem', { name: 'Delete' }), 'ArrowDown');
