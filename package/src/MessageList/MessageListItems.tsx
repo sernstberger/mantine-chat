@@ -3,7 +3,7 @@ import { useId } from '@mantine/hooks';
 import React, { memo, useMemo, useRef, useState } from 'react';
 import { Message } from '../Message/Message';
 import type { ChatMessage } from '../types';
-import { formatDay, formatDayTime } from '../utils/format';
+import { formatDay, formatDayTime, toDate } from '../utils/format';
 import { getDividers, isContinued, isOwnMessage } from './get-dividers';
 import type { MessageListItemContext, MessageListProps } from './MessageList';
 import { MessageListItemProvider } from './MessageList.context';
@@ -114,9 +114,20 @@ interface ItemsProps extends MessageListViewProps {
 
 /** The messages of `MessageList` with the dividers between them */
 export function Items(props: ItemsProps) {
-  const { messages, unreadFrom, withTimeDividers, getStyles, unstyled } = props;
-  const dividers = getDividers(messages, props);
-  const formatDivider = withTimeDividers ? formatDayTime : formatDay;
+  const { messages, unreadFrom, getStyles, unstyled } = props;
+  const { withDateDividers, withTimeDividers, timeDividerGap, locale, timeZone } = props;
+  const [days] = useState(() => new Map<string, number>());
+  const timesKey = messages.map((message) => toDate(message.createdAt).getTime()).join(' ');
+  const { dividers, dividerLabels } = useMemo(() => {
+    const times = timesKey.split(' ').map(Number);
+    const options = { withDateDividers, withTimeDividers, timeDividerGap, timeZone };
+    const on = getDividers(times, options, days);
+    const format = withTimeDividers ? formatDayTime : formatDay;
+    return {
+      dividers: on,
+      dividerLabels: times.map((time, index) => on[index] && format(time, { locale, timeZone })),
+    };
+  }, [timesKey, withDateDividers, withTimeDividers, timeDividerGap, timeZone, locale, days]);
   const listId = useId();
   const itemStylesKey = JSON.stringify(getStyles('item', { focusable: true }));
   const itemStyles = useMemo(() => JSON.parse(itemStylesKey), [itemStylesKey]);
@@ -139,7 +150,7 @@ export function Items(props: ItemsProps) {
       <>
         {dividers[index] && (
           <Divider
-            label={formatDivider(message.createdAt, props)}
+            label={dividerLabels[index]}
             labelPosition="center"
             // A feed holds only articles: the words are read with the message below instead
             aria-hidden

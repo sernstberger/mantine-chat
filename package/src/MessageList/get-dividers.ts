@@ -1,5 +1,5 @@
 import type { ChatMessage } from '../types';
-import { dayNumber, toDate } from '../utils/format';
+import { dayNumber } from '../utils/format';
 
 export interface DividerOptions {
   withDateDividers?: boolean;
@@ -8,23 +8,37 @@ export interface DividerOptions {
   timeZone?: string;
 }
 
-/** For each message, whether a date or time divider sits above it */
+/**
+ * For each message time, whether a date or time divider sits above it. `days` keeps the day
+ * of each time and time zone across calls: Intl is slow, and the same messages come again on each render
+ */
 export function getDividers(
-  messages: ChatMessage[],
-  { withDateDividers, withTimeDividers, timeDividerGap, timeZone }: DividerOptions
+  times: number[],
+  { withDateDividers, withTimeDividers, timeDividerGap, timeZone }: DividerOptions,
+  days: Map<string, number>
 ): boolean[] {
   let previousDay: number | undefined;
   let previousTime: number | undefined;
 
-  return messages.map((item) => {
-    const time = toDate(item.createdAt).getTime();
+  const dayOf = (time: number) => {
+    const key = `${time} ${timeZone}`;
+    let day = days.get(key);
 
+    if (day === undefined) {
+      day = dayNumber(time, timeZone);
+      days.set(key, day);
+    }
+
+    return day;
+  };
+
+  return times.map((time) => {
     // A message whose createdAt is not a date stays with the messages above it
     if (Number.isNaN(time)) {
       return false;
     }
 
-    const day = withDateDividers ? dayNumber(item.createdAt, timeZone) : undefined;
+    const day = withDateDividers ? dayOf(time) : undefined;
     const newBurst =
       withTimeDividers && (previousTime === undefined || time - previousTime > timeDividerGap);
     const divider = day !== previousDay || !!newBurst;
