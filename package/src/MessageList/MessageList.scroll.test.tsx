@@ -242,6 +242,22 @@ describe('MessageList scrolling', () => {
     });
   });
 
+  it('passes scrollAreaProps to the scroll area, keeping its own viewport ref and scroll handler', () => {
+    const viewportRef = React.createRef<HTMLDivElement>();
+    const onScrollPositionChange = jest.fn();
+    const onFollowChange = jest.fn();
+    const { viewport, userScrollsTo } = setup({
+      onFollowChange,
+      scrollAreaProps: { viewportRef, onScrollPositionChange, className: 'mine', type: 'never' },
+    });
+    expect(viewportRef.current).toBe(viewport);
+    expect(viewport.closest('.mantine-MessageList-scrollArea')).toHaveClass('mine');
+
+    userScrollsTo(100);
+    expect(onScrollPositionChange).toHaveBeenLastCalledWith({ x: 0, y: 100 });
+    expect(onFollowChange).toHaveBeenLastCalledWith(false);
+  });
+
   it('never scrolls with autoScroll={false}', () => {
     const { rerender } = setup({ autoScroll: false, currentUserId: 'maya' });
     rerender([...start, item('d')]);

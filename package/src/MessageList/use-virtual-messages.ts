@@ -1,5 +1,5 @@
-import { useIsomorphicEffect } from '@mantine/hooks';
-import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual';
+import { useElementSize, useIsomorphicEffect } from '@mantine/hooks';
+import { defaultRangeExtractor, Range, useVirtualizer } from '@tanstack/react-virtual';
 import React, { useCallback, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
 import { findItem } from './use-message-list';
@@ -19,7 +19,7 @@ interface Options {
   config?: MessageListVirtualScrollConfig;
 }
 
-const ESTIMATED_SIZE = 72;
+const estimateSize = () => 72;
 
 /** Where `element` starts in the scrolled content of `viewport` */
 const offsetIn = (viewport: HTMLElement, element: HTMLElement) =>
@@ -32,25 +32,37 @@ const offsetIn = (viewport: HTMLElement, element: HTMLElement) =>
 export function useVirtualMessages({ enabled, messages, viewportRef, config }: Options) {
   const sizerRef = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState<string>();
+  const topSection = useElementSize<HTMLDivElement>();
+  const topSectionRef: (node: HTMLDivElement | null) => void = topSection.ref;
+  const [scrollMargin, setScrollMargin] = useState(0);
   const pending = useRef<{ id: string; then: (item: HTMLElement) => void }>(null);
   const pinnedIndex = messages.findIndex((message) => message.id === pinned);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  // A new key function rebuilds every measurement: only when the ids change, not on each streamed chunk
+  const ids = messages.map((message) => message.id).join(' ');
+  const getItemKey = useCallback((index: number) => messagesRef.current[index].id, [ids]);
+  const rangeExtractor = useCallback(
+    (range: Range) =>
+      [...new Set([...defaultRangeExtractor(range), pinnedIndex, range.count - 1])]
+        .filter((index) => index >= 0)
+        .sort((a, b) => a - b),
+    [pinnedIndex]
+  );
 
   const virtualizer = useVirtualizer({
     enabled,
     count: messages.length,
     getScrollElement: () => viewportRef.current,
-    getItemKey: (index) => messages[index].id,
-    estimateSize: config?.estimateSize ?? (() => ESTIMATED_SIZE),
+    getItemKey,
+    estimateSize: config?.estimateSize ?? estimateSize,
     overscan: config?.overscan ?? 10,
     // Keeps the message in view where it was when older messages are added above it
     anchorTo: 'end',
     // Measures in the next frame: a render inside the observer's callback is a ResizeObserver loop error in WebKit
     useAnimationFrameWithResizeObserver: true,
-    scrollMargin: sizerRef.current ? offsetIn(viewportRef.current!, sizerRef.current) : 0,
-    rangeExtractor: (range) =>
-      [...new Set([...defaultRangeExtractor(range), pinnedIndex, range.count - 1])]
-        .filter((index) => index >= 0)
-        .sort((a, b) => a - b),
+    scrollMargin,
+    rangeExtractor,
   });
 
   /** Calls `then` with the message once it is rendered: at once, or after the render that adds it */
@@ -67,6 +79,10 @@ export function useVirtualMessages({ enabled, messages, viewportRef, config }: O
     },
     [viewportRef, enabled, messages]
   );
+
+  useIsomorphicEffect(() => {
+    setScrollMargin(sizerRef.current ? offsetIn(viewportRef.current!, sizerRef.current) : 0);
+  }, [enabled, messages.length, topSection.height]);
 
   useIsomorphicEffect(() => {
     const request = pending.current;
@@ -88,7 +104,15 @@ export function useVirtualMessages({ enabled, messages, viewportRef, config }: O
 
   const scrollBy = enabled ? (delta: number) => virtualizer.scrollBy(delta) : undefined;
 
-  return { enabled, virtualizer, sizerRef, reveal, onFocus, scrollBy };
+  return {
+    enabled,
+    virtualizer,
+    sizerRef,
+    topSectionRef,
+    reveal,
+    onFocus,
+    scrollBy,
+  };
 }
 
 export type VirtualMessages = ReturnType<typeof useVirtualMessages>;

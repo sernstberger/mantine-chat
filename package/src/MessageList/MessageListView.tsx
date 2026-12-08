@@ -1,5 +1,5 @@
 import { Box, Button, Center, GetStylesApi, Loader, ScrollArea } from '@mantine/core';
-import { assignRef, useCallbackRef } from '@mantine/hooks';
+import { assignRef, useCallbackRef, useMediaQuery, useMergedRef } from '@mantine/hooks';
 import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
 import { getMessageText } from '../utils/message';
@@ -91,8 +91,8 @@ interface Arrival {
   shouldAnnounce: MessageListProps['shouldAnnounce'];
   labels: MessageListLabels;
 
-  /** The reader is on the messages and at the newest one: they read it there */
-  reading: () => boolean;
+  /** Focus is on the message with `id`, the newest one before the new ones arrived: the reader reads them there */
+  reading: (id: string | undefined) => boolean;
   announce: (text: string) => void;
 }
 
@@ -105,14 +105,15 @@ function useArrivalAnnouncement(arrival: Arrival) {
 
   useEffect(() => {
     const { messages, isOwn, shouldAnnounce, labels, reading, announce } = latest.current;
-    const from = messages.findIndex((message) => message.id === previous.current);
+    const seen = previous.current;
+    const from = messages.findIndex((message) => message.id === seen);
     const arrived = messages
       .slice(from + 1)
       .filter((message) => !isOwn(message) && message.status !== 'streaming')
       .filter((message) => shouldAnnounce?.(message) ?? true);
     previous.current = lastId;
 
-    if (from !== -1 && arrived.length > 0 && !reading()) {
+    if (from !== -1 && arrived.length > 0 && !reading(seen)) {
       const text = getMessageText(arrived[0]);
       announce(
         arrived.length === 1 && text
@@ -162,6 +163,8 @@ export function MessageListView(props: MessageListViewProps) {
   const isOwn = (message: ChatMessage) => isOwnMessage(message, currentUserId);
   const below = props.typingPosition === 'below';
   const viewportRef = useRef<HTMLDivElement>(null);
+  const { scrollAreaProps } = props;
+  const mergedViewportRef = useMergedRef(viewportRef, scrollAreaProps?.viewportRef);
   // Before the scroll code of the list, so the virtualizer has the view in place when it runs
   const virtual = useVirtualMessages({
     enabled: !!props.virtualize,
@@ -191,6 +194,7 @@ export function MessageListView(props: MessageListViewProps) {
     virtual.enabled ? () => virtualRows(messages, virtual, onScrolled) : undefined
   );
   const { announce, region } = useAnnouncer();
+  const touch = useMediaQuery('(hover: none)');
   assignRef(props.announceRef, announce);
   useArrivalAnnouncement({
     messages,
@@ -198,7 +202,10 @@ export function MessageListView(props: MessageListViewProps) {
     shouldAnnounce: props.shouldAnnounce,
     labels,
     announce,
-    reading: () => !away && viewportRef.current!.contains(document.activeElement),
+    reading: (id) =>
+      !away &&
+      viewportRef.current!.contains(document.activeElement) &&
+      document.activeElement!.closest<HTMLElement>('[data-message-id]')?.dataset.messageId === id,
   });
   // The messages after the newest one the reader saw; one deleted since is not new
   const arrived = messages.length - 1 - messages.findLastIndex((message) => away?.has(message.id));
@@ -206,12 +213,23 @@ export function MessageListView(props: MessageListViewProps) {
   return (
     <MessageListAnnounceProvider value={announce}>
       <ScrollArea
-        viewportRef={viewportRef}
-        onScrollPositionChange={list.onScrollPositionChange}
         unstyled={unstyled}
-        {...getStyles('scrollArea')}
+        {...scrollAreaProps}
+        viewportRef={mergedViewportRef}
+        onScrollPositionChange={(position) => {
+          list.onScrollPositionChange();
+          scrollAreaProps?.onScrollPositionChange?.(position);
+        }}
+        {...getStyles('scrollArea', {
+          className: scrollAreaProps?.className,
+          style: scrollAreaProps?.style,
+        })}
       >
-        {props.topSection && <div {...getStyles('topSection')}>{props.topSection}</div>}
+        {props.topSection && (
+          <div ref={virtual.topSectionRef} {...getStyles('topSection')}>
+            {props.topSection}
+          </div>
+        )}
         {messages.length === 0 ? (
           // No empty feed: a feed without an article is not valid
           props.emptySection && <div {...getStyles('emptySection')}>{props.emptySection}</div>
@@ -227,7 +245,13 @@ export function MessageListView(props: MessageListViewProps) {
             }}
             {...getStyles('list')}
           >
-            <Items {...props} highlighted={highlighted} announce={announce} virtual={virtual} />
+            <Items
+              {...props}
+              highlighted={highlighted}
+              announce={announce}
+              touch={touch}
+              virtual={virtual}
+            />
           </Box>
         )}
         {!below && <Typing {...props} />}

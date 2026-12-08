@@ -1,6 +1,7 @@
-import { MantineProvider } from '@mantine/core';
+import { createTheme, MantineProvider } from '@mantine/core';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
+import { Message } from '../Message/Message';
 import type { ChatMessage, ChatUser } from '../types';
 import { MessageList, MessageListItemContext, MessageListProps } from './MessageList';
 import { useMessageListItem } from './MessageList.context';
@@ -35,6 +36,14 @@ describe('MessageList without renderMessage', () => {
     renderList();
     expect(screen.getAllByRole('article')).toHaveLength(4);
     expect(message('a')).toHaveTextContent('note a');
+  });
+
+  it('marks the article of a streaming message aria-busy, and only it', () => {
+    renderList({ messages: [note('a'), note('b', { role: 'assistant', status: 'streaming' })] });
+    const [first, second] = screen.getAllByRole('article');
+    expect(first).not.toHaveAttribute('aria-busy');
+    expect(second).toHaveAttribute('aria-busy', 'true');
+    expect(second.querySelector('[aria-busy]')).toBeNull();
   });
 
   it('marks the messages of the current user as own: by currentUserId, or by role without it', () => {
@@ -77,6 +86,17 @@ describe('MessageList without renderMessage', () => {
 
     rerender(<MessageList messages={messages} timeZone="UTC" withTimeDividers />);
     expect(message('a').querySelector('.mantine-Message-meta')).toHaveAttribute('data-hidden');
+  });
+
+  it('leaves the locale of each Message to its theme default when the list has none', () => {
+    const theme = createTheme({
+      components: { Message: Message.extend({ defaultProps: { locale: 'de' } }) },
+    });
+    render(<MessageList messages={messages} timeZone="UTC" />, {
+      wrapper: ({ children }) => <MantineProvider theme={theme}>{children}</MantineProvider>,
+    });
+    expect(message('a').querySelector('time')).toHaveTextContent(/^9:00$/);
+    expect(screen.getByText('November 15, 2025')).toBeInTheDocument();
   });
 
   it('passes messageProps to each Message, over its own defaults', () => {
@@ -172,5 +192,22 @@ describe('MessageList renderMessage context', () => {
 
     renderList({ renderMessage: () => <Probe />, currentUserId: 'omar', messages: [messages[2]] });
     expect(seen[0]).toEqual(['omar', true]);
+  });
+
+  it('reads (hover: none) once for all its messages, which fold their actions into a menu on a touch screen', () => {
+    const matchMedia = window.matchMedia;
+    const queries: string[] = [];
+    window.matchMedia = ((query: string) => {
+      queries.push(query);
+      return { ...matchMedia(query), matches: query === '(hover: none)' };
+    }) as typeof window.matchMedia;
+
+    renderList({ messageProps: { onReply: jest.fn() } });
+    window.matchMedia = matchMedia;
+    expect(queries.filter((query) => query === '(hover: none)')).toHaveLength(1);
+    expect(message('a').querySelector('.mantine-Message-actions')).toHaveAttribute(
+      'data-display',
+      'menu'
+    );
   });
 });
