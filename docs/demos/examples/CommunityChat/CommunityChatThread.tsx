@@ -4,15 +4,14 @@ import {
   Composer,
   ComposerSendPayload,
   MessageList,
-  MessageListItemContext,
+  type MessageListItem,
 } from 'mantine-chat';
 import React, { useCallback } from 'react';
 import { useThreadFocus } from '../../Messenger/use-thread-focus';
-import { me } from './community-chat-data';
 import { text } from './community-chat-text';
 import { attachButton } from './community-chat-theme';
 import classes from './CommunityChat.module.css';
-import { CommunityChatMessage } from './CommunityChatMessage';
+import { CommunityChatMessage, useCommunityMessages } from './CommunityChatMessage';
 import type { CommunityChatActions } from './use-community-chat';
 
 interface CommunityChatThreadProps {
@@ -28,8 +27,9 @@ interface CommunityChatThreadProps {
 export function CommunityChatThread(props: CommunityChatThreadProps) {
   const { parent, replies, actions, onSend, onClose } = props;
   const input = useThreadFocus(parent?.id);
+  const store = useCommunityMessages(replies, actions, true);
   const renderReply = useCallback(
-    (message: ChatMessage, { continued }: MessageListItemContext) => (
+    ({ message, continued }: MessageListItem) => (
       <CommunityChatMessage message={message} continued={continued} actions={actions} inThread />
     ),
     [actions]
@@ -50,17 +50,18 @@ export function CommunityChatThread(props: CommunityChatThreadProps) {
       <MessageList
         key={parent.id}
         className={classes.threadMessages}
-        messages={replies}
+        store={store}
         renderMessage={renderReply}
-        currentUserId={me.id}
         labels={{ list: text.thread }}
-        withDateDividers={false}
-        emptySection={
+        dividers="none"
+        emptyState={
           <Text size="sm" c="dimmed">
             {text.threadStart}
           </Text>
         }
-        topSection={<CommunityChatMessage message={parent} actions={actions} inThread />}
+        topSection={
+          <CommunityChatMessage message={parent} store={store} actions={actions} inThread />
+        }
       />
       <div className={classes.composer}>
         <Composer

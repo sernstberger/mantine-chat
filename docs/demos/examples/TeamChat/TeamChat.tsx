@@ -16,14 +16,14 @@ import {
 } from '@mantine/core';
 import { useDidUpdate } from '@mantine/hooks';
 import { IconChevronLeft, IconPin, IconStar, IconStarFilled, IconUsers } from '@tabler/icons-react';
-import { Composer, MessageList, MessageListItemContext } from 'mantine-chat';
+import { Composer, MessageList, type MessageListItem } from 'mantine-chat';
 import React, { useCallback, useRef } from 'react';
 import { useListScreen } from '../../Messenger/use-list-screen';
-import { Channel, channelLabel, me, mentionsMe, TeamMessage } from './team-chat-data';
+import { Channel, channelLabel, mentionsMe, TeamMessage } from './team-chat-data';
 import { text } from './team-chat-text';
 import { teamChatTheme } from './team-chat-theme';
 import classes from './TeamChat.module.css';
-import { TeamChatMessage } from './TeamChatMessage';
+import { TeamChatMessage, useTeamMessages } from './TeamChatMessage';
 import { TeamChatShare } from './TeamChatShare';
 import { TeamChatSidebar } from './TeamChatSidebar';
 import { TeamChatThread } from './TeamChatThread';
@@ -129,8 +129,9 @@ export function TeamChat({ headerSection }: TeamChatProps) {
   }, [listOpen]);
   // Each channel has a composer of its own: focus goes to the one of the channel that opens
   useDidUpdate(() => input.current?.focus(), [channel.id]);
+  const store = useTeamMessages(chat.messages, actions);
   const renderMessage = useCallback(
-    (message: TeamMessage, { continued }: MessageListItemContext<TeamMessage>) => (
+    ({ message, continued }: MessageListItem<TeamMessage>) => (
       <TeamChatMessage message={message} continued={continued} actions={actions} />
     ),
     [actions]
@@ -181,22 +182,21 @@ export function TeamChat({ headerSection }: TeamChatProps) {
         >
           <ChannelHeader
             channel={channel}
-            pinned={chat.messages.filter((item) => item.pinned).length}
+            pinned={chat.messages.filter((item) => item.payload?.pinned).length}
             onBack={showList}
             onStar={chat.toggleStar}
           />
-          <MessageList<TeamMessage>
+          <MessageList
             key={channel.id}
             className={classes.messages}
-            messages={chat.messages}
+            store={store}
             renderMessage={renderMessage}
-            currentUserId={me.id}
             unreadFrom={chat.unreadFrom}
             typing={chat.typing ? [chat.typing] : []}
             // Next to the composer, in a line that is always there: the messages do not move
             typingPosition="below"
             // A busy channel: screen readers hear only the messages that mention you
-            shouldAnnounce={channel.busy ? mentionsMe : undefined}
+            announce={channel.busy ? mentionsMe : 'all'}
             topSection={<ChannelIntro channel={channel} />}
           />
           <div className={classes.composer}>

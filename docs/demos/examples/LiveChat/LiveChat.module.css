@@ -136,27 +136,13 @@
   }
 }
 
-/* The name and the text on one line; long text wraps under itself */
-.message.inline {
-  grid-template-columns: var(--message-gutter) auto minmax(0, 1fr) auto;
-  column-gap: rem(8px);
+/* Emoji on their own stay at the size of the text: a busy room keeps its rows even */
+.inline {
+  --message-emoji-size: 1em;
 }
 
 .inline .author {
-  grid-column: 2;
-  align-self: baseline;
   white-space: nowrap;
-}
-
-.inline .body {
-  grid-column: 3 / 5;
-  align-self: baseline;
-}
-
-/* Emoji on their own stay at the size of the text: a busy room keeps its rows even */
-.inline[data-emoji-only] .body {
-  font-size: inherit;
-  line-height: inherit;
 }
 
 .badge {

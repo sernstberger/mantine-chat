@@ -4,9 +4,22 @@ import type { PrivateMessage } from './private-messages-data';
 import { TICKS } from './Ticks';
 import { VoiceNote } from './VoiceNote';
 
-export interface PrivateBubbleProps extends Omit<MessageProps, 'message'> {
-  message: PrivateMessage;
+type PartPayload = Parameters<NonNullable<MessageProps['renderPart']>>[0];
 
+const renderVoiceNote = ({ part }: PartPayload) =>
+  part.type === 'file' && part.mediaType?.startsWith('audio/') ? (
+    <VoiceNote part={part} />
+  ) : undefined;
+
+/** The "More actions" menu: Copy and Delete */
+export const renderMenu = () => (
+  <>
+    <Message.CopyAction />
+    <Message.DeleteAction />
+  </>
+);
+
+export interface PrivateBubbleProps extends MessageProps<PrivateMessage> {
   /** A chat of three or more: the first bubble of a run by someone else starts with their name */
   group: boolean;
 }
@@ -18,21 +31,7 @@ export function PrivateBubble({ message, group, ...others }: PrivateBubbleProps)
   }
 
   return (
-    <Message
-      message={message}
-      renderPart={(part) =>
-        part.type === 'file' && part.mediaType?.startsWith('audio/') ? (
-          <VoiceNote part={part} />
-        ) : undefined
-      }
-      renderMenu={() => (
-        <>
-          <Message.CopyAction />
-          <Message.DeleteAction />
-        </>
-      )}
-      {...others}
-    >
+    <Message message={message} renderPart={renderVoiceNote} {...others}>
       <Message.Body>
         {group && !others.own && !others.continued && <Message.Author />}
         <Message.Quote lineClamp={2} />

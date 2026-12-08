@@ -1,5 +1,5 @@
 import { createTheme, Portal, rem } from '@mantine/core';
-import { Composer, ConversationList, Message, MessageList } from 'mantine-chat';
+import { Composer, ConversationList, Message, MessageActions, MessageList } from 'mantine-chat';
 import classes from './MaterialMessages.module.css';
 import { text } from './material-messages-text';
 
@@ -17,12 +17,8 @@ export const materialTheme = createTheme({
     Message: Message.extend({
       defaultProps: {
         radius: rem(20),
-        // Long press selects, so the actions never fold into the long-press menu
-        actionsDisplay: 'bar',
         // A press on a bubble shows its time, and the next press hides it
         timeDisplay: 'click',
-        withCopyButton: false,
-        quickReactions: QUICK_REACTIONS,
         labels: text.messageLabels,
       },
       classNames: {
@@ -36,8 +32,10 @@ export const materialTheme = createTheme({
         meta: classes.meta,
       },
     }),
+    // Long press selects, so the actions never fold into the long-press menu
+    MessageActions: MessageActions.extend({ defaultProps: { display: 'bar' } }),
     MessageList: MessageList.extend({
-      defaultProps: { withTimeDividers: true },
+      defaultProps: { dividers: 'time' },
       classNames: {
         root: classes.messageList,
         list: classes.list,

@@ -4,7 +4,8 @@ import {
   type ChatReply,
   type ComposerSendPayload,
   MessageList,
-  type MessageListItemContext,
+  type MessageListItem,
+  useMessageList,
 } from 'mantine-chat';
 import React, { useCallback, useRef, useState } from 'react';
 import { me, replyTo, toggleReaction } from '../../data';
@@ -25,7 +26,6 @@ import { text } from './material-messages-text';
 import { MaterialSidebar } from './MaterialSidebar';
 import { materialTheme, QUICK_REACTIONS } from './material-theme';
 import { ConversationBar, SelectionBar } from './MaterialTopBar';
-import { useSelection } from './use-selection';
 
 interface MaterialMessagesProps {
   /** Controls at the end of the header, for example a color scheme switch */
@@ -75,11 +75,9 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
   const navbar = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const scrollToMessage = useRef<(messageId: string) => void>(null);
-  const announce = useRef<(text: string) => void>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const selecting = selected.length > 0;
   open.current = active;
-
-  const { selected, setSelected, selecting, add, handlers } = useSelection();
 
   // Back from a conversation on a phone: focus goes to its row, not to the page
   useDidUpdate(() => {
@@ -131,23 +129,31 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
     [active]
   );
 
+  // A long press or the context menu picks a message, then a press picks one more; Escape ends it
+  const chat = useMessageList<MaterialMessage>({
+    messages,
+    currentUserId: me.id,
+    withSelection: true,
+    selectedIds: selected,
+    onSelectionChange: setSelected,
+    onReact: selecting ? undefined : ({ id }, emoji) => react(id, emoji),
+    quickReactions: QUICK_REACTIONS,
+    withCopyButton: false,
+  });
+
   const renderMessage = useCallback(
-    (message: MaterialMessage, context: MessageListItemContext<MaterialMessage>) => (
+    ({ message, own, continued, lastInGroup, lastOwn }: MessageListItem<MaterialMessage>) => (
       <MaterialBubble
         message={message}
-        own={context.own}
-        continued={context.continued}
-        lastInGroup={context.lastInGroup}
+        own={own}
+        continued={continued}
+        lastInGroup={lastInGroup}
         group={group}
         selecting={selecting}
-        selected={context.selected}
-        onLongPress={({ id }) => add(id)}
-        withStatus={context.lastOwn}
-        onReact={({ id }, emoji) => react(id, emoji)}
-        onQuoteClick={(id) => scrollToMessage.current?.(id)}
+        withStatus={lastOwn}
       />
     ),
-    [group, selecting, add, react]
+    [group, selecting]
   );
 
   /** Ends the selection; the focus goes to the first message that was picked, or to the text box */
@@ -247,7 +253,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
 
   const copy = () => {
     clipboard.copy(picked.map(textOf).filter(Boolean).join('\n'));
-    announce.current?.(text.copied(picked.length));
+    chat.announce(text.copied(picked.length));
     endSelection('message');
   };
 
@@ -261,7 +267,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
       ...current,
       [active]: current[active].filter((item) => !selected.includes(item.id)),
     }));
-    announce.current?.(text.deleted(picked.length));
+    chat.announce(text.deleted(picked.length));
     setConfirming(false);
     endSelection('input');
   };
@@ -328,18 +334,13 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
               <ConversationBar conversation={conversation} onBack={showList} />
             )}
 
-            <div className={classes.messages} {...handlers}>
-              <MessageList<MaterialMessage>
+            <div className={classes.messages}>
+              <MessageList
                 key={active}
-                messages={messages}
+                store={chat}
                 renderMessage={renderMessage}
-                selectedIds={selected}
-                onSelectionChange={setSelected}
-                currentUserId={me.id}
-                scrollToMessageRef={scrollToMessage}
-                announceRef={announce}
                 typing={typist && typingIn.includes(active) ? [typist] : []}
-                emptySection={
+                emptyState={
                   <>
                     <Text fw={600}>{text.noMessages}</Text>
                     <Text size="sm" c="dimmed">

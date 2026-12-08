@@ -1,22 +1,18 @@
-import data from '@emoji-mart/data';
 import { Badge } from '@mantine/core';
-import { emojiMartAdapter } from '@mantine/emoji';
 import { ChatMessage, Message } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from '../../data';
-import { colorOf, roleOf } from './live-chat.data';
+import { roleOf } from './live-chat.data';
 import { text } from './live-chat.text';
 import classes from './LiveChat.module.css';
 
-const emojiData = emojiMartAdapter(data);
-const INLINE = { root: classes.inline, author: classes.author, body: classes.body };
+const INLINE = { root: classes.inline, author: classes.author };
 
 interface LiveChatMessageProps {
   message: ChatMessage;
 
-  /** The name and the text on one line, as in the room; the pinned message has the text under the name */
+  /** A row of the room: the name and the text on one line, and a reaction button; the pinned message has the text under the name */
   inline?: boolean;
-  onReact?: (message: ChatMessage, emoji: string) => void;
 }
 
 /** The badge after the name of the host and of a moderator */
@@ -39,26 +35,25 @@ function RoleBadge({ message }: { message: ChatMessage }) {
 }
 
 /** One compact row of the room: a colored name with its badge, the text and the reactions */
-export function LiveChatMessage({ message, inline, onReact }: LiveChatMessageProps) {
+export function LiveChatMessage({ message, inline }: LiveChatMessageProps) {
+  const author = <Message.Author rightSection={<RoleBadge message={message} />} />;
+
   return (
     <Message
       message={message}
       variant="row"
       className={classes.message}
       classNames={inline ? INLINE : undefined}
-      getAuthorColor={colorOf}
       timeZone={DEMO_TIME_ZONE}
-      onReact={onReact}
-      emojiData={emojiData}
-      actionsPosition="floating"
       data-role={roleOf(message.author)}
     >
-      <Message.Author rightSection={<RoleBadge message={message} />} />
+      {!inline && author}
       <Message.Body>
+        {inline && author}
         <Message.Parts />
       </Message.Body>
-      {onReact && (
-        <Message.Actions>
+      {inline && (
+        <Message.Actions position="floating">
           <Message.ReactAction />
         </Message.Actions>
       )}

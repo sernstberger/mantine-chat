@@ -72,15 +72,9 @@ export function Prompt(props: ChatMessageProps) {
   const { message, chats } = props;
 
   return (
-    <Message
-      message={message}
-      timeZone={DEMO_TIME_ZONE}
-      labels={LABELS}
-      actionsPosition="bottom"
-      onEdit={(_, text) => chats.edit(message, text)}
-    >
+    <Message message={message} timeZone={DEMO_TIME_ZONE} labels={LABELS}>
       <Message.Body />
-      <Message.Actions pinned={message.versions > 1}>
+      <Message.Actions position="bottom" opened={message.versions > 1 || undefined}>
         <Versions {...props} />
         <Message.EditAction disabled={chats.streaming} />
         <Message.CopyAction />
@@ -95,7 +89,7 @@ export function Answer(props: ChatMessageProps) {
   const { feedback } = message;
   const written = message.status !== 'streaming' && message.status !== 'error';
 
-  const renderPart = (part: ChatMessagePart) => {
+  const renderPart = ({ part }: { part: ChatMessagePart }) => {
     if (part.type !== 'data-artifact') {
       return undefined;
     }
@@ -112,11 +106,10 @@ export function Answer(props: ChatMessageProps) {
       timeZone={DEMO_TIME_ZONE}
       labels={LABELS}
       renderPart={renderPart}
-      onRetry={() => chats.rewrite(message)}
-      onRegenerate={() => chats.retry(message)}
     >
       <Message.Body />
-      <Message.Actions>
+      {/* Every written answer keeps its bar in view, not only the newest */}
+      <Message.Actions opened={written || undefined}>
         <Message.CopyAction />
         {written && (
           <>

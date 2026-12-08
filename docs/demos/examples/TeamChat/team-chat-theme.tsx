@@ -1,6 +1,4 @@
-import data from '@emoji-mart/data';
 import { createTheme, Modal, Portal } from '@mantine/core';
-import { emojiMartAdapter } from '@mantine/emoji';
 import { Composer, ConversationList, Message, MessageList } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from '../../data';
@@ -33,14 +31,7 @@ export const teamChatTheme = createTheme({
     Message: Message.extend({
       defaultProps: {
         variant: 'row',
-        // The bar floats over the row
-        actionsPosition: 'floating',
-        withAddReactionButton: true,
         timeZone: DEMO_TIME_ZONE,
-        emojiData: emojiMartAdapter(data),
-        renderText: renderMentions,
-        // You are an admin: Delete shows on the messages of others too
-        canDelete: () => true,
         labels: { edited: text.edited },
       },
       classNames: {
@@ -51,6 +42,10 @@ export const teamChatTheme = createTheme({
       },
     }),
     MessageAvatar: { defaultProps: { radius: 'md' } },
+    // The bar floats over the row
+    MessageActions: { defaultProps: { position: 'floating' } },
+    MessageReactions: { defaultProps: { withAddButton: true } },
+    MessageParts: { defaultProps: { renderText: renderMentions } },
     MessageList: MessageList.extend({
       defaultProps: { timeZone: DEMO_TIME_ZONE },
       classNames: { list: classes.list, divider: classes.divider, topSection: classes.topSection },

@@ -1,7 +1,8 @@
 import { Message, type MessageProps } from 'mantine-chat';
 import React from 'react';
+import type { MaterialMessage } from './material-messages-data';
 
-export interface MaterialBubbleProps extends MessageProps {
+export interface MaterialBubbleProps extends MessageProps<MaterialMessage> {
   /** A conversation of three or more: other people's runs get a name above and an avatar below */
   group: boolean;
 
@@ -10,13 +11,7 @@ export interface MaterialBubbleProps extends MessageProps {
 }
 
 /** One bubble: its reactions sit on its lower edge, and the only action beside it is React */
-export function MaterialBubble({
-  group,
-  selecting,
-  onReact,
-  onQuoteClick,
-  ...others
-}: MaterialBubbleProps) {
+export function MaterialBubble({ group, selecting, ...others }: MaterialBubbleProps) {
   const { own, continued, lastInGroup } = others;
   const named = group && !own;
 
@@ -25,8 +20,6 @@ export function MaterialBubble({
       avatarPosition={group ? 'bottom' : undefined}
       // While messages are picked a press picks one more, and shows no time
       timeDisplay={selecting ? 'never' : undefined}
-      onReact={selecting ? undefined : onReact}
-      onQuoteClick={selecting ? undefined : onQuoteClick}
       {...others}
     >
       {named && !continued && <Message.Author />}

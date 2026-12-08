@@ -4,7 +4,7 @@ import {
   type MantineColorsTuple,
   rem,
 } from '@mantine/core';
-import { Composer, ConversationList, Message, MessageList } from 'mantine-chat';
+import { Composer, ConversationList, Message, MessageActions, MessageList } from 'mantine-chat';
 import classes from './AiChat.module.css';
 
 /** Warm grays, in place of Mantine's cool ones */
@@ -67,7 +67,7 @@ export const theme = createTheme({
       classNames: { root: classes.composer, section: classes.composerSection },
     }),
     Message: Message.extend({
-      defaultProps: { radius: rem(18), timeDisplay: 'never', actionsDisplay: 'bar' },
+      defaultProps: { radius: rem(18), timeDisplay: 'never' },
       classNames: {
         root: classes.message,
         toolTitle: classes.toolTitle,
@@ -81,9 +81,10 @@ export const theme = createTheme({
         },
       }),
     }),
+    MessageActions: MessageActions.extend({ defaultProps: { display: 'bar' } }),
     MessageList: MessageList.extend({
-      defaultProps: { withDateDividers: false },
-      classNames: { list: classes.column, emptySection: classes.empty },
+      defaultProps: { dividers: 'none' },
+      classNames: { list: classes.column, emptyState: classes.empty },
     }),
     ConversationList: ConversationList.extend({
       defaultProps: { withAvatar: false, withPreview: false },

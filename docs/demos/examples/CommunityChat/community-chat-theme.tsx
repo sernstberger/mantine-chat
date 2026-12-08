@@ -5,7 +5,7 @@ import { IconPlus } from '@tabler/icons-react';
 import { Composer, ConversationList, Message, MessageList } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from '../../data';
-import { mentionsMe, MY_MENTION } from './community-chat-data';
+import { MY_MENTION } from './community-chat-data';
 import { text } from './community-chat-text';
 import classes from './CommunityChat.module.css';
 
@@ -41,15 +41,7 @@ export const communityChatTheme = createTheme({
     Message: Message.extend({
       defaultProps: {
         variant: 'row',
-        actionsPosition: 'floating',
-        // A message that mentions you is a tinted row with an edge
-        isMentioned: mentionsMe,
-        withAddReactionButton: true,
         timeZone: DEMO_TIME_ZONE,
-        emojiData,
-        renderText: renderMentions,
-        // You moderate the server: Delete shows on the messages of others too
-        canDelete: () => true,
         labels: { edited: text.edited, inReplyTo: text.inReplyTo },
       },
       classNames: {
@@ -63,6 +55,9 @@ export const communityChatTheme = createTheme({
         reactionAdd: classes.reaction,
       },
     }),
+    MessageActions: { defaultProps: { position: 'floating' } },
+    MessageReactions: { defaultProps: { withAddButton: true } },
+    MessageParts: { defaultProps: { renderText: renderMentions } },
     MessageList: MessageList.extend({
       defaultProps: {
         timeZone: DEMO_TIME_ZONE,

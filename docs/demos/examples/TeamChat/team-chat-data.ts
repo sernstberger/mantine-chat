@@ -2,9 +2,7 @@ import type { ChatMessage, ChatReply, ChatThread, ChatUser } from 'mantine-chat'
 import { planPdf } from '../../media';
 
 /** A message of the team chat: one that is pinned shows a note above it */
-export interface TeamMessage extends ChatMessage {
-  pinned?: boolean;
-}
+export type TeamMessage = ChatMessage<{ pinned?: boolean }>;
 
 export interface Workspace {
   id: string;
@@ -151,7 +149,7 @@ const blockers = say(
   maya,
   '13T09:02',
   'Morning all. Three things block the launch: the pricing page, the migration guide and the status banner. Who takes what?',
-  { pinned: true }
+  { payload: { pinned: true } }
 );
 const checklist = say(omar, '13T09:31', 'The launch checklist is ready for a first read.', {
   parts: [{ type: 'text', text: 'The launch checklist is ready for a first read.' }, planPdf],

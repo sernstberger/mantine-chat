@@ -4,13 +4,15 @@ import { Lightbox } from '@mantine/lightbox';
 import {
   type ChatUser,
   type ComposerSendPayload,
+  type MessageDeleteScope,
   MessageList,
-  type MessageListItemContext,
+  type MessageListItem,
+  useMessageList,
 } from 'mantine-chat';
 import React, { useCallback, useRef, useState } from 'react';
 import { me, mediaSlides, replyTo, toggleReaction } from '../../data';
 import { useListScreen } from '../../Messenger/use-list-screen';
-import { PrivateBubble } from './PrivateBubble';
+import { PrivateBubble, renderMenu } from './PrivateBubble';
 import { type Draft, emojiData, PrivateComposer } from './PrivateComposer';
 import { PrivateHeader } from './PrivateHeader';
 import classes from './PrivateMessages.module.css';
@@ -30,6 +32,12 @@ const READ_AFTER_MS = 1800;
 const ANSWER_AFTER_MS = 3600;
 const EMPTY: Draft = { text: '', files: [] };
 
+const canDelete = () => true;
+
+/** Your own messages can be taken back for everyone; what others wrote leaves your copy only */
+const deleteScopes = (message: PrivateMessage): MessageDeleteScope[] =>
+  message.author?.id === me.id ? ['me', 'everyone'] : ['me'];
+
 export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
   const { listOpen, listHidden, showThread, showList } = useListScreen();
   const [sample] = useState(() => createSample(Date.now()));
@@ -44,8 +52,6 @@ export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
   const open = useRef(active);
   const navbar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const scrollToMessage = useRef<(messageId: string) => void>(null);
-  const announce = useRef<(text: string) => void>(null);
   open.current = active;
 
   // Back from a chat on a phone: focus goes to its row, not to the page
@@ -90,40 +96,36 @@ export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
     []
   );
 
-  const renderMessage = useCallback(
-    (message: PrivateMessage, { own, continued }: MessageListItemContext<PrivateMessage>) => (
-      <PrivateBubble
-        message={message}
-        own={own}
-        continued={continued}
-        group={!!chat.members}
-        emojiData={emojiData}
-        onReact={({ id }, emoji) =>
-          change(active, id, ({ reactions }) => ({
-            reactions: toggleReaction(reactions, emoji, me),
-          }))
-        }
-        onReply={(item) => {
-          setDrafts((current) => ({
+  const list = useMessageList<PrivateMessage>({
+    messages,
+    currentUserId: me.id,
+    emojiData,
+    onReact: ({ id }, emoji) =>
+      change(active, id, ({ reactions }) => ({ reactions: toggleReaction(reactions, emoji, me) })),
+    onReply: (item) => {
+      setDraft({ replyTo: replyTo(item) });
+      input.current?.focus();
+    },
+    onMediaClick: (_, part) => Lightbox.open(mediaSlides(messages, part)),
+    canDelete,
+    deleteScopes,
+    onDelete: ({ id }, scope) =>
+      scope === 'everyone'
+        ? // Taken back for everyone: a note stays where the message was
+          change(active, id, () => ({ deleted: true }))
+        : setThreads((current) => ({
             ...current,
-            [active]: { ...(current[active] ?? EMPTY), replyTo: replyTo(item) },
-          }));
-          input.current?.focus();
-        }}
-        onQuoteClick={(id) => scrollToMessage.current?.(id)}
-        onMediaClick={(part) => Lightbox.open(mediaSlides(threads[active], part))}
-        onDelete={({ id }, scope) =>
-          scope === 'everyone'
-            ? // Taken back for everyone: a note stays where the message was
-              change(active, id, () => ({ deleted: true }))
-            : setThreads((current) => ({
-                ...current,
-                [active]: current[active].filter((item) => item.id !== id),
-              }))
-        }
-      />
+            [active]: current[active].filter((item) => item.id !== id),
+          })),
+    renderMenu,
+  });
+
+  const group = !!chat.members;
+  const renderMessage = useCallback(
+    ({ message, own, continued }: MessageListItem<PrivateMessage>) => (
+      <PrivateBubble message={message} own={own} continued={continued} group={group} />
     ),
-    [active, chat.members, change, threads]
+    [group]
   );
 
   const select = (id: string) => {
@@ -236,17 +238,14 @@ export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
         >
           <PrivateHeader chat={chat} typing={typing} onBack={showList} />
 
-          <MessageList<PrivateMessage>
+          <MessageList
             key={active}
             className={classes.messages}
-            messages={messages}
+            store={list}
             renderMessage={renderMessage}
-            currentUserId={me.id}
             unreadFrom={unreadFrom}
-            scrollToMessageRef={scrollToMessage}
-            announceRef={announce}
             typing={typing ? [chat.members?.[0] ?? { id: chat.id, name: chat.title }] : []}
-            emptySection={<Text className={classes.notice}>{text.noMessages}</Text>}
+            emptyState={<Text className={classes.notice}>{text.noMessages}</Text>}
           />
 
           <div className={classes.composerRow}>
@@ -258,7 +257,7 @@ export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
               onSend={send}
               onSendVoice={() => post({ parts: [recordedClip] })}
               inputRef={input}
-              announce={(words) => announce.current?.(words)}
+              announce={list.announce}
             />
           </div>
         </AppShell.Main>

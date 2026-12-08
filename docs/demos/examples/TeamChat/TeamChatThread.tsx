@@ -1,11 +1,11 @@
 import { AppShell, Checkbox, CloseButton, Divider, Group, Text, Title } from '@mantine/core';
-import { Composer, ComposerSendPayload, MessageList, MessageListItemContext } from 'mantine-chat';
+import { Composer, ComposerSendPayload, MessageList, type MessageListItem } from 'mantine-chat';
 import React, { useCallback, useState } from 'react';
 import { useThreadFocus } from '../../Messenger/use-thread-focus';
-import { me, TeamMessage } from './team-chat-data';
+import type { TeamMessage } from './team-chat-data';
 import { text } from './team-chat-text';
 import classes from './TeamChat.module.css';
-import { TeamChatMessage } from './TeamChatMessage';
+import { TeamChatMessage, useTeamMessages } from './TeamChatMessage';
 import type { TeamChatActions } from './use-team-chat';
 
 interface TeamChatThreadProps {
@@ -25,8 +25,9 @@ export function TeamChatThread(props: TeamChatThreadProps) {
   const { parent, replies, channel, actions, onSend, onClose } = props;
   const [alsoSend, setAlsoSend] = useState(false);
   const input = useThreadFocus(parent?.id);
+  const store = useTeamMessages(replies, actions, true);
   const renderReply = useCallback(
-    (message: TeamMessage, { continued }: MessageListItemContext<TeamMessage>) => (
+    ({ message, continued }: MessageListItem<TeamMessage>) => (
       <TeamChatMessage message={message} continued={continued} actions={actions} inThread />
     ),
     [actions]
@@ -48,15 +49,14 @@ export function TeamChatThread(props: TeamChatThreadProps) {
         </Title>
         <CloseButton aria-label={text.closeThread} onClick={onClose} />
       </Group>
-      <MessageList<TeamMessage>
+      <MessageList
         key={parent.id}
         className={classes.messages}
-        messages={replies}
+        store={store}
         renderMessage={renderReply}
-        currentUserId={me.id}
         labels={{ list: text.replies }}
-        withDateDividers={false}
-        emptySection={
+        dividers="none"
+        emptyState={
           <Text size="sm" c="dimmed">
             {text.noReplies}
           </Text>
@@ -64,7 +64,7 @@ export function TeamChatThread(props: TeamChatThreadProps) {
         // The first message scrolls away with the replies
         topSection={
           <>
-            <TeamChatMessage message={parent} actions={actions} inThread />
+            <TeamChatMessage message={parent} store={store} actions={actions} inThread />
             {replies.length > 0 && (
               <Divider
                 mt="xs"

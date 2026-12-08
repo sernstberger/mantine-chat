@@ -7,7 +7,8 @@ import {
   createReactMarkdownAdapter,
   MarkdownAdapterProvider,
   MessageList,
-  type MessageListItemContext,
+  type MessageListItem,
+  useMessageList,
 } from 'mantine-chat';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
@@ -127,27 +128,34 @@ function App({ headerSection }: ChatAssistantProps) {
     setSources((current) => (current?.id === next.id ? null : next));
   }, []);
 
+  const store = useMessageList({
+    messages,
+    onEdit: (message, text) => chats.edit(message, text, model.id),
+    onRetry: chats.rewrite,
+    // Try again is a menu: it is offered on every answer that can be written again
+    onRegenerate: chats.rewrite,
+    onMediaClick: (_, part) => setImage(part),
+  });
+
   const sourcesId = sources?.id;
   // Stable while nothing but the messages changes, so only the message that streams renders again
   const renderMessage = useCallback(
-    (message: AssistantView, { next }: MessageListItemContext<AssistantView>) => {
+    ({ message, last }: MessageListItem<AssistantView>) => {
       const Part = message.role === 'user' ? Prompt : Answer;
       return (
         <Part
           message={message}
           chats={chats}
-          model={model.id}
-          last={!next}
+          last={last}
           reader={reader}
           sourcesId={sourcesId}
           onOpenSources={toggleSources}
-          onOpenImage={setImage}
         />
       );
     },
     // The actions of `chats` and `reader` are stable; only what a message shows is listed
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [chats.streaming, model.id, reader.supported, reader.readingId, sourcesId]
+    [chats.streaming, reader.supported, reader.readingId, sourcesId]
   );
 
   const composer = (
@@ -223,10 +231,10 @@ function App({ headerSection }: ChatAssistantProps) {
           <OpenSourcesContext value={toggleSources}>
             <MessageList
               className={classes.messages}
-              messages={messages}
+              store={store}
               renderMessage={renderMessage}
               labels={{ list: TEXT.conversation }}
-              emptySection={
+              emptyState={
                 <>
                   <Stack gap={4}>
                     <Title order={2} className={classes.greeting}>
