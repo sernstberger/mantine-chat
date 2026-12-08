@@ -5,7 +5,7 @@
   align-items: center;
   gap: rem(4px);
   min-height: rem(24px);
-  max-width: min(85%, rem(640px));
+  max-width: var(--message-bubble-max);
   padding-inline-start: var(--mantine-spacing-xs);
   /* getAuthorColor: the color of who wrote the quoted message */
   border-inline-start: rem(3px) solid
