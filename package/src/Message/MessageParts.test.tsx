@@ -38,7 +38,7 @@ describe('mantine-chat/MessageParts', () => {
         }}
         renderPart={() => 'From message'}
       >
-        <Message.Parts renderPart={(part, index) => (index === 0 ? 'Own' : undefined)} />
+        <Message.Parts renderPart={(_, index) => (index === 0 ? 'Own' : undefined)} />
       </Message>
     );
     expect(container).toHaveTextContent('OwnSecond');
