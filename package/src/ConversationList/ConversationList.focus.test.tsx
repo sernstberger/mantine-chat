@@ -99,14 +99,18 @@ describe('ConversationList focus after a menu', () => {
   });
 
   it('leaves focus where it is when the menu closes with focus outside it, and takes it when nothing has it', async () => {
+    jest.useFakeTimers();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     render(<History />);
     const prompt = screen.getByRole('textbox', { name: 'Prompt' });
-    await userEvent.click(menuOf('Maya Chen'));
+    await user.click(menuOf('Maya Chen'));
     await screen.findByRole('menu');
     act(() => prompt.focus());
-    await userEvent.keyboard('{Escape}');
+    await user.keyboard('{Escape}');
+    act(() => jest.runOnlyPendingTimers());
     await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
     expect(prompt).toHaveFocus();
+    jest.useRealTimers();
 
     await userEvent.click(menuOf('Maya Chen'));
     await screen.findByRole('menu');
