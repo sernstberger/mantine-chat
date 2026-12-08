@@ -3,7 +3,9 @@ import { act, render, screen } from '@testing-library/react';
 import React from 'react';
 import { Message } from '../Message/Message';
 import type { ChatMessage } from '../types';
-import { MessageList, MessageListProps } from './MessageList';
+import { TestList, type TestListProps } from '../../../test-utils/test-list';
+import type { MessageListItem } from './MessageList';
+import type { MessageListStore } from './use-message-list';
 
 const note = (id: string, extra: Partial<ChatMessage> = {}): ChatMessage => ({
   id,
@@ -15,11 +17,13 @@ const note = (id: string, extra: Partial<ChatMessage> = {}): ChatMessage => ({
 });
 
 const start = [note('a'), note('b')];
-const renderMessage = (message: ChatMessage) => <Message message={message} timeZone="UTC" />;
-const list = (messages: ChatMessage[], props: Partial<MessageListProps> = {}) => (
-  <MessageList messages={messages} renderMessage={renderMessage} timeZone="UTC" {...props} />
+const renderMessage = ({ message }: MessageListItem) => (
+  <Message message={message} timeZone="UTC" />
 );
-const setup = (props: Partial<MessageListProps> = {}) =>
+const list = (messages: ChatMessage[], props: Partial<TestListProps> = {}) => (
+  <TestList messages={messages} renderMessage={renderMessage} timeZone="UTC" {...props} />
+);
+const setup = (props: Partial<TestListProps> = {}) =>
   render(list(start, props), { wrapper: MantineProvider });
 const said = () => document.querySelector('[data-announcer]')!;
 
@@ -87,25 +91,45 @@ describe('MessageList announcements', () => {
     expect(said()).toHaveTextContent('Maya Chen: note d');
   });
 
-  it('says only the messages that shouldAnnounce lets through', () => {
-    const shouldAnnounce = (message: ChatMessage) => !message.id.startsWith('c');
-    const { rerender } = setup({ shouldAnnounce });
-    rerender(list([...start, note('c')], { shouldAnnounce }));
+  it('says only the messages that an announce function lets through', () => {
+    const announce = (message: ChatMessage) => !message.id.startsWith('c');
+    const { rerender } = setup({ announce });
+    rerender(list([...start, note('c')], { announce }));
     expect(said().textContent).toBe('');
 
-    rerender(list([...start, note('c'), note('d')], { shouldAnnounce }));
+    rerender(list([...start, note('c'), note('d')], { announce }));
     expect(said()).toHaveTextContent('Maya Chen: note d');
 
     rerender(
-      list([...start, note('c'), note('d'), note('c2'), note('e'), note('f')], { shouldAnnounce })
+      list([...start, note('c'), note('d'), note('c2'), note('e'), note('f')], { announce })
     );
     expect(said()).toHaveTextContent('2 new messages');
   });
 
-  it('says what the app passes to the function of announceRef, in the same live region', () => {
-    const announceRef = React.createRef<(text: string) => void>();
-    setup({ announceRef });
-    act(() => announceRef.current!('Message unsent'));
+  it('with announce="mentions", says only the messages that isMentioned of the store marks', () => {
+    const isMentioned = (message: ChatMessage, me?: string) => message.id === `d-${me}`;
+    const props = { announce: 'mentions' as const, isMentioned, currentUserId: 'omar' };
+    const { rerender } = setup(props);
+    rerender(list([...start, note('c')], props));
+    expect(said().textContent).toBe('');
+
+    rerender(list([...start, note('c'), note('d-omar')], props));
+    expect(said()).toHaveTextContent('Maya Chen: note d-omar');
+
+    rerender(list([...start, note('c'), note('d-omar'), note('e')], { announce: 'mentions' }));
+    expect(said()).toHaveTextContent('Maya Chen: note d-omar');
+  });
+
+  it('with announce="none", says no message that arrives', () => {
+    const { rerender } = setup({ announce: 'none' });
+    rerender(list([...start, note('c')], { announce: 'none' }));
+    expect(said().textContent).toBe('');
+  });
+
+  it('says what the app passes to announce of the store, in the same live region', () => {
+    const storeRef = React.createRef<MessageListStore>();
+    setup({ storeRef });
+    act(() => storeRef.current!.announce('Message unsent'));
     expect(said()).toHaveTextContent('Message unsent');
     expect(document.querySelectorAll('[data-announcer]')).toHaveLength(1);
   });

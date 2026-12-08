@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 describe('mantine-chat/MessageTime', () => {
   itIsMessagePart({
@@ -15,10 +16,10 @@ describe('mantine-chat/MessageTime', () => {
 
   it('shows when the message was sent in a time element, or its children', () => {
     const { container } = render(
-      <Message {...testProps}>
+      <TestMessage {...testProps}>
         <Message.Time />
         <Message.Time>Just now</Message.Time>
-      </Message>
+      </TestMessage>
     );
     const [time, custom] = container.querySelectorAll('time');
     expect(time).toHaveTextContent('9:41 AM');
@@ -28,9 +29,9 @@ describe('mantine-chat/MessageTime', () => {
 
   it('falls back to the time zone of the runtime for one it does not know', () => {
     render(
-      <Message {...testProps} timeZone="Mars/Olympus">
+      <TestMessage {...testProps} timeZone="Mars/Olympus">
         <Message.Time />
-      </Message>
+      </TestMessage>
     );
     expect(screen.getByText(/^\d{1,2}:41 [AP]M$/)).toBeInTheDocument();
   });

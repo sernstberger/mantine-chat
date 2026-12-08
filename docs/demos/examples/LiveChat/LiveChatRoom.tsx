@@ -1,8 +1,10 @@
 import { Button, Group, Paper, Text, Title } from '@mantine/core';
 import { useDidUpdate } from '@mantine/hooks';
 import { IconClockHour4, IconPin, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react';
-import { ChatMessage, Composer, MessageList } from 'mantine-chat';
-import React, { useCallback, useRef } from 'react';
+import data from '@emoji-mart/data';
+import { emojiMartAdapter } from '@mantine/emoji';
+import { Composer, MessageList, type MessageListItem, useMessageList } from 'mantine-chat';
+import React from 'react';
 import { isStaff, me, pinnedMessage } from './live-chat.data';
 import { text } from './live-chat.text';
 import classes from './LiveChat.module.css';
@@ -23,20 +25,27 @@ const LABELS = {
 };
 const CLASS_NAMES = { list: classes.list, virtualRow: classes.row };
 const JUMP_PROPS = { variant: 'filled', color: 'blue.8', radius: 'xl', size: 'xs' } as const;
+const emojiData = emojiMartAdapter(data);
+const renderMessage = ({ message }: MessageListItem) => (
+  <LiveChatMessage message={message} inline />
+);
 
 /** The chat of the event: a pinned message, the busy room and a composer in slow mode */
 export function LiveChatRoom({ slowModeSeconds, ...options }: LiveChatRoomProps) {
   const chat = useLiveChat(options);
   const slow = useSlowMode(slowModeSeconds);
-  const announce = useRef<(text: string) => void>(null);
-  const { react } = chat;
-  const renderMessage = useCallback(
-    (message: ChatMessage) => <LiveChatMessage message={message} onReact={react} inline />,
-    [react]
-  );
+  const store = useMessageList({
+    messages: chat.messages,
+    currentUserId: me.id,
+    onReact: chat.react,
+    emojiData,
+    hasOlder: chat.hasOlder,
+    loadingOlder: chat.loadingOlder,
+    onLoadOlder: chat.loadOlder,
+  });
 
   useDidUpdate(() => {
-    announce.current?.(slow.waiting ? text.slowModeWait(slowModeSeconds) : text.slowModeReady);
+    store.announce(slow.waiting ? text.slowModeWait(slowModeSeconds) : text.slowModeReady);
   }, [slow.waiting]);
 
   return (
@@ -80,16 +89,11 @@ export function LiveChatRoom({ slowModeSeconds, ...options }: LiveChatRoomProps)
       <MessageList
         className={classes.messages}
         classNames={CLASS_NAMES}
-        messages={chat.messages}
+        store={store}
         renderMessage={renderMessage}
-        currentUserId={me.id}
         virtualize
-        hasOlder={chat.hasOlder}
-        loadingOlder={chat.loadingOlder}
-        onLoadOlder={chat.loadOlder}
-        withDateDividers={false}
-        shouldAnnounce={isStaff}
-        announceRef={announce}
+        dividers="none"
+        announce={isStaff}
         jumpProps={JUMP_PROPS}
         labels={LABELS}
       />

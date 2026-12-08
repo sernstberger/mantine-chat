@@ -1,13 +1,16 @@
 import { factory, Factory, Loader, useProps, VisuallyHidden } from '@mantine/core';
 import React from 'react';
-import type { ChatMessagePart } from '../types';
-import { useMessageContext } from './Message.context';
+import { PartsContext, useMessageContext } from './Message.context';
+import type { MessageToolVariant } from './Message.types';
 import { MessageEditor } from './MessageEditor';
 import { MessagePart } from './MessagePart';
 
 export interface MessagePartsProps {
-  /** Renders a part yourself, for example your own `data-*` parts; return `undefined` to keep the default. `renderPart` of `Message` by default */
-  renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;
+  /** Renders the words of a text part between its links, for example to mark @mentions; not used for markdown */
+  renderText?: (text: string) => React.ReactNode;
+
+  /** `'default'` shows a tool step in a box with its state in words; `'plain'` shows it as a line with the icon of its state, and the words stay for screen readers @default 'default' */
+  toolVariant?: MessageToolVariant;
 }
 
 export type MessagePartsFactory = Factory<{
@@ -20,7 +23,7 @@ export const MessageParts = factory<MessagePartsFactory>((_props) => {
   const props = useProps('MessageParts', null, _props);
   const ctx = useMessageContext();
   const { parts, status, deleted } = ctx.message;
-  const renderPart = props.renderPart ?? ctx.renderPart;
+  const { renderPart, message } = ctx;
 
   if (deleted) {
     return <span {...ctx.getStyles('deleted')}>{ctx.labels.deleted}</span>;
@@ -31,9 +34,9 @@ export const MessageParts = factory<MessagePartsFactory>((_props) => {
   }
 
   return (
-    <>
+    <PartsContext value={props}>
       {parts.map((part, index) => {
-        const custom = renderPart?.(part, index);
+        const custom = renderPart?.({ part, index, message });
 
         return (
           <React.Fragment key={index}>
@@ -53,7 +56,7 @@ export const MessageParts = factory<MessagePartsFactory>((_props) => {
           <VisuallyHidden role="status">{ctx.labels.streaming}</VisuallyHidden>
         </>
       )}
-    </>
+    </PartsContext>
   );
 });
 

@@ -10,7 +10,7 @@ import {
   IconThumbUpFilled,
   IconVolume,
 } from '@tabler/icons-react';
-import { type ChatFilePart, type ChatMessagePart, Message, type MessageLabels } from 'mantine-chat';
+import { type ChatMessagePart, Message, type MessageLabels } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from '../../data';
 import classes from './ChatAssistant.module.css';
@@ -34,9 +34,6 @@ export interface ChatMessageProps {
   message: AssistantView;
   chats: Chats;
 
-  /** `id` of the model the next answer is written by */
-  model: string;
-
   /** The last message of the chat: its actions stay in view */
   last: boolean;
   reader: ReadAloud;
@@ -44,7 +41,6 @@ export interface ChatMessageProps {
   /** `nodeId` of the answer whose sources the panel shows */
   sourcesId?: string;
   onOpenSources: (sources: OpenSources) => void;
-  onOpenImage: (image: ChatFilePart) => void;
 }
 
 /** "< 2/2 >": steps between the versions of a prompt that was edited or an answer that was tried again */
@@ -78,17 +74,11 @@ function Versions({ message, chats }: Pick<ChatMessageProps, 'message' | 'chats'
 }
 
 /** A prompt: a gray bubble on the right, with Copy and Edit under it */
-export function Prompt({ message, chats, model }: ChatMessageProps) {
+export function Prompt({ message, chats }: ChatMessageProps) {
   return (
-    <Message
-      message={message}
-      timeZone={DEMO_TIME_ZONE}
-      labels={LABELS}
-      actionsPosition="bottom"
-      onEdit={(_, text) => chats.edit(message, text, model)}
-    >
+    <Message message={message} timeZone={DEMO_TIME_ZONE} labels={LABELS}>
       <Message.Body />
-      <Message.Actions pinned={message.versions > 1}>
+      <Message.Actions position="bottom" opened={message.versions > 1 || undefined}>
         <Versions message={message} chats={chats} />
         <Message.CopyAction />
         <Message.EditAction disabled={chats.streaming} />
@@ -126,14 +116,15 @@ function TryAgain({ message, chats }: Pick<ChatMessageProps, 'message' | 'chats'
 
 /** An answer: markdown with no bubble and no avatar, its sources, and its actions in a row under it */
 export function Answer(props: ChatMessageProps) {
-  const { message, chats, last, reader, sourcesId, onOpenSources, onOpenImage } = props;
+  const { message, chats, last, reader, sourcesId, onOpenSources } = props;
   const { feedback, nodeId } = message;
   const written = message.status !== 'streaming' && message.status !== 'error';
   const reading = reader.readingId === nodeId;
   const sources = sourcesOf(message);
 
   // The sources show as citations in the text and as a button under it, not where the part is
-  const renderPart = (part: ChatMessagePart) => (part.type === 'data-sources' ? null : undefined);
+  const renderPart = ({ part }: { part: ChatMessagePart }) =>
+    part.type === 'data-sources' ? null : undefined;
 
   return (
     <Message
@@ -143,10 +134,6 @@ export function Answer(props: ChatMessageProps) {
       timeZone={DEMO_TIME_ZONE}
       labels={LABELS}
       renderPart={renderPart}
-      onRetry={() => chats.rewrite(message)}
-      // Try again is a menu: it is offered on the answers that can be written again
-      onRegenerate={() => chats.rewrite(message)}
-      onMediaClick={onOpenImage}
     >
       <Message.Body>
         <Message.Parts />
@@ -158,7 +145,7 @@ export function Answer(props: ChatMessageProps) {
           />
         )}
       </Message.Body>
-      <Message.Actions pinned={last}>
+      <Message.Actions opened={last || undefined}>
         <Message.CopyAction />
         {written && (
           <>

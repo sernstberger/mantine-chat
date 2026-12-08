@@ -4,7 +4,9 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import type { ChatMessage } from '../types';
-import { MessageList, MessageListProps } from './MessageList';
+import { TestList, type TestListProps } from '../../../test-utils/test-list';
+import type { MessageListItem } from './MessageList';
+import type { MessageListStore } from './use-message-list';
 
 const note = (number: number): ChatMessage => ({
   id: String(number),
@@ -17,18 +19,18 @@ const note = (number: number): ChatMessage => ({
 const many = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, index) => note(from + index));
 
-const renderMessage = (message: ChatMessage) => (
+const renderMessage = ({ message }: MessageListItem) => (
   <div>
     {message.id}
     <button type="button">{`Reply ${message.id}`}</button>
   </div>
 );
 
-const list = (props: Partial<MessageListProps> = {}, messages = many(1, 100)) => (
-  <MessageList messages={messages} renderMessage={renderMessage} virtualize {...props} />
+const list = (props: Partial<TestListProps> = {}, messages = many(1, 100)) => (
+  <TestList messages={messages} renderMessage={renderMessage} virtualize {...props} />
 );
 
-function setup(props: Partial<MessageListProps> = {}, messages = many(1, 100)) {
+function setup(props: Partial<TestListProps> = {}, messages = many(1, 100)) {
   const view = render(list(props, messages), { wrapper: MantineProvider });
   return { ...view, rerender: (next: ChatMessage[]) => view.rerender(list(props, next)) };
 }
@@ -116,20 +118,24 @@ describe('MessageList virtualize', () => {
   });
 
   it('scrolls to a message that was not rendered, and does nothing for one that is not there', () => {
-    const scrollToMessageRef = React.createRef<(id: string) => void>();
-    setup({ scrollToMessageRef });
+    const storeRef = React.createRef<MessageListStore>();
+    setup({ storeRef });
     expect(item('50')).toBeNull();
 
-    act(() => scrollToMessageRef.current!('50'));
+    act(() => {
+      storeRef.current!.scrollToMessage('50');
+    });
     expect(item('50')).toHaveFocus();
     expect(item('50')).toHaveAttribute('data-highlighted');
 
-    act(() => scrollToMessageRef.current!('missing'));
+    act(() => {
+      storeRef.current!.scrollToMessage('missing');
+    });
     expect(item('50')).toHaveFocus();
   });
 
   it('pins nothing for focus that comes from a portal of a message', () => {
-    const portal = (message: ChatMessage) =>
+    const portal = ({ message }: MessageListItem) =>
       message.id === '100'
         ? createPortal(<button type="button">Outside</button>, document.body)
         : message.id;

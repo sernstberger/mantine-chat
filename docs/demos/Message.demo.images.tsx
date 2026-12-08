@@ -1,6 +1,6 @@
 import { Stack } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React from 'react';
 import { Lightbox } from '@mantine/lightbox';
 import { DEMO_TIME_ZONE, me, mediaSlides, threads } from './data';
@@ -9,7 +9,7 @@ import { logoImages, mockupImages } from './media';
 const imagesCode = `
 import { Stack } from '@mantine/core';
 import { Lightbox, LightboxSlideData } from '@mantine/lightbox';
-import { ChatFilePart, ChatMessage, Message } from 'mantine-chat';
+import { ChatFilePart, ChatMessage, Message, useMessageList } from 'mantine-chat';
 import { messages } from './data';
 
 const slide = ({ url, name, mediaType = '', tracks }: ChatFilePart): LightboxSlideData | undefined =>
@@ -32,15 +32,16 @@ function mediaSlides(messages: ChatMessage[], opened: ChatFilePart) {
 }
 
 function Demo() {
+  const chat = useMessageList({
+    messages,
+    onMediaClick: (_, part) => Lightbox.open(mediaSlides(messages, part)),
+  });
+
   return (
     <Stack>
       <Lightbox.Provider withZoom withThumbnails />
       {messages.map((message) => (
-        <Message
-          key={message.id}
-          message={message}
-          onMediaClick={(part) => Lightbox.open(mediaSlides(messages, part))}
-        />
+        <Message key={message.id} message={message} store={chat} />
       ))}
     </Stack>
   );
@@ -61,6 +62,11 @@ const imageMessages: ChatMessage[] = [
 ];
 
 function ImagesDemo() {
+  const chat = useMessageList({
+    messages: imageMessages,
+    onMediaClick: (_, part) => Lightbox.open(mediaSlides(imageMessages, part)),
+  });
+
   return (
     <Stack>
       <Lightbox.Provider withZoom withThumbnails />
@@ -70,7 +76,7 @@ function ImagesDemo() {
           message={message}
           own={message.author?.id === me.id}
           timeZone={DEMO_TIME_ZONE}
-          onMediaClick={(part) => Lightbox.open(mediaSlides(imageMessages, part))}
+          store={chat}
         />
       ))}
     </Stack>

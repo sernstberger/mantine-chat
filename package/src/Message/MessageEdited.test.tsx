@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const edited = { ...testMessage, edited: true };
 
@@ -17,9 +18,9 @@ describe('mantine-chat/MessageEdited', () => {
 
   it('says that the message was edited, with the label of the message', () => {
     render(
-      <Message {...testProps} message={edited} labels={{ edited: '(edited)' }}>
+      <TestMessage {...testProps} message={edited} labels={{ edited: '(edited)' }}>
         <Message.Edited />
-      </Message>
+      </TestMessage>
     );
     expect(screen.getByText('(edited)')).toBeInTheDocument();
     expect(screen.getByRole('article')).toHaveAccessibleName('Maya Chen (edited)');
@@ -27,9 +28,9 @@ describe('mantine-chat/MessageEdited', () => {
 
   it('renders nothing for a message that was not edited', () => {
     const { container } = render(
-      <Message {...testProps}>
+      <TestMessage {...testProps}>
         <Message.Edited />
-      </Message>
+      </TestMessage>
     );
     expect(container.querySelector('.mantine-Message-edited')).not.toBeInTheDocument();
   });

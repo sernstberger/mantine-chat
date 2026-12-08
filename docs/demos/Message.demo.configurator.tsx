@@ -50,7 +50,6 @@ export const messageConfigurator: MantineDemo = {
       libraryValue: 'always',
     },
     { type: 'boolean', prop: 'withStatus', initialValue: true, libraryValue: true },
-    { type: 'boolean', prop: 'withStatusIcons', initialValue: false, libraryValue: false },
     { type: 'boolean', prop: 'selected', initialValue: false, libraryValue: false },
   ],
 };

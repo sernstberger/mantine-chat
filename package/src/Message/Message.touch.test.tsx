@@ -2,7 +2,8 @@ import { render, screen, userEvent } from '@mantine-tests/core';
 import { act, fireEvent } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const message: ChatMessage = {
   id: '1',
@@ -12,7 +13,7 @@ const message: ChatMessage = {
   parts: [{ type: 'text', text: 'Launch is on' }],
 };
 const handlers = { onReply: jest.fn(), onReact: jest.fn(), onEdit: jest.fn(), onDelete: jest.fn() };
-const props: MessageProps = { message, own: true, timeZone: 'UTC', ...handlers };
+const props: TestMessageProps = { message, own: true, timeZone: 'UTC', ...handlers };
 const root = (container: HTMLElement) => container.querySelector('.mantine-Message-root')!;
 const bar = (container: HTMLElement) => container.querySelector('.mantine-Message-actions')!;
 const items = () => screen.getAllByRole('menuitem').map((item) => item.textContent);
@@ -40,8 +41,8 @@ describe('Message actions on touch', () => {
     jest.useRealTimers();
   });
 
-  it('folds the bar into one menu with actionsDisplay="menu": every action is an item', async () => {
-    const { container } = render(<Message {...props} actionsDisplay="menu" />);
+  it('folds the bar into one menu with display="menu": every action is an item', async () => {
+    const { container } = render(<TestMessage {...props} actions={{ display: 'menu' }} />);
     expect(root(container)).toHaveAttribute('data-actions-display', 'menu');
     expect(bar(container)).toHaveAttribute('data-display', 'menu');
     expect(
@@ -69,7 +70,7 @@ describe('Message actions on touch', () => {
   });
 
   it('opens the menu on a long press of the message, and on its context menu', async () => {
-    const { container } = render(<Message {...props} actionsDisplay="menu" />);
+    const { container } = render(<TestMessage {...props} actions={{ display: 'menu' }} />);
     longPress(screen.getByText('Launch is on'));
     expect(await screen.findByRole('menu')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'More actions' })).toHaveAttribute(
@@ -84,7 +85,7 @@ describe('Message actions on touch', () => {
   });
 
   it('opens the menu on a long touch, and keeps the mouse events that follow a touch away', async () => {
-    render(<Message {...props} actionsDisplay="menu" />);
+    render(<TestMessage {...props} actions={{ display: 'menu' }} />);
     const text = screen.getByText('Launch is on');
     expect(fireEvent.touchEnd(text)).toBe(true);
 
@@ -96,8 +97,8 @@ describe('Message actions on touch', () => {
     expect(await screen.findByRole('menu')).toBeInTheDocument();
   });
 
-  it('keeps the bar, and the long press and the context menu to the app, with actionsDisplay="bar" and a pointer that hovers', () => {
-    const { container } = render(<Message {...props} actionsDisplay="bar" />);
+  it('keeps the bar, and the long press and the context menu to the app, with display="bar" and a pointer that hovers', () => {
+    const { container } = render(<TestMessage {...props} actions={{ display: 'bar' }} />);
     expect(root(container)).toHaveAttribute('data-actions-display', 'bar');
     expect(root(container)).not.toHaveAttribute('data-long-press');
     expect(bar(container)).toHaveAttribute('data-display', 'bar');
@@ -108,11 +109,11 @@ describe('Message actions on touch', () => {
     expect(screen.getByRole('button', { name: 'Reply' })).toBeInTheDocument();
   });
 
-  it('shows the bar of actionsDisplay="bar" on a long press where nothing hovers, and hides it on a press outside', async () => {
+  it('shows the bar of display="bar" on a long press where nothing hovers, and hides it on a press outside', async () => {
     setTouchScreen();
     const { container } = render(
       <>
-        <Message {...props} actionsDisplay="bar" />
+        <TestMessage {...props} actions={{ display: 'bar' }} />
         <button type="button">Outside</button>
       </>
     );
@@ -136,21 +137,19 @@ describe('Message actions on touch', () => {
   it('leaves the row under an assistant answer as it is where nothing hovers: no long press', () => {
     setTouchScreen();
     const { container } = render(
-      <Message {...props} own={false} message={{ ...message, role: 'assistant' }} />
+      <TestMessage {...props} own={false} message={{ ...message, role: 'assistant' }} />
     );
     expect(root(container)).not.toHaveAttribute('data-long-press');
     longPress(screen.getByText('Launch is on'));
     expect(bar(container)).not.toHaveAttribute('data-opened');
   });
 
-  it('keeps a bar that defaultActionsOpened opened where a pointer hovers open on a press outside', async () => {
+  it('keeps a bar that defaultOpened opened where a pointer hovers open on a press outside', async () => {
     const onChange = jest.fn();
     const { container } = render(
-      <Message
+      <TestMessage
         {...props}
-        actionsDisplay="bar"
-        defaultActionsOpened
-        onActionsOpenedChange={onChange}
+        actions={{ display: 'bar', defaultOpened: true, onOpenedChange: onChange }}
       />
     );
     await userEvent.click(document.body);
@@ -158,65 +157,81 @@ describe('Message actions on touch', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('calls onLongPress with the message instead of opening the actions, with either display', async () => {
-    const onLongPress = jest.fn();
+  it('picks the message on a long press and the context menu with withSelection, instead of opening the actions', async () => {
+    const onSelectionChange = jest.fn();
+    const selection = { withSelection: true, onSelectionChange };
     const { container, rerender } = render(
-      <Message {...props} actionsDisplay="menu" onLongPress={onLongPress} />
+      <TestMessage {...props} {...selection} actions={{ display: 'menu' }} />
     );
     expect(root(container)).toHaveAttribute('data-long-press', 'true');
-    expect(root(container)).not.toHaveAttribute('onlongpress');
     longPress(screen.getByText('Launch is on'));
-    expect(onLongPress).toHaveBeenCalledWith(message);
+    expect(onSelectionChange).toHaveBeenCalledWith(['1']);
     noMenu();
 
-    rerender(<Message {...props} actionsDisplay="bar" onLongPress={onLongPress} />);
-    longPress(screen.getByText('Launch is on'));
-    expect(onLongPress).toHaveBeenCalledTimes(2);
+    rerender(<TestMessage {...props} {...selection} actions={{ display: 'bar' }} />);
+    expect(fireEvent.contextMenu(root(container))).toBe(false);
     expect(bar(container)).not.toHaveAttribute('data-opened');
-    expect(fireEvent.contextMenu(root(container))).toBe(true);
+    noMenu();
   });
 
-  it('keeps the context menu that a long touch brings away with onLongPress, and still opens the menu with a mouse', async () => {
-    const onLongPress = jest.fn();
+  it('keeps the context menu that a long touch brings away with withSelection', () => {
+    const onSelectionChange = jest.fn();
     setTouchScreen();
-    const { container, rerender } = render(<Message {...props} onLongPress={onLongPress} />);
+    const { container } = render(
+      <TestMessage {...props} withSelection onSelectionChange={onSelectionChange} />
+    );
     expect(fireEvent.contextMenu(root(container))).toBe(false);
     noMenu();
-    expect(onLongPress).not.toHaveBeenCalled();
-
-    window.matchMedia = matchMedia;
-    rerender(<Message {...props} key="mouse" actionsDisplay="menu" onLongPress={onLongPress} />);
-    expect(fireEvent.contextMenu(root(container))).toBe(false);
-    expect(await screen.findByRole('menu')).toBeInTheDocument();
+    expect(onSelectionChange).toHaveBeenCalledWith(['1']);
   });
 
-  it('does not call onLongPress on a message that is edited or was deleted', () => {
-    const onLongPress = jest.fn();
+  it('picks nothing on a long press of a message that was deleted', () => {
+    const onSelectionChange = jest.fn();
     const { container } = render(
-      <Message {...props} message={{ ...message, deleted: true }} onLongPress={onLongPress} />
+      <TestMessage
+        {...props}
+        message={{ ...message, deleted: true }}
+        withSelection
+        onSelectionChange={onSelectionChange}
+      />
     );
     expect(root(container)).not.toHaveAttribute('data-long-press');
     longPress(screen.getByText('Message deleted'));
-    expect(onLongPress).not.toHaveBeenCalled();
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
+  it('gives a system message no long press and no context menu, also with withSelection', () => {
+    const { container } = render(
+      <TestMessage
+        {...props}
+        own={false}
+        message={{ ...message, role: 'system' }}
+        withSelection
+        actions={{ display: 'menu' }}
+      />
+    );
+    expect(root(container)).not.toHaveAttribute('data-long-press');
+    expect(fireEvent.contextMenu(root(container))).toBe(true);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('is a menu by default where nothing hovers, but not under an assistant answer', async () => {
-    const { container, rerender } = render(<Message {...props} />);
+    const { container, rerender } = render(<TestMessage {...props} />);
     expect(root(container)).toHaveAttribute('data-actions-display', 'auto');
     expect(bar(container)).toHaveAttribute('data-display', 'bar');
 
     setTouchScreen();
-    rerender(<Message {...props} key="touch" />);
+    rerender(<TestMessage {...props} key="touch" />);
     expect(bar(container)).toHaveAttribute('data-display', 'menu');
     longPress(screen.getByText('Launch is on'));
     expect(await screen.findByRole('menu')).toBeInTheDocument();
 
-    rerender(<Message {...props} key="answer" message={{ ...message, role: 'assistant' }} />);
+    rerender(<TestMessage {...props} key="answer" message={{ ...message, role: 'assistant' }} />);
     expect(bar(container)).toHaveAttribute('data-display', 'bar');
   });
 
   it('opens nothing on a long press of a message that is edited or was deleted', async () => {
-    const { rerender } = render(<Message {...props} actionsDisplay="menu" />);
+    const { rerender } = render(<TestMessage {...props} actions={{ display: 'menu' }} />);
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
     longPress(screen.getByRole('textbox'));
@@ -224,35 +239,45 @@ describe('Message actions on touch', () => {
     noMenu();
     expect(screen.getByRole('button', { name: 'More actions' })).toHaveFocus();
 
-    rerender(<Message {...props} actionsDisplay="menu" message={{ ...message, deleted: true }} />);
+    rerender(
+      <TestMessage
+        {...props}
+        actions={{ display: 'menu' }}
+        message={{ ...message, deleted: true }}
+      />
+    );
     longPress(screen.getByText('Message deleted'));
-    rerender(<Message {...props} actionsDisplay="menu" />);
+    rerender(<TestMessage {...props} actions={{ display: 'menu' }} />);
     noMenu();
   });
 
-  it('opens and closes the actions from code with actionsOpened, and asks to close through onActionsOpenedChange', async () => {
+  it('opens and closes the actions from code with opened, and asks to close through onOpenedChange', async () => {
     const onChange = jest.fn();
-    const controlled = { ...props, onActionsOpenedChange: onChange };
+    const actions = (display: 'menu' | 'bar', opened: boolean) => ({
+      display,
+      opened,
+      onOpenedChange: onChange,
+    });
     const { container, rerender } = render(
-      <Message {...controlled} actionsDisplay="menu" actionsOpened={false} />
+      <TestMessage {...props} actions={actions('menu', false)} />
     );
     noMenu();
 
-    rerender(<Message {...controlled} actionsDisplay="menu" actionsOpened />);
+    rerender(<TestMessage {...props} actions={actions('menu', true)} />);
     expect(await screen.findByRole('menu')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(onChange).toHaveBeenLastCalledWith(false);
     expect(screen.getByRole('menu')).toBeInTheDocument();
 
-    rerender(<Message {...controlled} actionsDisplay="menu" actionsOpened={false} />);
+    rerender(<TestMessage {...props} actions={actions('menu', false)} />);
     noMenu();
     longPress(screen.getByText('Launch is on'));
     expect(onChange).toHaveBeenLastCalledWith(true);
     noMenu();
 
-    rerender(<Message {...controlled} actionsDisplay="bar" actionsOpened={false} />);
+    rerender(<TestMessage {...props} actions={actions('bar', false)} />);
     expect(bar(container)).not.toHaveAttribute('data-opened');
-    rerender(<Message {...controlled} actionsDisplay="bar" actionsOpened />);
+    rerender(<TestMessage {...props} actions={actions('bar', true)} />);
     expect(bar(container)).toHaveAttribute('data-opened', 'true');
   });
 
@@ -260,7 +285,7 @@ describe('Message actions on touch', () => {
     setTouchScreen();
     const add = jest.spyOn(document, 'addEventListener');
     const outside = () => add.mock.calls.filter(([type]) => type === 'mousedown').length;
-    const { container } = render(<Message {...props} actionsDisplay="bar" />);
+    const { container } = render(<TestMessage {...props} actions={{ display: 'bar' }} />);
     const before = outside();
     await userEvent.click(document.body);
     expect(outside()).toBe(before);
@@ -273,13 +298,13 @@ describe('Message actions on touch', () => {
 
   it('renders custom children of Message.Actions as the items of the menu', async () => {
     render(
-      <Message {...props} actionsDisplay="menu">
+      <TestMessage {...props} actions={{ display: 'menu' }}>
         <Message.Body />
         <Message.Actions>
           <Message.Action label="Forward" />
           <Message.DeleteAction />
         </Message.Actions>
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     await screen.findByRole('menu');

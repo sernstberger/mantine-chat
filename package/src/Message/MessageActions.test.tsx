@@ -4,6 +4,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const handlers = { onReply: () => {}, onReact: () => {}, withCopyButton: true };
 const focused = () => document.activeElement?.getAttribute('aria-label');
@@ -20,9 +21,9 @@ describe('mantine-chat/MessageActions', () => {
   it('is a toolbar named by labels.actions; the arrow keys, Home and End move between its buttons', async () => {
     const onKeyDown = jest.fn();
     render(
-      <Message {...testProps} {...handlers} labels={{ actions: 'Actions' }}>
+      <TestMessage {...testProps} {...handlers} labels={{ actions: 'Actions' }}>
         <Message.Actions onKeyDown={onKeyDown} />
-      </Message>
+      </TestMessage>
     );
     expect(screen.getByRole('toolbar', { name: 'Actions' })).toBeInTheDocument();
 
@@ -46,9 +47,9 @@ describe('mantine-chat/MessageActions', () => {
   it('turns the arrow keys around from right to left, and leaves the keys of its popovers alone', async () => {
     render(
       <DirectionProvider initialDirection="rtl" detectDirection={false}>
-        <Message {...testProps} {...handlers}>
+        <TestMessage {...testProps} {...handlers}>
           <Message.Actions />
-        </Message>
+        </TestMessage>
       </DirectionProvider>
     );
     await userEvent.tab();
@@ -64,9 +65,9 @@ describe('mantine-chat/MessageActions', () => {
 
   it('is not a toolbar as one menu button, where the arrow keys do nothing', async () => {
     render(
-      <Message {...testProps} {...handlers} actionsDisplay="menu">
+      <TestMessage {...testProps} {...handlers} actions={{ display: 'menu' }}>
         <Message.Actions />
-      </Message>
+      </TestMessage>
     );
     expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
     await userEvent.tab();

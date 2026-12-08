@@ -14,21 +14,15 @@ import {
 import { EmojiPickerPopover } from '@mantine/emoji';
 import { useDidUpdate, useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconChevronLeft, IconHash, IconMoodSmile, IconUsers } from '@tabler/icons-react';
-import {
-  ChatMessage,
-  Composer,
-  MessageList,
-  MessageListItemContext,
-  useComposer,
-} from 'mantine-chat';
+import { Composer, MessageList, type MessageListItem, useComposer } from 'mantine-chat';
 import React, { useCallback, useRef } from 'react';
 import { useListScreen } from '../../Messenger/use-list-screen';
-import { Channel, me, mentionsMe } from './community-chat-data';
+import type { Channel } from './community-chat-data';
 import { text } from './community-chat-text';
 import { attachButton, communityChatTheme, emojiData } from './community-chat-theme';
 import classes from './CommunityChat.module.css';
 import { CommunityChatMembers } from './CommunityChatMembers';
-import { CommunityChatMessage } from './CommunityChatMessage';
+import { CommunityChatMessage, useCommunityMessages } from './CommunityChatMessage';
 import { CommunityChatSidebar } from './CommunityChatSidebar';
 import { CommunityChatThread } from './CommunityChatThread';
 import { useCommunityChat } from './use-community-chat';
@@ -128,7 +122,6 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
   const wideScreen = useMediaQuery(`(min-width: ${theme.breakpoints.md})`, true);
   const navbar = useRef<HTMLDivElement>(null);
   const composer = useComposer();
-  const scrollToMessage = useRef<(id: string) => void>(null);
   // Back from a channel on a phone: focus goes to its row, not to the page
   useDidUpdate(() => {
     if (listOpen) {
@@ -140,17 +133,12 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
     composer.clear();
     composer.focus();
   }, [channel.id]);
-  const jumpTo = useCallback((id: string) => scrollToMessage.current?.(id), []);
+  const store = useCommunityMessages(chat.messages, actions);
   const renderMessage = useCallback(
-    (message: ChatMessage, { continued }: MessageListItemContext) => (
-      <CommunityChatMessage
-        message={message}
-        continued={continued}
-        actions={actions}
-        onQuoteClick={jumpTo}
-      />
+    ({ message, continued }: MessageListItem) => (
+      <CommunityChatMessage message={message} continued={continued} actions={actions} />
     ),
-    [actions, jumpTo]
+    [actions]
   );
   const thread = chat.threadParent !== undefined;
 
@@ -204,14 +192,12 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
           <MessageList
             key={channel.id}
             className={classes.messages}
-            messages={chat.messages}
+            store={store}
             renderMessage={renderMessage}
-            currentUserId={me.id}
             unreadFrom={chat.unreadFrom}
-            scrollToMessageRef={scrollToMessage}
             jumpProps={{ fullWidth: true, variant: 'filled', radius: 'md' }}
             // A busy channel: screen readers hear only the messages that mention you
-            shouldAnnounce={channel.busy ? mentionsMe : undefined}
+            announce={channel.busy ? 'mentions' : 'all'}
             topSection={<ChannelIntro channel={channel} />}
           />
           <div className={classes.composer}>

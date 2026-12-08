@@ -30,7 +30,7 @@ export type MessageQuoteFactory = Factory<{
   compound: true;
 }>;
 
-/** The message that this one answers: its author and first line, or more lines with `lineClamp`. A button when `onQuoteClick` is set, and `data-own` when the current user wrote the quoted message */
+/** The message that this one answers: its author and first line, or more lines with `lineClamp`. A button that scrolls to the quoted message, or calls `onQuoteClick` of the store, and `data-own` when the current user wrote the quoted message */
 export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   const { classNames, className, style, styles, vars, lineClamp, ...others } = useProps(
     'MessageQuote',
@@ -40,7 +40,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   const ctx = useMessageContext();
   const inBody = use(MessageBodyContext);
   const theme = useMantineTheme();
-  const { message, getStyles, unstyled, labels, onQuoteClick, ids } = ctx;
+  const { message, getStyles, unstyled, labels, ids } = ctx;
   const { replyTo } = message;
 
   if (!replyTo || message.deleted) {
@@ -50,7 +50,8 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
   const text = replyTo.text.trim();
   const clamped = lineClamp > 1;
   const own = replyTo.author !== undefined && replyTo.author.id === ctx.currentUserId;
-  const color = replyTo.author && ctx.getAuthorColor?.(replyTo.author);
+  const color = replyTo.author?.color;
+  const onQuoteClick = ctx.getQuoteClick(replyTo.id);
   const partStyles = { classNames, styles };
   const root = {
     id: ids.quote,
@@ -60,7 +61,7 @@ export const MessageQuote = factory<MessageQuoteFactory>((_props) => {
     ...(onQuoteClick && {
       component: UnstyledButton,
       unstyled,
-      onClick: () => onQuoteClick(replyTo.id),
+      onClick: () => onQuoteClick(message),
     }),
   };
 

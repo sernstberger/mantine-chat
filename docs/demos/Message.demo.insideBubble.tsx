@@ -27,10 +27,14 @@ function Demo() {
   return (
     <Stack gap="xs">
       {messages.map((message) => (
-        <Message key={message.id} message={message} withStatusIcons>
+        <Message key={message.id} message={message}>
           <Message.Body>
             <Message.Parts />
-            <Message.Meta />
+            <Message.Meta>
+              <Message.Time />
+              <Message.Edited />
+              <Message.Status withIcons />
+            </Message.Meta>
           </Message.Body>
           <Message.Actions />
         </Message>
@@ -59,10 +63,14 @@ function Demo() {
   return (
     <Stack gap="xs">
       {messages.map((message) => (
-        <Message timeZone={DEMO_TIME_ZONE} key={message.id} message={message} withStatusIcons>
+        <Message timeZone={DEMO_TIME_ZONE} key={message.id} message={message}>
           <Message.Body>
             <Message.Parts />
-            <Message.Meta />
+            <Message.Meta>
+              <Message.Time />
+              <Message.Edited />
+              <Message.Status withIcons />
+            </Message.Meta>
           </Message.Body>
           <Message.Actions />
         </Message>

@@ -1,9 +1,9 @@
 import { factory, useProps } from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
-import React from 'react';
+import React, { use } from 'react';
 import { classes } from './Message.classes';
 import { type MessageContextValue, useMessageContext } from './Message.context';
-import { useActionsDisplay } from './MessageAction';
+import { ActionsMenuPropsContext, useActionsDisplay } from './MessageAction';
 import { MessageActionsMenu } from './MessageActionsMenu';
 import { MessageDeleteAction } from './MessageDeleteAction';
 import { MessageEditAction } from './MessageEditAction';
@@ -14,7 +14,7 @@ const isNothing = (node: React.ReactNode) => node === null || node === undefined
 /** What the More menu holds: `renderMenu`, or Edit and Delete where they apply */
 export function getMenuContent(ctx: MessageContextValue): React.ReactNode {
   if (ctx.renderMenu) {
-    return ctx.renderMenu(ctx.message);
+    return ctx.renderMenu({ message: ctx.message });
   }
 
   return ctx.editable || ctx.deletable ? (
@@ -32,6 +32,7 @@ export const MessageMoreAction = factory<MessageBuiltInActionFactory<MessageMore
     const ctx = useMessageContext();
     const inMenu = useActionsDisplay() === 'menu';
     const mergedRef = useMergedRef(ref, ctx.focusRef);
+    const menuProps = use(ActionsMenuPropsContext);
     const content = children ?? getMenuContent(ctx);
 
     if (isNothing(content)) {
@@ -41,7 +42,7 @@ export const MessageMoreAction = factory<MessageBuiltInActionFactory<MessageMore
     return inMenu ? (
       content
     ) : (
-      <MessageActionsMenu menuProps={ctx.menuProps} {...others} ref={mergedRef}>
+      <MessageActionsMenu menuProps={menuProps} {...others} ref={mergedRef}>
         {content}
       </MessageActionsMenu>
     );

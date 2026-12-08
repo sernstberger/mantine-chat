@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 describe('mantine-chat/MessageAuthor', () => {
   itIsMessagePart({
@@ -15,10 +16,10 @@ describe('mantine-chat/MessageAuthor', () => {
 
   it('shows the name of the author, or its children, and a section after it', () => {
     const { container } = render(
-      <Message {...testProps}>
+      <TestMessage {...testProps}>
         <Message.Author rightSection={<span>Admin</span>} />
         <Message.Author>Someone</Message.Author>
-      </Message>
+      </TestMessage>
     );
     const [named, custom] = container.querySelectorAll('.mantine-Message-author');
     expect(named).toHaveTextContent('Maya ChenAdmin');

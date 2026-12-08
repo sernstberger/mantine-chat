@@ -13,16 +13,16 @@ const tracks = (part: ChatFilePart) =>
 
 /** Opens the file in the viewer of the app; `undefined` when `onMediaClick` cannot show it */
 export function useMediaOpen(part: ChatFilePart) {
-  const { message, onMediaClick, isViewable } = useMessageContext();
+  const { message, onMediaClick, canOpenMedia } = useMessageContext();
 
-  if (!onMediaClick || !isViewable(part)) {
+  if (!onMediaClick || !canOpenMedia(part)) {
     return undefined;
   }
 
   return (event: React.MouseEvent<HTMLElement>) => {
     // Safari does not focus a button on click, and a viewer returns focus to the focused element
     event.currentTarget.focus();
-    onMediaClick(part, message);
+    onMediaClick(message, part);
   };
 }
 

@@ -1,13 +1,13 @@
 import { Stack, Text } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
-import { Message } from 'mantine-chat';
+import { Message, useMessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE, threadReplies, threads, threadSummary } from './data';
 
 const threadCode = `
 import { useState } from 'react';
 import { Stack, Text } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const message: ChatMessage = {
   id: '1',
@@ -28,9 +28,14 @@ const message: ChatMessage = {
 function Demo() {
   const [opened, setOpened] = useState(false);
 
+  const chat = useMessageList({
+    messages: [message],
+    onThreadOpen: () => setOpened(true),
+  });
+
   return (
     <Stack>
-      <Message message={message} own={false} onThreadOpen={() => setOpened(true)} />
+      <Message message={message} own={false} store={chat} />
       <Text size="sm">{opened ? 'Your app opens the thread here.' : 'Press the summary.'}</Text>
     </Stack>
   );
@@ -42,13 +47,18 @@ const [poll] = threads.design;
 function ThreadDemo() {
   const [opened, setOpened] = useState(false);
 
+  const chat = useMessageList({
+    messages: [{ ...poll, thread: threadSummary(threadReplies[poll.id]) }],
+    onThreadOpen: () => setOpened(true),
+  });
+
   return (
     <Stack>
       <Message
         message={{ ...poll, thread: threadSummary(threadReplies[poll.id]) }}
         own={false}
         timeZone={DEMO_TIME_ZONE}
-        onThreadOpen={() => setOpened(true)}
+        store={chat}
       />
       <Text size="sm">{opened ? 'Your app opens the thread here.' : 'Press the summary.'}</Text>
     </Stack>

@@ -2,7 +2,7 @@ import { useElementSize, useIsomorphicEffect } from '@mantine/hooks';
 import { defaultRangeExtractor, Range, useVirtualizer } from '@tanstack/react-virtual';
 import React, { useCallback, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
-import { findItem } from './use-message-list';
+import { findItem } from './use-list-scroll';
 
 export interface MessageListVirtualScrollConfig {
   /** Messages rendered above and below the view @default 10 */

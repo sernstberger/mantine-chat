@@ -15,13 +15,21 @@ export type {
 export { MessageList } from './MessageList/MessageList';
 export { DEFAULT_MESSAGE_LIST_LABELS } from './MessageList/MessageList.labels';
 export { MessageListTyping } from './MessageList/MessageListTyping';
+export { useMessageList } from './MessageList/use-message-list';
+export type {
+  UseMessageListOptions,
+  MessageListStore,
+  MessageDeleteScope,
+} from './MessageList/use-message-list';
 export type {
   MessageListProps,
   MessageListFactory,
   MessageListCssVariables,
   MessageListStylesNames,
   MessageListLabels,
-  MessageListItemContext,
+  MessageListItem,
+  MessageListDividers,
+  MessageListAnnounce,
   MessageListTypingPosition,
   MessageListTypingProps,
   MessageListTypingLabels,
@@ -101,6 +109,7 @@ export type {
   MessageLinkFactory,
   MessageBuiltInActionProps,
   MessageBuiltInActionFactory,
+  MessageDeleteActionProps,
   MessageMoreActionProps,
   MessageRegenerateActionProps,
   MessageReactActionProps,
@@ -108,7 +117,6 @@ export type {
   MessageReactionPickerProps,
   MessageReactionPickerFactory,
   MessageReactionPickerStylesNames,
-  MessageDeleteScope,
   MessageToolVariant,
   MessageActionsDisplay,
   MessageThreadProps,

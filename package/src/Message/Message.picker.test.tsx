@@ -3,7 +3,8 @@ import type { EmojiPickerData } from '@mantine/emoji';
 import { fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const message: ChatMessage = {
   id: '1',
@@ -17,7 +18,7 @@ const emojiData: EmojiPickerData = {
   categories: [{ id: 'people', label: 'Smileys', emojis: ['grinning'] }],
   emojis: { grinning: { id: 'grinning', name: 'Grinning Face', keywords: ['smile'], emoji: '😀' } },
 };
-const props: MessageProps = { message, own: false, timeZone: 'UTC', withCopyButton: false };
+const props: TestMessageProps = { message, own: false, timeZone: 'UTC', withCopyButton: false };
 const button = (name: string) => screen.getByRole('button', { name });
 const noMenu = () => expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 
@@ -75,12 +76,12 @@ describe('Message.ReactionPicker', () => {
   it('is the react button of a message inside one, with the reactions and the labels of the message', async () => {
     const onReact = jest.fn();
     render(
-      <Message {...props} onReact={onReact} quickReactions={['🚀']} labels={{ react: 'React' }}>
+      <TestMessage {...props} onReact={onReact} quickReactions={['🚀']} labels={{ react: 'React' }}>
         <Message.Body />
         <Message.Actions>
           <Message.ReactionPicker />
         </Message.Actions>
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(button('React'));
     await userEvent.click(await screen.findByRole('button', { name: '🚀' }));
@@ -91,11 +92,11 @@ describe('Message.ReactionPicker', () => {
     const { container } = render(
       <>
         <Message.ReactionPicker />
-        <Message {...props}>
+        <TestMessage {...props}>
           <Message.Actions>
             <Message.ReactionPicker />
           </Message.Actions>
-        </Message>
+        </TestMessage>
       </>
     );
     expect(container.querySelector('button')).toBeNull();
@@ -104,12 +105,12 @@ describe('Message.ReactionPicker', () => {
   it('prefers its own onReact inside a message', async () => {
     const [onReact, own] = [jest.fn(), jest.fn()];
     render(
-      <Message {...props} onReact={onReact}>
+      <TestMessage {...props} onReact={onReact}>
         <Message.Body />
         <Message.Actions>
           <Message.ReactionPicker onReact={own} />
         </Message.Actions>
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(button('Add reaction'));
     await userEvent.click(await screen.findByRole('button', { name: '👍' }));
@@ -126,9 +127,9 @@ describe('Message menu: more emoji', () => {
     const onReact = jest.fn();
     const onKeyDown = jest.fn();
     render(
-      <Message
+      <TestMessage
         {...props}
-        actionsDisplay="menu"
+        actions={{ display: 'menu' }}
         onReact={onReact}
         emojiData={emojiData}
         onKeyDown={onKeyDown}
@@ -151,7 +152,7 @@ describe('Message menu: more emoji', () => {
   });
 
   it('has no More emoji in the menu without emoji data', async () => {
-    render(<Message {...props} actionsDisplay="menu" onReact={jest.fn()} />);
+    render(<TestMessage {...props} actions={{ display: 'menu' }} onReact={jest.fn()} />);
     await userEvent.click(button('More actions'));
     expect(await screen.findByRole('menuitem', { name: '👍' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'More emoji' })).not.toBeInTheDocument();
@@ -161,7 +162,7 @@ describe('Message menu: more emoji', () => {
     giveThePickerRoom();
     const onReact = jest.fn();
     render(
-      <Message
+      <TestMessage
         {...props}
         onReact={onReact}
         emojiData={emojiData}
@@ -183,13 +184,13 @@ describe('Message.RegenerateAction with a menu', () => {
       <Message.Action label="Try with Lumen Pro" onClick={() => {}} />
     </>
   );
-  const withMenu = (extra?: Partial<MessageProps>) => (
-    <Message {...props} message={answer} onRegenerate={() => {}} {...extra}>
+  const withMenu = (extra?: Partial<TestMessageProps>) => (
+    <TestMessage {...props} message={answer} onRegenerate={() => {}} {...extra}>
       <Message.Body />
       <Message.Actions>
         <Message.RegenerateAction label="Try again with…">{items}</Message.RegenerateAction>
       </Message.Actions>
-    </Message>
+    </TestMessage>
   );
 
   it('opens its children as a menu instead of calling onRegenerate, and still pins the bar', async () => {
@@ -227,12 +228,17 @@ describe('Message.RegenerateAction with a menu', () => {
 
   it('lists its items under its label in the menu of a touch screen', async () => {
     render(
-      <Message {...props} message={answer} actionsDisplay="menu" onRegenerate={() => {}}>
+      <TestMessage
+        {...props}
+        message={answer}
+        actions={{ display: 'menu' }}
+        onRegenerate={() => {}}
+      >
         <Message.Body />
         <Message.Actions>
           <Message.RegenerateAction>{items}</Message.RegenerateAction>
         </Message.Actions>
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(button('More actions'));
     const menu = await screen.findByRole('menu');
@@ -241,7 +247,7 @@ describe('Message.RegenerateAction with a menu', () => {
   });
 
   it('keeps the tooltip of More actions closed while its menu is open too', async () => {
-    render(<Message {...props} own onDelete={() => {}} />);
+    render(<TestMessage {...props} own onDelete={() => {}} />);
     await userEvent.hover(button('More actions'));
     expect(await screen.findByRole('tooltip')).toBeInTheDocument();
     await userEvent.click(button('More actions'));

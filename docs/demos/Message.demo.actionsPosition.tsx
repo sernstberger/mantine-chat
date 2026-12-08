@@ -2,14 +2,14 @@ import { MantineDemo } from '@mantinex/demo';
 import React, { useState } from 'react';
 import { Stack } from '@mantine/core';
 import { IconThumbUp, IconThumbUpFilled } from '@tabler/icons-react';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { useState } from 'react';
 import { Stack } from '@mantine/core';
 import { IconThumbUp, IconThumbUpFilled } from '@tabler/icons-react';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const prompt: ChatMessage = {
   id: '1',
@@ -27,30 +27,21 @@ const answer: ChatMessage = {
 
 function Demo() {
   const [liked, setLiked] = useState(true);
+  const chat = useMessageList({ messages: [prompt, answer], onEdit: () => {} });
 
   return (
     <Stack>
-      <Message
-        message={prompt}
-        actionsPosition="bottom"
-        timeDisplay="never"
-        onEdit={() => {}}
-      >
+      <Message message={prompt} store={chat} timeDisplay="never">
         <Message.Body />
-        <Message.Actions pinned>
+        <Message.Actions position="bottom" opened>
           <Message.EditAction />
           <Message.CopyAction />
         </Message.Actions>
       </Message>
 
-      <Message
-        message={answer}
-        variant="row"
-        withAuthor={false}
-        timeDisplay="never"
-      >
+      <Message message={answer} variant="row" store={chat} withAuthor={false} timeDisplay="never">
         <Message.Body />
-        <Message.Actions pinned>
+        <Message.Actions opened>
           <Message.CopyAction />
           <Message.Action
             label="Good answer"
@@ -82,18 +73,13 @@ const answer: ChatMessage = {
 
 function Demo() {
   const [liked, setLiked] = useState(true);
+  const chat = useMessageList({ messages: [prompt, answer], onEdit: () => {} });
 
   return (
     <Stack>
-      <Message
-        message={prompt}
-        timeZone={DEMO_TIME_ZONE}
-        actionsPosition="bottom"
-        timeDisplay="never"
-        onEdit={() => {}}
-      >
+      <Message message={prompt} timeZone={DEMO_TIME_ZONE} store={chat} timeDisplay="never">
         <Message.Body />
-        <Message.Actions pinned>
+        <Message.Actions position="bottom" opened>
           <Message.EditAction />
           <Message.CopyAction />
         </Message.Actions>
@@ -103,11 +89,12 @@ function Demo() {
         message={answer}
         timeZone={DEMO_TIME_ZONE}
         variant="row"
+        store={chat}
         withAuthor={false}
         timeDisplay="never"
       >
         <Message.Body />
-        <Message.Actions pinned>
+        <Message.Actions opened>
           <Message.CopyAction />
           <Message.Action label="Good answer" aria-pressed={liked} onClick={() => setLiked(!liked)}>
             {liked ? <IconThumbUpFilled size={16} /> : <IconThumbUp size={16} />}

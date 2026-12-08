@@ -4,6 +4,7 @@ import {
   createReactMarkdownAdapter,
   MarkdownAdapterProvider,
   Message,
+  useMessageList,
 } from 'mantine-chat';
 import React, { useState } from 'react';
 import Markdown from 'react-markdown';
@@ -17,7 +18,7 @@ const markdownAdapter = createReactMarkdownAdapter(Markdown, { remarkPlugins: [r
 
 const actionsCode = `
 import { useState } from 'react';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import { answer } from './data';
 
 const failed: ChatMessage = {
@@ -35,14 +36,14 @@ function Demo() {
     setTimeout(() => setMessage(answer), 1000);
   };
 
+  const chat = useMessageList({
+    messages: [message],
+    onRetry: answerAgain,
+    onRegenerate: answerAgain,
+  });
+
   return (
-    <Message
-      message={message}
-      variant="row"
-      withCopyButton
-      onRetry={answerAgain}
-      onRegenerate={answerAgain}
-    />
+    <Message message={message} variant="row" store={chat} />
   );
 }
 `;
@@ -60,16 +61,15 @@ function ActionsDemo() {
     setTimeout(() => setMessage(answer), 1000);
   };
 
+  const chat = useMessageList({
+    messages: [message],
+    onRetry: answerAgain,
+    onRegenerate: answerAgain,
+  });
+
   return (
     <MarkdownAdapterProvider adapter={markdownAdapter}>
-      <Message
-        message={message}
-        variant="row"
-        timeZone={DEMO_TIME_ZONE}
-        withCopyButton
-        onRetry={answerAgain}
-        onRegenerate={answerAgain}
-      />
+      <Message message={message} variant="row" timeZone={DEMO_TIME_ZONE} store={chat} />
     </MarkdownAdapterProvider>
   );
 }

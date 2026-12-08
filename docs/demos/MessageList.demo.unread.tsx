@@ -1,6 +1,6 @@
 import { Button, Stack } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, Message, MessageList } from 'mantine-chat';
+import { ChatMessage, MessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
@@ -15,17 +15,11 @@ const page = (before: number): ChatMessage[] =>
     };
   });
 
-const renderMessage = (message: ChatMessage) => (
-  <Message message={message} timeZone={DEMO_TIME_ZONE} />
-);
-
 const unreadCode = `
 import { useState } from 'react';
 import { Button, Stack, Switch } from '@mantine/core';
-import { ChatMessage, Message, MessageList } from 'mantine-chat';
+import { ChatMessage, MessageList } from 'mantine-chat';
 import { initialMessages } from './data';
-
-const renderMessage = (message: ChatMessage) => <Message message={message} />;
 
 function Demo() {
   const [messages, setMessages] = useState(initialMessages);
@@ -43,7 +37,7 @@ function Demo() {
 
   return (
     <Stack>
-      <MessageList h={320} messages={messages} renderMessage={renderMessage} unreadFrom="13" />
+      <MessageList h={320} messages={messages} unreadFrom="13" />
       <Button variant="default" onClick={receive}>
         Receive a message
       </Button>
@@ -68,13 +62,7 @@ function UnreadDemo() {
 
   return (
     <Stack>
-      <MessageList
-        h={320}
-        messages={messages}
-        renderMessage={renderMessage}
-        timeZone={DEMO_TIME_ZONE}
-        unreadFrom="13"
-      />
+      <MessageList h={320} messages={messages} timeZone={DEMO_TIME_ZONE} unreadFrom="13" />
       <Button variant="default" onClick={receive}>
         Receive a message
       </Button>

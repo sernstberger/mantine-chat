@@ -1,30 +1,24 @@
 import { MantineDemo } from '@mantinex/demo';
-import { MessageList } from 'mantine-chat';
+import { MessageList, useMessageList } from 'mantine-chat';
 import React from 'react';
 import { contacts, DEMO_TIME_ZONE, me, threads } from './data';
 
 const code = `
-import { MessageList } from 'mantine-chat';
+import { MessageList, useMessageList } from 'mantine-chat';
 import { maya, messages } from './data';
 
 function Demo() {
-  return <MessageList{{props}} h={320} messages={messages} currentUserId="me" typing={[maya]} />;
+  const chat = useMessageList({ messages, currentUserId: 'me' });
+  return <MessageList{{props}} h={320} store={chat} typing={[maya]} />;
 }
 `;
 
 const [maya] = contacts;
 
 function Wrapper(props: any) {
-  return (
-    <MessageList
-      {...props}
-      h={320}
-      messages={threads.maya}
-      currentUserId={me.id}
-      timeZone={DEMO_TIME_ZONE}
-      typing={[maya]}
-    />
-  );
+  const chat = useMessageList({ messages: threads.maya, currentUserId: me.id });
+
+  return <MessageList {...props} h={320} store={chat} timeZone={DEMO_TIME_ZONE} typing={[maya]} />;
 }
 
 export const messageListConfigurator: MantineDemo = {
@@ -32,8 +26,17 @@ export const messageListConfigurator: MantineDemo = {
   component: Wrapper,
   code,
   controls: [
-    { type: 'boolean', prop: 'withDateDividers', initialValue: true, libraryValue: true },
-    { type: 'boolean', prop: 'withTimeDividers', initialValue: false, libraryValue: false },
+    {
+      type: 'segmented',
+      prop: 'dividers',
+      data: [
+        { label: 'date', value: 'date' },
+        { label: 'time', value: 'time' },
+        { label: 'none', value: 'none' },
+      ],
+      initialValue: 'date',
+      libraryValue: 'date',
+    },
     {
       type: 'number',
       prop: 'timeDividerGap',

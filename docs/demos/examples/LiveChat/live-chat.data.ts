@@ -5,7 +5,6 @@ export type Role = 'host' | 'moderator' | 'viewer';
 /** Someone in the room: the role puts a badge after the name */
 export interface Viewer extends ChatUser {
   role: Role;
-  color: string;
 }
 
 /** Earlier messages before the page opened, and how many come in one page as the reader scrolls up */
@@ -176,8 +175,6 @@ export const pinnedMessage: ChatMessage = {
 };
 
 export const roleOf = (author: ChatUser | undefined) => (author as Viewer | undefined)?.role;
-
-export const colorOf = (author: ChatUser) => (author as Viewer).color;
 
 /** The host and the moderators speak to everyone: screen readers hear only them in this busy room */
 export const isStaff = ({ author }: ChatMessage) => roleOf(author) !== 'viewer';

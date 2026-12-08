@@ -123,7 +123,11 @@ export function useTeamChat() {
     () => ({
       react: ({ id }, emoji) =>
         update(id, (item) => ({ ...item, reactions: toggleReaction(item.reactions, emoji, me) })),
-      edit: ({ id }, body) => update(id, (item) => ({ ...item, ...editText(item, body) })),
+      edit: ({ id }, body) =>
+        update(id, (item) => {
+          const { parts, edited } = editText(item, body);
+          return { ...item, parts: parts!, edited };
+        }),
       remove: ({ id }) => {
         update(id, () => null);
         setThreadId((current) => (current === id ? null : current));
@@ -133,7 +137,8 @@ export function useTeamChat() {
         setThreadUnread((current) => ({ ...current, [id]: 0 }));
       },
       share: setSharing,
-      togglePin: ({ id }) => update(id, (item) => ({ ...item, pinned: !item.pinned })),
+      togglePin: ({ id }) =>
+        update(id, (item) => ({ ...item, payload: { pinned: !item.payload?.pinned } })),
       copyLink: ({ id }) => {
         const { origin, pathname } = window.location;
         navigator.clipboard?.writeText(`${origin}${pathname}?message=${id}`);

@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { Message } from '../Message/Message';
 import type { ChatMessage, ChatUser } from '../types';
-import { MessageList, MessageListItemContext, MessageListProps } from './MessageList';
+import { TestList, type TestListProps } from '../../../test-utils/test-list';
+import { MessageList, type MessageListItem } from './MessageList';
 import { useMessageListItem } from './MessageList.context';
 
 const maya: ChatUser = { id: 'maya', name: 'Maya Chen' };
@@ -24,8 +25,8 @@ const messages = [
   note('c', { author: omar }),
   note('d', { author: omar, createdAt: hour(12) }),
 ];
-const renderList = (props: Partial<MessageListProps> = {}) =>
-  render(<MessageList messages={messages} timeZone="UTC" {...props} />, {
+const renderList = (props: Partial<TestListProps> = {}) =>
+  render(<TestList messages={messages} timeZone="UTC" {...props} />, {
     wrapper: MantineProvider,
   });
 const message = (id: string) =>
@@ -61,7 +62,7 @@ describe('MessageList without renderMessage', () => {
   it('continues a message that follows one of the same author and role with no divider between', () => {
     renderList({
       currentUserId: 'nobody',
-      withTimeDividers: true,
+      dividers: 'time',
       messages: [...messages, note('e', { author: omar, role: 'assistant', createdAt: hour(12) })],
     });
     expect(message('a')).not.toHaveAttribute('data-continued');
@@ -84,7 +85,7 @@ describe('MessageList without renderMessage', () => {
     expect(message('a').querySelector('time')).toHaveTextContent('18:00');
     expect(message('a').querySelector('.mantine-Message-meta')).not.toHaveAttribute('data-hidden');
 
-    rerender(<MessageList messages={messages} timeZone="UTC" withTimeDividers />);
+    rerender(<TestList messages={messages} timeZone="UTC" dividers="time" />);
     expect(message('a').querySelector('.mantine-Message-meta')).toHaveAttribute('data-hidden');
   });
 
@@ -99,19 +100,15 @@ describe('MessageList without renderMessage', () => {
     expect(screen.getByText('November 15, 2025')).toBeInTheDocument();
   });
 
-  it('passes messageProps to each Message, over its own defaults', () => {
-    const onReply = jest.fn();
-    renderList({ messageProps: { variant: 'row', own: false, onReply, timeDisplay: 'never' } });
-    expect(message('a')).toHaveAttribute('data-variant', 'row');
-    expect(message('a')).not.toHaveAttribute('data-own');
-    expect(message('a').querySelector('.mantine-Message-meta')).toHaveAttribute('data-hidden');
+  it('gives each Message the actions of the store', () => {
+    renderList({ onReply: jest.fn() });
     expect(screen.getAllByRole('button', { name: 'Reply', hidden: true })).toHaveLength(4);
   });
 
   it('counts reactions of currentUserId as the reader’s own', () => {
     renderList({
       currentUserId: 'omar',
-      messageProps: { onReact: () => {} },
+      onReact: () => {},
       messages: [note('a', { reactions: [{ emoji: '👍', users: [omar] }] })],
     });
     expect(screen.getByRole('button', { name: /👍/ })).toHaveAttribute('aria-pressed', 'true');
@@ -120,22 +117,20 @@ describe('MessageList without renderMessage', () => {
 
 describe('MessageList renderMessage context', () => {
   it('says whether the message is own and continued', () => {
-    const renderMessage = jest.fn((item: ChatMessage, _context: MessageListItemContext) => item.id);
+    const renderMessage = jest.fn(({ message: item }: MessageListItem) => item.id);
     renderList({ renderMessage, currentUserId: 'maya' });
     expect(renderMessage).toHaveBeenCalledWith(
-      messages[1],
-      expect.objectContaining({ own: true, continued: true })
+      expect.objectContaining({ message: messages[1], own: true, continued: true })
     );
     expect(renderMessage).toHaveBeenCalledWith(
-      messages[2],
-      expect.objectContaining({ own: false, continued: false })
+      expect.objectContaining({ message: messages[2], own: false, continued: false })
     );
   });
 
   it('says whether the message ends its run, also before a divider or the unread line', () => {
-    const renderMessage = jest.fn((item: ChatMessage, _context: MessageListItemContext) => item.id);
+    const renderMessage = jest.fn(({ message: item }: MessageListItem) => item.id);
     const last = () =>
-      renderMessage.mock.calls.map(([item, context]) => [item.id, context.lastInGroup]);
+      renderMessage.mock.calls.map(([item]) => [item.message.id, item.lastInGroup]);
     const { rerender } = renderList({ renderMessage, currentUserId: 'x' });
     expect(last()).toEqual([
       ['a', false],
@@ -146,13 +141,13 @@ describe('MessageList renderMessage context', () => {
 
     renderMessage.mockClear();
     rerender(
-      <MessageList
+      <TestList
         messages={messages}
         timeZone="UTC"
         renderMessage={renderMessage}
         currentUserId="x"
         unreadFrom="b"
-        withTimeDividers
+        dividers="time"
       />
     );
     expect(last()).toEqual([
@@ -164,15 +159,15 @@ describe('MessageList renderMessage context', () => {
   });
 
   it('says which message is the newest one of the current user', () => {
-    const renderMessage = jest.fn((item: ChatMessage, _context: MessageListItemContext) => item.id);
+    const renderMessage = jest.fn(({ message: item }: MessageListItem) => item.id);
     const lastOwn = () =>
-      renderMessage.mock.calls.filter(([, context]) => context.lastOwn).map(([item]) => item.id);
+      renderMessage.mock.calls.filter(([item]) => item.lastOwn).map(([item]) => item.message.id);
     const { rerender } = renderList({ renderMessage, currentUserId: 'maya' });
     expect(lastOwn()).toEqual(['b']);
 
     renderMessage.mockClear();
     rerender(
-      <MessageList
+      <TestList
         messages={messages}
         timeZone="UTC"
         renderMessage={renderMessage}
@@ -182,16 +177,16 @@ describe('MessageList renderMessage context', () => {
     expect(lastOwn()).toEqual([]);
   });
 
-  it('gives the item of a custom message currentUserId and own', () => {
+  it('gives the item of a custom message the behavior of the store and its place', () => {
     const seen: unknown[] = [];
     function Probe() {
       const item = useMessageListItem()!;
-      seen.push([item.currentUserId, item.own]);
+      seen.push([item.behavior.currentUserId, item.continued, item.last, item.locale]);
       return null;
     }
 
     renderList({ renderMessage: () => <Probe />, currentUserId: 'omar', messages: [messages[2]] });
-    expect(seen[0]).toEqual(['omar', true]);
+    expect(seen[0]).toEqual(['omar', false, true, 'en']);
   });
 
   it('reads (hover: none) once for all its messages, which fold their actions into a menu on a touch screen', () => {
@@ -202,7 +197,7 @@ describe('MessageList renderMessage context', () => {
       return { ...matchMedia(query), matches: query === '(hover: none)' };
     }) as typeof window.matchMedia;
 
-    renderList({ messageProps: { onReply: jest.fn() } });
+    renderList({ onReply: jest.fn() });
     window.matchMedia = matchMedia;
     expect(queries.filter((query) => query === '(hover: none)')).toHaveLength(1);
     expect(message('a').querySelector('.mantine-Message-actions')).toHaveAttribute(

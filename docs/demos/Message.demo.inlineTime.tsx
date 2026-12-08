@@ -1,6 +1,6 @@
 import { MantineDemo } from '@mantinex/demo';
 import { rem, Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from './data';
 import { mockupImages } from './media';
@@ -9,7 +9,7 @@ const photo = mockupImages[1].url;
 
 const code = `
 import { rem, Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import { photo } from './data';
 
 const me = { id: 'me', name: 'You' };
@@ -46,23 +46,30 @@ const edge = {
 } as const;
 
 function Demo() {
+  const chat = useMessageList({
+    messages,
+    currentUserId: me.id,
+    onQuoteClick: () => {},
+  });
+
   return (
     <Stack gap="xs" maw={360}>
       {messages.map((message) => (
         <Message
           key={message.id}
           message={message}
-          own={message.author?.id === me.id}
-          currentUserId={me.id}
           keepBubble
-          withStatusIcons
           styles={{ reactions: edge }}
-          onQuoteClick={() => {}}
+          store={chat}
         >
           <Message.Body>
             <Message.Quote />
             <Message.Parts />
-            <Message.Meta />
+            <Message.Meta>
+              <Message.Time />
+              <Message.Edited />
+              <Message.Status withIcons />
+            </Message.Meta>
           </Message.Body>
           <Message.Reactions />
         </Message>
@@ -120,6 +127,12 @@ const edge = {
 } as const;
 
 function Demo() {
+  const chat = useMessageList({
+    messages,
+    currentUserId: me.id,
+    onQuoteClick: () => {},
+  });
+
   return (
     <Stack gap="xs" maw={360}>
       {messages.map((message) => (
@@ -127,17 +140,18 @@ function Demo() {
           key={message.id}
           message={message}
           timeZone={DEMO_TIME_ZONE}
-          own={message.author?.id === me.id}
-          currentUserId={me.id}
           keepBubble
-          withStatusIcons
           styles={{ reactions: edge }}
-          onQuoteClick={() => {}}
+          store={chat}
         >
           <Message.Body>
             <Message.Quote />
             <Message.Parts />
-            <Message.Meta />
+            <Message.Meta>
+              <Message.Time />
+              <Message.Edited />
+              <Message.Status withIcons />
+            </Message.Meta>
           </Message.Body>
           <Message.Reactions />
         </Message>

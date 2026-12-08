@@ -1,9 +1,10 @@
 import { render, screen } from '@mantine-tests/core';
 import { fireEvent } from '@testing-library/react';
 import React from 'react';
-import { Message, type MessageProps, useMessageContext } from '../index';
+import { Message, useMessageContext } from '../index';
 import { MarkdownAdapterProvider, type MarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
 import type { ChatMessage } from '../types';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const answer = (rest: Partial<ChatMessage> = {}): ChatMessage => ({
   id: '1',
@@ -16,7 +17,7 @@ const answer = (rest: Partial<ChatMessage> = {}): ChatMessage => ({
   ],
   ...rest,
 });
-const props: Omit<MessageProps, 'message'> = { timeZone: 'UTC', withCopyButton: false };
+const props: Omit<TestMessageProps, 'message'> = { timeZone: 'UTC', withCopyButton: false };
 const all = (container: HTMLElement, name: string) => [
   ...container.querySelectorAll<HTMLElement>(`.mantine-Message-${name}`),
 ];
@@ -25,24 +26,24 @@ const paragraphs: MarkdownAdapter = { render: (text) => <p>{text}</p> };
 describe('Message: the part that is being written', () => {
   it('marks the last text part of a streaming answer, and no part of one that is done', () => {
     const { container, rerender } = render(
-      <Message {...props} message={answer({ status: 'streaming' })} />
+      <TestMessage {...props} message={answer({ status: 'streaming' })} />
     );
     const [first, second] = all(container, 'text');
     expect(first).not.toHaveAttribute('data-streaming');
     expect(second).toHaveAttribute('data-streaming', 'true');
 
-    rerender(<Message {...props} message={answer()} />);
+    rerender(<TestMessage {...props} message={answer()} />);
     expect(all(container, 'text')[1]).not.toHaveAttribute('data-streaming');
 
     // Stopped on the way: nothing is written any more
-    rerender(<Message {...props} message={answer({ status: 'cancelled' })} />);
+    rerender(<TestMessage {...props} message={answer({ status: 'cancelled' })} />);
     expect(all(container, 'text')[1]).not.toHaveAttribute('data-streaming');
   });
 
   it('marks the markdown of the last text part as well', () => {
     const { container } = render(
       <MarkdownAdapterProvider adapter={paragraphs}>
-        <Message {...props} message={answer({ status: 'streaming' })} />
+        <TestMessage {...props} message={answer({ status: 'streaming' })} />
       </MarkdownAdapterProvider>
     );
     const [first, second] = all(container, 'markdown');
@@ -52,7 +53,7 @@ describe('Message: the part that is being written', () => {
 
   it('marks reasoning while it is written, and not the text before a tool step that runs', () => {
     const { container } = render(
-      <Message
+      <TestMessage
         {...props}
         message={answer({
           status: 'streaming',
@@ -90,7 +91,7 @@ describe('Message.Link and useMessageContext', () => {
   it('lets the link of a markdown adapter read the message and fall back to the link of Message', () => {
     render(
       <MarkdownAdapterProvider adapter={linked}>
-        <Message {...props} message={answer({ parts: [{ type: 'text', text: 'x' }] })} />
+        <TestMessage {...props} message={answer({ parts: [{ type: 'text', text: 'x' }] })} />
       </MarkdownAdapterProvider>
     );
     const link = screen.getByRole('link', { name: 'the docs' });
@@ -107,7 +108,7 @@ describe('Message images and tool steps', () => {
 
   it('shows an image with a data: address without a link: such a link opens a blank tab', () => {
     const { container } = render(
-      <Message {...props} message={image('data:image/svg+xml,%3Csvg/%3E')} />
+      <TestMessage {...props} message={image('data:image/svg+xml,%3Csvg/%3E')} />
     );
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     const wrapper = container.querySelector('.mantine-Message-imageLink')!;
@@ -117,7 +118,7 @@ describe('Message images and tool steps', () => {
   });
 
   it('gives an SVG a width only when it shows with no size of its own', () => {
-    render(<Message {...props} message={image('data:image/svg+xml,%3Csvg/%3E')} />);
+    render(<TestMessage {...props} message={image('data:image/svg+xml,%3Csvg/%3E')} />);
     const svg = screen.getByRole('img', { name: 'drawing.svg' });
     const load = (rects: Partial<DOMRect>[]) => {
       svg.getClientRects = () => rects as unknown as DOMRectList;
@@ -134,11 +135,11 @@ describe('Message images and tool steps', () => {
   });
 
   it('keeps the link of an image with an address a tab can open, and the button with onMediaClick', () => {
-    const { rerender } = render(<Message {...props} message={image('https://x.dev/a.svg')} />);
+    const { rerender } = render(<TestMessage {...props} message={image('https://x.dev/a.svg')} />);
     expect(screen.getByRole('link')).toHaveAttribute('href', 'https://x.dev/a.svg');
 
     rerender(
-      <Message
+      <TestMessage
         {...props}
         message={image('data:image/svg+xml,%3Csvg/%3E')}
         onMediaClick={() => {}}
@@ -154,8 +155,10 @@ describe('Message images and tool steps', () => {
     ],
   });
 
-  it('shows tool steps as plain lines with toolVariant="plain": the state stays for screen readers', () => {
-    const { container } = render(<Message {...props} message={steps} toolVariant="plain" />);
+  it('shows tool steps as plain lines with toolVariant="plain" of Message.Parts: the state stays for screen readers', () => {
+    const { container } = render(
+      <TestMessage {...props} message={steps} parts={{ MessageParts: { toolVariant: 'plain' } }} />
+    );
     const [running, done] = all(container, 'tool');
     expect(running).toHaveAttribute('data-variant', 'plain');
     expect(done).toHaveAttribute('data-variant', 'plain');
@@ -165,17 +168,19 @@ describe('Message images and tool steps', () => {
   });
 
   it('keeps the box and the state word of a tool step by default', () => {
-    const { container } = render(<Message {...props} message={steps} />);
+    const { container } = render(<TestMessage {...props} message={steps} />);
     expect(all(container, 'tool')[0]).not.toHaveAttribute('data-variant');
     expect(all(container, 'toolState')[0]).not.toHaveAttribute('data-hidden');
     expect(container.querySelector('.mantine-Message-root')).not.toHaveAttribute('toolvariant');
   });
 
   it('is an aria-busy article while the answer streams', () => {
-    const { rerender } = render(<Message {...props} message={answer({ status: 'streaming' })} />);
+    const { rerender } = render(
+      <TestMessage {...props} message={answer({ status: 'streaming' })} />
+    );
     expect(screen.getByRole('article')).toHaveAttribute('aria-busy', 'true');
 
-    rerender(<Message {...props} message={answer()} />);
+    rerender(<TestMessage {...props} message={answer()} />);
     expect(screen.getByRole('article')).not.toHaveAttribute('aria-busy');
   });
 });

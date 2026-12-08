@@ -2,8 +2,9 @@ import { render } from '@mantine-tests/core';
 import { MantineProvider } from '@mantine/core';
 import { render as plainRender } from '@testing-library/react';
 import React, { createRef } from 'react';
-import { Message, type MessageProps } from '../package/src/Message/Message';
+import { Message } from '../package/src/Message/Message';
 import { getRenderError } from './get-render-error';
+import { TestMessage, type TestMessageProps } from './test-message';
 
 interface Options {
   /** The part, for example `Message.Quote` */
@@ -17,7 +18,7 @@ interface Options {
   refType: any;
 
   /** Props of a `Message` in which the part renders */
-  messageProps: MessageProps;
+  messageProps: TestMessageProps;
 
   /** Props the part needs to render */
   props?: Record<string, unknown>;
@@ -39,7 +40,7 @@ export function itIsMessagePart(options: Options) {
   const element = (container: HTMLElement) =>
     container.querySelector<HTMLElement>(`.mantine-Message-${selector}`)!;
   const ui = (partProps?: Record<string, unknown>) => (
-    <Message {...messageProps}>{wrap(<Part {...props} {...partProps} />)}</Message>
+    <TestMessage {...messageProps}>{wrap(<Part {...props} {...partProps} />)}</TestMessage>
   );
 
   it('has its display name and the classes of Message', () => {
@@ -61,7 +62,7 @@ export function itIsMessagePart(options: Options) {
 
   it('supports classNames and styles of its own, and those of Message', () => {
     const { container } = render(
-      <Message {...messageProps} classNames={{ [selector]: 'from-message' }}>
+      <TestMessage {...messageProps} classNames={{ [selector]: 'from-message' }}>
         {wrap(
           <Part
             {...props}
@@ -69,7 +70,7 @@ export function itIsMessagePart(options: Options) {
             styles={{ [selector]: { opacity: 0.25 } }}
           />
         )}
-      </Message>
+      </TestMessage>
     );
     expect(element(container)).toHaveClass('from-message', 'from-part');
     expect(element(container)).toHaveStyle({ opacity: '0.25' });

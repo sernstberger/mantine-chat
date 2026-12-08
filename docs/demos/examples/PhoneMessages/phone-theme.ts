@@ -1,5 +1,11 @@
 import { createTheme, rem } from '@mantine/core';
-import { Composer, ConversationList, Message, MessageList } from 'mantine-chat';
+import {
+  Composer,
+  ConversationList,
+  Message,
+  MessageDeleteAction,
+  MessageList,
+} from 'mantine-chat';
 import classes from './PhoneMessages.module.css';
 import { text } from './phone-messages-text';
 
@@ -14,11 +20,6 @@ export const phoneTheme = createTheme({
       defaultProps: {
         radius: rem(18),
         timeDisplay: 'never',
-        quickReactions: ['❤️', '👍', '👎', '😂', '‼️', '❓'],
-        deleteScopes: () => ['me'],
-        canDelete: () => true,
-        // The dialog is a sheet with two buttons: Cancel closes it
-        deleteModalProps: { withCloseButton: false },
         labels: text.messageLabels,
       },
       classNames: {
@@ -33,8 +34,12 @@ export const phoneTheme = createTheme({
         state: classes.state,
       },
     }),
+    // The dialog is a sheet with two buttons: Cancel closes it
+    MessageDeleteAction: MessageDeleteAction.extend({
+      defaultProps: { confirmProps: { withCloseButton: false } },
+    }),
     MessageList: MessageList.extend({
-      defaultProps: { withTimeDividers: true, timeDividerGap: GROUP_GAP_MS },
+      defaultProps: { dividers: 'time', timeDividerGap: GROUP_GAP_MS },
       classNames: {
         list: classes.list,
         divider: classes.time,

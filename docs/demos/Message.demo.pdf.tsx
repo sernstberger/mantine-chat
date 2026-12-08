@@ -1,7 +1,7 @@
 import { Stack } from '@mantine/core';
 import { Lightbox } from '@mantine/lightbox';
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE, me, mediaSlides, threads } from './data';
 import { logoImages, planPdf } from './media';
@@ -52,7 +52,7 @@ export function PdfSlide({ part }: { part: ChatFilePart }) {
 import { lazy, Suspense } from 'react';
 import { Stack } from '@mantine/core';
 import { Lightbox, LightboxSlideData } from '@mantine/lightbox';
-import { ChatFilePart, ChatMessage, Message } from 'mantine-chat';
+import { ChatFilePart, ChatMessage, Message, useMessageList } from 'mantine-chat';
 import { messages } from './data';
 
 // pdf.js needs the browser: load the slide there, never on the server
@@ -82,15 +82,16 @@ function mediaSlides(messages: ChatMessage[], opened: ChatFilePart) {
 }
 
 function Demo() {
+  const chat = useMessageList({
+    messages,
+    onMediaClick: (_, part) => Lightbox.open(mediaSlides(messages, part)),
+  });
+
   return (
     <Stack>
       <Lightbox.Provider withZoom withThumbnails />
       {messages.map((message) => (
-        <Message
-          key={message.id}
-          message={message}
-          onMediaClick={(part) => Lightbox.open(mediaSlides(messages, part))}
-        />
+        <Message key={message.id} message={message} store={chat} />
       ))}
     </Stack>
   );
@@ -106,6 +107,11 @@ const messages: ChatMessage[] = [
 ];
 
 function PdfDemo() {
+  const chat = useMessageList({
+    messages,
+    onMediaClick: (_, part) => Lightbox.open(mediaSlides(messages, part)),
+  });
+
   return (
     <Stack>
       <Lightbox.Provider withZoom withThumbnails />
@@ -115,7 +121,7 @@ function PdfDemo() {
           message={message}
           own={message.author?.id === me.id}
           timeZone={DEMO_TIME_ZONE}
-          onMediaClick={(part) => Lightbox.open(mediaSlides(messages, part))}
+          store={chat}
         />
       ))}
     </Stack>

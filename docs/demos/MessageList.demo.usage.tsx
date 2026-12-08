@@ -1,11 +1,11 @@
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, Message, MessageList } from 'mantine-chat';
+import { ChatMessage, MessageList, useMessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { useState } from 'react';
-import { ChatMessage, Message, MessageList } from 'mantine-chat';
+import { ChatMessage, MessageList, useMessageList } from 'mantine-chat';
 
 const page = (before: number): ChatMessage[] =>
   Array.from({ length: 15 }, (_, index) => {
@@ -17,9 +17,6 @@ const page = (before: number): ChatMessage[] =>
       parts: [{ type: 'text', text: \`Message \${number}\` }],
     };
   });
-
-// Defined outside the component, so only the messages that change render again
-const renderMessage = (message: ChatMessage) => <Message message={message} />;
 
 function Demo() {
   const [messages, setMessages] = useState(() => page(200));
@@ -33,16 +30,14 @@ function Demo() {
     }, 800);
   };
 
-  return (
-    <MessageList
-      h={360}
-      messages={messages}
-      renderMessage={renderMessage}
-      hasOlder={Number(messages[0].id) > 15}
-      loadingOlder={loading}
-      onLoadOlder={loadOlder}
-    />
-  );
+  const chat = useMessageList({
+    messages,
+    hasOlder: Number(messages[0].id) > 15,
+    loadingOlder: loading,
+    onLoadOlder: loadOlder,
+  });
+
+  return <MessageList h={360} store={chat} />;
 }
 `;
 
@@ -57,10 +52,6 @@ const page = (before: number): ChatMessage[] =>
     };
   });
 
-const renderMessage = (message: ChatMessage) => (
-  <Message message={message} timeZone={DEMO_TIME_ZONE} />
-);
-
 function Demo() {
   const [messages, setMessages] = useState(() => page(200));
   const [loading, setLoading] = useState(false);
@@ -73,17 +64,14 @@ function Demo() {
     }, 800);
   };
 
-  return (
-    <MessageList
-      h={360}
-      messages={messages}
-      renderMessage={renderMessage}
-      timeZone={DEMO_TIME_ZONE}
-      hasOlder={Number(messages[0].id) > 15}
-      loadingOlder={loading}
-      onLoadOlder={loadOlder}
-    />
-  );
+  const chat = useMessageList({
+    messages,
+    hasOlder: Number(messages[0].id) > 15,
+    loadingOlder: loading,
+    onLoadOlder: loadOlder,
+  });
+
+  return <MessageList h={360} store={chat} timeZone={DEMO_TIME_ZONE} />;
 }
 
 export const messageList: MantineDemo = {

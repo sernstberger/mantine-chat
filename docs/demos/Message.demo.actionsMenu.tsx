@@ -1,13 +1,13 @@
 import { MantineDemo } from '@mantinex/demo';
 import { Button, Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { useState } from 'react';
 import { Button, Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const message: ChatMessage = {
   id: '1',
@@ -21,19 +21,23 @@ function Demo() {
   const [opened, setOpened] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
+  const chat = useMessageList({
+    messages: [message],
+    onReply: () => {},
+    onReact: () => {},
+    onDelete: () => setDeleted(true),
+    canDelete: () => true,
+  });
+
   return (
     <Stack align="flex-start">
-      <Message
-        message={{ ...message, deleted }}
-        own={false}
-        actionsDisplay="menu"
-        actionsOpened={opened}
-        onActionsOpenedChange={setOpened}
-        onReply={() => {}}
-        onReact={() => {}}
-        onDelete={() => setDeleted(true)}
-        canDelete={() => true}
-      />
+      <Message message={{ ...message, deleted }} store={chat}>
+        <Message.Avatar />
+        <Message.Author />
+        <Message.Body />
+        <Message.Actions display="menu" opened={opened} onOpenedChange={setOpened} />
+        <Message.Meta />
+      </Message>
       <Button variant="default" size="xs" onClick={() => setOpened(true)}>
         Open the actions from code
       </Button>
@@ -54,20 +58,23 @@ function Demo() {
   const [opened, setOpened] = useState(false);
   const [deleted, setDeleted] = useState(false);
 
+  const chat = useMessageList({
+    messages: [message],
+    onReply: () => {},
+    onReact: () => {},
+    onDelete: () => setDeleted(true),
+    canDelete: () => true,
+  });
+
   return (
     <Stack align="flex-start">
-      <Message
-        timeZone={DEMO_TIME_ZONE}
-        message={{ ...message, deleted }}
-        own={false}
-        actionsDisplay="menu"
-        actionsOpened={opened}
-        onActionsOpenedChange={setOpened}
-        onReply={() => {}}
-        onReact={() => {}}
-        onDelete={() => setDeleted(true)}
-        canDelete={() => true}
-      />
+      <Message message={{ ...message, deleted }} store={chat} timeZone={DEMO_TIME_ZONE}>
+        <Message.Avatar />
+        <Message.Author />
+        <Message.Body />
+        <Message.Actions display="menu" opened={opened} onOpenedChange={setOpened} />
+        <Message.Meta />
+      </Message>
       <Button variant="default" size="xs" onClick={() => setOpened(true)}>
         Open the actions from code
       </Button>
@@ -75,7 +82,7 @@ function Demo() {
   );
 }
 
-export const messageLongPress: MantineDemo = {
+export const messageActionsMenu: MantineDemo = {
   type: 'code',
   component: Demo,
   code,

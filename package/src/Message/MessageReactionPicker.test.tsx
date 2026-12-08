@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 describe('mantine-chat/MessageReactionPicker', () => {
   itIsMessagePart({
@@ -39,11 +40,11 @@ describe('mantine-chat/MessageReactionPicker', () => {
 
   it('shows each emoji once in a menu as well', async () => {
     render(
-      <Message
+      <TestMessage
         {...testProps}
         onReact={() => {}}
         quickReactions={['👍', '👍']}
-        actionsDisplay="menu"
+        actions={{ display: 'menu' }}
       />
     );
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));

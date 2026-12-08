@@ -33,16 +33,15 @@ A minimal chat is a `MessageList` and a `Composer` over one array of messages:
 
 ```tsx
 import { useState } from "react";
-import { ChatMessage, Composer, Message, MessageList } from "mantine-chat";
-
-const renderMessage = (message: ChatMessage) => <Message message={message} />;
+import { ChatMessage, Composer, MessageList, useMessageList } from "mantine-chat";
 
 function Chat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const chat = useMessageList({ messages });
 
   return (
     <>
-      <MessageList h={400} messages={messages} renderMessage={renderMessage} />
+      <MessageList h={400} store={chat} />
       <Composer
         onSend={({ text }) =>
           setMessages((current) => [
@@ -64,8 +63,9 @@ function Chat() {
 ### Types
 
 A `ChatMessage` has an `id`, a `role` (`'user'`, `'assistant'` or `'system'`), an optional
-`author` (`ChatUser`), `createdAt`, an optional `status` and `parts`: text, a file, reasoning or
-a tool step:
+`author` (`ChatUser`, with an optional `color` for the name), `createdAt`, an optional `status`,
+`parts` (text, a file, reasoning or a tool step) and an optional `payload` for your own data,
+typed with `ChatMessage<Payload>`:
 
 ```tsx
 import type { ChatMessage } from "mantine-chat";
@@ -242,53 +242,73 @@ list's `locale` and `timeZone`:
 
 <Demo data={demos.messageListConfigurator} />
 
-`MessageList` takes `messages`, oldest first. It is a Mantine `ScrollArea`: give it a height or
-let it fill a flex column.
+`MessageList` shows messages, oldest first. It is a Mantine `ScrollArea`: give it a height or let
+it fill a flex column. With only `messages` it is read-only; for actions, selection and loading
+older messages, pass a `store` from [useMessageList](#usemessagelist).
 
-Without `renderMessage`, each message is a [Message](#message), `own` when the current user wrote
-it and `continued` after a message by the same author. `messageProps` go to every message, and the
-list's `currentUserId`, `locale` and `timeZone` reach them too:
+### Add actions
 
-```tsx
-const messageProps = { variant: 'row', onReply: setReplyTo } as const;
+`useMessageList` takes the messages and what the reader can do with them. Each action shows only
+when its handler is set: Reply, React, Edit and Delete appear on hover, on focus and in "More
+actions", on every message of the list:
 
-<MessageList messages={messages} currentUserId={me.id} messageProps={messageProps} />
-```
+<Demo data={demos.messageListActions} />
 
-A reply (`replyTo`) is never `continued`: it starts a group, with its quote, avatar and name.
+### useMessageList
 
-`renderMessage` renders a message yourself. Its second argument has `own`, `continued`,
-`afterDivider`, `selected`, `previous`, `next` and `index`:
-
-```tsx
-<MessageList
-  messages={messages}
-  currentUserId={me.id}
-  renderMessage={(message, { own, continued }) => (
-    <Message message={message} own={own} continued={continued} currentUserId={me.id} />
-  )}
-/>
-```
-
-It also has `lastInGroup`, the last message of a run, and `lastOwn`, the newest message the
-reader wrote. Pass `lastOwn` to `withStatus` to show "Delivered" or "Read" under that message
-only; a failed send still shows on any message:
+The store holds what the messages do; `MessageList` holds how they look. Call the hook once per
+list, in the component that owns the messages, and pass the result to `store`:
 
 ```tsx
-renderMessage={(message, { own, continued, lastInGroup, lastOwn }) => (
-  <Message
-    message={message}
-    own={own}
-    continued={continued}
-    lastInGroup={lastInGroup}
-    withStatus={lastOwn}
-  />
-)}
+const chat = useMessageList({ messages, currentUserId: me.id, onReply: setReplyTo });
+
+<MessageList store={chat} />
 ```
+
+Its options:
+
+- Data: `messages`, `currentUserId` (own messages and "You"; without it, `role: 'user'` is own)
+  and `isMentioned(message, currentUserId)`.
+- Actions: `onReply`, `onReact` with `quickReactions` and `emojiData`, `onEdit` and `canEdit`,
+  `onDelete`, `canDelete`, `deleteScopes` and `withDeleteConfirm`, `onRetry`, `onRegenerate` and
+  `canRegenerate`, `onThreadOpen`, `onQuoteClick`, `onMediaClick` and `canOpenMedia`,
+  `renderMenu` and `withCopyButton`. `canEdit` and `canDelete` allow your own messages by default.
+- Selection: `withSelection`, `selectedIds`, `defaultSelectedIds` and `onSelectionChange`.
+- History: `onLoadOlder`, `hasOlder` and `loadingOlder`.
+
+Handlers always call your newest function, so inline arrows are fine. The predicates (`isMentioned`,
+`canEdit`, `canDelete`, `deleteScopes`, `canRegenerate`, `canOpenMedia`) and `renderMenu` decide
+what each message shows: define them outside the component or keep them stable with
+`useCallback`, or every message renders again. Give each list its own store: a store drives one
+mounted list. Its fields are `messages`, `currentUserId`, `selectedIds` and `setSelectedIds`,
+`scrollToMessage(id)`, `scrollToBottom()`, `announce(text)` and `following`.
+
+A [Message](#message) outside a list takes a store too, for the same actions.
+
+### Render messages
+
+Without `renderMessage`, each message is a [Message](#message). `renderMessage` gets one object:
+`message`, `index`, `own`, `continued`, `lastInGroup`, `last`, `lastOwn`, `selected`, `mentioned`
+and `afterDivider`. Inside the list, `Message` reads its store, `own`, `continued`, `selected`,
+`locale` and `timeZone` from the list, so pass only what you change. Pass `lastOwn` to
+`withStatus` to show "Delivered" or "Read" under the newest message the reader wrote only:
+
+```tsx
+const renderMessage = ({ message, lastOwn }: MessageListItem) => (
+  <Message message={message} withStatus={lastOwn} />
+);
+
+<MessageList store={chat} renderMessage={renderMessage} />
+```
+
+Each message is memoized on its data and these flags. Define `renderMessage` outside the component
+or wrap it in `useCallback`, and only the messages that change render again. To read a neighbor,
+use `chat.messages[index - 1]`. A reply (`replyTo`) is never `continued`: it starts a group, with
+its quote, avatar and name.
 
 The list opens at the newest message and follows it while the reader is at the bottom, streaming
-answers included. Scrolled up, it stops following and shows "Jump to latest". The reader's own
-messages always scroll into view: set `currentUserId`, or messages with `role: 'user'` count.
+answers included. Scrolled up, it stops following and shows "Jump to latest"; `onFollowChange`
+tells you when. The reader's own messages always scroll into view.
 
 `onLoadOlder` is called near the top while `hasOlder` is set, and the view keeps its place when
 older messages arrive. Scroll to the top of this example:
@@ -302,16 +322,16 @@ thread. It is outside the feed, so the arrow keys skip it and Tab reaches its co
 
 <Demo data={demos.messageListTopSection} />
 
-### Empty section
+### Empty state
 
-`emptySection` shows in the middle of the list while `messages` is empty: a greeting or
-suggestions. Set it once your app knows the conversation is empty, not while it loads. The root
-has `data-empty` meanwhile; without `emptySection` no feed renders:
+`emptyState` shows in the middle of the list while there are no messages: a greeting or
+suggestions. It can be a function of `{ loadingOlder }`, to show nothing while the first page
+loads. The root has `data-empty` meanwhile; without `emptyState` no feed renders:
 
-<Demo data={demos.messageListEmptySection} />
+<Demo data={demos.messageListEmptyState} />
 
 For a composer centered in an empty chat that docks under the list after the first message,
-render the same `Composer` element in `emptySection`, then under the list. Keep its text in your
+render the same `Composer` element in `emptyState`, then under the list. Keep its text in your
 state and focus the text box again after the first send, as the
 [AI chat example](/demos/ai-chat) does:
 
@@ -320,8 +340,8 @@ const empty = messages.length === 0;
 const composer = <Composer value={text} onChange={setText} onSend={send} inputRef={input} />;
 
 <MessageList
-  messages={messages}
-  emptySection={
+  store={chat}
+  emptyState={
     <>
       <Title order={2}>How can I help?</Title>
       {composer}
@@ -333,9 +353,10 @@ const composer = <Composer value={text} onChange={setText} onSend={send} inputRe
 
 ### Thread panel
 
-A thread is a second `MessageList` and `Composer` in a container your app picks: `AppShell.Aside`,
-a `Drawer` or a page on a phone. Put the first message and the reply count in `topSection`, and an
-"Also send to the conversation" checkbox in the composer's `bottomSection`.
+A thread is a second `MessageList` with its own store and a `Composer`, in a container your app
+picks: `AppShell.Aside`, a `Drawer` or a page on a phone. Put the first message and the reply count
+in `topSection`; a `Message` there has no actions unless you pass it a `store`. Put an "Also send
+to the conversation" checkbox in the composer's `bottomSection`.
 [Message](#thread-summary) shows the summary that opens it:
 
 <Demo data={demos.messageListThread} />
@@ -354,10 +375,7 @@ texts come from `labels` (`unreadLine`, `newMessages`):
 `fullWidth` for a bar. It has `data-new` while it counts new messages:
 
 ```tsx
-<MessageList
-  messages={messages}
-  jumpProps={{ fullWidth: true, variant: 'filled', radius: 'md' }}
-/>
+<MessageList store={chat} jumpProps={{ fullWidth: true, variant: 'filled', radius: 'md' }} />
 ```
 
 ### Typing indicator
@@ -377,86 +395,66 @@ Anywhere else, render `MessageList.Typing` instead of passing `typing` to the li
 own Styles API (`root`, `dots`, `label`) and the same `labels.typing`:
 
 ```tsx
-<MessageList messages={messages} />
+<MessageList store={chat} />
 <Composer onSend={send} />
 <MessageList.Typing typing={typing} />
 ```
 
 ### Selecting messages
 
-`selectedIds` and `onSelectionChange` let the reader pick messages to forward or delete. Picked
-messages are [selected](#message), `renderMessage` gets `selected`, and the root has
-`data-selecting` while any is picked. Space picks or drops the focused message; Enter still moves
-into it.
+`withSelection` lets the reader pick messages to forward or delete. A long press or the context
+menu picks a message and starts the mode; then a press picks or drops one, Space picks the message
+that has focus, and Escape ends it. Picked messages are [selected](#message), `renderMessage` gets
+`selected`, and the root has `data-selecting` while any is picked:
 
 ```tsx
 const [selectedIds, setSelectedIds] = useState<string[]>([]);
-
-<MessageList messages={messages} selectedIds={selectedIds} onSelectionChange={setSelectedIds} />;
+const chat = useMessageList({
+  messages,
+  withSelection: true,
+  selectedIds,
+  onSelectionChange: setSelectedIds,
+});
 ```
 
-Your app decides how a pointer starts the mode (a long press, a context menu, checkboxes) and
-what happens to the picked messages. Put bulk actions in a toolbar that names the count. After a
-bulk delete, remove the messages, empty `selectedIds`, announce the result with
-[`announceRef`](#announce-your-own-messages), and move focus to a message or the composer.
+Put bulk actions in a toolbar that names the count. After a bulk delete, remove the messages,
+empty `selectedIds`, announce the result with [`announce`](#announce-your-own-messages), and move
+focus to a message or the composer.
 
 ### Scroll to a message
 
-`scrollToMessageRef` gets a function that takes a message `id`: the list scrolls it to the middle,
-flashes it and focuses it. It does nothing for an `id` that is not in `messages`, so load it
-first. With reduced motion the scroll is instant and the flash a still tint. The quote of a
-[reply](#replies) uses it:
-
-```tsx
-const scrollToMessage = useRef<(messageId: string) => void>(null);
-
-<MessageList
-  messages={messages}
-  scrollToMessageRef={scrollToMessage}
-  renderMessage={(message) => (
-    <Message message={message} onQuoteClick={(id) => scrollToMessage.current?.(id)} />
-  )}
-/>
-```
+`chat.scrollToMessage(id)` scrolls the message to the middle, flashes it and focuses it. It
+returns `false` for an `id` that is not in `messages`, so load it first. With reduced motion the
+scroll is instant and the flash a still tint. A press on the quote of a [reply](#replies) does this
+by default.
 
 ### Announce your own messages
 
-`announceRef` gets a function that says a text in the list's polite live region. Use it for what
-your own actions do to the messages, such as "Undo Send":
+`chat.announce(text)` says a text in the list's polite live region. Use it for what your own
+actions do to the messages, such as "Undo Send":
 
 ```tsx
-const announce = useRef<(text: string) => void>(null);
-
-<MessageList messages={messages} announceRef={announce} />;
-
 const undoSend = (id: string) => {
   remove(id);
-  announce.current?.('Message unsent');
+  chat.announce('Message unsent');
 };
 ```
 
 ### Time dividers
 
-`withTimeDividers` adds the time to the dividers and one more divider before each burst: the first
+`dividers="time"` adds the time to the dividers and one more divider before each burst: the first
 message, and each one more than an hour (`timeDividerGap`, in milliseconds) after the one before.
-They read "Today 9:41 AM", "Wed 9:40 AM" or "Nov 3 9:40 AM". Pair it with `timeDisplay="never"`
-on each `Message`:
+They read "Today 9:41 AM", "Wed 9:40 AM" or "Nov 3 9:40 AM". `dividers="none"` shows none. Pair
+time dividers with `timeDisplay="never"` on each `Message`; `afterDivider` is `true` for a message
+with a divider above it, which is never `continued`:
 
 ```tsx
-<MessageList
-  messages={messages}
-  withTimeDividers
-  renderMessage={(message, { previous, afterDivider }) => (
-    <Message
-      message={message}
-      timeDisplay="never"
-      continued={!afterDivider && previous?.author?.id === message.author?.id}
-    />
-  )}
-/>
-```
+const renderMessage = ({ message }: MessageListItem) => (
+  <Message message={message} timeDisplay="never" />
+);
 
-`renderMessage` gets `afterDivider: true` for a message with a divider above it.
+<MessageList store={chat} dividers="time" renderMessage={renderMessage} />
+```
 
 ### MessageList keyboard and screen readers
 
@@ -464,9 +462,9 @@ The list is one tab stop: the message the reader was on last, the newest one at 
 from the newest message moves the stop on to new arrivals, so a form in a new message is one Tab
 and one Enter away. Arrow Up and Down, Home, End, Page Up and Page Down move between messages.
 Enter or F2 moves into a message, Tab and Shift+Tab go around its controls, and Escape goes back
-to the message. With [`onSelectionChange`](#selecting-messages), Space picks the message. A
-control that goes away while focused hands focus to its message, and focus that returns from a
-dialog keeps Tab inside the message.
+to the message. With [`withSelection`](#selecting-messages), Space picks the message. A control
+that goes away while focused hands focus to its message, and focus that returns from a dialog
+keeps Tab inside the message.
 
 The list uses up that Escape: it stops propagation, prevents the default and marks its controls
 with `data-mantine-stop-propagation`, so a `Modal` or `Drawer` around the list closes only on the
@@ -474,8 +472,8 @@ next Escape. A handler on an element around the list does not get the key; one o
 `event.defaultPrevented`.
 
 Keys pressed on a message go to the `Message`'s `onKeyDown` first, then to the list. Put a
-shortcut such as R to reply on the `Message` or in `messageProps`; `event.stopPropagation()`
-keeps the key from the list.
+shortcut such as R to reply on the `Message` in `renderMessage`; `event.stopPropagation()` keeps
+the key from the list.
 
 Messages sit in a `role="feed"` named by `labels.list` or `aria-label`, each an `article` with its
 position. A message reads as one item: author, time, content, then edited, status, reactions, the
@@ -489,21 +487,13 @@ read the newest one, or the words of a streaming answer.
 
 ### Fast chats
 
-`shouldAnnounce` decides for each arriving message whether it is announced, so a busy channel does
-not keep a screen reader talking. The messages still show, and "Jump to latest" still counts
-them:
+`announce` decides which arriving messages are announced, so a busy channel does not keep a screen
+reader talking: `'all'` by default, `'mentions'` for those `isMentioned` finds, `'none'`, or a
+function of the message. The messages still show, and "Jump to latest" still counts them:
 
 ```tsx
-<MessageList
-  messages={messages}
-  shouldAnnounce={(message) => mentions(message, me)}
-/>
+<MessageList store={chat} announce="mentions" />
 ```
-
-### Keep renderMessage stable
-
-Each message is memoized on its data and its neighbors. Define `renderMessage` outside the
-component or wrap it in `useCallback`, and only the messages that change render again.
 
 ### Virtualization
 
@@ -518,7 +508,7 @@ so the list is still one tab stop, and the keys reach and scroll to messages tha
 rendered. `aria-posinset` and `aria-setsize` give each message's position.
 
 `virtualScrollConfig` sets `overscan`, the messages rendered beyond the view (10 by default), and
-`estimateSize`, the height in px before measuring (72 by default); an estimate close to your
+`estimateSize(index)`, the height in px before measuring (72 by default); an estimate close to your
 messages keeps the scrollbar steady. This example has 5,000 messages:
 
 <Demo data={demos.messageListVirtualized} />
@@ -526,35 +516,29 @@ messages keeps the scrollbar steady. This example has 5,000 messages:
 ## Message
 
 `color` and `radius` style own bubbles, `selected` marks a message your app has picked, and
-`timeDisplay="never"` goes with `withTimeDividers` of [MessageList](#messagelist):
+`timeDisplay="never"` goes with `dividers="time"` of [MessageList](#messagelist):
 
 <Demo data={demos.messageConfigurator} />
 
 The `bubble` variant puts own messages on the right in a filled bubble; `row` shows every message
-as a full-width row with the avatar on the left. `own` defaults to `message.role === 'user'`; in a
-chat between people set `own={message.author?.id === currentUserId}`.
+as a full-width row with the avatar on the left. `own` comes from `currentUserId` of the
+[store](#usemessagelist); without one, a message with `role: 'user'` is own. Set `own` to decide
+yourself.
 
 <Demo data={demos.messageVariants} />
 
-Set `continued` on each message after the first in a run by one author: it drops the avatar and
-the author and keeps the body aligned. `renderMessage` gets `previous` and `afterDivider` for
-this:
+`continued` drops the avatar and the author of each message after the first in a run by one
+author and keeps the body aligned. Inside a `MessageList` it comes from the list; set it yourself
+on a message alone.
 
-```tsx
-const renderMessage = (message: ChatMessage, { previous, afterDivider }: MessageListItemContext) => (
-  <Message
-    message={message}
-    own={message.author?.id === currentUserId}
-    continued={!afterDivider && previous?.author?.id === message.author?.id}
-  />
-);
-```
+A message outside a list takes a `store` from [useMessageList](#usemessagelist) for its actions,
+the same as in a list. Without a store it has no actions but Copy.
 
 ### Parts
 
 The body renders `message.parts` in order: text, a file as a link, a picture or a player,
 reasoning collapsed under a summary, and a tool step as its title and state. Return a part from
-`renderPart` to render it yourself, or `undefined` to keep the default.
+`renderPart({ part, index, message })` to render it yourself, or `undefined` to keep the default.
 
 <Demo data={demos.messageParts} />
 
@@ -641,10 +625,10 @@ or markdown, and a reasoning part while it streams. Use it for a cursor:
 
 ### Images
 
-An image file part shows the picture in a link that opens it in a new tab. A `data:` picture has
-no link, since a tab cannot open one, and an SVG gets a width, since one without `width` and
-`height` has no size. With `onMediaClick(part, message)` the picture is a button labeled "Open
-image" and the file name (`labels.openImage`), and your app decides what opens.
+An image file part shows the picture in a link that opens it in a new tab. A `data:` picture has no
+link, since a tab cannot open one, and an SVG gets a width, since one without `width` and `height`
+has no size. With the store option `onMediaClick(message, part)` the picture is a button labeled
+"Open image" and the file name (`labels.openImage`), and your app decides what opens.
 
 `Message` ships no viewer. Use Mantine's [Lightbox](https://mantine.dev/x/lightbox/): install
 `@mantine/lightbox` in your app (it is not a peer dependency), import its styles, mount
@@ -683,7 +667,7 @@ import { Audio } from "@gfazioli/mantine-audio";
 
 <Message
   message={message}
-  renderPart={(part) =>
+  renderPart={({ part }) =>
     part.type === "file" && part.mediaType?.startsWith("audio/") ? (
       <Audio
         src={part.url}
@@ -708,15 +692,15 @@ import { Audio } from "@gfazioli/mantine-audio";
 
 Any other file is a link that opens in a new tab. With `onMediaClick`, a file your app can show
 is a button named "Open file", the file name and its size (`labels.openFile`), with a download
-link beside it (`labels.downloadFile`). `isViewable(part)` picks those files: images, videos and
-PDFs (`mediaType: 'application/pdf'`) by default. A file it turns down stays a link, an image too.
+link beside it (`labels.downloadFile`). `canOpenMedia(part)` picks those files: images, videos
+and PDFs (`mediaType: 'application/pdf'`) by default. A file it turns down stays a link, an image
+too.
 
 ```tsx
-<Message
-  message={message}
-  onMediaClick={openViewer}
-  isViewable={(part) => part.mediaType === "application/pdf" || part.name.endsWith(".md")}
-/>
+const canOpenMedia = (part: ChatFilePart) =>
+  part.mediaType === "application/pdf" || part.name.endsWith(".md");
+
+const chat = useMessageList({ messages, onMediaClick: openViewer, canOpenMedia });
 ```
 
 `Message` renders no PDF. The example shows a PDF as a Lightbox
@@ -764,14 +748,15 @@ function MarkdownLink({ href = '', children }: React.ComponentPropsWithoutRef<'a
 
 ### Mentions
 
-`renderText` renders the words of a text part between its links. Use it to mark @mentions in
-plain text; markdown has its own renderers.
+`renderText` of `Message.Parts` renders the words of a text part between its links. Use it to
+mark @mentions in plain text; markdown has its own renderers.
 
 <Demo data={demos.messageMentions} />
 
-`isMentioned(message, currentUserId)` says whether a message mentions the current user. Such a
-message gets `data-mentioned`, a tint and an edge, and screen readers hear "Mentions you"
-(`labels.mentioned`). `--message-mark` on the root sets the edge color.
+The store option `isMentioned(message, currentUserId)` says whether a message mentions the current
+user, or set `mentioned` on a message alone. Such a message gets `data-mentioned`, a tint and an
+edge, and screen readers hear "Mentions you" (`labels.mentioned`). `--message-mark` on the root sets
+the edge color.
 
 ### Compound parts
 
@@ -787,6 +772,11 @@ and `Message.Status`. The order of the children decides placement: a part inside
 is inside the bubble and takes the bubble's text color, as phone messengers show the time:
 
 <Demo data={demos.messageInsideBubble} />
+
+`Message.Author` inside `Message.Body` renders inline, before the text, with `data-inline-author`
+on the root: name and words on one line, as live-stream and IRC-style chats show them:
+
+<Demo data={demos.messageInlineAuthor} />
 
 With `Message.Meta` after `Message.Parts`, the time and status share the last line of the text
 when they fit and go under it when not; after a markdown list or code block they go under it.
@@ -808,7 +798,7 @@ room. With your own children, put `Message.Avatar` right before `Message.Body`.
 
 <Demo data={demos.messageGroupBubbles} />
 
-`getAuthorColor(author)` gives each person a theme color or CSS color for their name and their
+`color` of a `ChatUser` gives that person a theme color or CSS color for their name and their
 quotes. A theme color is darkened in the light scheme and lightened in the dark one to stay
 readable. `Message.Author` takes `color` for one name, and `rightSection` for what follows it,
 such as a role badge.
@@ -825,8 +815,8 @@ In the `row` variant, the order of the children gives a team chat layout with no
 - `Message.Edited` after `Message.Parts` in `Message.Body` puts the edited note after the words of
   the last text part; after markdown it is a line of its own. Word it with `labels.edited`, such
   as "(edited)".
-- `actionsPosition="floating"` makes the [action bar](#actions) a toolbar above the end of the
-  row, clear of its first line.
+- `<Message.Actions position="floating" />` makes the [action bar](#actions) a toolbar above the
+  end of the row, clear of its first line.
 
 <Demo data={demos.messageRowLayout} />
 
@@ -857,7 +847,7 @@ rating or a notice. The default parts stay. For content inside the bubble, use a
 ### Bubble tails
 
 `lastInGroup` marks the last message of a `continued` run with `data-last-in-group`; style it for
-a tail or another corner. `renderMessage` gets `previous` and `next` to work both out.
+a tail or another corner. Inside a `MessageList` both come from the list.
 
 <Demo data={demos.messageTails} />
 
@@ -867,31 +857,32 @@ a tail or another corner. `renderMessage` gets `previous` and `next` to work bot
 Stopped. `sent` and `streaming` show nothing, except a loader for a streaming answer with no parts
 yet. Every word comes from `labels`.
 
-`withStatusIcons` shows icons instead: a clock while sending, one tick when sent, two when
-delivered, two bold ticks when read and an alert when not delivered. The shapes differ, so status
-never depends on color, and the word stays as the icon's accessible name and tooltip.
-`Message.Status` takes `icons` to swap any of them; a status without an icon stays a word. The
-[demo above](#compound-parts) uses them.
+`<Message.Status withIcons />` shows icons instead: a clock while sending, one tick when sent, two
+when delivered, two bold ticks when read and an alert when not delivered. The shapes differ, so
+status never depends on color, and the word stays as the icon's accessible name and tooltip. It
+takes `icons` to swap any of them; a status without an icon stays a word. The [demo
+above](#compound-parts) uses them.
 
 `readAt` on a `read` message adds the time: "Read 9:44 AM" (`labels.readAt`). `withStatus={false}`
 hides Sending, Sent, Delivered and Read, so the status can show under the last own message only
-(`lastOwn` of [`renderMessage`](#messagelist)). A failed send and a stopped answer always show.
+(`lastOwn` of [`renderMessage`](#render-messages)). A failed send and a stopped answer always show.
 
 <Demo data={demos.messageReadTime} />
 
 ### Failed send
 
-`status: 'error'` shows "Not delivered". With `onRetry`, a Retry button beside it gets the message;
-your app sends it again and sets the status:
+`status: 'error'` shows "Not delivered". With the store option `onRetry`, a Retry button beside it
+gets the message; your app sends it again and sets the status:
 
 <Demo data={demos.messageRetry} />
 
 ### Replies
 
 A message with `replyTo` (`{ id, author, text }` of the message it answers) shows the author and
-first line of that message above its body. With `onQuoteClick` the quote is a button that gets the
-quoted `id`; pass it to [`scrollToMessageRef`](#scroll-to-a-message) to jump to the original.
-`Message.Quote` is the compound part.
+first line of that message above its body. With a store, the quote is a button that
+[scrolls to](#scroll-to-a-message) the original while it is in `messages`; the option
+`onQuoteClick(message, replyToId)` replaces that, for example to load it first. `Message.Quote` is
+the compound part.
 
 <Demo data={demos.messageQuote} />
 
@@ -908,7 +899,8 @@ current user wrote gets `data-own`, to style the two sides apart.
 ### Thread summary
 
 A message with `thread` (`{ count, lastReplyAt, participants }`) shows a summary under it: avatars
-of the last repliers, "12 replies" and when the last one came. With `onThreadOpen` it is a button
+of the last repliers, "12 replies" and when the last one came. With the store option
+`onThreadOpen` it is a button
 that gets the message. There is no thread panel component: see [Thread panel](#thread-panel).
 `Message.Thread` is the compound part.
 
@@ -925,10 +917,10 @@ a dot and bold words. The summary gets `data-unread`.
 its count; hover or focus shows who reacted. Reactions of `currentUserId` get a thicker edge, a
 bold count and a tint, are pressed for screen readers and read as "You".
 
-With `onReact(message, emoji)` each reaction is a toggle and the [action bar](#actions) gets a
-react button with `quickReactions`; your app adds or removes the current user. `emojiData` adds a
-"More emoji" button that opens [EmojiPickerPopover](https://mantine.dev/x/emoji/) of
-`@mantine/emoji`, a peer dependency, so import its styles. Pass the data through its adapters:
+With the store option `onReact(message, emoji)` each reaction is a toggle and the [action
+bar](#actions) gets a react button with `quickReactions`; your app adds or removes the current user.
+`emojiData` adds a "More emoji" button that opens [EmojiPickerPopover](https://mantine.dev/x/emoji/)
+of `@mantine/emoji`, a peer dependency, so import its styles. Pass the data through its adapters:
 `emojiMartAdapter(data)` with `@emoji-mart/data`, or `emojibaseAdapter`.
 
 ```tsx
@@ -944,14 +936,15 @@ Inside `Message.Body` the reactions sit on the top corner of the bubble that fac
 person, as tapbacks do, and the message keeps room above its bubble. The
 [group demo](#avatar-and-author) uses it.
 
-`withAddReactionButton` ends the row of reactions with a button that opens the quick reactions,
-on messages that already have a reaction.
+`<Message.Reactions withAddButton />` ends the row of reactions with a button that opens the quick
+reactions, on messages that already have a reaction.
 
 <Demo data={demos.messageAddReaction} />
 
 `Message.ReactionPicker` is the react button with its quick reactions and emoji picker. Outside a
 `Message`, for example in a bar that acts on the picked message, pass `onReact(emoji)`, and
-`quickReactions`, `emojiData` and `labels` as `Message` takes them. A child replaces the button.
+`quickReactions`, `emojiData` and `labels`; inside one they come from the store. A child replaces
+the button.
 
 ```tsx
 <Message.ReactionPicker
@@ -970,14 +963,14 @@ on messages that already have a reaction.
 An action bar shows while the pointer or keyboard is on or in a message: on the free side of a
 bubble, centered on it, and at the top right of a row. Room is kept so it never covers the name,
 the quote, the reactions or another message; `--message-actions-space` on the root sets it.
-`actionsPosition="bottom"` puts it under the body, and `'floating'` above the end of the message
-(see [row layout](#row-layout)), or below on the first item of a `MessageList`. It holds what you
-pass:
+`position="bottom"` of `Message.Actions` puts it under the body, and `'floating'` above the end of
+the message (see [row layout](#row-layout)), or below on the first item of a `MessageList`. It
+holds what the [store](#usemessagelist) has:
 
 - `onReply`: Reply. Set `replyTo` of [Composer](#reply-bar) there.
 - `onReact`: the react button, see [Reactions](#reactions).
 - Copy, for the text parts, on every message with text; turn it off with
-  `withCopyButton={false}`.
+  `withCopyButton: false`.
 - `onRegenerate`: Regenerate, on assistant answers, see [AI answer actions](#ai-answer-actions).
 - `onEdit` and `onDelete`: a "More actions" menu with Edit and Delete, on own messages.
   `canEdit` and `canDelete` pick other messages, for example so a moderator deletes others'.
@@ -1012,13 +1005,13 @@ action, in the bar and in a menu; `actionItem` only items of a menu.
 The bar is a toolbar named by `labels.actions`: the arrow keys, Home and End move between its
 buttons, and Tab goes through them too.
 
-`renderMenu(message)` fills the "More actions" menu, with Edit and Delete by default; a message it
-returns nothing for has no menu. Every action works as a menu item there.
+The store option `renderMenu({ message })` fills the "More actions" menu, with Edit and Delete by
+default; a message it returns nothing for has no menu. Every action works as a menu item there.
 
 <Demo data={demos.messageCustomActions} />
 
 A `Message.Action` with `aria-pressed` is a toggle, such as a thumbs up, with a tint and an edge
-while pressed. `pinned` on `Message.Actions` keeps the bar in view instead of on hover and focus,
+while pressed. `opened` on `Message.Actions` keeps the bar in view instead of on hover and focus,
 as under the prompts and answers of an assistant chat:
 
 <Demo data={demos.messageActionsPosition} />
@@ -1029,7 +1022,8 @@ edit ends in the editor, so a panel around a single `Message` stays open too.
 
 ### Delete confirmation
 
-Delete asks first, in a `Modal` that takes `deleteModalProps` and words from `labels`:
+Delete asks first, in a `Modal` that takes `confirmProps` of `Message.DeleteAction` and words from
+`labels`:
 `deleteTitle`, `deleteDescription`, `deleteConfirm`, `cancel`, and `close` for its close button.
 `deleteConfirm` is the dialog's button and `delete` the menu item, so they can differ, such as
 "Delete for me". `onDelete(message, scope)` is called after Delete is pressed. Focus then returns
@@ -1038,8 +1032,7 @@ to the message in a `MessageList`, and to the menu button outside one.
 - `deleteScopes(message)` returns who the message can be deleted for, such as
   `['me', 'everyone']`. With more than one, the dialog has a button for each and `onDelete` gets
   the one picked. The buttons stack when they do not fit in a row; `deleteButtons` is their group.
-- `withDeleteConfirm={false}`, or Shift held while pressing Delete, deletes at once.
-- `onDeleteRequest(message)` replaces the dialog: show your own confirmation, or delete at once and
+- `withDeleteConfirm: false`, or Shift held while pressing Delete, deletes at once: delete, then
   offer Undo, as the second message below does.
 
 <Demo data={demos.messageDeleteConfirm} />
@@ -1052,30 +1045,29 @@ ends with "More emoji", which opens the picker in the menu; picking an emoji clo
 actions" button stays for the keyboard and shows on focus. An assistant answer keeps its row of
 buttons.
 
-`actionsDisplay` is `'auto'` by default; `'menu'` uses the menu everywhere and `'bar'` keeps the
-bar, which on a touch screen a long press shows and a press outside hides. `actionsOpened` and
-`onActionsOpenedChange` control it from code, for example after a double tap;
-`defaultActionsOpened` sets it once.
+`display` of `Message.Actions` is `'auto'` by default; `'menu'` uses the menu everywhere and
+`'bar'` keeps the bar, which on a touch screen a long press shows and a press outside hides.
+`opened` and `onOpenedChange` control it from code, for example after a double tap;
+`defaultOpened` sets it once. With [`withSelection`](#selecting-messages) a long press picks the
+message instead.
 
-`onLongPress(message)` takes the long press for your app instead, for example to pick messages;
-the actions then do not open on a long press.
-
-<Demo data={demos.messageLongPress} />
+<Demo data={demos.messageActionsMenu} />
 
 ### AI answer actions
 
 Under an assistant answer the [action bar](#actions) is a row below it, not over its top edge.
-Copy shows once the answer is written. Pass `onRegenerate` to the last answer only: it adds
-Regenerate and keeps the bar in view. `next` of `renderMessage` tells which answer is last:
+Copy shows once the answer is written. `onRegenerate` adds Regenerate and keeps the bar in view,
+on every answer that is not streaming; `canRegenerate` picks the newest one only:
 
 ```tsx
-const renderMessage = (message: ChatMessage, { next }: MessageListItemContext) => (
-  <Message
-    message={message}
-    onRetry={answerAgain}
-    onRegenerate={next ? undefined : answerAgain}
-  />
-);
+const newestId = messages.at(-1)?.id;
+const canRegenerate = useCallback((message: ChatMessage) => message.id === newestId, [newestId]);
+const chat = useMessageList({
+  messages,
+  onRetry: answerAgain,
+  onRegenerate: answerAgain,
+  canRegenerate,
+});
 ```
 
 An answer with `status: 'error'` shows an alert in place of "Not delivered", with an icon, the
@@ -1121,8 +1113,8 @@ A tool part shows its `title`, or else its `name` in monospace. A tool part with
 
 <Demo data={demos.messageReasoning} />
 
-`toolVariant="plain"` shows a tool step as a line without the box: the icon shows its state, and
-the word for it ("Running", "Done", "Failed") stays for screen readers.
+`toolVariant="plain"` of `Message.Parts` shows a tool step as a line without the box: the icon shows
+its state, and the word for it ("Running", "Done", "Failed") stays for screen readers.
 
 ## Composer
 
@@ -1411,10 +1403,10 @@ property alone or set it per `data-*` state:
 }
 ```
 
-Placement comes from the order of the [compound parts](#compound-parts). Four props cover the
-rest: `timeDisplay` and `actionsDisplay` decide when the time and actions show, `actionsPosition`
-moves the action bar without moving it in the page, and `avatarPosition` picks the message of a
-run that has the avatar.
+Placement comes from the order of the [compound parts](#compound-parts). A few props cover the
+rest: `timeDisplay` and `display` of `Message.Actions` decide when the time and actions show,
+`position` of `Message.Actions` moves the action bar without moving it in the page, and
+`avatarPosition` picks the message of a run that has the avatar.
 
 ### A brand color for the chat only
 
@@ -1508,7 +1500,9 @@ import { INITIALS_COLORS } from 'mantine-chat';
 
 There is no chat provider: app-wide settings are theme default props, set with `Component.extend`
 as for any [Mantine component](https://mantine.dev/theming/default-props/), such as the variant,
-radius, `locale`, `timeZone`, `labels`, `quickReactions`, `classNames` and `styles`.
+radius, `locale`, `timeZone`, `labels`, `classNames` and `styles`. A part of `Message` has its
+own key, such as `MessageStatus` or `MessageActions`. What messages do, such as `canDelete` or
+`quickReactions`, goes in [useMessageList](#usemessagelist), not in the theme.
 
 ```tsx
 import { createTheme, MantineProvider } from '@mantine/core';
@@ -1521,10 +1515,10 @@ const theme = createTheme({
         variant: 'row',
         radius: 'md',
         timeZone: 'America/Denver',
-        withStatusIcons: true,
         labels: { reply: 'Answer' },
       },
     }),
+    MessageStatus: Message.Status.extend({ defaultProps: { withIcons: true } }),
     MessageList: MessageList.extend({ defaultProps: { timeZone: 'America/Denver' } }),
     ConversationList: ConversationList.extend({ defaultProps: { timeZone: 'America/Denver' } }),
     Composer: Composer.extend({

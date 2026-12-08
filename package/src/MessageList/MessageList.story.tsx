@@ -1,8 +1,9 @@
 import { Button, Group } from '@mantine/core';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import type { ChatMessage } from '../types';
 import { Message } from '../Message/Message';
-import { MessageList } from './MessageList';
+import { MessageList, type MessageListItem } from './MessageList';
+import { useMessageList } from './use-message-list';
 
 export default { title: 'MessageList' };
 
@@ -19,8 +20,6 @@ const numbered = (number: number, text = `Message ${number} of ${TOTAL}`): ChatM
 const page = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, index) => numbered(from + index));
 
-const renderMessage = (message: ChatMessage) => <Message message={message} timeZone="UTC" />;
-
 interface StoryProps {
   virtualize?: boolean;
 }
@@ -28,13 +27,7 @@ interface StoryProps {
 export function Usage({ virtualize }: StoryProps) {
   return (
     <div style={{ padding: 40, maxWidth: 560 }}>
-      <MessageList
-        h={400}
-        messages={page(61, 80)}
-        renderMessage={renderMessage}
-        timeZone="UTC"
-        virtualize={virtualize}
-      />
+      <MessageList h={400} messages={page(61, 80)} timeZone="UTC" virtualize={virtualize} />
     </div>
   );
 }
@@ -52,18 +45,16 @@ export function LoadOlder({ virtualize }: StoryProps) {
     }, 800);
   };
 
+  const store = useMessageList({
+    messages,
+    hasOlder: first > 1,
+    loadingOlder: loading,
+    onLoadOlder: loadOlder,
+  });
+
   return (
     <div style={{ padding: 40, maxWidth: 560 }}>
-      <MessageList
-        h={400}
-        messages={messages}
-        renderMessage={renderMessage}
-        timeZone="UTC"
-        hasOlder={first > 1}
-        loadingOlder={loading}
-        onLoadOlder={loadOlder}
-        virtualize={virtualize}
-      />
+      <MessageList h={400} store={store} timeZone="UTC" virtualize={virtualize} />
     </div>
   );
 }
@@ -82,13 +73,7 @@ export function Streaming({ virtualize }: StoryProps) {
 
   return (
     <div style={{ padding: 40, maxWidth: 560 }}>
-      <MessageList
-        h={400}
-        messages={messages}
-        renderMessage={renderMessage}
-        timeZone="UTC"
-        virtualize={virtualize}
-      />
+      <MessageList h={400} messages={messages} timeZone="UTC" virtualize={virtualize} />
       <Group mt="md">
         <Button
           variant="default"
@@ -156,7 +141,7 @@ export function EmptySection() {
       <MessageList
         h={400}
         messages={[]}
-        emptySection={
+        emptyState={
           <>
             <b>How can I help?</b>
             <Button variant="default" size="xs">
@@ -188,7 +173,7 @@ const long = Array.from({ length: LONG }, (_, index): ChatMessage => {
   };
 });
 
-const renderWithReply = (message: ChatMessage) => (
+const renderWithReply = ({ message }: MessageListItem) => (
   <Message message={message} timeZone="UTC">
     <Message.Body />
     <Group gap="xs">
@@ -200,7 +185,7 @@ const renderWithReply = (message: ChatMessage) => (
 /** 3,000 messages of different heights, rendered as they come into view */
 export function Virtualized() {
   const [messages, setMessages] = useState(long);
-  const scrollToMessage = useRef<(id: string) => void>(null);
+  const store = useMessageList({ messages });
 
   const receive = () =>
     setMessages((current) => [
@@ -217,18 +202,17 @@ export function Virtualized() {
     <div style={{ padding: 40, maxWidth: 560 }}>
       <MessageList
         h={400}
-        messages={messages}
+        store={store}
         renderMessage={renderWithReply}
         timeZone="UTC"
         unreadFrom="2999"
-        scrollToMessageRef={scrollToMessage}
         virtualize
       />
       <Group mt="md">
         <Button variant="default" onClick={receive}>
           Receive
         </Button>
-        <Button variant="default" onClick={() => scrollToMessage.current?.('10')}>
+        <Button variant="default" onClick={() => store.scrollToMessage('10')}>
           Go to message 10
         </Button>
       </Group>
@@ -236,17 +220,25 @@ export function Virtualized() {
   );
 }
 
+const renderFloating = ({ message }: MessageListItem) => (
+  <Message message={message}>
+    <Message.Avatar />
+    <Message.Author />
+    <Message.Body />
+    <Message.Actions position="floating" />
+    <Message.Meta />
+  </Message>
+);
+
 export function FloatingToolbar() {
   return (
     <div style={{ padding: 40, maxWidth: 560 }}>
       <MessageList
         h={400}
         messages={page(75, 80)}
-        renderMessage={(message) => (
-          <Message message={message} timeZone="UTC" actionsPosition="floating" />
-        )}
+        renderMessage={renderFloating}
         timeZone="UTC"
-        withDateDividers={false}
+        dividers="none"
       />
     </div>
   );

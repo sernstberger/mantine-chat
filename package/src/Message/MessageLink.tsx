@@ -9,6 +9,7 @@ import {
 } from '@mantine/core';
 import React from 'react';
 import { classes } from './Message.classes';
+import { safeHref } from '../utils/links';
 import { useMessageContext } from './Message.context';
 
 export interface MessageLinkProps
@@ -24,12 +25,12 @@ export type MessageLinkFactory = Factory<{
   compound: true;
 }>;
 
-/** A link in the text of a message: opens in a new tab and is always underlined. The `a` of markdown by default; use it in a renderer of your own for the links that are not special */
+/** A link in the text of a message: opens in a new tab and is always underlined, and has no `href` unless it is a web, mail or phone address or one without a scheme. The `a` of markdown by default; use it in a renderer of your own for the links that are not special */
 export const MessageLink = factory<MessageLinkFactory>((_props) => {
   const props = useProps('MessageLink', null, _props);
   // react-markdown passes the syntax node to its renderers: it is not an attribute
   const { node: _, ...rest } = props as MessageLinkProps & { node?: unknown };
-  const { classNames, className, style, styles, vars, ...others } = rest;
+  const { classNames, className, style, styles, vars, href, ...others } = rest;
   const { getStyles, unstyled } = useMessageContext();
 
   return (
@@ -41,6 +42,7 @@ export const MessageLink = factory<MessageLinkFactory>((_props) => {
       unstyled={unstyled}
       {...getStyles('link', { className, style, classNames, styles })}
       {...others}
+      href={safeHref(href)}
     />
   );
 });

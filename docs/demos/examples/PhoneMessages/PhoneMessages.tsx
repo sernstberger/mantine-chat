@@ -7,13 +7,14 @@ import {
   Composer,
   type ComposerSendPayload,
   MessageList,
-  type MessageListItemContext,
+  type MessageListItem,
   useComposerContext,
+  useMessageList,
 } from 'mantine-chat';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { editText, me, replyTo, toggleReaction } from '../../data';
 import { useListScreen } from '../../Messenger/use-list-screen';
-import { PhoneBubble } from './PhoneBubble';
+import { canEdit, createPhoneMenu, PhoneBubble } from './PhoneBubble';
 import { ConversationHeader, NewMessageHeader } from './PhoneHeader';
 import classes from './PhoneMessages.module.css';
 import {
@@ -27,6 +28,11 @@ import {
 import { text } from './phone-messages-text';
 import { PhoneSidebar } from './PhoneSidebar';
 import { phoneTheme } from './phone-theme';
+
+const QUICK_REACTIONS = ['❤️', '👍', '👎', '😂', '‼️', '❓'];
+// Deleted for you only: the message leaves your copy of the conversation
+const deleteScopes = () => ['me' as const];
+const canDelete = () => true;
 
 interface PhoneMessagesProps {
   /** Controls at the end of the header, for example a color scheme switch */
@@ -82,8 +88,6 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
   const open = useRef(active);
   const navbar = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const scrollToMessage = useRef<(messageId: string) => void>(null);
-  const announce = useRef<(text: string) => void>(null);
   open.current = active;
 
   // Back from a conversation on a phone: focus goes to its row, not to the page
@@ -159,11 +163,35 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
     [active]
   );
 
+  const renderMenu = useMemo(
+    () =>
+      createPhoneMenu(({ id }) => {
+        remove(id);
+        input.current?.focus();
+      }),
+    [remove]
+  );
+
+  const chat = useMessageList<PhoneMessage>({
+    messages: addressing ? [] : messages,
+    currentUserId: me.id,
+    quickReactions: QUICK_REACTIONS,
+    onReact: ({ id }, emoji) =>
+      update(id, ({ reactions }) => ({ reactions: toggleReaction(reactions, emoji, me) })),
+    onReply: (item) => {
+      setDraft({ replyTo: replyTo(item) });
+      input.current?.focus();
+    },
+    onEdit: (item, value) => update(item.id, () => editText(item, value)),
+    canEdit,
+    onDelete: ({ id }) => remove(id),
+    canDelete,
+    deleteScopes,
+    renderMenu,
+  });
+
   const renderMessage = useCallback(
-    (
-      message: PhoneMessage,
-      { own, continued, lastInGroup, lastOwn }: MessageListItemContext<PhoneMessage>
-    ) => (
+    ({ message, own, continued, lastInGroup, lastOwn }: MessageListItem<PhoneMessage>) => (
       <PhoneBubble
         message={message}
         own={own}
@@ -171,28 +199,9 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
         lastInGroup={lastInGroup}
         group={group}
         withStatus={lastOwn}
-        onReact={({ id }, emoji) =>
-          update(id, ({ reactions }) => ({ reactions: toggleReaction(reactions, emoji, me) }))
-        }
-        onReply={(item) => {
-          setDrafts((current) => ({
-            ...current,
-            [active]: { ...(current[active] ?? EMPTY), replyTo: replyTo(item) },
-          }));
-          input.current?.focus();
-        }}
-        onQuoteClick={(id) => scrollToMessage.current?.(id)}
-        onEdit={(item, value) => update(item.id, () => editText(item, value))}
-        // Deleted for you only: the message leaves your copy of the conversation
-        onDelete={({ id }) => remove(id)}
-        onUndoSend={({ id }) => {
-          remove(id);
-          announce.current?.(text.unsent);
-          input.current?.focus();
-        }}
       />
     ),
-    [active, group, update, remove]
+    [group]
   );
 
   const select = (id: string) => {
@@ -336,16 +345,13 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
             />
           )}
 
-          <MessageList<PhoneMessage>
+          <MessageList
             key={active}
             className={classes.messages}
-            messages={addressing ? [] : messages}
+            store={chat}
             renderMessage={renderMessage}
-            currentUserId={me.id}
-            scrollToMessageRef={scrollToMessage}
-            announceRef={announce}
             typing={typist && typingIn.includes(active) && !addressing ? [typist] : []}
-            emptySection={
+            emptyState={
               <>
                 <Text fw={600}>{addressing ? text.newMessage : text.noMessages}</Text>
                 <Text size="sm" c="dimmed">

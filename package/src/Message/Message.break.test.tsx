@@ -2,7 +2,7 @@ import { Modal } from '@mantine/core';
 import { render, screen, userEvent } from '@mantine-tests/core';
 import React from 'react';
 import type { ChatMessage } from '../types';
-import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const message: ChatMessage = {
   id: '1',
@@ -17,7 +17,7 @@ describe('Message break-it', () => {
     const onClose = jest.fn();
     render(
       <Modal opened onClose={onClose} title="Pinned" transitionProps={{ duration: 0 }}>
-        <Message message={message} own timeZone="UTC" onEdit={jest.fn()} />
+        <TestMessage message={message} own timeZone="UTC" onEdit={jest.fn()} />
       </Modal>
     );
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
@@ -31,7 +31,7 @@ describe('Message break-it', () => {
     const onClose = jest.fn();
     render(
       <Modal opened onClose={onClose} title="Pinned" transitionProps={{ duration: 0 }}>
-        <Message message={message} timeZone="UTC" onReact={jest.fn()} />
+        <TestMessage message={message} timeZone="UTC" onReact={jest.fn()} />
       </Modal>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Add reaction' }));

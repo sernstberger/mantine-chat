@@ -1,12 +1,12 @@
 import { MantineDemo } from '@mantinex/demo';
 import React from 'react';
 import { Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const me = { id: 'me', name: 'You' };
 const omar = { id: 'omar', name: 'Omar Haddad' };
@@ -38,6 +38,8 @@ const messages: ChatMessage[] = [
 ];
 
 function Demo() {
+  const chat = useMessageList({ messages, currentUserId: me.id });
+
   return (
     <Stack gap={4}>
       {messages.map((message, index) => {
@@ -50,8 +52,7 @@ function Demo() {
           <Message
             key={message.id}
             message={message}
-            own={message.author?.id === me.id}
-            currentUserId={me.id}
+            store={chat}
             continued={continued}
             lastInGroup={lastInGroup}
             avatarPosition="bottom"
@@ -101,6 +102,8 @@ const messages: ChatMessage[] = [
 ];
 
 function Demo() {
+  const chat = useMessageList({ messages, currentUserId: me.id });
+
   return (
     <Stack gap={4}>
       {messages.map((message, index) => {
@@ -114,8 +117,7 @@ function Demo() {
             key={message.id}
             message={message}
             timeZone={DEMO_TIME_ZONE}
-            own={message.author?.id === me.id}
-            currentUserId={me.id}
+            store={chat}
             continued={continued}
             lastInGroup={lastInGroup}
             avatarPosition="bottom"

@@ -6,7 +6,14 @@ import {
   rem,
   type VariantColorsResolver,
 } from '@mantine/core';
-import { Composer, ConversationList, Message, MessageList } from 'mantine-chat';
+import {
+  Composer,
+  ConversationList,
+  Message,
+  MessageActions,
+  MessageList,
+  MessageParts,
+} from 'mantine-chat';
 import classes from './ChatAssistant.module.css';
 
 /** Neutral grays with no tint, from paper to ink */
@@ -65,9 +72,6 @@ export const theme = createTheme({
       defaultProps: {
         radius: rem(22),
         timeDisplay: 'never',
-        actionsDisplay: 'bar',
-        // A step of a tool is a line of the answer
-        toolVariant: 'plain',
       },
       classNames: {
         root: classes.message,
@@ -83,9 +87,12 @@ export const theme = createTheme({
         },
       }),
     }),
+    MessageActions: MessageActions.extend({ defaultProps: { display: 'bar' } }),
+    // A step of a tool is a line of the answer
+    MessageParts: MessageParts.extend({ defaultProps: { toolVariant: 'plain' } }),
     MessageList: MessageList.extend({
-      defaultProps: { withDateDividers: false },
-      classNames: { list: classes.column, emptySection: classes.empty },
+      defaultProps: { dividers: 'none' },
+      classNames: { list: classes.column, emptyState: classes.empty },
     }),
     ConversationList: ConversationList.extend({
       defaultProps: { withAvatar: false, withPreview: false },

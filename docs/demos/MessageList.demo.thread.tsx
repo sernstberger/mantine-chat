@@ -1,13 +1,29 @@
 import { Checkbox, Divider, Paper, Stack, Text } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, ChatUser, Composer, Message, MessageList } from 'mantine-chat';
+import {
+  ChatMessage,
+  ChatUser,
+  Composer,
+  Message,
+  MessageList,
+  MessageListItem,
+  useMessageList,
+} from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { useState } from 'react';
 import { Checkbox, Divider, Paper, Stack, Text } from '@mantine/core';
-import { ChatMessage, ChatUser, Composer, Message, MessageList } from 'mantine-chat';
+import {
+  ChatMessage,
+  ChatUser,
+  Composer,
+  Message,
+  MessageList,
+  MessageListItem,
+  useMessageList,
+} from 'mantine-chat';
 
 const me: ChatUser = { id: 'me', name: 'You' };
 const lena: ChatUser = { id: 'lena', name: 'Lena Vogel' };
@@ -28,23 +44,26 @@ const firstReplies = [
 ];
 
 // Stable, so only the replies that change render again
-const replyProps = { timeDisplay: 'never' } as const;
+const renderReply = ({ message }: MessageListItem) => (
+  <Message message={message} timeDisplay="never" />
+);
 
 function ThreadPanel() {
   const [replies, setReplies] = useState(firstReplies);
   const [alsoSend, setAlsoSend] = useState(false);
   const [sent, setSent] = useState('');
+  const thread = useMessageList({ messages: replies, currentUserId: me.id });
 
   return (
     <Paper withBorder component="aside" aria-label="Thread" maw={420} mx="auto">
       <MessageList
         h={300}
-        messages={replies}
-        currentUserId={me.id}
-        messageProps={replyProps}
+        store={thread}
+        renderMessage={renderReply}
         labels={{ list: 'Replies' }}
         topSection={
           <>
+            {/* No store: the first message has no actions here */}
             <Message message={parent} own={false} />
             <Divider
               mt="sm"
@@ -96,20 +115,22 @@ const firstReplies = [
   message('r2', lena, 6, 'Trying that now.'),
 ];
 
-const replyProps = { timeDisplay: 'never', timeZone: DEMO_TIME_ZONE } as const;
+const renderReply = ({ message }: MessageListItem) => (
+  <Message message={message} timeDisplay="never" />
+);
 
 function ThreadPanel() {
   const [replies, setReplies] = useState(firstReplies);
   const [alsoSend, setAlsoSend] = useState(false);
   const [sent, setSent] = useState('');
+  const thread = useMessageList({ messages: replies, currentUserId: me.id });
 
   return (
     <Paper withBorder component="aside" aria-label="Thread" maw={420} mx="auto">
       <MessageList
         h={300}
-        messages={replies}
-        currentUserId={me.id}
-        messageProps={replyProps}
+        store={thread}
+        renderMessage={renderReply}
         timeZone={DEMO_TIME_ZONE}
         labels={{ list: 'Replies' }}
         topSection={

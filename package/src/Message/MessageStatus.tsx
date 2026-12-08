@@ -20,7 +20,7 @@ export type MessageStatusIcons = Partial<Record<ChatMessageStatus, React.ReactNo
 
 export interface MessageStatusProps
   extends BoxProps, CompoundStylesApiProps<MessageStatusFactory>, ElementProps<'span'> {
-  /** Shows the status as an icon named by its word: a clock, one tick, two ticks, two bold ticks, an alert; `withStatusIcons` of `Message` by default */
+  /** Shows the status as an icon named by its word: a clock, one tick, two ticks, two bold ticks, an alert @default false */
   withIcons?: boolean;
 
   /** Your own icon for a status, with `withIcons`; a status without an icon stays in words */
@@ -46,7 +46,7 @@ export const MessageStatus = factory<MessageStatusFactory>((_props) => {
   const ctx = useMessageContext();
   const { labels, unstyled, getStyles } = ctx;
   const { status } = ctx.message;
-  const iconsOn = withIcons ?? ctx.withStatusIcons;
+  const iconsOn = Boolean(withIcons);
   const label = getStatusLabel(ctx.message, { ...ctx, withStatusIcons: iconsOn });
   const word = label && getStatusWord(label, ctx.message, ctx);
   const icon = iconsOn && label && { ...STATUS_ICONS, ...icons }[status!];

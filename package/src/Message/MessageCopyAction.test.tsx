@@ -4,6 +4,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const inBar = (part: React.ReactNode) => <Message.Actions>{part}</Message.Actions>;
 const props = { ...testProps, withCopyButton: true };
@@ -22,7 +23,7 @@ describe('mantine-chat/MessageCopyAction', () => {
     const user = userEvent.setup();
     const onClick = jest.fn();
     const { container } = render(
-      <Message {...props}>{inBar(<Message.CopyAction onClick={onClick} />)}</Message>
+      <TestMessage {...props}>{inBar(<Message.CopyAction onClick={onClick} />)}</TestMessage>
     );
     await user.click(screen.getByRole('button', { name: 'Copy' }));
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -33,7 +34,7 @@ describe('mantine-chat/MessageCopyAction', () => {
   });
 
   it('renders nothing with withCopyButton={false}', () => {
-    render(<Message {...testProps}>{inBar(<Message.CopyAction />)}</Message>);
+    render(<TestMessage {...testProps}>{inBar(<Message.CopyAction />)}</TestMessage>);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

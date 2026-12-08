@@ -1,10 +1,11 @@
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { Box } from '@mantine/core';
+import { Box, MantineThemeProvider } from '@mantine/core';
 import { act, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { MessageList } from '../MessageList/MessageList';
 import type { ChatMessage } from '../types';
-import { Message, MessageProps } from './Message';
+import { Message } from './Message';
+import { TestMessage, type TestMessageProps } from '../../../test-utils/test-message';
 
 const me = { id: 'me', name: 'Steve' };
 const maya = { id: 'maya', name: 'Maya Chen' };
@@ -15,7 +16,7 @@ const message: ChatMessage = {
   createdAt: '2026-11-13T09:41:00Z',
   parts: [{ type: 'text', text: 'Launch is on' }],
 };
-const props: MessageProps = { message, own: true, timeZone: 'UTC', withCopyButton: false };
+const props: TestMessageProps = { message, own: true, timeZone: 'UTC', withCopyButton: false };
 const part = (container: HTMLElement, name: string) =>
   container.querySelector(`.mantine-Message-${name}`);
 
@@ -27,24 +28,26 @@ describe('Message delete dialog', () => {
   }
 
   it('names the close button of the dialog from labels', async () => {
-    render(<Message {...props} onDelete={jest.fn()} />);
+    render(<TestMessage {...props} onDelete={jest.fn()} />);
     await openDialog();
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
 
   it('translates the name of the close button', async () => {
-    render(<Message {...props} onDelete={jest.fn()} labels={{ close: 'Schließen' }} />);
+    render(<TestMessage {...props} onDelete={jest.fn()} labels={{ close: 'Schließen' }} />);
     await openDialog();
     expect(screen.getByRole('button', { name: 'Schließen' })).toBeInTheDocument();
   });
 
-  it('lets deleteModalProps name the close button', async () => {
+  it('lets confirmProps of the MessageDeleteAction theme name the close button', async () => {
+    const confirmProps = { closeButtonProps: { 'aria-label': 'Dismiss' } };
     render(
-      <Message
-        {...props}
-        onDelete={jest.fn()}
-        deleteModalProps={{ closeButtonProps: { 'aria-label': 'Dismiss' } }}
-      />
+      <MantineThemeProvider
+        theme={{ components: { MessageDeleteAction: { defaultProps: { confirmProps } } } }}
+        inherit
+      >
+        <TestMessage {...props} onDelete={jest.fn()} />
+      </MantineThemeProvider>
     );
     await openDialog();
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
@@ -53,7 +56,7 @@ describe('Message delete dialog', () => {
   it('words the button of a dialog with one scope with labels.deleteConfirm, apart from the menu item', async () => {
     const onDelete = jest.fn();
     render(
-      <Message
+      <TestMessage
         {...props}
         onDelete={onDelete}
         deleteScopes={() => ['me']}
@@ -70,12 +73,12 @@ describe('Message parts options', () => {
   it('marks the title of a tool step that is the name of the tool, not a plain title', () => {
     const tool = { type: 'tool', name: 'search_docs', state: 'done' } as const;
     const { container, rerender } = render(
-      <Message {...props} message={{ ...message, parts: [tool] }} />
+      <TestMessage {...props} message={{ ...message, parts: [tool] }} />
     );
     expect(part(container, 'toolTitle')).toHaveAttribute('data-code', 'true');
 
     rerender(
-      <Message
+      <TestMessage
         {...props}
         message={{ ...message, parts: [{ ...tool, title: 'Searching the docs' }] }}
       />
@@ -86,20 +89,20 @@ describe('Message parts options', () => {
 
   it('sets data-count on a reaction', () => {
     const reactions = [{ emoji: '👍', users: [me, maya] }];
-    const { container } = render(<Message {...props} message={{ ...message, reactions }} />);
+    const { container } = render(<TestMessage {...props} message={{ ...message, reactions }} />);
     expect(part(container, 'reaction')).toHaveAttribute('data-count', '2');
   });
 
   it('passes aria-pressed of Message.Action to its button', () => {
     render(
-      <Message {...props}>
+      <TestMessage {...props}>
         <Message.Body />
         <Message.Actions>
           <Message.Action label="Good answer" aria-pressed>
             +
           </Message.Action>
         </Message.Actions>
-      </Message>
+      </TestMessage>
     );
     expect(screen.getByRole('button', { name: 'Good answer' })).toHaveAttribute(
       'aria-pressed',
@@ -114,17 +117,17 @@ describe('Message quote options', () => {
     author: maya,
     replyTo: { id: '0', author: me, text: '\nAre we still on?\nI can move it.' },
   };
-  const quoteProps: MessageProps = { ...props, own: false, message: reply };
+  const quoteProps: TestMessageProps = { ...props, own: false, message: reply };
 
   it('marks a quote of a message of the current user with data-own', () => {
-    const { container, rerender } = render(<Message {...quoteProps} currentUserId="me" />);
+    const { container, rerender } = render(<TestMessage {...quoteProps} currentUserId="me" />);
     expect(part(container, 'quote')).toHaveAttribute('data-own', 'true');
 
-    rerender(<Message {...quoteProps} currentUserId="maya" />);
+    rerender(<TestMessage {...quoteProps} currentUserId="maya" />);
     expect(part(container, 'quote')).not.toHaveAttribute('data-own');
 
     rerender(
-      <Message
+      <TestMessage
         {...quoteProps}
         currentUserId="me"
         message={{ ...reply, replyTo: { id: '0', text: 'Hello' } }}
@@ -135,10 +138,10 @@ describe('Message quote options', () => {
 
   it('shows more than the first line with lineClamp on Message.Quote', () => {
     const { container, rerender } = render(
-      <Message {...quoteProps}>
+      <TestMessage {...quoteProps}>
         <Message.Quote lineClamp={3} />
         <Message.Body />
-      </Message>
+      </TestMessage>
     );
     const quote = part(container, 'quote') as HTMLElement;
     expect(quote).toHaveAttribute('data-line-clamp', '3');
@@ -146,10 +149,10 @@ describe('Message quote options', () => {
     expect(part(container, 'quoteText')!.textContent).toBe('Are we still on?\nI can move it.');
 
     rerender(
-      <Message {...quoteProps}>
+      <TestMessage {...quoteProps}>
         <Message.Quote />
         <Message.Body />
-      </Message>
+      </TestMessage>
     );
     expect(part(container, 'quote')).not.toHaveAttribute('data-line-clamp');
     expect(part(container, 'quoteText')!.textContent).toBe('Are we still on?');
@@ -166,7 +169,7 @@ describe('Message system messages', () => {
 
   it('shows a system message as an event line: no avatar, no author and no actions', () => {
     const { container } = render(
-      <Message message={event} timeZone="UTC" onReply={jest.fn()} onReact={jest.fn()} />
+      <TestMessage message={event} timeZone="UTC" onReply={jest.fn()} onReact={jest.fn()} />
     );
     expect(part(container, 'root')).toHaveAttribute('data-role', 'system');
     expect(part(container, 'body')).toHaveTextContent('Sam joined the conversation');
@@ -179,9 +182,9 @@ describe('Message system messages', () => {
 
   it('keeps the children of a system message', () => {
     const { container } = render(
-      <Message message={event} timeZone="UTC">
+      <TestMessage message={event} timeZone="UTC">
         <Message.Body className="mine" />
-      </Message>
+      </TestMessage>
     );
     expect(part(container, 'body')).toHaveClass('mine');
     expect(part(container, 'meta')).not.toBeInTheDocument();
@@ -197,9 +200,8 @@ describe('Message Escape', () => {
       <Box onKeyDown={onKeyDown}>
         <MessageList
           messages={messages}
-          currentUserId="me"
           aria-label="Messages"
-          renderMessage={(item) => <Message message={item} timeZone="UTC" />}
+          renderMessage={({ message: item }) => <TestMessage message={item} timeZone="UTC" />}
         />
       </Box>
     );
@@ -220,10 +222,9 @@ describe('Message Escape', () => {
       <Box onKeyDown={onKeyDown}>
         <MessageList
           messages={messages}
-          currentUserId="me"
           aria-label="Messages"
-          renderMessage={(item) => (
-            <Message message={item} timeZone="UTC" onKeyDown={onMessageKeyDown} />
+          renderMessage={({ message: item }) => (
+            <TestMessage message={item} timeZone="UTC" onKeyDown={onMessageKeyDown} />
           )}
         />
       </Box>
@@ -239,13 +240,13 @@ describe('Message Escape', () => {
     const onKeyDown = jest.fn();
     render(
       <Box onKeyDown={onKeyDown}>
-        <Message {...props} withCopyButton onEdit={jest.fn()}>
+        <TestMessage {...props} withCopyButton onEdit={jest.fn()}>
           <Message.Body />
           <Message.Actions>
             <Message.CopyAction />
             <Message.EditAction />
           </Message.Actions>
-        </Message>
+        </TestMessage>
       </Box>
     );
     fireEvent.keyDown(screen.getByRole('button', { name: 'Copy' }), { key: 'Escape' });

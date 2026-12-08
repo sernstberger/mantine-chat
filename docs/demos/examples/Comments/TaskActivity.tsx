@@ -2,8 +2,14 @@ import data from '@emoji-mart/data';
 import { EmptyState, ThemeIcon } from '@mantine/core';
 import { emojiMartAdapter } from '@mantine/emoji';
 import { IconArrowsExchange, IconMessages, IconPlus, IconUserCheck } from '@tabler/icons-react';
-import { ChatMessage, Message, MessageList, MessageListItemContext } from 'mantine-chat';
-import React, { useCallback } from 'react';
+import {
+  type ChatMessage,
+  Message,
+  MessageList,
+  type MessageListItem,
+  useMessageList,
+} from 'mantine-chat';
+import React from 'react';
 import { DEMO_TIME_ZONE } from '../../data';
 import { EventKind, eventKind, isMention, me, mentionsMe, splitMentions } from './comments-data';
 import { TEXT } from './comments-text';
@@ -50,6 +56,26 @@ function TaskEvent({ message }: { message: ChatMessage }) {
   );
 }
 
+/** A comment: the quote, the author on the first of a run, the text and its reactions */
+function renderMessage({ message, continued }: MessageListItem) {
+  return message.role === 'system' ? (
+    <TaskEvent message={message} />
+  ) : (
+    <Message message={message} variant="row" labels={labels}>
+      <Message.Quote />
+      {!continued && <Message.Avatar />}
+      {!continued && <Message.Author />}
+      <Message.Time />
+      <Message.Body>
+        <Message.Parts renderText={renderMentions} />
+        <Message.Edited />
+      </Message.Body>
+      <Message.Actions position="floating" />
+      <Message.Reactions withAddButton />
+    </Message>
+  );
+}
+
 interface TaskActivityProps {
   messages: ChatMessage[];
   actions: CommentActions;
@@ -57,52 +83,25 @@ interface TaskActivityProps {
 
 /** Comments and changes of the task, oldest first, with dates between the days */
 export function TaskActivity({ messages, actions }: TaskActivityProps) {
-  const renderMessage = useCallback(
-    (message: ChatMessage, { continued }: MessageListItemContext) =>
-      message.role === 'system' ? (
-        <TaskEvent message={message} />
-      ) : (
-        <Message
-          message={message}
-          variant="row"
-          continued={continued}
-          currentUserId={me.id}
-          timeZone={DEMO_TIME_ZONE}
-          emojiData={emojiData}
-          withAddReactionButton
-          actionsPosition="floating"
-          renderText={renderMentions}
-          isMentioned={mentionsMe}
-          labels={labels}
-          onReact={actions.react}
-          onReply={actions.reply}
-          onEdit={actions.edit}
-          onDelete={actions.remove}
-        >
-          <Message.Quote />
-          {!continued && <Message.Avatar />}
-          {!continued && <Message.Author />}
-          <Message.Time />
-          <Message.Body>
-            <Message.Parts />
-            <Message.Edited />
-          </Message.Body>
-          <Message.Actions />
-          <Message.Reactions />
-        </Message>
-      ),
-    [actions]
-  );
+  const store = useMessageList({
+    messages,
+    currentUserId: me.id,
+    emojiData,
+    isMentioned: mentionsMe,
+    onReact: actions.react,
+    onReply: actions.reply,
+    onEdit: actions.edit,
+    onDelete: actions.remove,
+  });
 
   return (
     <MessageList
       className={classes.activity}
       aria-label={TEXT.activityList}
-      messages={messages}
-      currentUserId={me.id}
+      store={store}
       timeZone={DEMO_TIME_ZONE}
       renderMessage={renderMessage}
-      emptySection={
+      emptyState={
         <EmptyState
           icon={<IconMessages />}
           title={TEXT.emptyTitle}

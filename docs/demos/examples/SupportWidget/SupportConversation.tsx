@@ -3,12 +3,12 @@ import { ActionIcon, Group, Indicator, Text, Tooltip } from '@mantine/core';
 import { emojiMartAdapter, EmojiPickerPopover } from '@mantine/emoji';
 import { IconChevronLeft, IconMoodSmile, IconX } from '@tabler/icons-react';
 import {
-  ChatMessage,
   Composer,
   Message,
   MessageList,
-  MessageListItemContext,
+  type MessageListItem,
   useComposer,
+  useMessageList,
 } from 'mantine-chat';
 import React from 'react';
 import { bot, EmailPart, isPart, me, QuickRepliesPart, RatingPart } from './support-widget.data';
@@ -40,10 +40,13 @@ export function SupportConversation(props: SupportConversationProps) {
   // After an answer inside a message, the reader goes on in the text box
   const toComposer = () => inputRef.current?.focus();
 
-  const renderMessage = (
-    message: ChatMessage,
-    { own, continued, lastOwn }: MessageListItemContext
-  ) => {
+  const store = useMessageList({
+    messages: chat.threads[id],
+    currentUserId: me.id,
+    withCopyButton: false,
+  });
+
+  const renderMessage = ({ message, lastOwn }: MessageListItem) => {
     const replies = message.parts.find((part) =>
       isPart<QuickRepliesPart>(part, 'data-quick-replies')
     );
@@ -51,13 +54,10 @@ export function SupportConversation(props: SupportConversationProps) {
     return (
       <Message
         message={message}
-        own={own}
-        continued={continued}
         timeDisplay="never"
         // "Delivered" and "Read" show under your last message only
         withStatus={lastOwn}
-        withCopyButton={false}
-        renderPart={(part) =>
+        renderPart={({ part }) =>
           isPart<EmailPart>(part, 'data-email') ? (
             <EmailCapture
               email={part.data.email}
@@ -130,9 +130,8 @@ export function SupportConversation(props: SupportConversationProps) {
 
       <MessageList
         className={classes.messages}
-        messages={chat.threads[id]}
-        currentUserId={me.id}
-        withTimeDividers
+        store={store}
+        dividers="time"
         typing={chat.typingIn === id ? [handler] : []}
         renderMessage={renderMessage}
         aria-label={TEXT.messages(handler.name)}

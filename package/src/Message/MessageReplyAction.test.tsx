@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testMessage, testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const inBar = (part: React.ReactNode) => <Message.Actions>{part}</Message.Actions>;
 
@@ -20,9 +21,9 @@ describe('mantine-chat/MessageReplyAction', () => {
     const calls: string[] = [];
     const onReply = jest.fn(() => calls.push('reply'));
     render(
-      <Message {...testProps} onReply={onReply}>
+      <TestMessage {...testProps} onReply={onReply}>
         {inBar(<Message.ReplyAction onClick={() => calls.push('click')} />)}
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
     expect(calls).toEqual(['click', 'reply']);
@@ -31,13 +32,13 @@ describe('mantine-chat/MessageReplyAction', () => {
 
   it('takes another label, and renders nothing without onReply', () => {
     const { rerender } = render(
-      <Message {...testProps} onReply={() => {}}>
+      <TestMessage {...testProps} onReply={() => {}}>
         {inBar(<Message.ReplyAction label="Answer" />)}
-      </Message>
+      </TestMessage>
     );
     expect(screen.getByRole('button', { name: 'Answer' })).toBeInTheDocument();
 
-    rerender(<Message {...testProps}>{inBar(<Message.ReplyAction />)}</Message>);
+    rerender(<TestMessage {...testProps}>{inBar(<Message.ReplyAction />)}</TestMessage>);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

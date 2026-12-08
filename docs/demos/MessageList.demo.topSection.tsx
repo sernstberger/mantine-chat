@@ -1,12 +1,12 @@
 import { Avatar, Stack, Text, Title } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, ChatUser, MessageList } from 'mantine-chat';
+import { ChatMessage, ChatUser, MessageList, useMessageList } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { Avatar, Stack, Text, Title } from '@mantine/core';
-import { ChatMessage, ChatUser, MessageList } from 'mantine-chat';
+import { ChatMessage, ChatUser, MessageList, useMessageList } from 'mantine-chat';
 
 const maya: ChatUser = { id: 'maya', name: 'Maya Chen' };
 const omar: ChatUser = { id: 'omar', name: 'Omar Haddad' };
@@ -28,11 +28,12 @@ const messages: ChatMessage[] = [
 }));
 
 function Demo() {
+  const chat = useMessageList({ messages, currentUserId: 'omar' });
+
   return (
     <MessageList
       h={320}
-      messages={messages}
-      currentUserId="omar"
+      store={chat}
       topSection={
         <Stack gap={4}>
           <Avatar color="blue" radius="md">#</Avatar>
@@ -67,11 +68,12 @@ const messages: ChatMessage[] = [
 }));
 
 function Demo() {
+  const chat = useMessageList({ messages, currentUserId: 'omar' });
+
   return (
     <MessageList
       h={320}
-      messages={messages}
-      currentUserId="omar"
+      store={chat}
       timeZone={DEMO_TIME_ZONE}
       topSection={
         <Stack gap={4}>

@@ -1,10 +1,10 @@
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const message: ChatMessage = {
   id: '1',
@@ -16,7 +16,9 @@ const message: ChatMessage = {
 };
 
 function Demo() {
-  return <Message message={message} own={false} onThreadOpen={() => {}} />;
+  const chat = useMessageList({ messages: [message], onThreadOpen: () => {} });
+
+  return <Message message={message} own={false} store={chat} />;
 }
 `;
 
@@ -30,9 +32,9 @@ const message: ChatMessage = {
 };
 
 function Demo() {
-  return (
-    <Message timeZone={DEMO_TIME_ZONE} message={message} own={false} onThreadOpen={() => {}} />
-  );
+  const chat = useMessageList({ messages: [message], onThreadOpen: () => {} });
+
+  return <Message timeZone={DEMO_TIME_ZONE} message={message} own={false} store={chat} />;
 }
 
 export const messageThreadUnread: MantineDemo = {

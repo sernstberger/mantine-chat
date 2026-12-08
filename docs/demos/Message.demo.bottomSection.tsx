@@ -1,13 +1,13 @@
 import { MantineDemo } from '@mantinex/demo';
 import React, { useState } from 'react';
 import { Button, Group } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { useState } from 'react';
 import { Button, Group } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const question: ChatMessage = {
   id: '1',
@@ -22,10 +22,14 @@ const options = ['An order', 'Billing', 'Something else'];
 function Demo() {
   const [picked, setPicked] = useState<string>();
 
+  const chat = useMessageList({
+    messages: [question],
+    withCopyButton: false,
+  });
+
   return (
     <Message
       message={question}
-      withCopyButton={false}
       bottomSection={
         <Group gap="xs" justify="flex-end" role="group" aria-label="Suggested replies">
           {options.map((option) => (
@@ -42,6 +46,7 @@ function Demo() {
           ))}
         </Group>
       }
+      store={chat}
     />
   );
 }
@@ -60,11 +65,15 @@ const options = ['An order', 'Billing', 'Something else'];
 function Demo() {
   const [picked, setPicked] = useState<string>();
 
+  const chat = useMessageList({
+    messages: [question],
+    withCopyButton: false,
+  });
+
   return (
     <Message
       message={question}
       timeZone={DEMO_TIME_ZONE}
-      withCopyButton={false}
       bottomSection={
         <Group gap="xs" justify="flex-end" role="group" aria-label="Suggested replies">
           {options.map((option) => (
@@ -81,6 +90,7 @@ function Demo() {
           ))}
         </Group>
       }
+      store={chat}
     />
   );
 }

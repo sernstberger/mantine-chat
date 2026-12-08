@@ -31,7 +31,7 @@ function Demo() {
     <>
       <Message
         message={message}
-        renderPart={(part) =>
+        renderPart={({ part }) =>
           part.type === 'data-quick-replies' ? (
             <Group gap="xs">
               {(part as QuickReplies).data.options.map((option) => (
@@ -81,7 +81,7 @@ function Demo() {
       <Message
         timeZone={DEMO_TIME_ZONE}
         message={message}
-        renderPart={(part) =>
+        renderPart={({ part }) =>
           part.type === 'data-quick-replies' ? (
             <Group gap="xs">
               {(part as QuickReplies).data.options.map((option) => (

@@ -1,6 +1,12 @@
 import { createTheme, Portal, rem } from '@mantine/core';
-import { Composer, ConversationList, Message, MessageList } from 'mantine-chat';
-import { me } from '../../data';
+import {
+  Composer,
+  ConversationList,
+  Message,
+  MessageDeleteAction,
+  MessageList,
+  MessageStatus,
+} from 'mantine-chat';
 import classes from './PrivateMessages.module.css';
 import { text } from './private-messages-text';
 
@@ -15,12 +21,6 @@ export const privateTheme = createTheme({
         radius: rem(8),
         // Every bubble keeps its fill, a deleted one and one of only emoji too
         keepBubble: true,
-        withStatusIcons: true,
-        canDelete: () => true,
-        // Your own messages can be taken back for everyone; what others wrote leaves your copy only
-        deleteScopes: (message) => (message.author?.id === me.id ? ['me', 'everyone'] : ['me']),
-        // The dialog has a button for each choice: Cancel closes it
-        deleteModalProps: { withCloseButton: false, size: rem(480) },
         labels: text.messageLabels,
       },
       classNames: {
@@ -35,6 +35,11 @@ export const privateTheme = createTheme({
         image: classes.image,
         file: classes.file,
       },
+    }),
+    MessageStatus: MessageStatus.extend({ defaultProps: { withIcons: true } }),
+    // The dialog has a button for each choice: Cancel closes it
+    MessageDeleteAction: MessageDeleteAction.extend({
+      defaultProps: { confirmProps: { withCloseButton: false, size: rem(480) } },
     }),
     MessageList: MessageList.extend({
       defaultProps: { labels: text.listLabels },

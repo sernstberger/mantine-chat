@@ -5,12 +5,16 @@ import {
   ElementProps,
   factory,
   Factory,
+  MenuProps,
   useDirection,
   useProps,
 } from '@mantine/core';
+import { useIsomorphicEffect } from '@mantine/hooks';
 import React from 'react';
 import { classes } from './Message.classes';
 import { type MessageContextValue, useMessageContext } from './Message.context';
+import type { MessageActionsPosition } from './Message.types';
+import { ActionsMenuPropsContext, type MessageActionsDisplay } from './MessageAction';
 import { MessageActionsMenu } from './MessageActionsMenu';
 import {
   getMenuContent,
@@ -28,8 +32,23 @@ export interface MessageActionsProps
   /** The actions in your own order: `Message.Action` for your own and the built-in ones, `Message.ReplyAction`, `.ReactAction`, `.CopyAction`, `.EditAction`, `.DeleteAction`, `.RegenerateAction` and `.MoreAction`. Reply, React, Copy, Regenerate and More by default */
   children?: React.ReactNode;
 
-  /** Keeps the bar in view instead of showing it on hover and focus; by default the bar of an answer with Regenerate is pinned */
-  pinned?: boolean;
+  /** How the actions show: `'bar'` is the action bar, which where nothing hovers shows on a long press and while the message has focus; `'menu'` folds them into one "More actions" menu that a long press and the context menu of the message open as well; `'auto'` is the menu on touch screens, except under an assistant answer, and the bar elsewhere @default 'auto' */
+  display?: MessageActionsDisplay;
+
+  /** Where the action bar is: `'side'` is beside the body, `'bottom'` is a row under it, `'floating'` is a toolbar over the top corner at the end. By default `'bottom'` under an assistant answer and `'side'` elsewhere; ignored for the menu of `display="menu"` */
+  position?: MessageActionsPosition;
+
+  /** Controlled state: the menu is open, or the bar is kept in view. By default the bar of the newest answer with Regenerate stays in view */
+  opened?: boolean;
+
+  /** Uncontrolled state at first @default false */
+  defaultOpened?: boolean;
+
+  /** Called when the actions open and close: on a long press, the context menu, a press outside, and when the menu closes */
+  onOpenedChange?: (opened: boolean) => void;
+
+  /** Props passed down to the `Menu` of "More actions", and of the menu of `display="menu"` */
+  menuProps?: Partial<MenuProps>;
 }
 
 export type MessageActionsFactory = Factory<{
@@ -74,10 +93,19 @@ function moveInBar(event: React.KeyboardEvent<HTMLDivElement>, rtl: boolean) {
 /** The action bar, shown while the message is hovered or has focus: Reply, React, Copy, Regenerate on an assistant answer and a menu with Edit and Delete, or its children */
 export const MessageActions = factory<MessageActionsFactory>((_props) => {
   const props = useProps('MessageActions', null, _props);
-  const { classNames, className, style, styles, vars, children, mod, pinned, ...rest } = props;
-  const { onKeyDown, ...others } = rest;
+  const { classNames, className, style, styles, vars, children, mod, menuProps, ...rest } = props;
+  const { onKeyDown, display, position, opened, defaultOpened, onOpenedChange, ...others } = rest;
   const ctx = useMessageContext();
   const { dir } = useDirection();
+  const { setActionsSettings, actionsChange } = ctx;
+  actionsChange.current = onOpenedChange;
+
+  useIsomorphicEffect(() => {
+    const own = { display, position, opened, defaultOpened };
+    const set = Object.values(own).some((value) => value !== undefined);
+    setActionsSettings(set ? own : null);
+    return () => setActionsSettings(null);
+  }, [display, position, opened, defaultOpened, setActionsSettings]);
   const hidden = ctx.message.deleted || ctx.editing || (children === undefined && isEmpty(ctx));
 
   if (hidden) {
@@ -99,7 +127,7 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
     <Box
       mod={[
         {
-          pinned: pinned ?? hasRegenerate(ctx),
+          pinned: ctx.last && hasRegenerate(ctx),
           display: ctx.actionsDisplay,
           opened: ctx.actionsOpened,
         },
@@ -120,13 +148,13 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
         <MessageActionsMenu
           opened={ctx.actionsOpened}
           onOpenedChange={ctx.setActionsOpened}
-          menuProps={ctx.menuProps}
+          menuProps={menuProps}
           ref={ctx.focusRef}
         >
           {actions}
         </MessageActionsMenu>
       ) : (
-        actions
+        <ActionsMenuPropsContext value={menuProps}>{actions}</ActionsMenuPropsContext>
       )}
     </Box>
   );

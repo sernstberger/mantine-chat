@@ -1,5 +1,13 @@
 import { AppShell, Checkbox, CloseButton, Divider, Group, Title } from '@mantine/core';
-import { ChatMessage, Composer, ComposerSendPayload, Message, MessageList } from 'mantine-chat';
+import {
+  ChatMessage,
+  Composer,
+  ComposerSendPayload,
+  Message,
+  MessageList,
+  MessageListItem,
+  useMessageList,
+} from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE, me } from '../data';
 import classes from './Messenger.module.css';
@@ -16,12 +24,15 @@ interface ThreadPanelProps {
   onClose: () => void;
 }
 
-const replyProps = { timeDisplay: 'never' } as const;
+const renderReply = ({ message }: MessageListItem) => (
+  <Message message={message} timeDisplay="never" />
+);
 
 /** A thread beside the conversation: the first message, its replies and a composer of its own */
 export function ThreadPanel({ parent, replies, conversation, onSend, onClose }: ThreadPanelProps) {
   const [alsoSend, setAlsoSend] = useState(false);
   const input = useThreadFocus(parent?.id);
+  const thread = useMessageList({ messages: replies, currentUserId: me.id });
 
   if (!parent) {
     return null;
@@ -42,15 +53,14 @@ export function ThreadPanel({ parent, replies, conversation, onSend, onClose }: 
       <MessageList
         key={parent.id}
         className={classes.messages}
-        messages={replies}
-        messageProps={replyProps}
-        currentUserId={me.id}
+        store={thread}
+        renderMessage={renderReply}
         timeZone={DEMO_TIME_ZONE}
         labels={{ list: 'Replies' }}
         // The first message scrolls away with the replies, as the start of a channel does
         topSection={
           <>
-            {/* The divider below counts the replies: no summary on the message here */}
+            {/* No store: the first message has no actions here; the divider below counts the replies */}
             <Message
               message={{ ...parent, thread: undefined }}
               own={false}

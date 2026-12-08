@@ -1,7 +1,7 @@
 import { MantineDemo } from '@mantinex/demo';
 import { Text } from '@mantine/core';
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
@@ -9,7 +9,7 @@ const code = `
 import { useState } from 'react';
 import { Text } from '@mantine/core';
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const versions = ['Refunds are possible within 30 days.', 'You can get a refund for 30 days.'];
 
@@ -25,8 +25,13 @@ const answer = (text: string): ChatMessage => ({
 function Demo() {
   const [index, setIndex] = useState(1);
 
+  const chat = useMessageList({
+    messages: [answer(versions[index])],
+    onRegenerate: () => {},
+  });
+
   return (
-    <Message message={answer(versions[index])} variant="row" onRegenerate={() => {}}>
+    <Message message={answer(versions[index])} variant="row" store={chat}>
       <Message.Avatar />
       <Message.Author />
       <Message.Body />
@@ -72,13 +77,13 @@ const answer = (text: string): ChatMessage => ({
 function Demo() {
   const [index, setIndex] = useState(1);
 
+  const chat = useMessageList({
+    messages: [answer(versions[index])],
+    onRegenerate: () => {},
+  });
+
   return (
-    <Message
-      timeZone={DEMO_TIME_ZONE}
-      message={answer(versions[index])}
-      variant="row"
-      onRegenerate={() => {}}
-    >
+    <Message timeZone={DEMO_TIME_ZONE} message={answer(versions[index])} variant="row" store={chat}>
       <Message.Avatar />
       <Message.Author />
       <Message.Body />

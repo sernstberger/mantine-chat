@@ -3,6 +3,7 @@ import React from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const inBar = (part: React.ReactNode) => <Message.Actions>{part}</Message.Actions>;
 
@@ -20,13 +21,13 @@ describe('mantine-chat/MessageAction', () => {
   it('is an icon button named by its label in the bar', async () => {
     const onClick = jest.fn();
     render(
-      <Message {...testProps}>
+      <TestMessage {...testProps}>
         <Message.Actions>
           <Message.Action label="Pin" onClick={onClick}>
             <span data-testid="icon" />
           </Message.Action>
         </Message.Actions>
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Pin' }));
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -35,7 +36,7 @@ describe('mantine-chat/MessageAction', () => {
 
   it('is an item of a menu with the actionItem selector, which its classNames and styles reach', async () => {
     render(
-      <Message {...testProps} classNames={{ actionItem: 'from-message' }}>
+      <TestMessage {...testProps} classNames={{ actionItem: 'from-message' }}>
         <Message.Actions>
           <Message.MoreAction>
             <Message.Action
@@ -47,7 +48,7 @@ describe('mantine-chat/MessageAction', () => {
             <Message.Action label="Plain" />
           </Message.MoreAction>
         </Message.Actions>
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     const item = await screen.findByRole('menuitem', { name: 'Pin' });

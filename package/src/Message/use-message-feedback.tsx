@@ -1,5 +1,6 @@
 import { useId } from '@mantine/hooks';
 import React, { useEffect, useRef, useState } from 'react';
+import type { MessageListBehavior } from '../MessageList/use-message-list';
 import type { ChatMessage } from '../types';
 import { isFailedAnswer } from '../utils/message';
 import { useMessageListAnnounce, useMessageListItem } from '../MessageList/MessageList.context';
@@ -7,10 +8,10 @@ import { useAnnouncer } from '../utils/use-announcer';
 import type { MessageLabels } from './Message.labels';
 import type { MessageProps } from './Message.types';
 
-interface Options extends Pick<
-  MessageProps,
-  'message' | 'variant' | 'currentUserId' | 'onReact' | 'selected' | 'children'
-> {
+interface Options
+  extends
+    Pick<MessageProps, 'message' | 'variant' | 'selected' | 'children'>,
+    Pick<MessageListBehavior, 'currentUserId' | 'onReact'> {
   own: boolean;
   mentioned: boolean;
   withAuthor: boolean;

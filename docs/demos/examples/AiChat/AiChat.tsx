@@ -7,6 +7,8 @@ import {
   createReactMarkdownAdapter,
   MarkdownAdapterProvider,
   MessageList,
+  type MessageListItem,
+  useMessageList,
 } from 'mantine-chat';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
@@ -103,10 +105,17 @@ function App({ headerSection }: AiChatProps) {
     opener.current?.focus();
   };
 
+  const store = useMessageList({
+    messages,
+    onEdit: chats.edit,
+    onRetry: chats.rewrite,
+    onRegenerate: chats.retry,
+  });
+
   const artifactId = artifact?.id;
   // Stable while nothing but the messages changes, so only the message that streams renders again
   const renderMessage = useCallback(
-    (message: ChatView) => {
+    ({ message }: MessageListItem<ChatView>) => {
       const Part = message.role === 'user' ? Prompt : Answer;
       return (
         <Part
@@ -203,10 +212,10 @@ function App({ headerSection }: AiChatProps) {
         <MarkdownAdapterProvider adapter={markdown}>
           <MessageList
             className={classes.messages}
-            messages={messages}
+            store={store}
             renderMessage={renderMessage}
             labels={{ list: TEXT.conversation }}
-            emptySection={
+            emptyState={
               <>
                 <Title order={2} className={classes.greeting}>
                   {TEXT.greeting}

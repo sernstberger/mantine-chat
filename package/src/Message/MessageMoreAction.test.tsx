@@ -3,6 +3,7 @@ import React, { createRef } from 'react';
 import { itIsMessagePart } from '../../../test-utils/it-is-message-part';
 import { testProps } from '../../../test-utils/message';
 import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const inBar = (part: React.ReactNode) => (
   <>
@@ -26,9 +27,9 @@ describe('mantine-chat/MessageMoreAction', () => {
     const onClick = jest.fn();
     const ref = createRef<HTMLButtonElement>();
     render(
-      <Message {...props}>
+      <TestMessage {...props}>
         {inBar(<Message.MoreAction ref={ref} label="Options" onClick={onClick} />)}
-      </Message>
+      </TestMessage>
     );
     await userEvent.click(screen.getByRole('button', { name: 'Options' }));
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -40,7 +41,7 @@ describe('mantine-chat/MessageMoreAction', () => {
   });
 
   it('renders nothing without items', () => {
-    render(<Message {...testProps}>{inBar(<Message.MoreAction />)}</Message>);
+    render(<TestMessage {...testProps}>{inBar(<Message.MoreAction />)}</TestMessage>);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

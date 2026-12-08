@@ -1,13 +1,14 @@
 import { render, screen, userEvent } from '@mantine-tests/core';
-import { act, fireEvent } from '@testing-library/react';
+import { act, fireEvent, renderHook } from '@testing-library/react';
 import React from 'react';
 import {
   MessageListItemProvider,
   type MessageListItemValue,
 } from '../MessageList/MessageList.context';
+import { useMessageList } from '../MessageList/use-message-list';
 import { MessageList } from '../MessageList/MessageList';
 import type { ChatMessage } from '../types';
-import { Message } from './Message';
+import { TestMessage } from '../../../test-utils/test-message';
 
 const message: ChatMessage = {
   id: '1',
@@ -20,13 +21,17 @@ const message: ChatMessage = {
 /** The item of a `MessageList`, which takes focus: it hands the keys pressed on it to the message */
 function item() {
   const setKeyDown = jest.fn();
-  const value = {
+  const value: MessageListItemValue = {
     setLabelledBy: () => {},
     focus: () => {},
     announce: () => {},
-    own: false,
     setKeyDown,
-  } satisfies MessageListItemValue;
+    behavior: renderHook(() => useMessageList({ messages: [message] })).result.current.behavior,
+    continued: false,
+    lastInGroup: true,
+    selected: false,
+    last: true,
+  };
   return { setKeyDown, value };
 }
 
@@ -36,7 +41,7 @@ describe('Message keys', () => {
     const onKeyDown = jest.fn();
     const { unmount } = render(
       <MessageListItemProvider value={value}>
-        <Message message={message} onKeyDown={onKeyDown} />
+        <TestMessage message={message} onKeyDown={onKeyDown} />
       </MessageListItemProvider>
     );
     expect(setKeyDown).toHaveBeenLastCalledWith(onKeyDown);
@@ -50,19 +55,19 @@ describe('Message keys', () => {
     const [first, second] = [jest.fn(), jest.fn()];
     const { rerender } = render(
       <MessageListItemProvider value={value}>
-        <Message message={message} onKeyDown={first} />
+        <TestMessage message={message} onKeyDown={first} />
       </MessageListItemProvider>
     );
     rerender(
       <MessageListItemProvider value={value}>
-        <Message message={message} onKeyDown={second} />
+        <TestMessage message={message} onKeyDown={second} />
       </MessageListItemProvider>
     );
     expect(setKeyDown).toHaveBeenLastCalledWith(second);
 
     rerender(
       <MessageListItemProvider value={value}>
-        <Message message={message} />
+        <TestMessage message={message} />
       </MessageListItemProvider>
     );
     expect(setKeyDown).toHaveBeenLastCalledWith(undefined);
@@ -70,7 +75,7 @@ describe('Message keys', () => {
 
   it('still gets the keys of its own controls on its root', () => {
     const onKeyDown = jest.fn();
-    render(<Message message={message} onReply={() => {}} onKeyDown={onKeyDown} />);
+    render(<TestMessage message={message} onReply={() => {}} onKeyDown={onKeyDown} />);
     fireEvent.keyDown(screen.getByRole('button', { name: 'Reply' }), { key: 'x' });
     expect(onKeyDown).toHaveBeenCalledTimes(1);
   });
@@ -85,7 +90,7 @@ describe('Message keys', () => {
     render(
       <MessageList
         messages={messages}
-        renderMessage={(item) => <Message message={item} onKeyDown={onKeyDown} />}
+        renderMessage={({ message: item }) => <TestMessage message={item} onKeyDown={onKeyDown} />}
       />
     );
     const [first, second] = screen.getAllByRole('article');

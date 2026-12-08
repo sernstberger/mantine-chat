@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import type { ChatMessage } from '../types';
 import { Message } from '../Message/Message';
-import { MessageList } from './MessageList';
+import { MessageList, type MessageListItem } from './MessageList';
+import { useMessageList } from './use-message-list';
 
 const item = (id: string): ChatMessage => ({
   id,
@@ -28,7 +29,7 @@ afterAll(() => {
 });
 
 function setup(messages: ChatMessage[]) {
-  const renderMessage = (entry: ChatMessage) => <span>{entry.id}</span>;
+  const renderMessage = ({ message: entry }: MessageListItem) => <span>{entry.id}</span>;
   const view = render(<MessageList messages={messages} renderMessage={renderMessage} />, {
     wrapper: MantineProvider,
   });
@@ -53,14 +54,17 @@ describe('MessageList break-it', () => {
 
   it('has one live region with a message in the top section, which speaks in it', async () => {
     const parent: ChatMessage = { ...item('parent'), parts: [{ type: 'text', text: 'Launch?' }] };
-    const { container } = render(
-      <MessageList
-        messages={[item('a')]}
-        renderMessage={(entry) => <span>{entry.id}</span>}
-        topSection={<Message message={parent} withCopyButton />}
-      />,
-      { wrapper: MantineProvider }
-    );
+    function Thread() {
+      const store = useMessageList({ messages: [item('a')] });
+      return (
+        <MessageList
+          store={store}
+          renderMessage={({ message: entry }) => <span>{entry.id}</span>}
+          topSection={<Message message={parent} store={store} />}
+        />
+      );
+    }
+    const { container } = render(<Thread />, { wrapper: MantineProvider });
     const list = within(container.querySelector<HTMLElement>('.mantine-MessageList-root')!);
     // The typing line and the live region
     expect(list.getAllByRole('status')).toHaveLength(2);

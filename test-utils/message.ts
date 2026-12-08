@@ -1,5 +1,5 @@
 import type { ChatMessage } from '../package/src/types';
-import type { MessageProps } from '../package/src/Message/Message';
+import type { TestMessageProps } from './test-message';
 
 /** A message and the props of a `Message` for the tests of its parts */
 export const testMessage: ChatMessage = {
@@ -12,7 +12,7 @@ export const testMessage: ChatMessage = {
 
 export const testAnswer: ChatMessage = { ...testMessage, role: 'assistant' };
 
-export const testProps: MessageProps = {
+export const testProps: TestMessageProps = {
   message: testMessage,
   own: false,
   timeZone: 'UTC',

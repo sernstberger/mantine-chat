@@ -1,11 +1,11 @@
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, ChatUser, Message } from 'mantine-chat';
+import { ChatMessage, ChatUser, Message, useMessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { useState } from 'react';
-import { ChatMessage, ChatUser, Message } from 'mantine-chat';
+import { ChatMessage, ChatUser, Message, useMessageList } from 'mantine-chat';
 
 const me: ChatUser = { id: 'me', name: 'You' };
 const initial: ChatMessage = {
@@ -19,17 +19,22 @@ const initial: ChatMessage = {
 
 function Demo() {
   const [message, setMessage] = useState(initial);
+  const chat = useMessageList({
+    messages: [message],
+    currentUserId: me.id,
+    onReact: (_, emoji) =>
+      setMessage({ ...message, reactions: [...message.reactions!, { emoji, users: [me] }] }),
+  });
 
   return (
-    <Message
-      message={message}
-      own={false}
-      currentUserId={me.id}
-      withAddReactionButton
-      onReact={(_, emoji) =>
-        setMessage({ ...message, reactions: [...message.reactions!, { emoji, users: [me] }] })
-      }
-    />
+    <Message message={message} store={chat}>
+      <Message.Avatar />
+      <Message.Author />
+      <Message.Body />
+      <Message.Actions />
+      <Message.Reactions withAddButton />
+      <Message.Meta />
+    </Message>
   );
 }
 `;
@@ -46,18 +51,22 @@ const initial: ChatMessage = {
 
 function Demo() {
   const [message, setMessage] = useState(initial);
+  const chat = useMessageList({
+    messages: [message],
+    currentUserId: me.id,
+    onReact: (_, emoji) =>
+      setMessage({ ...message, reactions: [...message.reactions!, { emoji, users: [me] }] }),
+  });
 
   return (
-    <Message
-      timeZone={DEMO_TIME_ZONE}
-      message={message}
-      own={false}
-      currentUserId={me.id}
-      withAddReactionButton
-      onReact={(_, emoji) =>
-        setMessage({ ...message, reactions: [...message.reactions!, { emoji, users: [me] }] })
-      }
-    />
+    <Message message={message} store={chat} timeZone={DEMO_TIME_ZONE}>
+      <Message.Avatar />
+      <Message.Author />
+      <Message.Body />
+      <Message.Actions />
+      <Message.Reactions withAddButton />
+      <Message.Meta />
+    </Message>
   );
 }
 

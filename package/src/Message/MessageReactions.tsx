@@ -17,7 +17,10 @@ import { MessageBodyContext, useMessageContext } from './Message.context';
 import { ReactionPickerBase } from './MessageReactionPicker';
 
 export interface MessageReactionsProps
-  extends BoxProps, CompoundStylesApiProps<MessageReactionsFactory>, ElementProps<'div'> {}
+  extends BoxProps, CompoundStylesApiProps<MessageReactionsFactory>, ElementProps<'div'> {
+  /** Ends the reactions with a button that adds one, with `onReact` of the store @default false */
+  withAddButton?: boolean;
+}
 
 export type MessageReactionsStylesNames =
   | 'reactions'
@@ -78,9 +81,9 @@ function Reaction({ emoji, users, own }: ChatReaction & { own: OwnStyles }) {
   );
 }
 
-/** Reactions to the message as emoji with counts; with `onReact` each one is a button that toggles the reaction of the current user, and `withAddReactionButton` ends them with a button that adds one. Under the body by default; in `Message.Body` they sit on the corner of the bubble */
+/** Reactions to the message as emoji with counts; with `onReact` of the store each one is a button that toggles the reaction of the current user, and `withAddButton` ends them with a button that adds one. Under the body by default; in `Message.Body` they sit on the corner of the bubble */
 export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
-  const { classNames, className, style, styles, vars, mod, ...others } = useProps(
+  const { classNames, className, style, styles, vars, mod, withAddButton, ...others } = useProps(
     'MessageReactions',
     null,
     _props
@@ -104,7 +107,7 @@ export const MessageReactions = factory<MessageReactionsFactory>((_props) => {
       {reactions.map((reaction) => (
         <Reaction key={reaction.emoji} {...reaction} own={own} />
       ))}
-      {ctx.withAddReactionButton && ctx.onReact && (
+      {withAddButton && ctx.onReact && (
         <ReactionPickerBase stylesName="reactionAdd" {...(own as object)} />
       )}
     </Box>
