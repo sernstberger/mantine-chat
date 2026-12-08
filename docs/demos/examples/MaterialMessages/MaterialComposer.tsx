@@ -10,8 +10,8 @@ import {
   IconSend2,
   IconUserCircle,
 } from '@tabler/icons-react';
-import { Composer, type ComposerProps, useComposerContext } from 'mantine-chat';
-import React, { useRef } from 'react';
+import { Composer, type ComposerProps, useComposer, useComposerContext } from 'mantine-chat';
+import React from 'react';
 import classes from './MaterialMessages.module.css';
 import { text } from './material-messages-text';
 
@@ -46,9 +46,13 @@ export function MaterialComposer({
   suggestions,
   onSendText,
   input,
+  value,
+  onChange,
+  files,
+  onFilesChange,
   ...others
 }: MaterialComposerProps) {
-  const insert = useRef<(text: string) => void>(null);
+  const composer = useComposer({ value, onChange, files, onFilesChange });
 
   return (
     <div className={classes.composerArea}>
@@ -101,14 +105,14 @@ export function MaterialComposer({
         </Menu>
         <Composer
           inputRef={input}
-          insertRef={insert}
+          controller={composer}
           withAttachments
           withAttachButton={false}
           withSendButton={false}
           leftSection={
             <EmojiPickerPopover
               data={emojiData}
-              onEmojiSelect={({ emoji }) => insert.current?.(emoji)}
+              onEmojiSelect={({ emoji }) => composer.insert(emoji)}
               popoverProps={{
                 position: 'top-start',
                 onExitTransitionEnd: () => input.current?.focus(),

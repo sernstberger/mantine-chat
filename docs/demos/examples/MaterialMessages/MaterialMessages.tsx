@@ -224,7 +224,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
       author: me,
       createdAt: new Date(),
       status: 'sent',
-      replyTo: payload.replyTo,
+      replyTo: payload.replyTo ?? undefined,
       parts: [
         ...(payload.text ? [{ type: 'text', text: payload.text } as const] : []),
         ...payload.files.map(
@@ -359,7 +359,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
               replyTo={draft.replyTo}
               onReplyCancel={() => setDraft({ replyTo: null })}
               onSend={send}
-              onSendText={(value) => send({ text: value, files: [] })}
+              onSendText={(value) => send({ text: value, files: [], replyTo: null })}
               suggestions={selecting ? undefined : suggestionsOf(messages.at(-1))}
             />
           </div>

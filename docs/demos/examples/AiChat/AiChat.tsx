@@ -219,7 +219,7 @@ function App({ headerSection }: AiChatProps) {
                       variant="default"
                       size="xs"
                       radius="xl"
-                      onClick={() => send({ text: suggestion, files: [] })}
+                      onClick={() => send({ text: suggestion, files: [], replyTo: null })}
                     >
                       {suggestion}
                     </Button>

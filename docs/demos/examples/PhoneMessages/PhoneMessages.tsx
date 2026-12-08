@@ -257,7 +257,7 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
       author: me,
       createdAt: new Date(),
       status: 'sent',
-      replyTo: payload.replyTo,
+      replyTo: payload.replyTo ?? undefined,
       parts: [
         ...(payload.text ? [{ type: 'text', text: payload.text } as const] : []),
         ...payload.files.map(
