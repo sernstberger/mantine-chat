@@ -1,5 +1,6 @@
 import { useClickOutside, useLongPress, useMediaQuery, useUncontrolled } from '@mantine/hooks';
 import type React from 'react';
+import { useMessageListItem } from '../MessageList/MessageList.context';
 import type { MessageProps } from './Message.types';
 
 interface Options extends Pick<
@@ -28,7 +29,11 @@ export function useActionsMenu(options: Options) {
     finalValue: false,
     onChange: options.onActionsOpenedChange,
   });
-  const touch = useMediaQuery('(hover: none)');
+  const listTouch = useMessageListItem()?.touch;
+  const inList = listTouch !== undefined;
+  // In a list the list reads the query once; 'not all' never matches, so this never updates
+  const ownTouch = useMediaQuery(inList ? 'not all' : '(hover: none)', inList ? false : undefined);
+  const touch = inList ? listTouch : ownTouch;
   const answer = message.role === 'assistant';
   const auto = touch && !answer ? 'menu' : 'bar';
   const display = actionsDisplay === 'bar' || actionsDisplay === 'menu' ? actionsDisplay : auto;

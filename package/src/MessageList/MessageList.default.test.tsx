@@ -173,4 +173,21 @@ describe('MessageList renderMessage context', () => {
     renderList({ renderMessage: () => <Probe />, currentUserId: 'omar', messages: [messages[2]] });
     expect(seen[0]).toEqual(['omar', true]);
   });
+
+  it('reads (hover: none) once for all its messages, which fold their actions into a menu on a touch screen', () => {
+    const matchMedia = window.matchMedia;
+    const queries: string[] = [];
+    window.matchMedia = ((query: string) => {
+      queries.push(query);
+      return { ...matchMedia(query), matches: query === '(hover: none)' };
+    }) as typeof window.matchMedia;
+
+    renderList({ messageProps: { onReply: jest.fn() } });
+    window.matchMedia = matchMedia;
+    expect(queries.filter((query) => query === '(hover: none)')).toHaveLength(1);
+    expect(message('a').querySelector('.mantine-Message-actions')).toHaveAttribute(
+      'data-display',
+      'menu'
+    );
+  });
 });

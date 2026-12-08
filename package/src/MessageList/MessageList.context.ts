@@ -19,6 +19,9 @@ export interface MessageListItemValue {
 
   /** The current user wrote the message: by `currentUserId`, or by `role: 'user'` without it */
   own: boolean;
+
+  /** Nothing hovers, `(hover: none)`: read once by the list for all its messages */
+  touch?: boolean;
 }
 
 const MessageListItemContext = createContext<MessageListItemValue | null>(null);

@@ -63,11 +63,12 @@ interface ItemProps extends RenderedProps {
   highlighted: boolean;
   setSize: number;
   announce: (text: string) => void;
+  touch: boolean;
 }
 
 /** One message of the feed: an article named by the dividers above it and the message in it, which takes focus as a whole */
 const Item = memo(function Item(props: ItemProps) {
-  const { dividerIds, highlighted, setSize, announce, itemStyles, ...rendered } = props;
+  const { dividerIds, highlighted, setSize, announce, touch, itemStyles, ...rendered } = props;
   const [labelledBy, setLabelledBy] = useState<string>();
   const ref = useRef<HTMLDivElement>(null);
   const keyDown = useRef<React.KeyboardEventHandler<HTMLElement>>(undefined);
@@ -82,8 +83,9 @@ const Item = memo(function Item(props: ItemProps) {
       focus: () => ref.current!.focus(),
       currentUserId,
       own,
+      touch,
     }),
-    [announce, currentUserId, own]
+    [announce, currentUserId, own, touch]
   );
 
   return (
@@ -108,6 +110,7 @@ const Item = memo(function Item(props: ItemProps) {
 
 interface ItemsProps extends MessageListViewProps {
   highlighted: string | null;
+  touch: boolean;
   announce: (text: string) => void;
   virtual: VirtualMessages;
 }
@@ -192,6 +195,7 @@ export function Items(props: ItemsProps) {
           // The feed pattern: the size is not known while older messages can still load
           setSize={props.hasOlder ? -1 : messages.length}
           announce={props.announce}
+          touch={props.touch}
           itemStyles={itemStyles}
         />
       </>

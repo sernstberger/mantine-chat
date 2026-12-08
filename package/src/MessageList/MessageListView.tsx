@@ -1,5 +1,5 @@
 import { Box, Button, Center, GetStylesApi, Loader, ScrollArea } from '@mantine/core';
-import { assignRef, useCallbackRef } from '@mantine/hooks';
+import { assignRef, useCallbackRef, useMediaQuery } from '@mantine/hooks';
 import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
 import { getMessageText } from '../utils/message';
@@ -191,6 +191,7 @@ export function MessageListView(props: MessageListViewProps) {
     virtual.enabled ? () => virtualRows(messages, virtual, onScrolled) : undefined
   );
   const { announce, region } = useAnnouncer();
+  const touch = useMediaQuery('(hover: none)');
   assignRef(props.announceRef, announce);
   useArrivalAnnouncement({
     messages,
@@ -231,7 +232,13 @@ export function MessageListView(props: MessageListViewProps) {
             }}
             {...getStyles('list')}
           >
-            <Items {...props} highlighted={highlighted} announce={announce} virtual={virtual} />
+            <Items
+              {...props}
+              highlighted={highlighted}
+              announce={announce}
+              touch={touch}
+              virtual={virtual}
+            />
           </Box>
         )}
         {!below && <Typing {...props} />}
