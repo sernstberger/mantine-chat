@@ -1,4 +1,4 @@
-import { useIsomorphicEffect } from '@mantine/hooks';
+import { useElementSize, useIsomorphicEffect } from '@mantine/hooks';
 import { defaultRangeExtractor, Range, useVirtualizer } from '@tanstack/react-virtual';
 import React, { useCallback, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
@@ -32,6 +32,9 @@ const offsetIn = (viewport: HTMLElement, element: HTMLElement) =>
 export function useVirtualMessages({ enabled, messages, viewportRef, config }: Options) {
   const sizerRef = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState<string>();
+  const topSection = useElementSize<HTMLDivElement>();
+  const topSectionRef: (node: HTMLDivElement | null) => void = topSection.ref;
+  const [scrollMargin, setScrollMargin] = useState(0);
   const pending = useRef<{ id: string; then: (item: HTMLElement) => void }>(null);
   const pinnedIndex = messages.findIndex((message) => message.id === pinned);
   const messagesRef = useRef(messages);
@@ -58,7 +61,7 @@ export function useVirtualMessages({ enabled, messages, viewportRef, config }: O
     anchorTo: 'end',
     // Measures in the next frame: a render inside the observer's callback is a ResizeObserver loop error in WebKit
     useAnimationFrameWithResizeObserver: true,
-    scrollMargin: sizerRef.current ? offsetIn(viewportRef.current!, sizerRef.current) : 0,
+    scrollMargin,
     rangeExtractor,
   });
 
@@ -76,6 +79,10 @@ export function useVirtualMessages({ enabled, messages, viewportRef, config }: O
     },
     [viewportRef, enabled, messages]
   );
+
+  useIsomorphicEffect(() => {
+    setScrollMargin(sizerRef.current ? offsetIn(viewportRef.current!, sizerRef.current) : 0);
+  }, [enabled, messages.length, topSection.height]);
 
   useIsomorphicEffect(() => {
     const request = pending.current;
@@ -97,7 +104,15 @@ export function useVirtualMessages({ enabled, messages, viewportRef, config }: O
 
   const scrollBy = enabled ? (delta: number) => virtualizer.scrollBy(delta) : undefined;
 
-  return { enabled, virtualizer, sizerRef, reveal, onFocus, scrollBy };
+  return {
+    enabled,
+    virtualizer,
+    sizerRef,
+    topSectionRef,
+    reveal,
+    onFocus,
+    scrollBy,
+  };
 }
 
 export type VirtualMessages = ReturnType<typeof useVirtualMessages>;

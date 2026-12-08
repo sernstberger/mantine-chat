@@ -211,7 +211,11 @@ export function MessageListView(props: MessageListViewProps) {
         unstyled={unstyled}
         {...getStyles('scrollArea')}
       >
-        {props.topSection && <div {...getStyles('topSection')}>{props.topSection}</div>}
+        {props.topSection && (
+          <div ref={virtual.topSectionRef} {...getStyles('topSection')}>
+            {props.topSection}
+          </div>
+        )}
         {messages.length === 0 ? (
           // No empty feed: a feed without an article is not valid
           props.emptySection && <div {...getStyles('emptySection')}>{props.emptySection}</div>
