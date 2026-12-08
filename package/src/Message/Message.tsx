@@ -240,6 +240,11 @@ export namespace Message {
     export type Factory = Types.MessageTimeFactory;
   }
 
+  export namespace Parts {
+    export type Props = Types.MessagePartsProps;
+    export type Factory = Types.MessagePartsFactory;
+  }
+
   export namespace Edited {
     export type Props = Types.MessageEditedProps;
     export type Factory = Types.MessageEditedFactory;

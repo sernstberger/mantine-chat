@@ -25,6 +25,25 @@ describe('mantine-chat/MessageParts', () => {
     expect(container).toHaveTextContent('FirstSecond');
   });
 
+  it('renders parts with its own renderPart over the one of the message, and keeps the default for undefined', () => {
+    const { container } = render(
+      <Message
+        {...testProps}
+        message={{
+          ...testAnswer,
+          parts: [
+            { type: 'text', text: 'First' },
+            { type: 'text', text: 'Second' },
+          ],
+        }}
+        renderPart={() => 'From message'}
+      >
+        <Message.Parts renderPart={(part, index) => (index === 0 ? 'Own' : undefined)} />
+      </Message>
+    );
+    expect(container).toHaveTextContent('OwnSecond');
+  });
+
   it('shows a loader with the loader selector while an answer has no parts yet', () => {
     render(
       <Message

@@ -1,13 +1,26 @@
-import { Loader } from '@mantine/core';
+import { factory, Factory, Loader, useProps } from '@mantine/core';
 import React from 'react';
+import type { ChatMessagePart } from '../types';
 import { useMessageContext } from './Message.context';
 import { MessageEditor } from './MessageEditor';
 import { MessagePart } from './MessagePart';
 
+export interface MessagePartsProps {
+  /** Renders a part yourself, for example your own `data-*` parts; return `undefined` to keep the default. `renderPart` of `Message` by default */
+  renderPart?: (part: ChatMessagePart, index: number) => React.ReactNode;
+}
+
+export type MessagePartsFactory = Factory<{
+  props: MessagePartsProps;
+  compound: true;
+}>;
+
 /** The parts of the message in order: what `Message.Body` holds by default. The editor while the text is edited, "Message deleted" for a deleted message, and a loader while an answer has no parts yet */
-export function MessageParts() {
+export const MessageParts = factory<MessagePartsFactory>((_props) => {
+  const props = useProps('MessageParts', null, _props);
   const ctx = useMessageContext();
   const { parts, status, deleted } = ctx.message;
+  const renderPart = props.renderPart ?? ctx.renderPart;
 
   if (deleted) {
     return <span {...ctx.getStyles('deleted')}>{ctx.labels.deleted}</span>;
@@ -20,7 +33,7 @@ export function MessageParts() {
   return (
     <>
       {parts.map((part, index) => {
-        const custom = ctx.renderPart?.(part, index);
+        const custom = renderPart?.(part, index);
 
         return (
           <React.Fragment key={index}>
@@ -40,6 +53,6 @@ export function MessageParts() {
       )}
     </>
   );
-}
+});
 
 MessageParts.displayName = 'mantine-chat/MessageParts';

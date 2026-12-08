@@ -41,7 +41,7 @@ import type { MessageBody, MessageBodyFactory, MessageBodyProps } from './Messag
 import type { MessageEdited, MessageEditedFactory, MessageEditedProps } from './MessageEdited';
 import type { MessageLink, MessageLinkFactory, MessageLinkProps } from './MessageLink';
 import type { MessageMeta, MessageMetaFactory, MessageMetaProps } from './MessageMeta';
-import type { MessageParts } from './MessageParts';
+import type { MessageParts, MessagePartsFactory, MessagePartsProps } from './MessageParts';
 import type {
   MessageStatus,
   MessageStatusFactory,
@@ -161,6 +161,8 @@ export type {
   MessageMetaFactory,
   MessageTimeProps,
   MessageTimeFactory,
+  MessagePartsProps,
+  MessagePartsFactory,
   MessageEditedProps,
   MessageEditedFactory,
   MessageStatusProps,
