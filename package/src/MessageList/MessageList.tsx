@@ -5,6 +5,7 @@ import {
   ElementProps,
   Factory,
   genericFactory,
+  ScrollAreaProps,
   StylesApiProps,
   useProps,
   useStyles,
@@ -148,6 +149,9 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   /** Called with the next `selectedIds` when Space is pressed on the message that has focus; without it Space picks nothing */
   onSelectionChange?: (selectedIds: string[]) => void;
 
+  /** Props passed down to the `ScrollArea` that holds the messages */
+  scrollAreaProps?: Partial<ScrollAreaProps>;
+
   /** Props passed down to the `Button` that jumps to the newest message, for example `{ fullWidth: true, variant: 'filled' }` for a bar */
   jumpProps?: Partial<ButtonProps>;
 
@@ -250,6 +254,7 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     selectedIds,
     onSelectionChange,
     jumpProps,
+    scrollAreaProps,
     scrollToMessageRef,
     announceRef,
     labels,

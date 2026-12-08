@@ -1,5 +1,5 @@
 import { Box, Button, Center, GetStylesApi, Loader, ScrollArea } from '@mantine/core';
-import { assignRef, useCallbackRef, useMediaQuery } from '@mantine/hooks';
+import { assignRef, useCallbackRef, useMediaQuery, useMergedRef } from '@mantine/hooks';
 import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
 import { getMessageText } from '../utils/message';
@@ -163,6 +163,8 @@ export function MessageListView(props: MessageListViewProps) {
   const isOwn = (message: ChatMessage) => isOwnMessage(message, currentUserId);
   const below = props.typingPosition === 'below';
   const viewportRef = useRef<HTMLDivElement>(null);
+  const { scrollAreaProps } = props;
+  const mergedViewportRef = useMergedRef(viewportRef, scrollAreaProps?.viewportRef);
   // Before the scroll code of the list, so the virtualizer has the view in place when it runs
   const virtual = useVirtualMessages({
     enabled: !!props.virtualize,
@@ -211,10 +213,17 @@ export function MessageListView(props: MessageListViewProps) {
   return (
     <MessageListAnnounceProvider value={announce}>
       <ScrollArea
-        viewportRef={viewportRef}
-        onScrollPositionChange={list.onScrollPositionChange}
         unstyled={unstyled}
-        {...getStyles('scrollArea')}
+        {...scrollAreaProps}
+        viewportRef={mergedViewportRef}
+        onScrollPositionChange={(position) => {
+          list.onScrollPositionChange();
+          scrollAreaProps?.onScrollPositionChange?.(position);
+        }}
+        {...getStyles('scrollArea', {
+          className: scrollAreaProps?.className,
+          style: scrollAreaProps?.style,
+        })}
       >
         {props.topSection && (
           <div ref={virtual.topSectionRef} {...getStyles('topSection')}>
