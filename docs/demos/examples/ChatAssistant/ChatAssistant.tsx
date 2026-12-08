@@ -1,28 +1,6 @@
 import { CodeHighlightAdapterProvider } from '@mantine/code-highlight';
-import {
-  ActionIcon,
-  AppShell,
-  Badge,
-  Box,
-  Button,
-  Group,
-  Image,
-  Menu,
-  Modal,
-  Stack,
-  Text,
-  ThemeIcon,
-  Title,
-  Tooltip,
-  VisuallyHidden,
-} from '@mantine/core';
+import { AppShell, Box, Button, Group, Image, Modal, Stack, Text, Title } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import {
-  IconChevronDown,
-  IconEdit,
-  IconLayoutSidebarLeftExpand,
-  IconMessageCircleOff,
-} from '@tabler/icons-react';
 import {
   type ChatFilePart,
   type ComposerSendPayload,
@@ -38,6 +16,7 @@ import { shikiAdapter } from '../../../shiki-adapter';
 import classes from './ChatAssistant.module.css';
 import { ChatAssistantTheme } from './ChatAssistantTheme';
 import { ChatComposer } from './ChatComposer';
+import { ChatHeader } from './ChatHeader';
 import { Answer, Prompt } from './ChatMessages';
 import type { AssistantView } from './chats';
 import { Sidebar } from './Sidebar';
@@ -207,114 +186,21 @@ function App({ headerSection }: ChatAssistantProps) {
       padding={0}
     >
       <AppShell.Header className={classes.header} withBorder={false}>
-        <Group h="100%" px="sm" gap={4} wrap="nowrap">
-          {!sidebarOpened && (
-            <>
-              <Tooltip label={TEXT.openSidebar}>
-                <ActionIcon
-                  ref={openSidebar}
-                  variant="subtle"
-                  color="gray"
-                  size="lg"
-                  aria-label={TEXT.openSidebar}
-                  aria-expanded={false}
-                  onClick={toggleSidebar}
-                >
-                  <IconLayoutSidebarLeftExpand size={20} stroke={1.5} />
-                </ActionIcon>
-              </Tooltip>
-              <Tooltip label={TEXT.newChat}>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="lg"
-                  aria-label={TEXT.newChat}
-                  onClick={() => open(null)}
-                >
-                  <IconEdit size={20} stroke={1.5} />
-                </ActionIcon>
-              </Tooltip>
-            </>
-          )}
-          <VisuallyHidden>
-            <Title order={1}>{chats.active?.title ?? assistant?.name ?? TEXT.newChat}</Title>
-          </VisuallyHidden>
-          <Menu withInitialFocusPlaceholder={false} position="bottom-start" width={300}>
-            <Menu.Target>
-              <Button
-                variant="subtle"
-                color="gray"
-                className={classes.model}
-                aria-label={`${TEXT.model}: ${model.name}`}
-                rightSection={<IconChevronDown size={16} />}
-              >
-                {model.name}
-              </Button>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Label>{TEXT.model}</Menu.Label>
-              <Menu.RadioGroup
-                value={model.id}
-                onChange={(id) => setModel(MODELS.find((item) => item.id === id)!)}
-              >
-                {MODELS.map((item) => (
-                  <Menu.RadioItem key={item.id} value={item.id} closeMenuOnClick>
-                    <Text size="sm" fw={500}>
-                      {item.name}
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      {item.description}
-                    </Text>
-                  </Menu.RadioItem>
-                ))}
-              </Menu.RadioGroup>
-              <Menu.Divider />
-              <Menu.CheckboxItem
-                checked={temporary}
-                closeMenuOnClick
-                onChange={(on) => {
-                  open(null);
-                  setTemporary(on);
-                }}
-              >
-                <Text size="sm" fw={500}>
-                  {TEXT.temporary}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  {TEXT.temporaryDescription}
-                </Text>
-              </Menu.CheckboxItem>
-            </Menu.Dropdown>
-          </Menu>
-          {temporary && (
-            <>
-              <Badge
-                variant="default"
-                size="lg"
-                tt="none"
-                fw={500}
-                visibleFrom="sm"
-                leftSection={<IconMessageCircleOff size={14} />}
-              >
-                {TEXT.temporary}
-              </Badge>
-              {/* No room for the words beside the model on a phone */}
-              <Tooltip label={TEXT.temporary}>
-                <ThemeIcon
-                  variant="default"
-                  radius="xl"
-                  hiddenFrom="sm"
-                  role="img"
-                  aria-label={TEXT.temporary}
-                >
-                  <IconMessageCircleOff size={14} />
-                </ThemeIcon>
-              </Tooltip>
-            </>
-          )}
-          <Box flex={1} />
-          {headerSection}
-        </Group>
+        <ChatHeader
+          title={chats.active?.title ?? assistant?.name ?? TEXT.newChat}
+          sidebarOpened={sidebarOpened}
+          openSidebarRef={openSidebar}
+          onToggleSidebar={toggleSidebar}
+          onNewChat={() => open(null)}
+          model={model}
+          onModelChange={setModel}
+          temporary={temporary}
+          onTemporaryChange={(on) => {
+            open(null);
+            setTemporary(on);
+          }}
+          headerSection={headerSection}
+        />
       </AppShell.Header>
 
       <AppShell.Navbar

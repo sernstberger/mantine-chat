@@ -1,13 +1,4 @@
-import {
-  AppShell,
-  Button,
-  Group,
-  MantineThemeProvider,
-  Modal,
-  Select,
-  Text,
-  Title,
-} from '@mantine/core';
+import { AppShell, Group, MantineThemeProvider, Text, Title } from '@mantine/core';
 import { useClipboard, useDidUpdate } from '@mantine/hooks';
 import {
   type ChatReply,
@@ -20,6 +11,7 @@ import { me, replyTo, toggleReaction } from '../../data';
 import { useListScreen } from '../../Messenger/use-list-screen';
 import { MaterialBubble } from './MaterialBubble';
 import { MaterialComposer } from './MaterialComposer';
+import { DeleteModal, StartChatModal } from './MaterialDialogs';
 import classes from './MaterialMessages.module.css';
 import {
   ANSWERS,
@@ -373,7 +365,7 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
           </div>
         </AppShell.Main>
 
-        <Modal
+        <StartChatModal
           opened={starting}
           onClose={() => setStarting(false)}
           onExitTransitionEnd={() => {
@@ -385,41 +377,15 @@ export function MaterialMessages({ headerSection }: MaterialMessagesProps) {
 
             started.current = false;
           }}
-          title={text.newConversation}
-          closeButtonProps={{ 'aria-label': text.close }}
-          radius={28}
-        >
-          <Select
-            data-autofocus
-            label={text.to}
-            placeholder={text.toPlaceholder}
-            nothingFoundMessage={text.nobodyFound}
-            data={contacts.map((person) => ({ value: person.id, label: person.name }))}
-            value={null}
-            onChange={(id) => id && start(id)}
-            searchable
-          />
-        </Modal>
+          onStart={start}
+        />
 
-        <Modal
+        <DeleteModal
           opened={confirming}
-          onClose={() => setConfirming(false)}
-          title={text.deleteTitle(picked.length)}
-          withCloseButton={false}
-          radius={28}
-          size="sm"
-          centered
-        >
-          <Text size="sm">{text.deleteDescription(picked.length)}</Text>
-          <Group justify="flex-end" mt="lg" gap="xs">
-            <Button variant="subtle" onClick={() => setConfirming(false)}>
-              {text.cancel}
-            </Button>
-            <Button variant="subtle" data-autofocus onClick={remove}>
-              {text.delete}
-            </Button>
-          </Group>
-        </Modal>
+          count={picked.length}
+          onCancel={() => setConfirming(false)}
+          onConfirm={remove}
+        />
       </AppShell>
     </MantineThemeProvider>
   );
