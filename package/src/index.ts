@@ -14,6 +14,7 @@ export { MessageList } from './MessageList/MessageList';
 export type {
   MessageListProps,
   MessageListFactory,
+  MessageListCssVariables,
   MessageListStylesNames,
   MessageListLabels,
   MessageListItemContext,
