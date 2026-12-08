@@ -372,7 +372,11 @@ export type MessageCssVariables = {
     | '--message-bubble-max'
     | '--message-bubble-room'
     | '--message-actions-space'
-    | '--message-gutter-size';
+    | '--message-gutter-size'
+    | '--message-dimmed'
+    | '--message-error'
+    | '--message-accent'
+    | '--message-mark';
 };
 
 export type MessageFactory = Factory<{

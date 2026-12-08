@@ -16,6 +16,12 @@
     var(--mantine-primary-color-light-color)
   );
 
+  /* Shade 8 in light: white text on the filled shade is below 4.5:1 */
+  --message-own-fill: light-dark(
+    var(--mantine-primary-color-8),
+    var(--mantine-primary-color-filled)
+  );
+
   /* As wide as the avatar and the space after it: what a message without an avatar keeps free */
   --message-gutter-size: calc(var(--message-avatar-size) + var(--mantine-spacing-sm));
 
@@ -102,6 +108,7 @@
   overflow-wrap: anywhere;
   /* The color of Message.Author and getAuthorColor */
   color: var(--message-author-color, inherit);
+  font-weight: 600;
 
   /* The name, and after it the badge of a role or the like */
   &:where([data-with-right-section]) {
@@ -113,8 +120,6 @@
   :where([data-variant='bubble'][data-own]) & {
     grid-column: 1 / 3;
   }
-
-  font-weight: 600;
 
   /* Over the column of the avatar as well, so the avatar lands beside the body */
   :where([data-avatar-position='bottom']:not([data-variant='bubble'][data-own])) > & {
@@ -143,18 +148,14 @@
 
   :where([data-variant='bubble']) & {
     padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
-    border: 1px solid var(--mantine-color-default-border);
+    border: rem(1px) solid var(--mantine-color-default-border);
     border-radius: var(--message-radius, var(--mantine-radius-lg));
     background-color: var(--mantine-color-default);
   }
 
   :where([data-variant='bubble'][data-own]) & {
     border-color: transparent;
-    /* Shade 8 in light: white text on the filled shade is below 4.5:1 */
-    background-color: var(
-      --message-own-bg,
-      light-dark(var(--mantine-primary-color-8), var(--mantine-primary-color-filled))
-    );
+    background-color: var(--message-own-bg, var(--message-own-fill));
     color: var(--message-own-color, var(--mantine-primary-color-contrast));
   }
 
@@ -224,7 +225,7 @@
   background-color: color-mix(in srgb, var(--mantine-color-yellow-filled) 12%, transparent);
   box-shadow: inset rem(3px) 0 0 var(--message-mark);
 
-  [dir='rtl'] & {
+  @mixin rtl {
     box-shadow: inset rem(-3px) 0 0 var(--message-mark);
   }
 }

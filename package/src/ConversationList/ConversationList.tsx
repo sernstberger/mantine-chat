@@ -137,7 +137,9 @@ export type ConversationListCssVariables = {
   root:
     | '--conversation-list-radius'
     | '--conversation-list-active-bg'
-    | '--conversation-list-active-border';
+    | '--conversation-list-active-border'
+    | '--conversation-list-dimmed'
+    | '--conversation-list-error';
 };
 
 export type ConversationListFactory = Factory<{
@@ -162,6 +164,8 @@ const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radiu
     '--conversation-list-active-border': color
       ? theme.variantColorResolver({ color, theme, variant: 'filled' }).background
       : undefined,
+    '--conversation-list-dimmed': undefined,
+    '--conversation-list-error': undefined,
   },
 }));
 

@@ -179,7 +179,7 @@ export interface ComposerProps
 }
 
 export type ComposerCssVariables = {
-  root: '--composer-radius' | '--composer-color';
+  root: '--composer-radius' | '--composer-color' | '--composer-dimmed';
 };
 
 export type ComposerFactory = Factory<{
@@ -207,6 +207,7 @@ const varsResolver = createVarsResolver<ComposerFactory>((theme, { radius, color
     '--composer-color': color
       ? theme.variantColorResolver({ color, theme, variant: 'filled' }).background
       : undefined,
+    '--composer-dimmed': undefined,
   },
 }));
 

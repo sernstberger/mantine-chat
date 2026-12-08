@@ -383,3 +383,46 @@ test('toolVariant="plain" shows a tool step as a line: no box, and the state onl
   await expect(part(plain, 'text')).toHaveAttribute('data-streaming', 'true');
   await expectNoAxeViolations(page, 'plain tool steps');
 });
+
+const background = (locator: Locator) =>
+  locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`an own emoji-only, deleted or edited message has no bubble in ${theme}`, async ({
+    page,
+  }) => {
+    await openStory(page, 'message--group-bubbles', { theme });
+    const message = page.locator('.mantine-Message-root[data-own]').first();
+    const body = part(message, 'body');
+    await expect.poll(() => background(body)).not.toBe('rgba(0, 0, 0, 0)');
+
+    for (const attribute of ['data-emoji-only', 'data-deleted', 'data-editing']) {
+      await message.evaluate((element, name) => element.setAttribute(name, ''), attribute);
+      await expect.poll(() => background(body)).toBe('rgba(0, 0, 0, 0)');
+      await message.evaluate((element, name) => element.removeAttribute(name), attribute);
+    }
+  });
+}
+
+test('where nothing hovers, a pointer over a message does not show its time or its actions', async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium emulates a device without hover');
+  const context = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 740 },
+  });
+  const page = await context.newPage();
+  await openStory(page, 'message--time-display', { reducedMotion: true });
+  const message = part(page, 'root').first();
+  await message.hover();
+  await expect(part(message, 'time')).toHaveCSS('opacity', '0');
+
+  await openStory(page, 'message--usage', { reducedMotion: true });
+  const withActions = page.locator('.mantine-Message-root:has(.mantine-Message-actions)').first();
+  await withActions.hover();
+  await expect(part(withActions, 'actions')).toHaveCSS('opacity', '0');
+  await context.close();
+});

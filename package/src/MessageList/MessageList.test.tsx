@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
 import { MessageList, MessageListProps, MessageListStylesNames } from './MessageList';
+import { itHasStaticVarsResolver } from '../../../test-utils/it-has-static-vars-resolver';
 import { itSupportsAttributes } from '../../../test-utils/it-supports-attributes';
 
 interface Note extends ChatMessage {
@@ -29,6 +30,17 @@ const renderList = (props: Partial<MessageListProps<Note>> = {}) =>
 
 describe('MessageList', () => {
   afterEach(() => jest.useRealTimers());
+
+  itHasStaticVarsResolver({ component: MessageList });
+
+  it('sets its CSS variables from vars', () => {
+    const { container } = renderList({
+      vars: () => ({ root: { '--message-list-typing-height': '40px' } }),
+    });
+    expect(container.querySelector('.mantine-MessageList-root')).toHaveStyle({
+      '--message-list-typing-height': '40px',
+    });
+  });
 
   tests.axe([
     <MessageList<Note> messages={messages} renderMessage={renderText} hasOlder loadingOlder />,

@@ -46,7 +46,7 @@ export default function HomePage({ exampleSlugs }: HomePageProps) {
       <DocsTabs
         docgen={docgen}
         componentsProps={[...COMPONENTS, ...PARTS]}
-        componentsStyles={COMPONENTS}
+        componentsStyles={[...COMPONENTS, 'MessageListTyping']}
         stylesApiData={STYLES_API_DATA}
       >
         <Docs exampleSlugs={exampleSlugs} />

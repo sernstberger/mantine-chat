@@ -43,7 +43,7 @@
   align-items: center;
   gap: rem(4px);
   padding: rem(1px) rem(8px);
-  border: 1px solid var(--mantine-color-default-border);
+  border: rem(1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-xl);
   background-color: var(--mantine-color-body);
   font-size: var(--mantine-font-size-xs);
@@ -59,7 +59,7 @@
   /* Yours: a thicker edge and a bold count as well as the tint */
   &[data-active] {
     border-color: var(--mantine-primary-color-filled);
-    box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
+    box-shadow: inset 0 0 0 rem(1px) var(--mantine-primary-color-filled);
     background-color: var(--mantine-primary-color-light);
     font-weight: 700;
   }
@@ -136,7 +136,7 @@ button.quickReaction {
   gap: rem(6px);
   max-width: 100%;
   padding: rem(4px) var(--mantine-spacing-xs);
-  border: 1px solid var(--mantine-color-default-border);
+  border: rem(1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   color: inherit;
   text-decoration: underline;
@@ -172,7 +172,7 @@ button.quickReaction {
   align-items: center;
   justify-content: center;
   min-width: rem(28px);
-  border: 1px solid var(--mantine-color-default-border);
+  border: rem(1px) solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-md);
   color: inherit;
 
@@ -256,7 +256,7 @@ button.quickReaction {
 
 .reasoning {
   padding-inline-start: var(--mantine-spacing-sm);
-  border-inline-start: 2px solid var(--mantine-color-default-border);
+  border-inline-start: rem(2px) solid var(--mantine-color-default-border);
   color: var(--message-dimmed);
 
   /* Dimmed text and the default border are unreadable on the filled bubble */

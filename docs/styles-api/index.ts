@@ -3,6 +3,7 @@ import type {
   ConversationListFactory,
   MessageFactory,
   MessageListFactory,
+  MessageListTypingFactory,
 } from 'mantine-chat';
 import type { StylesApiData } from '../components/styles-api.types';
 
@@ -34,6 +35,8 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
       '--conversation-list-radius': 'Corner radius of rows, from `radius`',
       '--conversation-list-active-bg': 'Background of the open conversation, from `color`',
       '--conversation-list-active-border': 'Edge of the open conversation, from `color`',
+      '--conversation-list-dimmed': 'Color of the time, the preview and other dimmed text',
+      '--conversation-list-error': 'Color of the word "Draft:" before a draft',
     },
   },
   modifiers: [
@@ -80,7 +83,14 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
     virtualRow: 'With `virtualize`, a message and the dividers above it, placed by the virtualizer',
     jump: 'Jump to latest button, a `Button` that takes `jumpProps`',
   },
-  vars: {},
+  vars: {
+    root: {
+      '--message-list-typing-height':
+        'Height kept for the typing line with `typingPosition="below"`, so messages do not move',
+      '--message-list-dimmed': 'Color of the words of the dividers and of the typing line',
+      '--message-list-accent': 'Color of the unread line and its words',
+    },
+  },
   modifiers: [
     { modifier: 'data-active', selector: 'typing', condition: 'Someone is typing' },
     {
@@ -110,6 +120,19 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
       selector: 'item',
       condition: 'The message was scrolled to with `scrollToMessageRef`, for a moment',
     },
+  ],
+};
+
+export const MessageListTypingStylesApi: StylesApiData<MessageListTypingFactory> = {
+  selectors: {
+    root: 'Status that says who is typing; the line stays, empty, while nobody is',
+    dots: 'Animated dots before the names of who is typing',
+    label: 'The words that say who is typing',
+  },
+  vars: {},
+  modifiers: [
+    { modifier: 'data-active', selector: 'root', condition: 'Someone is typing' },
+    { modifier: 'data-position', selector: 'root', value: 'Always `below`' },
   ],
 };
 
@@ -196,6 +219,10 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
         'Room kept free beside a bubble for the action bar on hover devices; set it with `vars` when the bar has more or fewer buttons',
       '--message-gutter-size':
         'Width of the gutter of a row: the avatar and the gap after it. Read it to line your own content up with the text',
+      '--message-dimmed': 'Color of the time, the status and other dimmed text',
+      '--message-error': 'Color of a status that failed and its Retry',
+      '--message-accent': 'Color of links and other accents in a message',
+      '--message-mark': 'Color of the edge of a message that mentions the current user',
     },
   },
   modifiers: [
@@ -383,6 +410,7 @@ export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
     root: {
       '--composer-radius': 'Corner radius, from `radius`',
       '--composer-color': 'Focus border color, from `color`',
+      '--composer-dimmed': 'Color of the placeholder, the reply header and the file sizes',
     },
   },
   modifiers: [
@@ -406,6 +434,7 @@ export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
 export const STYLES_API_DATA = {
   ConversationList: ConversationListStylesApi,
   MessageList: MessageListStylesApi,
+  MessageListTyping: MessageListTypingStylesApi,
   Message: MessageStylesApi,
   Composer: ComposerStylesApi,
 };
