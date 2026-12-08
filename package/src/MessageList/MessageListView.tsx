@@ -197,6 +197,7 @@ export function MessageListView(props: MessageListViewProps) {
     loadingOlder,
     viewportRef,
     scrollBy: virtual.scrollBy,
+    messages,
     firstId: messages[0]?.id,
     lastId: last?.id,
     ownSince: (id) => isOwnSince(messages, currentUserId, id),
@@ -303,6 +304,7 @@ export function MessageListView(props: MessageListViewProps) {
         )}
         {!below && <Typing {...props} />}
         {region}
+        {list.snapshot}
       </ScrollArea>
       {below && <Typing {...props} />}
       {loadingOlder && <OlderLoader {...props} />}

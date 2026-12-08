@@ -1,5 +1,6 @@
 import { useIsomorphicEffect, useReducedMotion } from '@mantine/hooks';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Component, createElement, useCallback, useEffect, useRef, useState } from 'react';
+import type { ChatMessage } from '../types';
 import { useLoadOlder } from './use-load-older';
 
 export interface ListScrollOptions {
@@ -13,6 +14,9 @@ export interface ListScrollOptions {
 
   /** `id` of the newest message */
   lastId?: string;
+
+  /** The messages: the list reads its height again when they change */
+  messages: ChatMessage[];
 
   /** The current user wrote one of the messages after the one with `id` */
   ownSince: (id?: string) => boolean;
@@ -86,10 +90,37 @@ function keepInView(
     : viewport.scrollHeight - heightBefore;
 }
 
+interface SnapshotProps {
+  viewportRef: React.RefObject<HTMLDivElement | null>;
+  firstId?: string;
+  anchor: React.RefObject<Anchor | null>;
+}
+
+/**
+ * Reads the message in view before a commit that changes the oldest message, while the DOM is
+ * still the old one: `anchor` is that message once the commit is done
+ */
+class PrependSnapshot extends Component<SnapshotProps> {
+  // No hook runs between the render and the DOM changes: getSnapshotBeforeUpdate is React's way
+  getSnapshotBeforeUpdate(previous: SnapshotProps) {
+    const { firstId, viewportRef } = this.props;
+    const firstChanged = previous.firstId !== undefined && previous.firstId !== firstId;
+    return firstChanged ? firstItemInView(viewportRef.current!) : null;
+  }
+
+  componentDidUpdate(_props: SnapshotProps, _state: unknown, snapshot: Anchor | null) {
+    this.props.anchor.current = snapshot;
+  }
+
+  render() {
+    return null;
+  }
+}
+
 /**
  * Tracks the first and last `id` during render: `prependingOlder` is true in the commit that adds
- * older messages, so the live log is already aria-busy in it, and `anchor` is the message that
- * was in view before that commit
+ * older messages, so the live log is already aria-busy in it. `snapshot` renders the part that
+ * reads `anchor`, the message that was in view before that commit
  */
 function usePrepend(
   viewportRef: React.RefObject<HTMLDivElement | null>,
@@ -101,10 +132,8 @@ function usePrepend(
   const [prependingOlder, setPrependingOlder] = useState(false);
 
   if (ids.first !== first || ids.last !== last) {
-    const firstChanged = ids.first !== undefined && first !== ids.first;
     setIds({ first, last });
-    setPrependingOlder(firstChanged && last === ids.last);
-    anchor.current = firstChanged ? firstItemInView(viewportRef.current!) : null;
+    setPrependingOlder(ids.first !== undefined && first !== ids.first && last === ids.last);
   }
 
   useEffect(() => {
@@ -113,7 +142,11 @@ function usePrepend(
     }
   }, [prependingOlder]);
 
-  return { anchor, prependingOlder };
+  return {
+    anchor,
+    prependingOlder,
+    snapshot: createElement(PrependSnapshot, { viewportRef, firstId: first, anchor }),
+  };
 }
 
 /** Calls `onResize` when the viewport or its content changes size, without a render */
@@ -229,7 +262,7 @@ export function useListScroll(options: ListScrollOptions) {
     viewportRef,
     options.onFollowChange
   );
-  const { anchor, prependingOlder } = usePrepend(viewportRef, firstId, lastId);
+  const { anchor, prependingOlder, snapshot } = usePrepend(viewportRef, firstId, lastId);
 
   const follow = () => {
     const viewport = viewportRef.current!;
@@ -258,7 +291,7 @@ export function useListScroll(options: ListScrollOptions) {
     follow();
     // The list's own moves are not the reader's
     lastScrollTop.current = viewportRef.current!.scrollTop;
-  });
+  }, [firstId, lastId, options.messages]);
 
   // After the effect above, so the list is at the newest message before it asks for older ones
   const maybeLoadOlder = useLoadOlder(options);
@@ -297,5 +330,6 @@ export function useListScroll(options: ListScrollOptions) {
     onScrollPositionChange,
     scrollToBottom,
     busy: loadingOlder || prependingOlder,
+    snapshot,
   };
 }
