@@ -92,8 +92,8 @@ export function PhoneMessages({ headerSection }: PhoneMessagesProps) {
       // A search can hide the open row: the search box takes focus then
       const row = navbar.current?.querySelector<HTMLElement>('[aria-current="true"]');
       (row ?? navbar.current?.querySelector('input'))?.focus();
-    } else {
-      // Only now is the thread on screen: focus in the press that opened it found it hidden
+    } else if (!addressing) {
+      // Only now is the thread on screen: focus in the press that opened it found it hidden; a new message starts in To
       input.current?.focus();
     }
   }, [listOpen]);

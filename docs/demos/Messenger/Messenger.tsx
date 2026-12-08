@@ -60,8 +60,8 @@ export function Messenger({ headerSection }: MessengerProps) {
   useDidUpdate(() => {
     if (listOpen) {
       focusOpenRow();
-    } else {
-      // Only now is the thread on screen: focus in the press that opened it found it hidden
+    } else if (to?.length !== 0) {
+      // Only now is the thread on screen: focus in the press that opened it found it hidden; a new message starts in To
       input.current?.focus();
     }
   }, [listOpen]);

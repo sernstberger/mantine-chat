@@ -186,6 +186,12 @@ test('the whole page works from the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(box(page)).toBeFocused();
   await expect(page.getByText('Replying to Jordan Lee')).toBeVisible();
+  // The first Escape closes the open mention list, the second cancels the reply
+  await page.keyboard.type('@pr');
+  await expect(suggestions(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(suggestions(page)).toBeHidden();
+  await expect(page.getByText('Replying to Jordan Lee')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByText('Replying to Jordan Lee')).toBeHidden();
 });
