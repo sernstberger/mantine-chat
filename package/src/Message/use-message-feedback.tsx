@@ -1,5 +1,5 @@
 import { useId } from '@mantine/hooks';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '../types';
 import { isFailedAnswer } from '../utils/message';
 import { useMessageListAnnounce, useMessageListItem } from '../MessageList/MessageList.context';
@@ -9,7 +9,7 @@ import type { MessageProps } from './Message.types';
 
 interface Options extends Pick<
   MessageProps,
-  'message' | 'variant' | 'currentUserId' | 'onReact' | 'selected'
+  'message' | 'variant' | 'currentUserId' | 'onReact' | 'selected' | 'children'
 > {
   own: boolean;
   mentioned: boolean;
@@ -92,8 +92,10 @@ export function useMessageFeedback(options: Options) {
   useStatusAnnouncement(message, labels, announce);
 
   // Where the author is not shown, as on own bubbles and continued messages, screen readers still hear who wrote it
+  const composed = options.children !== undefined;
+  const [authorShown, setAuthorShown] = useState(!composed && options.withAuthor);
   const hiddenName = own && options.variant === 'bubble' ? labels.you : message.author?.name;
-  const name = !options.withAuthor && hiddenName;
+  const name = !(composed ? authorShown : options.withAuthor) && hiddenName;
 
   const react = (emoji: string) => {
     const mine = message.reactions?.some(
@@ -106,6 +108,7 @@ export function useMessageFeedback(options: Options) {
 
   return {
     ids,
+    setAuthorShown,
     announce,
     react,
     focusItem: item?.focus,

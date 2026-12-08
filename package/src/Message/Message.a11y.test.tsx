@@ -49,6 +49,23 @@ describe('Message for screen readers', () => {
     expect(article()).toHaveAccessibleName('Steve 9:41 AM Launch is on');
   });
 
+  it('names a composed message by its author when its children leave Message.Author out', () => {
+    const { rerender } = render(
+      <Message {...props}>
+        <Message.Body />
+      </Message>
+    );
+    expect(article()).toHaveAccessibleName('Maya Chen Launch is on');
+
+    rerender(
+      <Message {...props}>
+        <Message.Author />
+        <Message.Body />
+      </Message>
+    );
+    expect(article()).toHaveAccessibleName('Maya Chen Launch is on');
+  });
+
   it('says the reactions, what the message answers and its thread, in that order', () => {
     render(
       <Message

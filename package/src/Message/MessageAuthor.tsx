@@ -9,7 +9,7 @@ import {
   useMantineTheme,
   useProps,
 } from '@mantine/core';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { readableText } from '../utils/colors';
 import { classes } from './Message.classes';
 import { useMessageContext } from './Message.context';
@@ -41,6 +41,12 @@ export const MessageAuthor = factory<MessageAuthorFactory>((_props) => {
   const authorColor = color ?? (author && ctx.getAuthorColor?.(author));
   const colorVars = { '--message-author-color': readableText(authorColor, theme) };
   const withSection = rightSection !== undefined && rightSection !== null;
+  const { setAuthorShown } = ctx;
+
+  useEffect(() => {
+    setAuthorShown(true);
+    return () => setAuthorShown(false);
+  }, [setAuthorShown]);
 
   return (
     <Box

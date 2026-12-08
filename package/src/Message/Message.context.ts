@@ -56,6 +56,9 @@ export interface MessageContextValue extends Omit<
   editing: boolean;
   setEditing: (editing: boolean) => void;
 
+  /** `Message.Author` is shown: composed messages without it say the author with their name */
+  setAuthorShown: (shown: boolean) => void;
+
   /** `id`s of the parts that name the message for screen readers */
   ids: Record<
     | 'selected'

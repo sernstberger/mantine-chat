@@ -22,7 +22,7 @@ describe('mantine-chat/MessageEdited', () => {
       </Message>
     );
     expect(screen.getByText('(edited)')).toBeInTheDocument();
-    expect(screen.getByRole('article')).toHaveAccessibleName('(edited)');
+    expect(screen.getByRole('article')).toHaveAccessibleName('Maya Chen (edited)');
   });
 
   it('renders nothing for a message that was not edited', () => {
