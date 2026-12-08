@@ -90,6 +90,11 @@ const message: ChatMessage = {
 
 ## ConversationList
 
+Change the props to see what they do. `withAvatar={false}` with `withPreview={false}` gives the
+one-line rows of a chat history, and a conversation's `leftSection` shows in place of its avatar:
+
+<Demo data={demos.conversationListConfigurator} />
+
 `ConversationList` shows `conversations` in the order you give them. Each row has an avatar, the
 title, one line of `preview`, the time of `lastMessageAt`, the unread count and an icon when the
 conversation is muted. Selection works like a Mantine input: `value` and `onChange`, or
@@ -101,10 +106,6 @@ to the search box. Your app adds the new conversation to the array and sets `val
 as the [Messenger demo](/demos/messenger) does:
 
 <Demo data={demos.conversationList} />
-
-Switch the avatars and the second line off and on:
-
-<Demo data={demos.conversationListConfigurator} />
 
 ### Group conversations
 
@@ -189,19 +190,6 @@ A row that does something other than open, such as "New chat" or a shortcut to a
 needs no flag. Control the list with `value`: `onChange` gets the `id` of the row, and your app
 decides whether that becomes the `value` or starts something else.
 
-### One-line rows
-
-`withAvatar={false}` leaves out the avatars, and `withPreview={false}` the second line: the preview
-or draft, and the time. Together they make the one-line rows of a chat history, here with sections
-by day and a row menu:
-
-<Demo data={demos.conversationListHistory} />
-
-A conversation with a `leftSection` shows it in place of its avatar, with or without
-`withAvatar`: an icon for a channel, a small `Avatar` for a person. A `rightSection` shows at
-the end of the row, after the title and the count: how many people are in a voice channel, or a
-pin.
-
 ### Unread and mentions
 
 `unreadCount` makes a row bold and shows the count on a badge. For a channel where only the fact
@@ -271,6 +259,11 @@ depends on color alone. Screen readers hear "3 unread", "2 mentions", "Unread" a
 the row; change the words with `labels`.
 
 ## MessageList
+
+Change the props to see what they do. The date dividers say "Today", "Yesterday", a weekday
+within a week and the date before that, in the `locale` and `timeZone` you give the list:
+
+<Demo data={demos.messageListConfigurator} />
 
 `MessageList` takes `messages`, oldest first. It is a Mantine `ScrollArea`, so give it a height
 or let it fill a flex column.
@@ -419,8 +412,6 @@ composer that follows it, as team chats have it. The line is then always there, 
 do not move when someone starts to type. The words have their own selector, `typingLabel`: hide
 them visually to show the dots alone, as a bubble.
 
-<Demo data={demos.messageListTyping} />
-
 For any other place, leave `typing` out of the list and render `MessageList.Typing` where the
 line belongs, for example under the composer. It is the same status line, always there, with
 its own Styles API (`root`, `dots`, `label`) and `labels.typing` for the words, the same key
@@ -435,7 +426,7 @@ as in `labels` of the list:
 ### Selecting messages
 
 For a mode that forwards or deletes several messages at once, give the list `selectedIds` and
-`onSelectionChange`. Each message in `selectedIds` is [selected](#selected-messages), the context
+`onSelectionChange`. Each message in `selectedIds` is [selected](#message), the context
 of `renderMessage` has `selected`, and the root has `data-selecting` while any message is picked.
 Space on the message that has focus picks or drops it and calls `onSelectionChange` with the next
 array; Enter still goes into the message. Only the messages whose state changed render again.
@@ -489,12 +480,6 @@ const undoSend = (id: string) => {
 };
 ```
 
-### Date dividers
-
-A divider with the date sits before the first message of each day: "Today", "Yesterday", a
-weekday within a week and the date before that. `locale` and `timeZone` set the words and where
-days start; `withDateDividers={false}` turns them off.
-
 ### Time dividers
 
 With `withTimeDividers` the dividers also say the time, and one more sits before each burst of
@@ -518,10 +503,6 @@ it lets each `Message` drop its own time with `timeDisplay="never"`:
 ```
 
 `renderMessage` gets `afterDivider: true` for a message that has a divider above it.
-
-Turn the time dividers on and off:
-
-<Demo data={demos.messageListConfigurator} />
 
 ### MessageList keyboard and screen readers
 
@@ -601,16 +582,18 @@ messages:
 
 ## Message
 
+Change the props to see what they do. `color` and `radius` style own bubbles, `selected` marks a
+message your app has picked, and `timeDisplay="never"` goes with `withTimeDividers` of
+[MessageList](#messagelist), as in the [Messenger demo](/demos/messenger):
+
+<Demo data={demos.messageConfigurator} />
+
 `Message` shows one `ChatMessage`. The `bubble` variant puts own messages on the right in a
 filled bubble; the `row` variant shows every message as a full-width row with the avatar on the
 left. `own` is `message.role === 'user'` unless you set it, which is what a chat between people
 does: `own={message.author?.id === currentUserId}`.
 
 <Demo data={demos.messageVariants} />
-
-`color` and `radius` style own bubbles. Change the props to see what they do:
-
-<Demo data={demos.messageConfigurator} />
 
 In a run of messages by one author, set `continued` on every message after the first: it drops
 the avatar and the author and keeps the body lined up with the message above. `MessageList`
@@ -902,8 +885,6 @@ The avatar and the author show on every message except own bubbles and `continue
 `withAuthor` to decide yourself: `withAuthor={false}` on assistant answers gives a plain answer
 with no name above it. Screen readers still hear who wrote the message.
 
-<Demo data={demos.messageWithAuthor} />
-
 Group chats on phones name a person above the first bubble of a run and show the avatar beside
 the last one. `avatarPosition="bottom"` does that: the author stays on the first message, the
 avatar shows on the message with `lastInGroup`, at the lower edge of its bubble, and the
@@ -969,16 +950,6 @@ last one of such a run with `data-last-in-group`. Style that one to draw a tail 
 corner. In a `MessageList`, `renderMessage` gets `previous` and `next` to work both out.
 
 <Demo data={demos.messageTails} />
-
-### Selected messages
-
-`selected` marks a message your app has picked, for example in a mode that forwards or deletes
-several at once. The root gets `data-selected`: a tint and an edge on the start side, so it does
-not depend on color alone, and screen readers hear "Selected" before the message. Your app owns
-the selection and what picks a message; in a `MessageList`, [`selectedIds`](#selecting-messages)
-sets it and Space picks.
-
-<Demo data={demos.messageSelected} />
 
 ### Status
 
@@ -1279,27 +1250,12 @@ an `output` opens to show them, text as it is and anything else as JSON.
 shows its state, and the word for the state ("Running", "Done", "Failed") stays for screen
 readers.
 
-### Without the time
-
-`timeDisplay` says when the time of a message shows: `'always'` by default, `'hover'`,
-`'click'` or `'never'`.
-
-A chat between people does not need a time under every bubble. With `timeDisplay="never"` the time
-is not shown: it becomes the `title` of the body, so it shows on hover, and it stays in the page
-for screen readers. A message with a status still shows the status, without the time: "Read", or
-"Read 9:44 AM" when the message has `readAt`.
-Use it with `withTimeDividers` of `MessageList`, which says when each burst of messages started,
-as the [Messenger demo](/demos/messenger) does.
-
-`'hover'` and `'click'` show the time only when it is asked for: `'hover'` while the pointer is
-on the message or the keyboard is on it or in it, and `'click'` after a press on the body, until
-the next press. A press on a link, a button or a player in the body is not a press on the body.
-The keyboard cannot press the body, so with `'click'` the time also shows while the message, or
-a control in it, has keyboard focus. The time stays in the page for screen readers in both.
-
-<Demo data={demos.messageTimeDisplay} />
-
 ## Composer
+
+Change the props to see what they do. `variant="filled"` is the filled input of Mantine: a tint
+in place of the border, and the border in `color` while the composer has focus:
+
+<Demo data={demos.composerConfigurator} />
 
 `Composer` is a `Textarea` that grows with its text, up to `maxRows`. Enter sends and Shift+Enter
 starts a new line. `onSend` gets `{ text, files }` with the trimmed text, and the box is emptied;
@@ -1314,9 +1270,7 @@ inputs keep the key:
 
 <Demo data={demos.composer} />
 
-`placeholder` replaces `labels.input` as the hint in the box, and `disabled` turns the whole composer off:
-
-<Demo data={demos.composerConfigurator} />
+`placeholder` replaces `labels.input` as the hint in the box, and `disabled` turns the whole composer off.
 
 ### Send button
 
@@ -1338,6 +1292,11 @@ streaming, so it needs no controlled `value`. The hook works in every section, a
 props of the composer as well. Enter sends either way:
 
 <Demo data={demos.composerVoice} />
+
+Both parts take the props of Mantine's `ActionIcon`: `size`, `variant`, `color` and `radius`.
+
+`Composer` has no other parts. The sections place your own controls, and these two parts move the
+buttons that `Composer` owns. `Composer.Send` and `Composer.Attach` work only inside a `Composer`.
 
 ### Send button after the field
 
@@ -1370,16 +1329,6 @@ once the section is gone. Name what the section shows, for example with `labels.
   outsideSection={recording ? <SendRecordingButton /> : <Composer.Send />}
 />
 ```
-
-### Filled variant
-
-`variant="filled"` is the filled input of Mantine: a tint in place of the border, and the border
-in `color` while the composer has focus.
-
-Both parts take the props of Mantine's `ActionIcon`: `size`, `variant`, `color` and `radius`.
-
-`Composer` has no other parts. The sections place your own controls, and these two parts move the
-buttons that `Composer` owns. `Composer.Send` and `Composer.Attach` work only inside a `Composer`.
 
 ### Attach button before the field
 

@@ -32,5 +32,7 @@ export const conversationListConfigurator: MantineDemo = {
   controls: [
     { type: 'boolean', prop: 'withAvatar', initialValue: true, libraryValue: true },
     { type: 'boolean', prop: 'withPreview', initialValue: true, libraryValue: true },
+    { type: 'color', prop: 'color', initialValue: 'blue', libraryValue: 'blue' },
+    { type: 'size', prop: 'radius', initialValue: 'md', libraryValue: 'md' },
   ],
 };
