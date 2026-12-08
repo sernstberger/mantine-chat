@@ -426,3 +426,21 @@ test('where nothing hovers, a pointer over a message does not show its time or i
   await expect(part(withActions, 'actions')).toHaveCSS('opacity', '0');
   await context.close();
 });
+
+for (const direction of ['ltr', 'rtl'] as const) {
+  test(`Message.Author inside Message.Body puts the name and the text on one line, ${direction}`, async ({
+    page,
+  }) => {
+    await openStory(page, 'message--inline-author', { direction });
+    for (const variant of ['row', 'bubble']) {
+      const message = page.locator(`[data-variant-story="${variant}"]`);
+      const name = await box(part(message, 'author'));
+      const text = await box(message.getByText('Is the stream starting on time?'));
+      expect(Math.abs(name.y + name.height / 2 - (text.y + text.height / 2)), variant).toBeLessThan(
+        4
+      );
+      const [before, after] = direction === 'ltr' ? [name, text] : [text, name];
+      expect(before.x + before.width, variant).toBeLessThanOrEqual(after.x + 1);
+    }
+  });
+}

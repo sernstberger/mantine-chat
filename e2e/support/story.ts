@@ -13,6 +13,9 @@ export interface StoryOptions {
   /** Emulates `prefers-reduced-motion: reduce`, so smooth scrolls and transitions are instant */
   reducedMotion?: boolean;
 
+  /** Storybook global `direction`; left to right by default */
+  direction?: 'ltr' | 'rtl';
+
   /** Story args, for example `{ size: 'lg' }` */
   args?: Record<string, string | number | boolean>;
 }
@@ -71,8 +74,15 @@ export const test = base.extend<Fixtures>({
 });
 
 /** URL of a story in Storybook's preview iframe, without the manager UI around it */
-export function storyUrl(id: string, { theme = 'light', args }: StoryOptions = {}) {
-  const params = new URLSearchParams({ id, viewMode: 'story', globals: `theme:${theme}` });
+export function storyUrl(
+  id: string,
+  { theme = 'light', direction = 'ltr', args }: StoryOptions = {}
+) {
+  const params = new URLSearchParams({
+    id,
+    viewMode: 'story',
+    globals: `theme:${theme};direction:${direction}`,
+  });
 
   if (args) {
     params.set(

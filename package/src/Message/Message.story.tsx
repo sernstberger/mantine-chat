@@ -234,6 +234,35 @@ export const QuoteTop = demoStory(messageQuoteTop);
 export const DeleteConfirm = demoStory(messageDeleteConfirm);
 export const AuthorColors = demoStory(messageAuthorColors);
 
+const inlineAuthor: ChatMessage = {
+  id: 'inline',
+  role: 'user',
+  author: { id: 'lena', name: 'Lena Vogel', color: 'grape' },
+  createdAt: new Date(Date.UTC(2026, 10, 13, 9, 41)),
+  parts: [{ type: 'text', text: 'Is the stream starting on time?' }],
+};
+
+export function InlineAuthor() {
+  return (
+    <Stack p={40} maw={640}>
+      {(['row', 'bubble'] as const).map((variant) => (
+        <Message
+          key={variant}
+          message={inlineAuthor}
+          variant={variant}
+          own={false}
+          data-variant-story={variant}
+        >
+          <Message.Body>
+            <Message.Author />
+            <Message.Parts />
+          </Message.Body>
+        </Message>
+      ))}
+    </Stack>
+  );
+}
+
 const timeMessage = (id: string, text: string): ChatMessage => ({
   id,
   role: 'user',
