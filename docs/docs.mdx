@@ -86,7 +86,7 @@ const message: ChatMessage = {
 ```
 
 `ChatConversation` is one row of `ConversationList`: `id`, `title`, `avatar`, `preview`,
-`lastMessageAt`, `unreadCount` and `muted`.
+`lastMessageAt`, `unread` and `muted`, and `payload`: your own data, typed by `ChatConversation<P>`.
 
 ## ConversationList
 
@@ -99,7 +99,8 @@ Rows show in the order of `conversations`. Selection works like a Mantine input:
 `onChange`, or `defaultValue`.
 
 The list has no search of its own: put a search box, and a button that starts a conversation, in
-`topSection` and filter the array yourself, as the [Messenger demo](/demos/messenger) does:
+`topSection` and filter the array yourself, as the [Messenger demo](/demos/messenger) does.
+`emptyState` replaces "No conversations" when nothing is left:
 
 <Demo data={demos.conversationList} />
 
@@ -140,7 +141,7 @@ avatar shows no presence.
 ### Sections
 
 `conversations` also takes groups, shaped like the `data` of Mantine's
-[Select](https://mantine.dev/core/select/#group-options): `{ group: 'Pinned', items: [...] }`.
+[Select](https://mantine.dev/core/select/#group-options), with an `id`: `{ id: 'pinned', group: 'Pinned', items: [...] }`.
 Each group is named by its heading. Groups and conversations can be mixed, and a group with no
 `items` is left out, so filtering needs no extra code:
 
@@ -148,19 +149,18 @@ Each group is named by its heading. Groups and conversations can be mixed, and a
 
 ### Collapsible groups
 
-A group with `collapsed` has a button as its heading, with a chevron and `aria-expanded`. Your app
-keeps the state: the group's `onCollapsedChange` gets the next value when the heading is pressed.
+A `collapsible` group's heading is a button with a chevron and `aria-expanded`. The list keeps the
+collapsed group `id`s: `defaultCollapsedGroups`, or `collapsedGroups` with `onCollapsedGroupsChange`.
 The open conversation stays in view while its group is collapsed:
 
 ```tsx
-const [closed, setClosed] = useState(false);
-
 <ConversationList
+  defaultCollapsedGroups={['channels']}
   conversations={[
-    { group: 'Channels', items: channels, collapsed: closed, onCollapsedChange: setClosed },
-    { group: 'Direct messages', items: people },
+    { id: 'channels', group: 'Channels', items: channels, collapsible: true },
+    { id: 'people', group: 'Direct messages', items: people },
   ]}
-/>;
+/>
 ```
 
 ### Rows that cannot be opened
@@ -174,14 +174,14 @@ and decide in `onChange`, which gets the row's `id`, whether it becomes the `val
 
 ### Unread and mentions
 
-`unreadCount` makes a row bold with a count badge; `unread: true` makes it bold with no badge.
-`mentionCount` shows on the badge in place of `unreadCount`:
+`unread: 3` makes a row bold with a count badge; `unread: true` makes it bold with no badge.
+`mentions` shows on the badge in place of the count:
 
 ```tsx
 <ConversationList
   withPreview={false}
   conversations={[
-    { id: 'general', title: 'general', unread: true, mentionCount: 2 },
+    { id: 'general', title: 'general', unread: true, mentions: 2 },
     { id: 'design', title: 'design', unread: true },
     { id: 'random', title: 'random' },
   ]}
@@ -193,8 +193,8 @@ Screen readers hear "2 mentions" or "Unread" after the title (`labels.mentions`,
 
 ### Custom rows
 
-`renderConversation(conversation, { selected })` returns a row's content, as `renderOption` of
-`Select` does. The list keeps the row's button, keys, `aria-current`, `data-*` attributes and
+`renderConversation({ conversation, selected })` returns a row's content; `<ConversationList<P>>`
+types `conversation.payload`. The list keeps the row's button, keys, `aria-current`, `data-*` attributes and
 menu, but no longer adds "3 unread" or "Muted": what screen readers hear is up to you:
 
 <Demo data={demos.conversationListChannels} />
@@ -210,12 +210,12 @@ formatShortDate(conversation.lastMessageAt, { locale: 'en', timeZone: 'America/D
 
 ### Row menu
 
-`renderMenu(conversation)` returns `Menu.Item`, `Menu.Label` and `Menu.Divider` of Mantine's
+`renderMenu({ conversation })` returns `Menu.Item`, `Menu.Label` and `Menu.Divider` of Mantine's
 [Menu](https://mantine.dev/core/menu/); return nothing for a row with no actions. The menu button
 shows on hover and keyboard focus, and always on touch screens. `menuProps` go to the `Menu`, and
 `labels.menu` names the button.
 
-A "Mark as unread" item sets `unreadCount` to 1. The [Messenger demo](/demos/messenger) keeps
+A "Mark as unread" item sets `unread` to 1. The [Messenger demo](/demos/messenger) keeps
 such a conversation open and reads it when its row is opened again:
 
 <Demo data={demos.conversationListMenu} />

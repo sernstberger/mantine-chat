@@ -32,6 +32,11 @@
 - `Composer`: `onCancelReply` is `onReplyCancel`
 - `ConversationList`: `searchSection` is `topSection`, as in `MessageList`, and its Styles API selector `search` is `topSection`
 - `ConversationList`: the menu button of a row is no tab stop of its own. Arrow Right moves from the row to its menu button and Arrow Left back (swapped in a right-to-left page)
+- `ConversationList`: `renderConversation(conversation, { selected })` → `renderConversation({ conversation, selected })`; `renderMenu(conversation)` → `renderMenu({ conversation })`. The `ConversationListItemContext` type is gone: use `ConversationListRenderConversationPayload` and `ConversationListRenderMenuPayload`
+- `ConversationList`: a group's `collapsed` and `onCollapsedChange` → `collapsible: true` on the group, which now needs an `id`, and `collapsedGroups` (the `id`s of collapsed groups), `defaultCollapsedGroups` and `onCollapsedGroupsChange` on the list
+- `ChatConversation`: `unreadCount: 3` → `unread: 3`, and `unread: true` stays; `mentionCount` → `mentions`
+- `ChatConversation<P>` and `ChatConversationGroup<P>` take your own data in `payload`; `<ConversationList<P>>` types it in `renderConversation` and `renderMenu`
+- `ConversationList`: `emptyState` replaces `labels.empty` with any content
 - `MessageList.Typing`: the `label` function is `labels={{ typing }}`, the same key as in `labels` of `MessageList`
 - `MessageList`: the tab stop and the controls of messages are synced once a frame, and for a change inside messages, as each chunk of a streaming answer, in those messages only
 - Examples: thread panels return focus to what opened them, in Safari too; a voice recording in Private messages ends when another chat opens; a second press on Delete in Material messages deletes nothing more

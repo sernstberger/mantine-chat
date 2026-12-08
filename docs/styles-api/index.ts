@@ -13,7 +13,7 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     topSection: 'Wrapper of `topSection`',
     list: 'Group that holds the rows',
     group: 'Rows under one heading, see `conversations`',
-    groupLabel: 'Heading of a group; a button when the group has `collapsed`',
+    groupLabel: 'Heading of a group; a button when the group is `collapsible`',
     groupChevron: 'Chevron of a heading that is a button',
     row: 'Wrapper of one conversation: its button and its menu button',
     item: 'Button for one conversation',
@@ -27,8 +27,8 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     preview: 'One line of the last message, or the draft',
     draft: 'The word "Draft:" before the unsent text',
     muted: 'Icon of a muted conversation',
-    unread: 'Badge with the unread count, or with `mentionCount`',
-    empty: 'Shown when there are no conversations',
+    unread: 'Badge with the `unread` count, or with `mentions`',
+    empty: 'Wrapper of `emptyState` or `labels.empty`, shown when there are no conversations',
   },
   vars: {
     root: {
@@ -45,18 +45,22 @@ export const ConversationListStylesApi: StylesApiData<ConversationListFactory> =
     {
       modifier: 'data-unread',
       selector: 'item',
-      condition: '`unreadCount` or `mentionCount` is above 0, or `unread` is set',
+      condition: '`unread` or `mentions` is above 0, or `unread` is `true`',
     },
     {
       modifier: 'data-mentions',
       selector: 'unread',
-      condition: 'The badge shows `mentionCount`',
+      condition: 'The badge shows `mentions`',
     },
     { modifier: 'data-muted', selector: 'item', condition: 'The conversation is muted' },
     { modifier: 'data-draft', selector: 'item', condition: 'The conversation has a `draft`' },
     { modifier: 'data-compact', selector: 'item', condition: '`withPreview` is `false`' },
     { modifier: 'data-disabled', selector: 'item', condition: 'The conversation is `disabled`' },
-    { modifier: 'data-collapsed', selector: 'groupLabel', condition: 'The group is `collapsed`' },
+    {
+      modifier: 'data-collapsed',
+      selector: 'groupLabel',
+      condition: 'The group is in `collapsedGroups`',
+    },
     { modifier: 'data-with-menu', selector: 'row', condition: 'The row has a menu button' },
     {
       modifier: 'data-expanded',
