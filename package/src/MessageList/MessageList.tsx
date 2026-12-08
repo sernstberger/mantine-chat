@@ -205,7 +205,6 @@ const defaultProps = {
   withDateDividers: true,
   timeDividerGap: 60 * 60 * 1000,
   autoScroll: true,
-  locale: 'en',
   typingPosition: 'inside',
 } satisfies Partial<MessageListProps>;
 

@@ -130,7 +130,9 @@ export function Items(props: ItemsProps) {
     const format = withTimeDividers ? formatDayTime : formatDay;
     return {
       dividers: on,
-      dividerLabels: times.map((time, index) => on[index] && format(time, { locale, timeZone })),
+      dividerLabels: times.map(
+        (time, index) => on[index] && format(time, { locale: locale ?? 'en', timeZone })
+      ),
     };
   }, [timesKey, withDateDividers, withTimeDividers, timeDividerGap, timeZone, locale, days]);
   const listId = useId();

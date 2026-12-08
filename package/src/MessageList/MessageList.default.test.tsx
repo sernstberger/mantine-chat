@@ -1,6 +1,7 @@
-import { MantineProvider } from '@mantine/core';
+import { createTheme, MantineProvider } from '@mantine/core';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
+import { Message } from '../Message/Message';
 import type { ChatMessage, ChatUser } from '../types';
 import { MessageList, MessageListItemContext, MessageListProps } from './MessageList';
 import { useMessageListItem } from './MessageList.context';
@@ -85,6 +86,17 @@ describe('MessageList without renderMessage', () => {
 
     rerender(<MessageList messages={messages} timeZone="UTC" withTimeDividers />);
     expect(message('a').querySelector('.mantine-Message-meta')).toHaveAttribute('data-hidden');
+  });
+
+  it('leaves the locale of each Message to its theme default when the list has none', () => {
+    const theme = createTheme({
+      components: { Message: Message.extend({ defaultProps: { locale: 'de' } }) },
+    });
+    render(<MessageList messages={messages} timeZone="UTC" />, {
+      wrapper: ({ children }) => <MantineProvider theme={theme}>{children}</MantineProvider>,
+    });
+    expect(message('a').querySelector('time')).toHaveTextContent(/^9:00$/);
+    expect(screen.getByText('November 15, 2025')).toBeInTheDocument();
   });
 
   it('passes messageProps to each Message, over its own defaults', () => {
