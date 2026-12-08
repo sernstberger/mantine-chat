@@ -37,14 +37,15 @@ function Picker({ ref, accept, capture, multiple, onFiles }: PickerProps) {
 interface ComposerAttachMenuProps {
   /** Image and video types that `accept` allows */
   media: string[];
+  disabled?: boolean;
   children: React.ReactNode;
 }
 
 /** The menu of the attach button on touch screens: the camera, the photo library and the file picker */
-export function ComposerAttachMenu({ media, children }: ComposerAttachMenuProps) {
+export function ComposerAttachMenu({ media, disabled, children }: ComposerAttachMenuProps) {
   const {
     addFiles: onFiles,
-    openPicker,
+    controller,
     labels,
     unstyled,
     accept,
@@ -61,7 +62,12 @@ export function ComposerAttachMenu({ media, children }: ComposerAttachMenuProps)
         <Picker ref={camera} accept={images} capture="environment" onFiles={onFiles} />
       )}
       <Picker ref={library} accept={media} multiple={maxFiles !== 1} onFiles={onFiles} />
-      <Menu position="top-start" unstyled={unstyled} withInitialFocusPlaceholder={false}>
+      <Menu
+        position="top-start"
+        unstyled={unstyled}
+        disabled={disabled}
+        withInitialFocusPlaceholder={false}
+      >
         <Menu.Target>{children}</Menu.Target>
         <Menu.Dropdown>
           {images.length > 0 && (
@@ -72,7 +78,7 @@ export function ComposerAttachMenu({ media, children }: ComposerAttachMenuProps)
           <Menu.Item leftSection={<PhotoIcon />} onClick={() => library.current!.click()}>
             {labels.photoLibrary}
           </Menu.Item>
-          <Menu.Item leftSection={<AttachIcon />} onClick={openPicker}>
+          <Menu.Item leftSection={<AttachIcon />} onClick={controller.openFilePicker}>
             {labels.chooseFiles}
           </Menu.Item>
         </Menu.Dropdown>

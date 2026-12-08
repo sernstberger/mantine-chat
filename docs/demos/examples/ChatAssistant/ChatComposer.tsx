@@ -10,8 +10,8 @@ import {
   IconWorld,
   IconX,
 } from '@tabler/icons-react';
-import { Composer, type ComposerProps, useComposerContext } from 'mantine-chat';
-import React, { useRef, useState } from 'react';
+import { Composer, type ComposerProps, useComposer, useComposerContext } from 'mantine-chat';
+import React, { useState } from 'react';
 import classes from './ChatAssistant.module.css';
 import { TEXT, type ToolId, TOOLS } from './text';
 import { useDictation } from './use-dictation';
@@ -99,10 +99,10 @@ function SendOrVoice({ onVoice }: Pick<ChatComposerProps, 'onVoice'>) {
 
 /** The prompt box, a large pill: "+" before the text, the microphone and Send after it, the chosen tools under it */
 export function ChatComposer(props: ChatComposerProps) {
-  const { tools, onToolsChange, onVoice, ...composer } = props;
-  const insert = useRef<(text: string) => void>(null);
-  const dictation = useDictation((text) => insert.current?.(`${text} `));
-  const openPicker = useRef<() => void>(null);
+  const { tools, onToolsChange, onVoice, value, onChange, files, onFilesChange, ...composer } =
+    props;
+  const controller = useComposer({ value, onChange, files, onFilesChange });
+  const dictation = useDictation((text) => controller.insert(`${text} `));
   const dictate = dictation.listening ? TEXT.stopDictation : TEXT.dictate;
 
   return (
@@ -112,13 +112,12 @@ export function ChatComposer(props: ChatComposerProps) {
       withSendButton={false}
       placeholder={TEXT.placeholder}
       labels={{ composer: TEXT.composer, input: TEXT.input }}
-      insertRef={insert}
-      openPickerRef={openPicker}
+      controller={controller}
       leftSection={
         <AddMenu
           tools={tools}
           onToolsChange={onToolsChange}
-          onAddFiles={() => openPicker.current?.()}
+          onAddFiles={controller.openFilePicker}
         />
       }
       rightSection={

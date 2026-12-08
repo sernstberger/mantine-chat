@@ -23,6 +23,7 @@ import classes from './Composer.module.css';
 import { ComposerAttach } from './ComposerAttach';
 import { ComposerSend } from './ComposerSend';
 import { ComposerView } from './ComposerView';
+import type { ComposerController } from './use-composer';
 import type * as AttachTypes from './ComposerAttach';
 import type * as SendTypes from './ComposerSend';
 
@@ -31,6 +32,11 @@ export type { ComposerSendProps, ComposerSendFactory } from './ComposerSend';
 
 export type { ComposerLabels };
 export type { ComposerContextValue } from './Composer.context';
+export type {
+  ComposerController,
+  ComposerControllerOptions,
+  ComposerRegisteredSettings,
+} from './use-composer';
 
 export type ComposerStylesNames =
   | 'root'
@@ -61,8 +67,8 @@ export interface ComposerSendPayload {
   /** The attached files; empty without `withAttachments` */
   files: File[];
 
-  /** The message that is answered, from the `replyTo` prop */
-  replyTo?: ChatReply;
+  /** The message that is answered, from the `replyTo` prop; `null` without one */
+  replyTo: ChatReply | null;
 }
 
 export type ComposerVariant = 'default' | 'filled';
@@ -72,16 +78,19 @@ export interface ComposerProps
     BoxProps,
     StylesApiProps<ComposerFactory>,
     ElementProps<'div', 'onChange' | 'defaultValue'> {
-  /** Text in the box, controlled */
+  /** Controller from `useComposer`, to set the text and files, insert at the caret, open the file picker or focus from anywhere. With it, `value`, `defaultValue`, `onChange`, `files`, `defaultFiles` and `onFilesChange` are ignored: pass them to `useComposer` */
+  controller?: ComposerController;
+
+  /** Text in the box, controlled; ignored with `controller` */
   value?: string;
 
-  /** Text in the box at first, uncontrolled */
+  /** Text in the box at first, uncontrolled; ignored with `controller` */
   defaultValue?: string;
 
-  /** Called when the text changes */
+  /** Called when the text changes; ignored with `controller` */
   onChange?: (value: string) => void;
 
-  /** Called with the trimmed text and the attached files when the user presses Enter or the send button; both are emptied */
+  /** Called with the trimmed text, the attached files and `replyTo` when the user presses Enter or the send button; the text and files are emptied */
   onSend?: (payload: ComposerSendPayload) => void;
 
   /** The message that is being answered: shows a bar above the text box with its author and first line, and goes to `onSend` */
@@ -90,13 +99,13 @@ export interface ComposerProps
   /** Called when the user cancels the reply with the close button or Escape; set `replyTo` to `null` here and after `onSend` */
   onReplyCancel?: () => void;
 
-  /** Attached files, controlled; for example to keep them with a draft */
+  /** Attached files, controlled, for example to keep them with a draft; ignored with `controller` */
   files?: File[];
 
-  /** Attached files at first, uncontrolled */
+  /** Attached files at first, uncontrolled; ignored with `controller` */
   defaultFiles?: File[];
 
-  /** Called when files are attached or removed, and with an empty array when they are sent */
+  /** Called when files are attached or removed, and with an empty array when they are sent; ignored with `controller` */
   onFilesChange?: (files: File[]) => void;
 
   /** Adds an attach button, and attaches files pasted into the text box or dropped on the window @default false */
@@ -153,7 +162,7 @@ export interface ComposerProps
   /** Rows the box grows to before it scrolls; ignored if `inputSection` is set @default 8 */
   maxRows?: number;
 
-  /** Disables the text box and the send button */
+  /** Disables the text box and the buttons; focus stays where it is */
   disabled?: boolean;
 
   /** Key of `theme.colors` or any valid CSS color of the send button and the focus border @default theme.primaryColor */
@@ -164,12 +173,6 @@ export interface ComposerProps
 
   /** Ref of the textarea; not set while `inputSection` is set */
   inputRef?: React.Ref<HTMLTextAreaElement>;
-
-  /** Gets a function that puts text in the box at the caret, in place of what is selected, for example the emoji of a picker; focus stays where it is */
-  insertRef?: React.Ref<(text: string) => void>;
-
-  /** Gets a function that opens the file picker of `withAttachments`, for example for an item of your own menu; the files go through `accept`, `maxSize` and `maxFiles` as any other. Used only with `withAttachments` */
-  openPickerRef?: React.Ref<() => void>;
 
   /** Props passed down to the `Textarea`; ignored if `inputSection` is set */
   textareaProps?: Omit<TextareaProps, 'value' | 'defaultValue'> & DataAttributes;
@@ -223,6 +226,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
     vars,
     attributes,
     ref,
+    controller,
     value,
     defaultValue,
     onChange,
@@ -254,8 +258,6 @@ export const Composer = factory<ComposerFactory>((_props) => {
     color,
     radius,
     inputRef,
-    insertRef,
-    openPickerRef,
     textareaProps,
     labels,
     mod,
@@ -306,6 +308,7 @@ export namespace Composer {
   export type SendPayload = ComposerSendPayload;
   export type Variant = ComposerVariant;
   export type ContextValue = ComposerContextValue;
+  export type Controller = ComposerController;
 
   export namespace Send {
     export type Props = SendTypes.ComposerSendProps;

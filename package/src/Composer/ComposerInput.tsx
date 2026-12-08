@@ -26,7 +26,10 @@ export function ComposerInput(props: ComposerInputProps) {
       maxRows={props.maxRows}
       variant="unstyled"
       unstyled={unstyled}
-      disabled={disabled}
+      // Read-only, not disabled: a disabled box would drop the focus to the page
+      readOnly={disabled || textareaProps?.readOnly}
+      aria-disabled={disabled || undefined}
+      data-disabled={disabled || undefined}
       // While Escape cancels the reply, a Modal around the composer leaves it alone, as with Select
       data-mantine-stop-propagation={props.replyTo ? true : undefined}
       value={props.text}
@@ -37,7 +40,12 @@ export function ComposerInput(props: ComposerInputProps) {
       onPaste={(event) => {
         const { files } = event.clipboardData;
         // Excel and Word put a picture of the copied text next to the text itself
-        if (withAttachments && files.length > 0 && !event.clipboardData.getData('text/plain')) {
+        if (
+          withAttachments &&
+          !disabled &&
+          files.length > 0 &&
+          !event.clipboardData.getData('text/plain')
+        ) {
           event.preventDefault();
           props.onFiles([...files]);
         }
@@ -45,6 +53,12 @@ export function ComposerInput(props: ComposerInputProps) {
         textareaProps?.onPaste?.(event);
       }}
       onKeyDown={(event) => {
+        textareaProps?.onKeyDown?.(event);
+
+        if (event.defaultPrevented) {
+          return;
+        }
+
         if (isSubmitKey(event)) {
           event.preventDefault();
           props.onSend();
@@ -55,8 +69,6 @@ export function ComposerInput(props: ComposerInputProps) {
           event.stopPropagation();
           props.onReplyCancel();
         }
-
-        textareaProps?.onKeyDown?.(event);
       }}
       {...getStyles('input', {
         className: textareaProps?.className,

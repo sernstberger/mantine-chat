@@ -14,7 +14,13 @@ import {
 import { EmojiPickerPopover } from '@mantine/emoji';
 import { useDidUpdate, useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconChevronLeft, IconHash, IconMoodSmile, IconUsers } from '@tabler/icons-react';
-import { ChatMessage, Composer, MessageList, MessageListItemContext } from 'mantine-chat';
+import {
+  ChatMessage,
+  Composer,
+  MessageList,
+  MessageListItemContext,
+  useComposer,
+} from 'mantine-chat';
 import React, { useCallback, useRef } from 'react';
 import { useListScreen } from '../../Messenger/use-list-screen';
 import { Channel, me, mentionsMe } from './community-chat-data';
@@ -121,8 +127,7 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
   const theme = useMantineTheme();
   const wideScreen = useMediaQuery(`(min-width: ${theme.breakpoints.md})`, true);
   const navbar = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLTextAreaElement>(null);
-  const insert = useRef<(text: string) => void>(null);
+  const composer = useComposer();
   const scrollToMessage = useRef<(id: string) => void>(null);
   // Back from a channel on a phone: focus goes to its row, not to the page
   useDidUpdate(() => {
@@ -130,8 +135,11 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
       navbar.current?.querySelector<HTMLElement>('[aria-current="true"][data-active]')?.focus();
     }
   }, [listOpen]);
-  // Each channel has a composer of its own, and Reply names a message in it
-  useDidUpdate(() => input.current?.focus(), [channel.id, chat.replyTo?.id]);
+  // Each channel starts with an empty composer
+  useDidUpdate(() => {
+    composer.clear();
+    composer.focus();
+  }, [channel.id]);
   const jumpTo = useCallback((id: string) => scrollToMessage.current?.(id), []);
   const renderMessage = useCallback(
     (message: ChatMessage, { continued }: MessageListItemContext) => (
@@ -176,7 +184,7 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
             chat.select(id);
             showChannel();
             // The open channel keeps its composer: no effect runs for it
-            input.current?.focus();
+            composer.focus();
           }}
         />
 
@@ -209,8 +217,7 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
           <div className={classes.composer}>
             <Composer
               key={channel.id}
-              inputRef={input}
-              insertRef={insert}
+              controller={composer}
               placeholder={text.placeholder(channel.name)}
               labels={{ attach: text.attach }}
               replyTo={chat.replyTo}
@@ -220,8 +227,8 @@ export function CommunityChat({ headerSection }: CommunityChatProps) {
               rightSection={
                 <EmojiPickerPopover
                   data={emojiData}
-                  onEmojiSelect={({ emoji }) => insert.current?.(emoji)}
-                  popoverProps={{ onExitTransitionEnd: () => input.current?.focus() }}
+                  onEmojiSelect={({ emoji }) => composer.insert(emoji)}
+                  popoverProps={{ onExitTransitionEnd: composer.focus }}
                 >
                   <ActionIcon variant="subtle" color="gray" aria-label={text.emoji}>
                     <IconMoodSmile size={20} />

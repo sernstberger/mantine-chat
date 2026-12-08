@@ -183,7 +183,7 @@ export function PrivateMessages({ headerSection }: PrivateMessagesProps) {
 
   const send = (payload: ComposerSendPayload) => {
     post({
-      replyTo: payload.replyTo,
+      replyTo: payload.replyTo ?? undefined,
       parts: [
         ...payload.files.map(
           (file) =>

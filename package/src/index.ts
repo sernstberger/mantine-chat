@@ -130,8 +130,12 @@ export { DEFAULT_COMPOSER_LABELS } from './Composer/Composer.labels';
 export { ComposerSend } from './Composer/ComposerSend';
 export { ComposerAttach } from './Composer/ComposerAttach';
 export { useComposerContext } from './Composer/Composer.context';
+export { useComposer } from './Composer/use-composer';
 export type {
   ComposerProps,
+  ComposerController,
+  ComposerControllerOptions,
+  ComposerRegisteredSettings,
   ComposerVariant,
   ComposerContextValue,
   ComposerFactory,

@@ -30,6 +30,12 @@
 - `Composer`: `leftSection`, `rightSection`, `bottomSection` and `outsideSection` take content only, no function. Read `canSend` with the new `useComposerContext` hook in a component of your own: `function SendOrRecord() { const { canSend } = useComposerContext(); return canSend ? <Composer.Send /> : <RecordButton />; }`. The `Composer.Section` and `Composer.SectionState` types are gone
 - `Composer`: while an `inputSection` stands in for the text box, Send, Stop and a control that goes away while it has focus move focus to the first control of the section, or to the section itself, and to the text box once the section is gone; apps no longer move it themselves
 - `Composer`: `onCancelReply` is `onReplyCancel`
+- `Composer`: `insertRef` and `openPickerRef` → `const composer = useComposer()` and `<Composer controller={composer} />`, then `composer.insert(text)` and `composer.openFilePicker()`. The controller also has `value`, `setValue`, `files`, `setFiles`, `focus` and `clear`; with it, the `value` and `files` props and their `default*`/`on*Change` go to `useComposer`
+- `Composer`: `onSend` gets `replyTo` always, `null` without a reply (was left out)
+- `Composer`: `textareaProps.onKeyDown` runs before Enter sends and Escape cancels the reply; `event.preventDefault()` there keeps the key
+- `Composer`: a text box in `inputSection` sends on Enter, takes focus when a reply starts and cancels it on Escape, unless a control in it used the key (as the open list of Mantine's `Mentions` does); apps no longer do this themselves
+- `Composer`: `disabled` keeps focus where it is: the text box is read-only with `aria-disabled` and `data-disabled`, and Send and Attach have `aria-disabled` and `data-disabled` in place of the `disabled` attribute
+- `useComposerContext()` has `controller` in place of `openPicker`
 - `ConversationList`: `searchSection` is `topSection`, as in `MessageList`, and its Styles API selector `search` is `topSection`
 - `ConversationList`: the menu button of a row is no tab stop of its own. Arrow Right moves from the row to its menu button and Arrow Left back (swapped in a right-to-left page)
 - `ConversationList`: `renderConversation(conversation, { selected })` → `renderConversation({ conversation, selected })`; `renderMenu(conversation)` → `renderMenu({ conversation })`. The `ConversationListItemContext` type is gone: use `ConversationListRenderConversationPayload` and `ConversationListRenderMenuPayload`
@@ -40,7 +46,7 @@
 - `MessageList.Typing`: the `label` function is `labels={{ typing }}`, the same key as in `labels` of `MessageList`
 - `MessageList`: the tab stop and the controls of messages are synced once a frame, and for a change inside messages, as each chunk of a streaming answer, in those messages only
 - Examples: thread panels return focus to what opened them, in Safari too; a voice recording in Private messages ends when another chat opens; a second press on Delete in Material messages deletes nothing more
-- New exports: `useComposerContext`, `ComposerContextValue`, `ComposerVariant`, `MessageListTypingPosition`, `MessageListTypingLabels`
+- New exports: `useComposer`, `ComposerController`, `ComposerControllerOptions`, `ComposerRegisteredSettings`, `useComposerContext`, `ComposerContextValue`, `ComposerVariant`, `MessageListTypingPosition`, `MessageListTypingLabels`
 
 ## 0.1.0
 

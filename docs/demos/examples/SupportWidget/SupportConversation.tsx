@@ -2,8 +2,15 @@ import data from '@emoji-mart/data';
 import { ActionIcon, Group, Indicator, Text, Tooltip } from '@mantine/core';
 import { emojiMartAdapter, EmojiPickerPopover } from '@mantine/emoji';
 import { IconChevronLeft, IconMoodSmile, IconX } from '@tabler/icons-react';
-import { ChatMessage, Composer, Message, MessageList, MessageListItemContext } from 'mantine-chat';
-import React, { useRef, useState } from 'react';
+import {
+  ChatMessage,
+  Composer,
+  Message,
+  MessageList,
+  MessageListItemContext,
+  useComposer,
+} from 'mantine-chat';
+import React from 'react';
 import { bot, EmailPart, isPart, me, QuickRepliesPart, RatingPart } from './support-widget.data';
 import { TEXT } from './support-widget.text';
 import { SupportAvatar } from './SupportAvatar';
@@ -27,8 +34,7 @@ interface SupportConversationProps {
 /** One conversation: who answers in the header, the messages and a compact composer */
 export function SupportConversation(props: SupportConversationProps) {
   const { id, chat, inputRef, onBack, onClose } = props;
-  const [text, setText] = useState('');
-  const insert = useRef<(text: string) => void>(null);
+  const composer = useComposer();
   const handler = chat.handler(id);
   const automated = handler.id === bot.id;
   // After an answer inside a message, the reader goes on in the text box
@@ -134,11 +140,9 @@ export function SupportConversation(props: SupportConversationProps) {
 
       <Composer
         className={classes.composer}
-        value={text}
-        onChange={setText}
-        onSend={({ text: sent, files }) => chat.send(id, sent, files)}
+        controller={composer}
+        onSend={({ text, files }) => chat.send(id, text, files)}
         inputRef={inputRef}
-        insertRef={insert}
         textareaProps={AUTOFOCUS}
         placeholder={TEXT.composer}
         radius="lg"
@@ -149,7 +153,7 @@ export function SupportConversation(props: SupportConversationProps) {
         rightSection={
           <EmojiPickerPopover
             data={emojiData}
-            onEmojiSelect={({ emoji }) => insert.current?.(emoji)}
+            onEmojiSelect={({ emoji }) => composer.insert(emoji)}
             popoverProps={{ position: 'top-end', onExitTransitionEnd: toComposer }}
           >
             <ActionIcon size="lg" variant="subtle" color="gray" radius="lg" aria-label={TEXT.emoji}>

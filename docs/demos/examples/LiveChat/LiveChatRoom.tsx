@@ -28,7 +28,6 @@ const JUMP_PROPS = { variant: 'filled', color: 'blue.8', radius: 'xl', size: 'xs
 export function LiveChatRoom({ slowModeSeconds, ...options }: LiveChatRoomProps) {
   const chat = useLiveChat(options);
   const slow = useSlowMode(slowModeSeconds);
-  const input = useRef<HTMLTextAreaElement>(null);
   const announce = useRef<(text: string) => void>(null);
   const { react } = chat;
   const renderMessage = useCallback(
@@ -36,18 +35,8 @@ export function LiveChatRoom({ slowModeSeconds, ...options }: LiveChatRoomProps)
     [react]
   );
 
-  // A disabled text box loses focus: it comes back once the wait is over
   useDidUpdate(() => {
-    if (slow.waiting) {
-      announce.current?.(text.slowModeWait(slowModeSeconds));
-      return;
-    }
-
-    announce.current?.(text.slowModeReady);
-
-    if (document.activeElement === document.body) {
-      input.current?.focus();
-    }
+    announce.current?.(slow.waiting ? text.slowModeWait(slowModeSeconds) : text.slowModeReady);
   }, [slow.waiting]);
 
   return (
@@ -107,7 +96,6 @@ export function LiveChatRoom({ slowModeSeconds, ...options }: LiveChatRoomProps)
 
       <div className={classes.composer}>
         <Composer
-          inputRef={input}
           disabled={slow.waiting}
           placeholder={text.placeholder}
           withAttachButton={false}

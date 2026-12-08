@@ -60,7 +60,7 @@ export function newMessage(id: string, { text, files, replyTo }: ComposerSendPay
     author: me,
     createdAt: new Date(),
     status: 'sent',
-    replyTo,
+    replyTo: replyTo ?? undefined,
     parts: [
       ...(text ? [{ type: 'text', text } as const] : []),
       ...files.map(

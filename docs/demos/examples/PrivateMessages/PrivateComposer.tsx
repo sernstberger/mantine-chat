@@ -13,9 +13,10 @@ import {
   type ChatReply,
   Composer,
   type ComposerSendPayload,
+  useComposer,
   useComposerContext,
 } from 'mantine-chat';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import classes from './PrivateMessages.module.css';
 import { text } from './private-messages-text';
 
@@ -61,7 +62,12 @@ export function PrivateComposer(props: PrivateComposerProps) {
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const timer = useInterval(() => setSeconds((current) => current + 1), 1000);
-  const insert = useRef<(text: string) => void>(null);
+  const composer = useComposer({
+    value: draft.text,
+    onChange: (value) => onDraftChange({ text: value }),
+    files: draft.files,
+    onFilesChange: (files) => onDraftChange({ files }),
+  });
 
   const record = () => {
     setSeconds(0);
@@ -87,7 +93,7 @@ export function PrivateComposer(props: PrivateComposerProps) {
   const emoji = (
     <EmojiPickerPopover
       data={emojiData}
-      onEmojiSelect={({ emoji: picked }) => insert.current?.(picked)}
+      onEmojiSelect={({ emoji: picked }) => composer.insert(picked)}
       popoverProps={{
         position: 'top-start',
         onExitTransitionEnd: () => inputRef.current?.focus(),
@@ -141,15 +147,11 @@ export function PrivateComposer(props: PrivateComposerProps) {
 
   return (
     <Composer
-      value={draft.text}
-      onChange={(value) => onDraftChange({ text: value })}
-      files={draft.files}
-      onFilesChange={(files) => onDraftChange({ files })}
+      controller={composer}
       replyTo={draft.replyTo}
       onReplyCancel={() => onDraftChange({ replyTo: null })}
       onSend={props.onSend}
       inputRef={inputRef}
-      insertRef={insert}
       withAttachments
       withAttachButton={false}
       withSendButton={false}
