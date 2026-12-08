@@ -218,7 +218,8 @@ test('an emoji goes in at the caret, and typing goes on after it', async ({ page
     .getByRole('gridcell', { name: /rocket/i })
     .first()
     .click();
-  await page.keyboard.press('Escape');
+  // A pick closes the picker: an Escape after that would close the panel
+  await expect(page.getByPlaceholder('Search emojis')).toBeHidden();
   await expect(composer(page)).toBeFocused();
   await expect(composer(page)).toHaveValue('Thanks🚀 Sam');
   await page.keyboard.type('!');
