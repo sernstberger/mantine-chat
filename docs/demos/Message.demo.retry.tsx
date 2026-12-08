@@ -1,5 +1,5 @@
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE, threads } from './data';
 
@@ -7,7 +7,7 @@ const [, own] = threads.maya;
 
 const retryCode = `
 import { useState } from 'react';
-import { ChatMessage, Message, MessageList } from 'mantine-chat';
+import { ChatMessage, Message, MessageList, useMessageList } from 'mantine-chat';
 
 const failed: ChatMessage = {
   id: '1',
@@ -26,7 +26,9 @@ function Demo() {
     setTimeout(() => setMessage({ ...failed, status: 'delivered' }), 1000);
   };
 
-  return <Message message={message} onRetry={retry} />;
+  const chat = useMessageList({ messages: [message], onRetry: retry });
+
+  return <Message message={message} store={chat} />;
 }
 `;
 
@@ -39,7 +41,9 @@ function RetryDemo() {
     setTimeout(() => setMessage({ ...failed, status: 'delivered' }), 1000);
   };
 
-  return <Message message={message} onRetry={retry} timeZone={DEMO_TIME_ZONE} />;
+  const chat = useMessageList({ messages: [message], onRetry: retry });
+
+  return <Message message={message} store={chat} timeZone={DEMO_TIME_ZONE} />;
 }
 
 export const messageRetry: MantineDemo = {

@@ -1,10 +1,10 @@
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, ChatUser, MessageList } from 'mantine-chat';
+import { ChatMessage, ChatUser, MessageList, useMessageList } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
-import { ChatMessage, ChatUser, MessageList } from 'mantine-chat';
+import { ChatMessage, ChatUser, MessageList, useMessageList } from 'mantine-chat';
 
 const maya: ChatUser = { id: 'maya', name: 'Maya Chen' };
 const omar: ChatUser = { id: 'omar', name: 'Omar Haddad' };
@@ -19,7 +19,8 @@ const messages: ChatMessage[] = Array.from({ length: 5000 }, (_, index) => ({
 }));
 
 function Demo() {
-  return <MessageList h={400} messages={messages} currentUserId="omar" virtualize />;
+  const chat = useMessageList({ messages, currentUserId: 'omar' });
+  return <MessageList h={400} store={chat} virtualize />;
 }
 `;
 
@@ -36,15 +37,8 @@ const messages: ChatMessage[] = Array.from({ length: 5000 }, (_, index) => ({
 }));
 
 function Demo() {
-  return (
-    <MessageList
-      h={400}
-      messages={messages}
-      currentUserId="omar"
-      timeZone={DEMO_TIME_ZONE}
-      virtualize
-    />
-  );
+  const chat = useMessageList({ messages, currentUserId: 'omar' });
+  return <MessageList h={400} store={chat} timeZone={DEMO_TIME_ZONE} virtualize />;
 }
 
 export const messageListVirtualized: MantineDemo = {

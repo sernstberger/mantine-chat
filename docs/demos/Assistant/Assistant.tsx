@@ -8,7 +8,8 @@ import {
   MarkdownAdapterProvider,
   Message,
   MessageList,
-  MessageListItemContext,
+  MessageListItem,
+  useMessageList,
 } from 'mantine-chat';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
@@ -30,6 +31,18 @@ const TOOL_MS = 900;
 const WORDS_BEFORE_FAILURE = 9;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Stable, so only the messages that change render again while an answer streams; prompts have no Copy
+function renderMessage({ message }: MessageListItem) {
+  return message.role === 'user' ? (
+    <Message message={message}>
+      <Message.Body />
+      <Message.Meta />
+    </Message>
+  ) : (
+    <Message message={message} variant="row" />
+  );
+}
 
 export function Assistant({ headerSection }: AssistantProps) {
   const [messages, setMessages] = useState(seedMessages);
@@ -104,22 +117,15 @@ export function Assistant({ headerSection }: AssistantProps) {
   }, []);
 
   // Retry and Regenerate both write the answer again; a real app sends the prompt again
-  const again = useCallback((message: ChatMessage) => answer(message.id), [answer]);
-
-  // Stable, so only the messages that change render again while an answer streams
-  const renderMessage = useCallback(
-    (message: ChatMessage, { next }: MessageListItemContext) => (
-      <Message
-        message={message}
-        variant={message.role === 'user' ? 'bubble' : 'row'}
-        timeZone={DEMO_TIME_ZONE}
-        withCopyButton={message.role === 'assistant'}
-        onRetry={again}
-        onRegenerate={next ? undefined : again}
-      />
-    ),
-    [again]
-  );
+  const again = (message: ChatMessage) => answer(message.id);
+  const newestId = messages.at(-1)?.id;
+  const canRegenerate = useCallback((message: ChatMessage) => message.id === newestId, [newestId]);
+  const chat = useMessageList({
+    messages,
+    onRetry: again,
+    onRegenerate: again,
+    canRegenerate,
+  });
 
   const send = ({ text }: ComposerSendPayload) => {
     const id = `answer-${messages.length}`;
@@ -177,7 +183,7 @@ export function Assistant({ headerSection }: AssistantProps) {
           <MessageList
             className={classes.messages}
             classNames={{ list: classes.column }}
-            messages={messages}
+            store={chat}
             renderMessage={renderMessage}
             timeZone={DEMO_TIME_ZONE}
           />

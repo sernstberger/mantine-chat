@@ -1,12 +1,12 @@
 import { MantineDemo } from '@mantinex/demo';
 import React from 'react';
 import { Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const maya = { id: 'maya', name: 'Maya Chen' };
 
@@ -36,6 +36,11 @@ const messages: ChatMessage[] = [
 ];
 
 function Demo() {
+  const chat = useMessageList({
+    messages,
+    onReply: () => {},
+  });
+
   return (
     <Stack gap={0}>
       {messages.map((message, index) => (
@@ -44,10 +49,9 @@ function Demo() {
           message={message}
           variant="row"
           continued={index > 0}
-          actionsPosition="floating"
           labels={{ edited: '(edited)' }}
-          onReply={() => {}}
           py={4}
+          store={chat}
         >
           {index === 0 && <Message.Avatar />}
           {index === 0 && <Message.Author />}
@@ -56,7 +60,7 @@ function Demo() {
             <Message.Parts />
             <Message.Edited />
           </Message.Body>
-          <Message.Actions />
+          <Message.Actions position="floating" />
         </Message>
       ))}
     </Stack>
@@ -92,6 +96,11 @@ const messages: ChatMessage[] = [
 ];
 
 function Demo() {
+  const chat = useMessageList({
+    messages,
+    onReply: () => {},
+  });
+
   return (
     <Stack gap={0}>
       {messages.map((message, index) => (
@@ -101,10 +110,9 @@ function Demo() {
           timeZone={DEMO_TIME_ZONE}
           variant="row"
           continued={index > 0}
-          actionsPosition="floating"
           labels={{ edited: '(edited)' }}
-          onReply={() => {}}
           py={4}
+          store={chat}
         >
           {index === 0 && <Message.Avatar />}
           {index === 0 && <Message.Author />}
@@ -113,7 +121,7 @@ function Demo() {
             <Message.Parts />
             <Message.Edited />
           </Message.Body>
-          <Message.Actions />
+          <Message.Actions position="floating" />
         </Message>
       ))}
     </Stack>

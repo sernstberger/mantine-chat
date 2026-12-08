@@ -1,17 +1,17 @@
 import { MantineDemo } from '@mantinex/demo';
 import { Badge, Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, ChatUser, Message, useMessageList } from 'mantine-chat';
 import React from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { Badge, Stack } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, ChatUser, Message, useMessageList } from 'mantine-chat';
 
 const me = { id: 'me', name: 'You' };
-const lena = { id: 'lena', name: 'Lena Vogel' };
-const omar = { id: 'omar', name: 'Omar Haddad' };
-const COLORS: Record<string, string> = { lena: 'grape', omar: 'teal' };
+// Each author's color is a fact about the user: the name and the bar of their quotes take it
+const lena: ChatUser = { id: 'lena', name: 'Lena Vogel', color: 'grape' };
+const omar: ChatUser = { id: 'omar', name: 'Omar Haddad', color: 'teal' };
 
 const messages: ChatMessage[] = [
   {
@@ -32,20 +32,17 @@ const messages: ChatMessage[] = [
 ];
 
 function Demo() {
+  const chat = useMessageList({
+    messages,
+    currentUserId: me.id,
+    isMentioned: ({ parts }) =>
+      parts.some((part) => part.type === 'text' && part.text.includes('@You')),
+  });
+
   return (
     <Stack>
       {messages.map((message) => (
-        <Message
-          key={message.id}
-          message={message}
-          variant="row"
-          currentUserId={me.id}
-          getAuthorColor={(author) => COLORS[author.id]}
-          isMentioned={({ parts }) =>
-            parts.some((part) => part.type === 'text' && part.text.includes('@You'))
-          }
-          p="xs"
-        >
+        <Message key={message.id} message={message} variant="row" p="xs" store={chat}>
           <Message.Avatar />
           <Message.Author
             rightSection={
@@ -67,9 +64,9 @@ function Demo() {
 `;
 
 const me = { id: 'me', name: 'You' };
-const lena = { id: 'lena', name: 'Lena Vogel' };
-const omar = { id: 'omar', name: 'Omar Haddad' };
-const COLORS: Record<string, string> = { lena: 'grape', omar: 'teal' };
+// Each author's color is a fact about the user: the name and the bar of their quotes take it
+const lena: ChatUser = { id: 'lena', name: 'Lena Vogel', color: 'grape' };
+const omar: ChatUser = { id: 'omar', name: 'Omar Haddad', color: 'teal' };
 
 const messages: ChatMessage[] = [
   {
@@ -90,6 +87,13 @@ const messages: ChatMessage[] = [
 ];
 
 function Demo() {
+  const chat = useMessageList({
+    messages,
+    currentUserId: me.id,
+    isMentioned: ({ parts }) =>
+      parts.some((part) => part.type === 'text' && part.text.includes('@You')),
+  });
+
   return (
     <Stack>
       {messages.map((message) => (
@@ -98,12 +102,8 @@ function Demo() {
           message={message}
           timeZone={DEMO_TIME_ZONE}
           variant="row"
-          currentUserId={me.id}
-          getAuthorColor={(author) => COLORS[author.id]}
-          isMentioned={({ parts }) =>
-            parts.some((part) => part.type === 'text' && part.text.includes('@You'))
-          }
           p="xs"
+          store={chat}
         >
           <Message.Avatar />
           <Message.Author

@@ -11,9 +11,11 @@ import {
   ComposerSendPayload,
   Message,
   MessageList,
-  MessageListItemContext,
+  MessageListItem,
+  MessageProps,
+  useMessageList,
 } from 'mantine-chat';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   contacts,
   conversations as initialConversations,
@@ -45,6 +47,17 @@ const DELIVERY_MS = 900;
 const TYPING_AFTER_MS = 700;
 const REPLY_AFTER_MS = 2600;
 const REPLIES = ['Sounds good!', 'Got it, thanks.', 'Let me check and get back to you.'];
+
+// An audio file shows as a voice message with a waveform; other parts keep their default
+const renderPart: MessageProps['renderPart'] = ({ part }) =>
+  part.type === 'file' && part.mediaType?.startsWith('audio/') ? (
+    <VoiceMessage part={part} />
+  ) : undefined;
+
+// The time lines above each burst tell the time
+const renderMessage = ({ message }: MessageListItem) => (
+  <Message message={message} timeDisplay="never" renderPart={renderPart} />
+);
 
 export function Messenger({ headerSection }: MessengerProps) {
   const { listOpen, listHidden, showThread, showList } = useListScreen();
@@ -91,8 +104,6 @@ export function Messenger({ headerSection }: MessengerProps) {
   // Conversations whose other person is typing a reply
   const [typingIn, setTypingIn] = useState<string[]>([]);
   const open = useRef<string | undefined>(undefined);
-  // The messages on screen: the image viewer steps through their images
-  const shownMessages = useRef<ChatMessage[]>([]);
   // `id` of the first message that was unread when the conversation was opened
   const [unreadFrom, setUnreadFrom] = useState<string>();
   // Unsent text and files of each conversation, kept while another one is open
@@ -100,7 +111,6 @@ export function Messenger({ headerSection }: MessengerProps) {
     Record<string, { text: string; files: File[]; replyTo?: ChatReply | null }>
   >({});
   const input = useRef<HTMLTextAreaElement>(null);
-  const scrollToMessage = useRef<(messageId: string) => void>(null);
   const [replies, setReplies] = useState(threadReplies);
   const [threadId, setThreadId] = useState<string | null>(null);
   const list = conversationRows(conversations, threads, unread, (id) =>
@@ -152,7 +162,6 @@ export function Messenger({ headerSection }: MessengerProps) {
     }));
   const conversationId = conversation?.id;
   open.current = conversationId;
-  shownMessages.current = messages;
   const typist = contacts.find((person) => person.id === conversationId);
 
   // In a real app the typing signal and the reply come from the server
@@ -183,44 +192,24 @@ export function Messenger({ headerSection }: MessengerProps) {
     }, REPLY_AFTER_MS);
   };
 
-  const renderMessage = useCallback(
-    (message: ChatMessage, { previous, afterDivider }: MessageListItemContext) => (
-      <Message
-        message={message}
-        own={message.author?.id === me.id}
-        continued={!afterDivider && previous?.author?.id === message.author?.id}
-        timeDisplay="never"
-        timeZone={DEMO_TIME_ZONE}
-        // A real app sends the message again; here the second try always arrives
-        onRetry={({ id }) => {
-          updateMessage(conversationId!, id, { status: 'sending' });
-          setTimeout(
-            () => updateMessage(conversationId!, id, { status: 'delivered' }),
-            DELIVERY_MS
-          );
-        }}
-        onQuoteClick={(id) => scrollToMessage.current?.(id)}
-        // An audio file shows as a voice message with a waveform; other parts keep their default
-        renderPart={(part) =>
-          part.type === 'file' && part.mediaType?.startsWith('audio/') ? (
-            <VoiceMessage part={part} />
-          ) : undefined
-        }
-        onMediaClick={(part) => Lightbox.open(mediaSlides(shownMessages.current, part))}
-        currentUserId={me.id}
-        emojiData={emojiData}
-        onReact={({ id, reactions }, emoji) =>
-          updateMessage(conversationId!, id, { reactions: toggleReaction(reactions, emoji, me) })
-        }
-        onThreadOpen={({ id }) => setThreadId(id)}
-        onReply={(item) => setDraft({ replyTo: replyTo(item) })}
-        onEdit={(item, text) => updateMessage(conversationId!, item.id, editText(item, text))}
-        // A deleted message stays in the thread as a note
-        onDelete={({ id }) => updateMessage(conversationId!, id, { deleted: true })}
-      />
-    ),
-    [conversationId]
-  );
+  const chat = useMessageList({
+    messages,
+    currentUserId: me.id,
+    emojiData,
+    // A real app sends the message again; here the second try always arrives
+    onRetry: ({ id }) => {
+      updateMessage(conversationId!, id, { status: 'sending' });
+      setTimeout(() => updateMessage(conversationId!, id, { status: 'delivered' }), DELIVERY_MS);
+    },
+    onMediaClick: (_, part) => Lightbox.open(mediaSlides(messages, part)),
+    onReact: ({ id, reactions }, emoji) =>
+      updateMessage(conversationId!, id, { reactions: toggleReaction(reactions, emoji, me) }),
+    onThreadOpen: ({ id }) => setThreadId(id),
+    onReply: (item) => setDraft({ replyTo: replyTo(item) }),
+    onEdit: (item, text) => updateMessage(conversationId!, item.id, editText(item, text)),
+    // A deleted message stays in the thread as a note
+    onDelete: ({ id }) => updateMessage(conversationId!, id, { deleted: true }),
+  });
 
   const select = (id: string) => {
     if (id !== DRAFT) {
@@ -366,13 +355,11 @@ export function Messenger({ headerSection }: MessengerProps) {
           <MessageList
             key={conversation!.id}
             className={classes.messages}
-            messages={messages}
+            store={chat}
             renderMessage={renderMessage}
-            currentUserId={me.id}
             timeZone={DEMO_TIME_ZONE}
-            withTimeDividers
+            dividers="time"
             unreadFrom={unreadFrom}
-            scrollToMessageRef={scrollToMessage}
             typing={typist && typingIn.includes(typist.id) ? [typist] : []}
           />
         ) : (

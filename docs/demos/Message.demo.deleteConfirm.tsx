@@ -1,13 +1,13 @@
 import { MantineDemo } from '@mantinex/demo';
 import { Button, Group, Stack, Text } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
 const code = `
 import { useState } from 'react';
 import { Button, Group, Stack, Text } from '@mantine/core';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const own = (id: string, text: string): ChatMessage => ({
   id,
@@ -24,21 +24,33 @@ function Demo() {
   const [undoable, setUndoable] = useState(second);
   const [last, setLast] = useState('Delete is in the menu of each message.');
 
+  const scopedChat = useMessageList({
+    messages: [scoped],
+    deleteScopes: () => ['me', 'everyone'],
+    onDelete: (_, scope) => {
+      setScoped({ ...scoped, deleted: true });
+      setLast(scope === 'me' ? 'Deleted for you' : 'Deleted for everyone');
+    },
+  });
+  // No dialog: delete at once and offer Undo
+  const undoChat = useMessageList({
+    messages: [undoable],
+    withDeleteConfirm: false,
+    onDelete: () => setUndoable({ ...undoable, deleted: true }),
+  });
+
   return (
     <Stack pt="md">
-      <Message
-        message={scoped}
-        deleteScopes={() => ['me', 'everyone']}
-        onDelete={(_, scope) => {
-          setScoped({ ...scoped, deleted: true });
-          setLast(scope === 'me' ? 'Deleted for you' : 'Deleted for everyone');
-        }}
-      />
-      <Message
-        message={undoable}
-        // No dialog: delete at once and offer Undo
-        onDeleteRequest={() => setUndoable({ ...undoable, deleted: true })}
-      />
+      <Message message={scoped} store={scopedChat}>
+        <Message.Body />
+        <Message.Actions>
+          <Message.MoreAction>
+            <Message.DeleteAction confirmProps={{ radius: 'lg', overlayProps: { blur: 2 } }} />
+          </Message.MoreAction>
+        </Message.Actions>
+        <Message.Meta />
+      </Message>
+      <Message message={undoable} store={undoChat} />
       <Group gap="xs" mih={28}>
         <Text size="sm">{undoable.deleted ? 'Message deleted.' : last}</Text>
         {undoable.deleted && (
@@ -67,23 +79,33 @@ function Demo() {
   const [undoable, setUndoable] = useState(second);
   const [last, setLast] = useState('Delete is in the menu of each message.');
 
+  const scopedChat = useMessageList({
+    messages: [scoped],
+    deleteScopes: () => ['me', 'everyone'],
+    onDelete: (_, scope) => {
+      setScoped({ ...scoped, deleted: true });
+      setLast(scope === 'me' ? 'Deleted for you' : 'Deleted for everyone');
+    },
+  });
+  // No dialog: delete at once and offer Undo
+  const undoChat = useMessageList({
+    messages: [undoable],
+    withDeleteConfirm: false,
+    onDelete: () => setUndoable({ ...undoable, deleted: true }),
+  });
+
   return (
     <Stack pt="md">
-      <Message
-        timeZone={DEMO_TIME_ZONE}
-        message={scoped}
-        deleteScopes={() => ['me', 'everyone']}
-        onDelete={(_, scope) => {
-          setScoped({ ...scoped, deleted: true });
-          setLast(scope === 'me' ? 'Deleted for you' : 'Deleted for everyone');
-        }}
-      />
-      <Message
-        timeZone={DEMO_TIME_ZONE}
-        message={undoable}
-        // No dialog: delete at once and offer Undo
-        onDeleteRequest={() => setUndoable({ ...undoable, deleted: true })}
-      />
+      <Message message={scoped} store={scopedChat} timeZone={DEMO_TIME_ZONE}>
+        <Message.Body />
+        <Message.Actions>
+          <Message.MoreAction>
+            <Message.DeleteAction confirmProps={{ radius: 'lg', overlayProps: { blur: 2 } }} />
+          </Message.MoreAction>
+        </Message.Actions>
+        <Message.Meta />
+      </Message>
+      <Message message={undoable} store={undoChat} timeZone={DEMO_TIME_ZONE} />
       <Group gap="xs" mih={28}>
         <Text size="sm">{undoable.deleted ? 'Message deleted.' : last}</Text>
         {undoable.deleted && (

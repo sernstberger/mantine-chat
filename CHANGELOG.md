@@ -4,9 +4,41 @@
 
 <!-- next: 0.1.0 -->
 
+Breaking: what messages do moves from `Message` and `MessageList` props into the new `useMessageList` hook. Call it once per list and pass the store to `<MessageList store>`, or to `<Message store>` for a message alone. Without a store a list is read-only and a message has no actions but Copy. Old → new:
+
+- `MessageList` `messages` with `on*` and `can*` through `messageProps` or `renderMessage` → `const chat = useMessageList({ messages, onReply, … })` and `<MessageList store={chat} />`
+- `Message` `onReply`, `onReact`, `quickReactions`, `emojiData`, `onEdit`, `canEdit`, `onDelete`, `canDelete`, `deleteScopes`, `withDeleteConfirm`, `onRetry`, `onRegenerate`, `onThreadOpen`, `withCopyButton` and `currentUserId` → options of `useMessageList` with the same names; set in `theme.components.Message` too (`canDelete`, `deleteScopes`) → options of `useMessageList`
+- `onRegenerate` passed to the last answer only → option `onRegenerate` with `canRegenerate` for the newest answer
+- `renderMenu(message)` → option `renderMenu({ message })`
+- `onDeleteRequest` → `withDeleteConfirm: false` and `onDelete`
+- `deleteModalProps` → `confirmProps` of `Message.DeleteAction` (theme key `MessageDeleteAction`)
+- `menuProps` → `menuProps` of `Message.Actions` (theme key `MessageActions`)
+- `isViewable` → option `canOpenMedia`
+- `onMediaClick(part, message)` → option `onMediaClick(message, part)`
+- `onQuoteClick(id)` → a press on the quote scrolls to the quoted message by default; option `onQuoteClick(message, replyToId)` replaces it
+- `onLongPress` → option `withSelection`: a long press or the context menu starts picking messages
+- `isMentioned` → option `isMentioned`, or `mentioned` on a message alone
+- `getAuthorColor(author)` → `ChatUser.color`
+- `renderText` and `toolVariant` → `renderText` and `toolVariant` of `Message.Parts` (theme key `MessageParts`)
+- `renderPart(part, index)`, and `renderPart` of `Message.Parts` → `renderPart({ part, index, message })` of `Message` only
+- `withStatusIcons` → `withIcons` of `Message.Status` (theme key `MessageStatus`)
+- `withAddReactionButton` → `withAddButton` of `Message.Reactions` (theme key `MessageReactions`)
+- `actionsDisplay` and `actionsPosition` → `display` and `position` of `Message.Actions`
+- `actionsOpened`, `defaultActionsOpened`, `onActionsOpenedChange`, and `pinned` of `Message.Actions` → `opened`, `defaultOpened` and `onOpenedChange` of `Message.Actions`
+- `own` defaults to `currentUserId` of the store, and to `role: 'user'` without one; in a list, `continued`, `lastInGroup`, `selected`, `locale` and `timeZone` come from the list
+- `MessageList` `messageProps` → behavior in `useMessageList`; look in `theme.components.Message`, a nested `MantineThemeProvider`, or `renderMessage`
+- `renderMessage(message, { previous, next, … })` and `MessageListItemContext` → `renderMessage({ message, index, own, continued, lastInGroup, last, lastOwn, selected, mentioned, afterDivider })` and `MessageListItem`; read neighbors from `chat.messages[index ± 1]`
+- `scrollToMessageRef` and `announceRef` → `chat.scrollToMessage(id)`, which returns `false` for an `id` not in `messages`, and `chat.announce(text)`
+- `currentUserId`, `selectedIds`, `onSelectionChange`, `onLoadOlder`, `hasOlder` and `loadingOlder` → options of `useMessageList`, with `defaultSelectedIds`
+- `emptySection` → `emptyState`, which can be a function of `{ loadingOlder }`; the Styles API selector `emptySection` is `emptyState`
+- `withDateDividers` and `withTimeDividers` → `dividers`: `'date'` (default), `'time'` or `'none'`
+- `shouldAnnounce` → `announce`: `'all'` (default), `'mentions'`, `'none'` or a function of the message
+- `interface TeamMessage extends ChatMessage { pinned }` → `ChatMessage<{ pinned }>` and `message.payload.pinned`
+- New: `Message.Author` inside `Message.Body` renders inline before the text, with `data-inline-author`; `--message-emoji-size` sets the size of emoji-only messages; `onFollowChange` on `MessageList`; `store.scrollToBottom()` and `store.following`
+
 `Message` changes, with what replaces each removed prop:
 
-- `actionsRef` and `MessageActionsHandle` → `actionsOpened`, `defaultActionsOpened` and `onActionsOpenedChange`
+- `actionsRef` and `MessageActionsHandle` → `opened`, `defaultOpened` and `onOpenedChange` of `Message.Actions`
 - `withTime={false}` → `timeDisplay="never"`; `timeDisplay` is `'always'` by default, and `'click'` also shows the time on keyboard focus
 - `timePosition="top"` → `<Message.Time />` as a child of `Message`, after `<Message.Author />`, with `<Message.Meta><Message.Status /></Message.Meta>` for the status
 - `timePosition="inline"` → `<Message.Meta />` in `<Message.Body>`, after `<Message.Parts />`

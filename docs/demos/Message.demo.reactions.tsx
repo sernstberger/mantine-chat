@@ -1,5 +1,5 @@
 import { MantineDemo } from '@mantinex/demo';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import data from '@emoji-mart/data';
 import { emojiMartAdapter } from '@mantine/emoji';
@@ -9,7 +9,7 @@ const reactionsCode = `
 import { useState } from 'react';
 import data from '@emoji-mart/data';
 import { emojiMartAdapter } from '@mantine/emoji';
-import { ChatMessage, ChatReaction, ChatUser, Message } from 'mantine-chat';
+import { ChatMessage, ChatReaction, ChatUser, Message, useMessageList } from 'mantine-chat';
 
 const emojiData = emojiMartAdapter(data);
 const me: ChatUser = { id: 'me', name: 'You' };
@@ -46,16 +46,16 @@ function toggleReaction(reactions: ChatReaction[] = [], emoji: string, user: Cha
 function Demo() {
   const [message, setMessage] = useState(initial);
 
+  const chat = useMessageList({
+    messages: [message],
+    currentUserId: me.id,
+    emojiData,
+    onReact: (_, emoji) =>
+      setMessage({ ...message, reactions: toggleReaction(message.reactions, emoji, me) }),
+  });
+
   return (
-    <Message
-      message={message}
-      own={false}
-      currentUserId={me.id}
-      emojiData={emojiData}
-      onReact={(_, emoji) =>
-        setMessage({ ...message, reactions: toggleReaction(message.reactions, emoji, me) })
-      }
-    />
+    <Message message={message} own={false} store={chat} />
   );
 }
 `;
@@ -73,18 +73,15 @@ function ReactionsDemo() {
     ],
   });
 
-  return (
-    <Message
-      message={message}
-      own={false}
-      timeZone={DEMO_TIME_ZONE}
-      currentUserId={me.id}
-      emojiData={emojiData}
-      onReact={(_, emoji) =>
-        setMessage({ ...message, reactions: toggleReaction(message.reactions, emoji, me) })
-      }
-    />
-  );
+  const chat = useMessageList({
+    messages: [message],
+    currentUserId: me.id,
+    emojiData,
+    onReact: (_, emoji) =>
+      setMessage({ ...message, reactions: toggleReaction(message.reactions, emoji, me) }),
+  });
+
+  return <Message message={message} own={false} timeZone={DEMO_TIME_ZONE} store={chat} />;
 }
 
 export const messageReactions: MantineDemo = {

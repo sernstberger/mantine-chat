@@ -1,7 +1,7 @@
 import { MantineDemo } from '@mantinex/demo';
 import { Stack, Text } from '@mantine/core';
 import { IconArrowForwardUp, IconBookmark, IconPin } from '@tabler/icons-react';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 import React, { useState } from 'react';
 import { DEMO_TIME_ZONE } from './data';
 
@@ -9,7 +9,7 @@ const code = `
 import { useState } from 'react';
 import { Stack, Text } from '@mantine/core';
 import { IconArrowForwardUp, IconBookmark, IconPin } from '@tabler/icons-react';
-import { ChatMessage, Message } from 'mantine-chat';
+import { ChatMessage, Message, useMessageList } from 'mantine-chat';
 
 const message: ChatMessage = {
   id: '1',
@@ -22,25 +22,26 @@ const message: ChatMessage = {
 function Demo() {
   const [last, setLast] = useState('You are a moderator here: hover the message.');
 
+  const chat = useMessageList({
+    messages: [message],
+    onReply: () => setLast('Reply'),
+    onDelete: () => setLast('Deleted'),
+    // A moderator deletes the messages of others
+    canDelete: () => true,
+    renderMenu: () => (
+      <>
+        <Message.Action label="Pin" onClick={() => setLast('Pinned')}>
+          <IconPin size={16} />
+        </Message.Action>
+        <Message.CopyAction />
+        <Message.DeleteAction />
+      </>
+    ),
+  });
+
   return (
     <Stack pt="md">
-      <Message
-        message={message}
-        own={false}
-        onReply={() => setLast('Reply')}
-        onDelete={() => setLast('Deleted')}
-        // A moderator deletes the messages of others
-        canDelete={() => true}
-        renderMenu={() => (
-          <>
-            <Message.Action label="Pin" onClick={() => setLast('Pinned')}>
-              <IconPin size={16} />
-            </Message.Action>
-            <Message.CopyAction />
-            <Message.DeleteAction />
-          </>
-        )}
-      >
+      <Message message={message} own={false} store={chat}>
         <Message.Avatar />
         <Message.Author />
         <Message.Body />
@@ -73,26 +74,26 @@ const message: ChatMessage = {
 function Demo() {
   const [last, setLast] = useState('You are a moderator here: hover the message.');
 
+  const chat = useMessageList({
+    messages: [message],
+    onReply: () => setLast('Reply'),
+    onDelete: () => setLast('Deleted'),
+    // A moderator deletes the messages of others
+    canDelete: () => true,
+    renderMenu: () => (
+      <>
+        <Message.Action label="Pin" onClick={() => setLast('Pinned')}>
+          <IconPin size={16} />
+        </Message.Action>
+        <Message.CopyAction />
+        <Message.DeleteAction />
+      </>
+    ),
+  });
+
   return (
     <Stack pt="md">
-      <Message
-        timeZone={DEMO_TIME_ZONE}
-        message={message}
-        own={false}
-        onReply={() => setLast('Reply')}
-        onDelete={() => setLast('Deleted')}
-        // A moderator deletes the messages of others
-        canDelete={() => true}
-        renderMenu={() => (
-          <>
-            <Message.Action label="Pin" onClick={() => setLast('Pinned')}>
-              <IconPin size={16} />
-            </Message.Action>
-            <Message.CopyAction />
-            <Message.DeleteAction />
-          </>
-        )}
-      >
+      <Message timeZone={DEMO_TIME_ZONE} message={message} own={false} store={chat}>
         <Message.Avatar />
         <Message.Author />
         <Message.Body />

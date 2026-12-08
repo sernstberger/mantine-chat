@@ -124,7 +124,7 @@ for (const variant of ['', '-virtualized']) {
 
 test('emptySection sits in the middle of the list', async ({ page }) => {
   await openStory(page, 'messagelist--empty-section');
-  const section = page.locator('.mantine-MessageList-emptySection');
+  const section = page.locator('.mantine-MessageList-emptyState');
   const root = (await page.locator('.mantine-MessageList-root').boundingBox())!;
   const box = (await section.boundingBox())!;
   expect(Math.abs(box.height - root.height)).toBeLessThanOrEqual(1);

@@ -16,23 +16,27 @@ const message: ChatMessage = {
   parts: [{ type: 'text', text: '@omar the results are on https://mantine.dev, thanks @priya!' }],
 };
 
+const renderMentions = (text: string) =>
+  text.split(/(@\\w+)/).map((piece, index) =>
+    piece.startsWith('@') ? (
+      <Mark key={index} fw={600}>
+        {piece}
+      </Mark>
+    ) : (
+      piece
+    )
+  );
+
 function Demo() {
   return (
-    <Message
-      message={message}
-      own={false}
-      renderText={(text) =>
-        text.split(/(@\\w+)/).map((piece, index) =>
-          piece.startsWith('@') ? (
-            <Mark key={index} fw={600}>
-              {piece}
-            </Mark>
-          ) : (
-            piece
-          )
-        )
-      }
-    />
+    <Message message={message} own={false}>
+      <Message.Avatar />
+      <Message.Author />
+      <Message.Body>
+        <Message.Parts renderText={renderMentions} />
+      </Message.Body>
+      <Message.Meta />
+    </Message>
   );
 }
 `;
@@ -45,24 +49,27 @@ const message: ChatMessage = {
   parts: [{ type: 'text', text: '@omar the results are on https://mantine.dev, thanks @priya!' }],
 };
 
+const renderMentions = (text: string) =>
+  text.split(/(@\w+)/).map((piece, index) =>
+    piece.startsWith('@') ? (
+      <Mark key={index} fw={600}>
+        {piece}
+      </Mark>
+    ) : (
+      piece
+    )
+  );
+
 function Demo() {
   return (
-    <Message
-      timeZone={DEMO_TIME_ZONE}
-      message={message}
-      own={false}
-      renderText={(text) =>
-        text.split(/(@\w+)/).map((piece, index) =>
-          piece.startsWith('@') ? (
-            <Mark key={index} fw={600}>
-              {piece}
-            </Mark>
-          ) : (
-            piece
-          )
-        )
-      }
-    />
+    <Message message={message} own={false} timeZone={DEMO_TIME_ZONE}>
+      <Message.Avatar />
+      <Message.Author />
+      <Message.Body>
+        <Message.Parts renderText={renderMentions} />
+      </Message.Body>
+      <Message.Meta />
+    </Message>
   );
 }
 

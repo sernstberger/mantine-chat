@@ -30,7 +30,7 @@ function Demo() {
       <MessageList
         h={280}
         messages={messages}
-        emptySection={
+        emptyState={
           <>
             <Title order={3} size="h4">How can I help?</Title>
             <Text size="sm">Ask a question, or start with one of these.</Text>
@@ -81,7 +81,7 @@ function Demo() {
         h={280}
         messages={messages}
         timeZone={DEMO_TIME_ZONE}
-        emptySection={
+        emptyState={
           <>
             <Title order={3} size="h4">
               How can I help?
@@ -111,7 +111,7 @@ function Demo() {
   );
 }
 
-export const messageListEmptySection: MantineDemo = {
+export const messageListEmptyState: MantineDemo = {
   type: 'code',
   component: Demo,
   code,

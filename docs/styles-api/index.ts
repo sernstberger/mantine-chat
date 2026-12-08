@@ -72,7 +72,7 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
     scrollArea: 'The `ScrollArea`',
     list: 'The feed that holds the messages',
     topSection: 'Wrapper of `topSection`, above the feed',
-    emptySection: 'Wrapper of `emptySection`, in place of the feed',
+    emptyState: 'Wrapper of `emptyState`, in place of the feed',
     divider: 'Date or time divider',
     unread: 'Line above the first unread message',
     typing: 'Status that says who is typing: under the newest message, or under the scroll area',
@@ -146,11 +146,12 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     time: '`Message.Time`: when the message was sent, a `<time>`; in `Message.Meta` by default, or a child of `Message` after `Message.Author`',
     status: '`Message.Status`: the status and Retry',
     state: 'The status in words, inside `status`',
-    statusIcon: 'Icon of a status, with `withStatusIcons`',
+    statusIcon: 'Icon of a status, with `withIcons` of `Message.Status`',
     retry:
       'Retry button after the status of a message that was not delivered, and in the alert of a failed answer',
     answerError: 'Alert under an assistant answer that failed: an `Alert`',
-    quote: '`Message.Quote`: the message that is answered, a button with `onQuoteClick`',
+    quote:
+      '`Message.Quote`: the message that is answered, a button that scrolls to the quoted message in a list',
     quoteAuthor: 'Author in the quote',
     quoteText: 'First line of the quoted message, or more with `lineClamp` of `Message.Quote`',
     quoteImage: 'Picture of the quoted message, with `replyTo.image`',
@@ -160,7 +161,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     loader: 'Loader of an answer that is streaming and has no parts yet: a `Loader`',
     bottomSection: 'Wrapper of `bottomSection`, under the parts of the message',
     actions:
-      '`Message.Actions`: the action bar, shown on hover or focus; where it is comes from `actionsPosition`',
+      '`Message.Actions`: the action bar, shown on hover or focus; where it is comes from `position`',
     action:
       '`Message.Action`: a button in the action bar, the built-in ones included; `aria-pressed="true"` gives it a tint and an edge',
     actionItem: 'An action as an item of the menu of the actions: a `Menu.Item`',
@@ -176,7 +177,8 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     reactions: '`Message.Reactions`: the row of reactions',
     reaction: 'One reaction: the emoji and its count',
     reactionCount: 'Count of a reaction',
-    reactionAdd: 'Button that ends the reactions and adds one, with `withAddReactionButton`',
+    reactionAdd:
+      'Button that ends the reactions and adds one, with `withAddButton` of `Message.Reactions`',
     react: 'Button in the action bar that opens the quick reactions',
     quickReactions: 'Dropdown with the quick reactions; a row of items in the menu of the actions',
     quickReaction: 'One quick reaction, and the More emoji button',
@@ -207,7 +209,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
   },
   vars: {
     root: {
-      '--message-radius': 'Corner radius of bubbles, from `radius`',
+      '--message-radius': 'Corner radius of bubbles and of the highlight of a row, from `radius`',
       '--message-own-bg': 'Background of own bubbles, from `color`',
       '--message-own-color': 'Text color of own bubbles, from `color` and `autoContrast`',
       '--message-avatar-size': 'Size of the avatar; the gutter of a row follows it',
@@ -223,6 +225,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
       '--message-error': 'Color of a status that failed and its Retry',
       '--message-accent': 'Color of links and other accents in a message',
       '--message-mark': 'Color of the edge of a message that mentions the current user',
+      '--message-emoji-size': 'Size of a message of only emoji: `h1` by default',
     },
   },
   modifiers: [
@@ -247,7 +250,7 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
       modifier: 'data-actions-position',
       selector: 'root',
       value:
-        'Value of `actionsPosition`: `bottom` for an assistant answer and `side` for others by default',
+        'Value of `position` of `Message.Actions`: `bottom` for an assistant answer and `side` for others by default',
     },
     {
       modifier: 'data-avatar-position',
@@ -290,12 +293,13 @@ export const MessageStylesApi: StylesApiData<MessageFactory> = {
     {
       modifier: 'data-opened',
       selector: 'actions',
-      condition: 'The actions were opened by a long press, the context menu or `actionsOpened`',
+      condition:
+        'The actions were opened by a long press, the context menu or `opened` of `Message.Actions`',
     },
     {
       modifier: 'data-actions-display',
       selector: 'root',
-      value: '`bar` or `menu`: what `actionsDisplay` came to',
+      value: '`display` of `Message.Actions`: `auto`, `bar` or `menu`',
     },
     { modifier: 'data-last-in-group', selector: 'root', condition: '`lastInGroup` is set' },
     { modifier: 'data-selected', selector: 'root', condition: '`selected` is set' },
