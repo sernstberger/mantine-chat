@@ -135,64 +135,94 @@ function syncControls(item: HTMLElement) {
 }
 
 /** Gives the tab stop focus when the page has it and the list had it: a control went away with it */
-function refocus(stop: HTMLElement | null | undefined, { owns }: Active) {
+function refocus(stop: HTMLElement | null, { owns }: Active) {
   if (owns && document.activeElement === document.body) {
     stop?.focus();
   }
 }
 
-/** Marks the tab stop and takes the controls out of the tab order */
-function syncTabStop(viewport: HTMLElement, active: Active) {
+/** The message that should be the tab stop: the active one, or the one in its place once it is gone */
+function findStop(viewport: HTMLElement, active: Active) {
   const items = getItems(viewport);
-  const stop =
+  return (
     items.find((item) => item.dataset.messageId === active.id) ??
     items[Math.min(active.index, items.length - 1)] ??
-    items.at(-1);
-
-  items.forEach((item) => {
-    item.setAttribute('tabindex', item === stop ? '0' : '-1');
-    syncControls(item);
-  });
-
-  refocus(stop, active);
+    items.at(-1) ??
+    null
+  );
 }
 
-const itemOf = (viewport: HTMLElement, target: HTMLElement) =>
-  viewport.contains(target) ? target.closest<HTMLElement>(ITEM) : null;
+const itemOf = (viewport: HTMLElement, target: Node) =>
+  viewport.contains(target) ? (target as Element).closest<HTMLElement>(ITEM) : null;
 
-/** The messages whose content changed, or `null` when something changed around them: messages came or went, and the tab stop may move */
-function changedItems(viewport: HTMLElement, records: MutationRecord[]) {
-  const items = records.map((record) => itemOf(viewport, record.target as HTMLElement));
-  return items.every((item) => item !== null) ? new Set(items) : null;
+/** The messages inside a node that came into the list */
+const itemsIn = (node: Node) =>
+  node instanceof HTMLElement
+    ? [...(node.matches(ITEM) ? [node] : []), ...node.querySelectorAll<HTMLElement>(ITEM)]
+    : [];
+
+interface Changes {
+  /** The messages whose controls to sync: those whose content changed and those that came */
+  items: Set<HTMLElement>;
+
+  /** Messages came or went: the tab stop may move */
+  moved: boolean;
+}
+
+/** Adds what `records` changed: a record inside a message changed that message, any other one moved the messages */
+function collect(viewport: HTMLElement, records: MutationRecord[], changes: Changes) {
+  records.forEach((record) => {
+    const item = itemOf(viewport, record.target);
+
+    if (item) {
+      changes.items.add(item);
+    } else {
+      changes.moved = true;
+      record.addedNodes.forEach((node) =>
+        itemsIn(node).forEach((added) => changes.items.add(added))
+      );
+    }
+  });
 }
 
 /**
- * Keeps the tab stop and the controls in step with what the app renders. A change inside messages,
- * as each chunk of a streaming answer, syncs those messages only; all of it once a frame
+ * Keeps the tab stop and the controls in step with what the app renders: the controls of the
+ * messages that change or come, and the tab stop of the old and the new message only; once a frame
  */
 function useTabStopSync(viewportRef: React.RefObject<HTMLDivElement | null>, active: Active) {
-  const sync = useCallback(() => syncTabStop(viewportRef.current!, active), [viewportRef, active]);
+  const stop = useRef<HTMLElement | null>(null);
   const frame = useRef(0);
-  const changed = useRef<Set<HTMLElement> | null>(new Set());
+  const changes = useRef<Changes>({ items: new Set(), moved: false });
+
+  const moveStop = useCallback(
+    (to: HTMLElement | null) => {
+      if (stop.current !== to) {
+        stop.current?.setAttribute('tabindex', '-1');
+      }
+
+      to?.setAttribute('tabindex', '0');
+      stop.current = to;
+      refocus(to, active);
+    },
+    [active]
+  );
 
   const flush = () => {
-    const viewport = viewportRef.current!;
-    const items = changed.current;
+    const { items, moved } = changes.current;
     frame.current = 0;
-    changed.current = new Set();
+    changes.current = { items: new Set(), moved: false };
+    items.forEach(syncControls);
 
-    if (items) {
-      items.forEach(syncControls);
-      refocus(viewport.querySelector<HTMLElement>(`${ITEM}[tabindex="0"]`), active);
+    if (moved) {
+      moveStop(findStop(viewportRef.current!, active));
     } else {
-      sync();
+      refocus(stop.current, active);
     }
   };
 
   useMutationObserverTarget(
     (records) => {
-      const items = changedItems(viewportRef.current!, records);
-      changed.current = items && changed.current ? new Set([...changed.current, ...items]) : null;
+      collect(viewportRef.current!, records, changes.current);
       frame.current ||= requestAnimationFrame(flush);
     },
     { childList: true, subtree: true },
@@ -200,11 +230,13 @@ function useTabStopSync(viewportRef: React.RefObject<HTMLDivElement | null>, act
   );
 
   useEffect(() => {
-    sync();
+    const viewport = viewportRef.current!;
+    getItems(viewport).forEach(syncControls);
+    moveStop(findStop(viewport, active));
     return () => cancelAnimationFrame(frame.current);
-  }, [sync]);
+  }, [viewportRef, active, moveStop]);
 
-  return sync;
+  return moveStop;
 }
 
 /** The message of the control that Escape was pressed on */
@@ -227,7 +259,7 @@ export function useMessageNavigation(
   getRows: (viewport: HTMLElement) => MessageRows = renderedRows
 ) {
   const active = useRef<Active>({ index: -1, owns: false }).current;
-  const sync = useTabStopSync(viewportRef, active);
+  const moveStop = useTabStopSync(viewportRef, active);
 
   const onFocus = (event: React.FocusEvent<HTMLElement>) => {
     const viewport = viewportRef.current!;
@@ -237,17 +269,19 @@ export function useMessageNavigation(
     if (item) {
       active.id = item.dataset.messageId;
       active.index = getItems(viewport).indexOf(item);
-      sync();
+      moveStop(item);
     }
   };
 
   const onBlur = (event: React.FocusEvent<HTMLElement>) => {
     const viewport = viewportRef.current!;
-    const newest = getItems(viewport).at(-1)!.dataset.messageId;
     active.owns = false;
 
     // The reader leaves from the newest message: the tab stop goes on to the ones that arrive
-    if (!viewport.contains(event.relatedTarget) && newest === active.id) {
+    if (
+      !viewport.contains(event.relatedTarget) &&
+      getItems(viewport).at(-1)!.dataset.messageId === active.id
+    ) {
       Object.assign(active, { id: undefined, index: -1 });
     }
   };

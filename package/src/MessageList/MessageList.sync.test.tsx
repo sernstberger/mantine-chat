@@ -68,9 +68,10 @@ describe('MessageList tab stop sync', () => {
     request.mockRestore();
   });
 
-  it('syncs every message when one comes or goes in the same frame as a chunk', async () => {
+  it('syncs the message that comes and the one that changed in the same frame, not the others', async () => {
     const { rerender } = setup(list([note('a'), note('b')]));
     await frame();
+    // What a sync of every message would put back
     copy('a').removeAttribute('tabindex');
 
     rerender(list([note('a'), note('b', 1)]));
@@ -79,8 +80,25 @@ describe('MessageList tab stop sync', () => {
     await Promise.resolve();
     rerender(list([note('a'), note('b', 2), note('c')]));
     await waitFor(() => expect(item('c')).toHaveAttribute('tabindex', '0'));
-    expect(copy('a')).toHaveAttribute('tabindex', '-1');
+    expect(copy('c')).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('link', { name: 'Source b 1' })).toHaveAttribute('tabindex', '-1');
     expect(item('b')).toHaveAttribute('tabindex', '-1');
+    expect(copy('a')).not.toHaveAttribute('tabindex');
+  });
+
+  it('moves the tab stop from the old message to the new one when focus moves, and queries no controls', async () => {
+    const many = Array.from({ length: 50 }, (_, index) => note(`m${index}`, 1));
+    setup(list(many));
+    await frame();
+    const query = jest.spyOn(Element.prototype, 'querySelectorAll');
+
+    act(() => item('m10').focus());
+    act(() => item('m11').focus());
+    expect(query).toHaveBeenCalledTimes(2);
+    query.mockRestore();
+    expect(item('m11')).toHaveAttribute('tabindex', '0');
+    expect(item('m10')).toHaveAttribute('tabindex', '-1');
+    expect(item('m49')).toHaveAttribute('tabindex', '-1');
   });
 
   it('gives the message focus when a chunk takes away the control that had it', async () => {
