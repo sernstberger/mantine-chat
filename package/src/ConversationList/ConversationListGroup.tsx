@@ -14,34 +14,33 @@ type Entry = ChatConversation | ChatConversationGroup;
 
 export const isGroup = (item: Entry): item is ChatConversationGroup => 'items' in item;
 
-/** The heading of the group is a button that hides and shows its rows */
-const isCollapsible = (group: ChatConversationGroup) => group.collapsed !== undefined;
+const isCollapsed = (group: ChatConversationGroup, collapsed: string[]) =>
+  !!group.collapsible && collapsed.includes(group.id);
 
 /** The rows of a group that show: all of them, or only the open conversation while it is collapsed */
-const shownItems = (group: ChatConversationGroup, selected: string | null) =>
-  group.collapsed ? group.items.filter((item) => item.id === selected) : group.items;
+const shownItems = (group: ChatConversationGroup, selected: string | null, collapsed: string[]) =>
+  isCollapsed(group, collapsed) ? group.items.filter((item) => item.id === selected) : group.items;
 
-/** What the heading button of a group is called among the `id`s of the rows, and its `key`: its place among the groups, so rows added or removed around the groups keep them mounted */
-const headingKey = (conversations: Entry[], item: ChatConversationGroup) =>
-  `\0group-${conversations.filter(isGroup).indexOf(item)}`;
+/** What the heading button of a group is called among the `id`s of the rows, and its `key` */
+const headingKey = (group: ChatConversationGroup) => `\0group-${group.id}`;
 
 /** What takes focus in the list, in order: the `id`s of the rows that show and the headings that are buttons */
-export const focusKeys = (conversations: Entry[], selected: string | null) =>
+export const focusKeys = (conversations: Entry[], selected: string | null, collapsed: string[]) =>
   conversations.flatMap((item) => {
     if (!isGroup(item)) {
       return [item.id];
     }
 
-    const rows = shownItems(item, selected).map((row) => row.id);
-    return isCollapsible(item) && item.items.length > 0
-      ? [headingKey(conversations, item), ...rows]
-      : rows;
+    const rows = shownItems(item, selected, collapsed).map((row) => row.id);
+    return item.collapsible && item.items.length > 0 ? [headingKey(item), ...rows] : rows;
   });
 
 const ChevronIcon = createIcon('M6 9l6 6 6-6', { size: 12, strokeWidth: 2.5 });
 
 interface ConversationListGroupProps {
   group: ChatConversationGroup;
+  collapsed: boolean;
+  onToggle: () => void;
 
   /** The heading button is the tab stop of the list */
   tabStop: boolean;
@@ -51,22 +50,22 @@ interface ConversationListGroupProps {
   children: React.ReactNode;
 }
 
-/** Rows of `ConversationList` under a heading, as `Combobox.Group` does for options; a button with `collapsed` */
+/** Rows of `ConversationList` under a heading, as `Combobox.Group` does for options; a button with `collapsible` */
 function ConversationListGroup(props: ConversationListGroupProps) {
-  const { group, tabStop, onFocus, getStyles, unstyled, children } = props;
+  const { group, collapsed, onToggle, tabStop, onFocus, getStyles, unstyled, children } = props;
   const labelId = useId();
 
   return (
     <div role="group" aria-labelledby={labelId} {...getStyles('group')}>
-      {isCollapsible(group) ? (
+      {group.collapsible ? (
         <UnstyledButton
           id={labelId}
-          aria-expanded={!group.collapsed}
+          aria-expanded={!collapsed}
           data-conversation-list-item
           tabIndex={tabStop ? 0 : -1}
-          mod={{ collapsed: group.collapsed }}
+          mod={{ collapsed }}
           unstyled={unstyled}
-          onClick={() => group.onCollapsedChange?.(!group.collapsed)}
+          onClick={onToggle}
           onFocus={onFocus}
           onKeyDown={rowKeyDown}
           {...getStyles('groupLabel')}
@@ -91,13 +90,17 @@ interface ConversationListGroupsProps
   /** `id` of the open conversation */
   selected: string | null;
 
+  /** `id`s of the collapsed groups */
+  collapsed: string[];
+  onToggleGroup: (id: string) => void;
+
   /** What is the tab stop, one of `focusKeys` */
   tabStop: string | undefined;
 }
 
 /** The rows of `ConversationList` in the order given, each group under its heading; a group with no rows is left out */
 export function ConversationListGroups(props: ConversationListGroupsProps) {
-  const { conversations, selected, tabStop, getStyles, unstyled } = props;
+  const { conversations, selected, collapsed, tabStop, getStyles, unstyled } = props;
 
   const renderRow = (conversation: ChatConversation) => (
     <ConversationListItem
@@ -113,14 +116,16 @@ export function ConversationListGroups(props: ConversationListGroupsProps) {
     isGroup(item)
       ? item.items.length > 0 && (
           <ConversationListGroup
-            key={headingKey(conversations, item)}
+            key={headingKey(item)}
             group={item}
-            tabStop={headingKey(conversations, item) === tabStop}
-            onFocus={() => props.onFocus(headingKey(conversations, item))}
+            collapsed={isCollapsed(item, collapsed)}
+            onToggle={() => props.onToggleGroup(item.id)}
+            tabStop={headingKey(item) === tabStop}
+            onFocus={() => props.onFocus(headingKey(item))}
             getStyles={getStyles}
             unstyled={unstyled}
           >
-            {shownItems(item, selected).map(renderRow)}
+            {shownItems(item, selected, collapsed).map(renderRow)}
           </ConversationListGroup>
         )
       : renderRow(item)

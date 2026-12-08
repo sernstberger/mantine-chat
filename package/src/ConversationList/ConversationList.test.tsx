@@ -16,6 +16,7 @@ import type { ChatConversation } from '../types';
 import {
   ConversationList,
   ConversationListProps,
+  ConversationListRenderMenuPayload,
   ConversationListStylesNames,
 } from './ConversationList';
 import { itHasStaticVarsResolver } from '../../../test-utils/it-has-static-vars-resolver';
@@ -32,13 +33,13 @@ const conversations: ChatConversation[] = [
     id: 'team',
     title: 'Design team',
     preview: 'New mockups',
-    unreadCount: 3,
+    unread: 3,
     participants: [
       { id: 'omar', name: 'Omar Haddad' },
       { id: 'priya', name: 'Priya Nair' },
     ],
   },
-  { id: 'omar', title: 'Omar Haddad', unreadCount: 120, muted: true },
+  { id: 'omar', title: 'Omar Haddad', unread: 120, muted: true },
 ];
 const defaultProps: ConversationListProps = {
   conversations,
@@ -46,7 +47,7 @@ const defaultProps: ConversationListProps = {
   topSection: <input aria-label="Search" />,
 };
 const row = (name: RegExp) => screen.getByRole('button', { name });
-const renderMenu = (conversation: ChatConversation) => (
+const renderMenu = ({ conversation }: ConversationListRenderMenuPayload) => (
   <Menu.Item>Mute {conversation.title}</Menu.Item>
 );
 const menuOf = (title: string) =>
@@ -118,13 +119,13 @@ describe('ConversationList', () => {
     expect(container.querySelector('.mantine-ConversationList-unread')).toBeNull();
   });
 
-  it('shows mentionCount on the badge in place of the unread count, and says it in words', () => {
+  it('shows mentions on the badge in place of the unread count, and says it in words', () => {
     const { container } = render(
       <ConversationList
         conversations={[
-          { id: 'general', title: 'general', unread: true, mentionCount: 2 },
-          { id: 'launch', title: 'launch', unreadCount: 12, mentionCount: 1 },
-          { id: 'random', title: 'random', unreadCount: 4, mentionCount: 0 },
+          { id: 'general', title: 'general', unread: true, mentions: 2 },
+          { id: 'launch', title: 'launch', unread: 12, mentions: 1 },
+          { id: 'random', title: 'random', unread: 4, mentions: 0 },
         ]}
         labels={{ hasUnread: 'Neu' }}
       />
@@ -145,8 +146,9 @@ describe('ConversationList', () => {
       <ConversationList
         conversations={[
           { id: 'general', title: 'general', unread: true },
-          { id: 'launch', title: 'launch', mentionCount: 3 },
+          { id: 'launch', title: 'launch', mentions: 3 },
           { id: 'random', title: 'random', unread: false },
+          { id: 'design', title: 'design', unread: 0 },
         ]}
         labels={{ hasUnread: 'Neu', mentions: (count) => `${count} Erwähnungen` }}
       />
@@ -156,6 +158,7 @@ describe('ConversationList', () => {
     expect(row(/launch/)).toHaveAttribute('data-unread', 'true');
     expect(row(/random/)).toHaveAccessibleName('random');
     expect(row(/random/)).not.toHaveAttribute('data-unread');
+    expect(row(/design/)).not.toHaveAttribute('data-unread');
   });
 
   it('names a row by its title, not by the initials in its avatar', () => {
@@ -308,7 +311,7 @@ describe('ConversationList', () => {
       rerender(
         <ConversationList
           conversations={conversations}
-          renderMenu={(conversation) => conversation.id === 'team' && renderMenu(conversation)}
+          renderMenu={(payload) => payload.conversation.id === 'team' && renderMenu(payload)}
         />
       );
       expect(screen.getAllByRole('button', { name: 'More actions' })).toEqual([
@@ -325,7 +328,7 @@ describe('ConversationList', () => {
         <ConversationList
           conversations={conversations}
           onChange={onChange}
-          renderMenu={(conversation) => (
+          renderMenu={({ conversation }) => (
             <Menu.Item onClick={() => onMute(conversation.id)}>Mute</Menu.Item>
           )}
         />
@@ -404,7 +407,7 @@ describe('ConversationList', () => {
       render(
         <ConversationList
           conversations={conversations}
-          renderMenu={({ id }) => id === 'team' && <Menu.Item>Mute</Menu.Item>}
+          renderMenu={({ conversation: { id } }) => id === 'team' && <Menu.Item>Mute</Menu.Item>}
         />
       );
       await userEvent.tab();
@@ -501,6 +504,30 @@ describe('ConversationList', () => {
     expect(screen.queryByText('No conversations')).not.toBeInTheDocument();
   });
 
+  it('shows emptyState in place of labels.empty', () => {
+    render(<ConversationList conversations={[]} emptyState={<strong>No chats match</strong>} />);
+    expect(screen.getByText('No chats match').parentElement).toHaveClass(
+      'mantine-ConversationList-empty'
+    );
+    expect(screen.queryByText('No conversations')).not.toBeInTheDocument();
+  });
+
+  it('hands the payload of a conversation to renderConversation and renderMenu, typed', () => {
+    const rows: ChatConversation<{ pinned: boolean }>[] = [
+      { id: 'maya', title: 'Maya Chen', payload: { pinned: true } },
+    ];
+    render(
+      <ConversationList<{ pinned: boolean }>
+        conversations={rows}
+        renderConversation={({ conversation }) => `${conversation.payload?.pinned}`}
+        renderMenu={({ conversation }) => (
+          <Menu.Item>{`${conversation.payload?.pinned}`}</Menu.Item>
+        )}
+      />
+    );
+    expect(row(/true/)).toBeInTheDocument();
+  });
+
   it('formats times in the locale and time zone', () => {
     render(<ConversationList conversations={conversations} locale="de" timeZone="UTC" />);
     expect(row(/Maya Chen/)).toHaveTextContent('13. Nov');
@@ -549,8 +576,8 @@ describe('ConversationList', () => {
   describe('sections', () => {
     const [maya, team, omar] = conversations;
     const sections: ConversationListProps['conversations'] = [
-      { group: 'Pinned', items: [maya] },
-      { group: 'Direct messages', items: [team, omar] },
+      { id: 'pinned', group: 'Pinned', items: [maya] },
+      { id: 'direct', group: 'Direct messages', items: [team, omar] },
     ];
     const section = (name: string) => screen.getByRole('group', { name });
 
@@ -603,7 +630,11 @@ describe('ConversationList', () => {
     });
 
     it('takes rows and groups together, in the order given', () => {
-      render(<ConversationList conversations={[maya, { group: 'Teams', items: [team] }, omar]} />);
+      render(
+        <ConversationList
+          conversations={[maya, { id: 'teams', group: 'Teams', items: [team] }, omar]}
+        />
+      );
       expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
         expect.stringContaining('Maya Chen'),
         expect.stringContaining('Design team'),
@@ -614,7 +645,9 @@ describe('ConversationList', () => {
 
     it('takes any content as a heading', () => {
       render(
-        <ConversationList conversations={[{ group: <em>Starred chats</em>, items: [maya] }]} />
+        <ConversationList
+          conversations={[{ id: 'starred', group: <em>Starred chats</em>, items: [maya] }]}
+        />
       );
       expect(section('Starred chats')).toContainElement(row(/Maya Chen/));
     });
@@ -623,25 +656,25 @@ describe('ConversationList', () => {
       const { rerender } = render(
         <ConversationList
           conversations={[
-            { group: 'Pinned', items: [] },
-            { group: 'Direct messages', items: [omar] },
+            { id: 'pinned', group: 'Pinned', items: [] },
+            { id: 'direct', group: 'Direct messages', items: [omar] },
           ]}
         />
       );
       expect(screen.queryByText('Pinned')).not.toBeInTheDocument();
       expect(screen.queryByText('No conversations')).not.toBeInTheDocument();
 
-      rerender(<ConversationList conversations={[{ group: 'Pinned', items: [] }]} />);
+      rerender(<ConversationList conversations={[{ id: 'pinned', group: 'Pinned', items: [] }]} />);
       expect(screen.queryByText('Pinned')).not.toBeInTheDocument();
       expect(screen.getByText('No conversations')).toBeInTheDocument();
     });
   });
 
   describe('renderConversation', () => {
-    const renderConversation: ConversationListProps['renderConversation'] = (
+    const renderConversation: ConversationListProps['renderConversation'] = ({
       conversation,
-      { selected }
-    ) => (
+      selected,
+    }) => (
       <span data-testid={conversation.id}>
         # {conversation.title}
         {selected && ' (open)'}

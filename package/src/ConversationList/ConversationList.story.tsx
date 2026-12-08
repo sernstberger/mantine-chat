@@ -67,8 +67,8 @@ export function Sections() {
     <div style={{ padding: 40, maxWidth: 360 }}>
       <ConversationList
         conversations={[
-          { group: 'Pinned', items: conversations.slice(0, 2) },
-          { group: 'Direct messages', items: conversations.slice(2) },
+          { id: 'pinned', group: 'Pinned', items: conversations.slice(0, 2), collapsible: true },
+          { id: 'direct', group: 'Direct messages', items: conversations.slice(2) },
         ]}
         defaultValue="maya"
         timeZone={DEMO_TIME_ZONE}
@@ -83,10 +83,11 @@ export function OneLine() {
       <ConversationList
         conversations={[
           {
+            id: 'channels',
             group: 'Channels',
             items: conversations.map((item) => ({ ...item, leftSection: <span>#</span> })),
           },
-          { group: 'Direct messages', items: [{ id: 'lena', title: 'Lena Vogel' }] },
+          { id: 'direct', group: 'Direct messages', items: [{ id: 'lena', title: 'Lena Vogel' }] },
         ]}
         defaultValue="maya"
         withAvatar={false}
@@ -103,7 +104,7 @@ export function CustomRow() {
       <ConversationList
         conversations={conversations}
         defaultValue="maya"
-        renderConversation={(conversation, { selected }) => (
+        renderConversation={({ conversation, selected }) => (
           <span>
             # {conversation.title}
             {selected && ' (open)'}

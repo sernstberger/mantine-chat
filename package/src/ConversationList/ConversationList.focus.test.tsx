@@ -22,7 +22,7 @@ function History({ initial = [maya, team, omar] }: { initial?: ChatConversation[
     <>
       <ConversationList
         conversations={chats}
-        renderMenu={({ id }) => (
+        renderMenu={({ conversation: { id } }) => (
           <>
             <Menu.Item onClick={() => setDialog({ type: 'rename', id })}>Rename</Menu.Item>
             <Menu.Item onClick={() => setDialog({ type: 'delete', id })}>Delete</Menu.Item>

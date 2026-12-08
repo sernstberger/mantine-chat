@@ -2,11 +2,11 @@ import { render, screen, tests, userEvent } from '@mantine-tests/core';
 import { act } from '@testing-library/react';
 import React from 'react';
 import { formatShortDate } from '../index';
-import type { ChatConversation, ChatConversationGroup } from '../types';
+import type { ChatConversation } from '../types';
 import { ConversationList, ConversationListProps } from './ConversationList';
 
 const maya: ChatConversation = { id: 'maya', title: 'Maya Chen', preview: 'See you at 10' };
-const team: ChatConversation = { id: 'team', title: 'Design team', unreadCount: 3 };
+const team: ChatConversation = { id: 'team', title: 'Design team', unread: 3 };
 const omar: ChatConversation = { id: 'omar', title: 'Omar Haddad' };
 const lounge: ChatConversation = { id: 'lounge', title: 'Lounge', disabled: true };
 const row = (name: RegExp) => screen.getByRole('button', { name });
@@ -14,22 +14,19 @@ const badge = () => document.querySelector<HTMLElement>('.mantine-ConversationLi
 
 describe('ConversationList rows', () => {
   describe('collapsible groups', () => {
-    const groups = (
-      collapsed: boolean,
-      onCollapsedChange?: ChatConversationGroup['onCollapsedChange']
-    ): ConversationListProps['conversations'] => [
-      { group: 'Pinned', items: [maya], collapsed, onCollapsedChange },
-      { group: 'Direct messages', items: [team, omar] },
+    const groups: ConversationListProps['conversations'] = [
+      { id: 'pinned', group: 'Pinned', items: [maya], collapsible: true },
+      { id: 'direct', group: 'Direct messages', items: [team, omar] },
     ];
     const heading = () => screen.getByRole('button', { name: 'Pinned' });
 
     tests.axe([
-      <ConversationList conversations={groups(false)} />,
-      <ConversationList conversations={groups(true)} />,
+      <ConversationList conversations={groups} />,
+      <ConversationList conversations={groups} collapsedGroups={['pinned']} />,
     ]);
 
-    it('makes the heading of a group with collapsed a button that says whether the rows show', () => {
-      const { container, rerender } = render(<ConversationList conversations={groups(false)} />);
+    it('makes the heading of a collapsible group a button that says whether the rows show', () => {
+      const { container, rerender } = render(<ConversationList conversations={groups} />);
       expect(heading()).toHaveAttribute('aria-expanded', 'true');
       expect(heading()).toHaveClass('mantine-ConversationList-groupLabel');
       expect(heading()).not.toHaveAttribute('data-collapsed');
@@ -40,27 +37,47 @@ describe('ConversationList rows', () => {
       expect(screen.getByRole('group', { name: 'Pinned' })).toContainElement(row(/Maya Chen/));
       expect(screen.getByText('Direct messages').closest('button')).toBeNull();
 
-      rerender(<ConversationList conversations={groups(true)} />);
+      rerender(<ConversationList conversations={groups} collapsedGroups={['pinned', 'direct']} />);
       expect(heading()).toHaveAttribute('aria-expanded', 'false');
       expect(heading()).toHaveAttribute('data-collapsed', 'true');
       expect(screen.queryByRole('button', { name: /Maya Chen/ })).not.toBeInTheDocument();
       expect(row(/Design team/)).toBeInTheDocument();
     });
 
-    it('calls onCollapsedChange of the group when the heading is pressed, and works without it', async () => {
-      const onCollapsedChange = jest.fn();
+    it('calls onCollapsedGroupsChange when the heading is pressed, and keeps the state itself without collapsedGroups', async () => {
+      const onCollapsedGroupsChange = jest.fn();
       const { rerender } = render(
-        <ConversationList conversations={groups(false, onCollapsedChange)} />
+        <ConversationList
+          conversations={groups}
+          collapsedGroups={['other']}
+          onCollapsedGroupsChange={onCollapsedGroupsChange}
+        />
       );
       await userEvent.click(heading());
-      expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
+      expect(onCollapsedGroupsChange).toHaveBeenLastCalledWith(['other', 'pinned']);
+      expect(heading()).toHaveAttribute('aria-expanded', 'true');
 
-      rerender(<ConversationList conversations={groups(true, onCollapsedChange)} />);
+      rerender(
+        <ConversationList
+          conversations={groups}
+          collapsedGroups={['other', 'pinned']}
+          onCollapsedGroupsChange={onCollapsedGroupsChange}
+        />
+      );
       act(() => heading().focus());
       await userEvent.keyboard('{Enter}');
-      expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
+      expect(onCollapsedGroupsChange).toHaveBeenLastCalledWith(['other']);
 
-      rerender(<ConversationList conversations={groups(true)} />);
+      rerender(
+        <ConversationList
+          key="uncontrolled"
+          conversations={groups}
+          defaultCollapsedGroups={['pinned']}
+        />
+      );
+      expect(heading()).toHaveAttribute('aria-expanded', 'false');
+      await userEvent.click(heading());
+      expect(heading()).toHaveAttribute('aria-expanded', 'true');
       await userEvent.click(heading());
       expect(heading()).toHaveAttribute('aria-expanded', 'false');
     });
@@ -68,7 +85,10 @@ describe('ConversationList rows', () => {
     it('keeps the open conversation of a collapsed group in view', () => {
       render(
         <ConversationList
-          conversations={[{ group: 'Chats', items: [maya, team, omar], collapsed: true }]}
+          conversations={[
+            { id: 'chats', group: 'Chats', items: [maya, team, omar], collapsible: true },
+          ]}
+          collapsedGroups={['chats']}
           value="team"
         />
       );
@@ -79,7 +99,7 @@ describe('ConversationList rows', () => {
     });
 
     it('has the headings in the one tab stop and the arrow keys of the list', async () => {
-      render(<ConversationList conversations={groups(true)} />);
+      render(<ConversationList conversations={groups} defaultCollapsedGroups={['pinned']} />);
       expect(heading()).toHaveAttribute('tabindex', '0');
       expect(row(/Design team/)).toHaveAttribute('tabindex', '-1');
 
@@ -97,7 +117,7 @@ describe('ConversationList rows', () => {
     });
 
     it('puts the tab stop on the open conversation rather than on a heading', () => {
-      render(<ConversationList conversations={groups(false)} value="omar" />);
+      render(<ConversationList conversations={groups} value="omar" />);
       expect(heading()).toHaveAttribute('tabindex', '-1');
       expect(row(/Omar Haddad/)).toHaveAttribute('tabindex', '0');
     });

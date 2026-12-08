@@ -8,7 +8,8 @@ export type {
   ConversationListStylesNames,
   ConversationListCssVariables,
   ConversationListLabels,
-  ConversationListItemContext,
+  ConversationListRenderConversationPayload,
+  ConversationListRenderMenuPayload,
 } from './ConversationList/ConversationList';
 
 export { MessageList } from './MessageList/MessageList';

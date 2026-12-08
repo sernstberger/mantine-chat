@@ -175,8 +175,8 @@ export interface ChatMessage {
   reactions?: ChatReaction[];
 }
 
-/** One row of a conversation list */
-export interface ChatConversation {
+/** One row of a conversation list; `Payload` is your own data for the row, read back in `renderConversation` and `renderMenu` */
+export interface ChatConversation<Payload = unknown> {
   id: string;
   title: string;
 
@@ -199,14 +199,11 @@ export interface ChatConversation {
   draft?: string;
   lastMessageAt?: ChatDate;
 
-  /** Messages the current user has not read: the row is bold and shows the count */
-  unreadCount?: number;
+  /** Messages the current user has not read: a number makes the row bold with the count, `true` makes it bold without one */
+  unread?: number | boolean;
 
-  /** The conversation has unread messages and no count to show: the row is bold, without a badge */
-  unread?: boolean;
-
-  /** Unread messages that mention the current user: the badge shows this count in place of `unreadCount` */
-  mentionCount?: number;
+  /** Unread messages that mention the current user: the badge shows this count in place of `unread` */
+  mentions?: number;
   muted?: boolean;
 
   /** The row cannot be opened: it stays in the list and in its arrow keys, for example a voice channel */
@@ -214,17 +211,20 @@ export interface ChatConversation {
 
   /** Presence badge on the avatar, for example `'available'`; any presence of Mantine's `Persona`. A group avatar shows none */
   presence?: PersonaPresenceValue;
+
+  /** Your own data for the row; the list does not read it */
+  payload?: Payload;
 }
 
 /** Conversations under one heading of a conversation list, the shape of a group in the `data` of Mantine's `Select` */
-export interface ChatConversationGroup {
+export interface ChatConversationGroup<Payload = unknown> {
+  /** Key of the group in `collapsedGroups` of the list */
+  id: string;
+
   /** Heading of the group, for example "Pinned" */
   group: React.ReactNode;
-  items: ChatConversation[];
+  items: ChatConversation<Payload>[];
 
-  /** Makes the heading a button that hides the rows of the group (`true`) or shows them (`false`); the open conversation stays in view. Your app keeps the state */
-  collapsed?: boolean;
-
-  /** Called with the next `collapsed` when the heading is pressed */
-  onCollapsedChange?: (collapsed: boolean) => void;
+  /** Makes the heading a button that hides the rows of the group and shows them again; the open conversation stays in view */
+  collapsible?: boolean;
 }

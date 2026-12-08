@@ -101,10 +101,10 @@ function ItemAvatar({ conversation, getStyles, unstyled, labels }: PartProps) {
 }
 
 /** What is unread in a conversation: mentions come before the count, and the count before unread without one */
-function unreadOf({ mentionCount = 0, unreadCount = 0, unread }: ChatConversation) {
+function unreadOf({ mentions: mentionCount = 0, unread }: ChatConversation) {
   const mentions = mentionCount > 0;
-  const count = mentions ? mentionCount : unreadCount;
-  return { mentions, count, any: count > 0 || !!unread };
+  const count = mentions ? mentionCount : typeof unread === 'number' ? unread : 0;
+  return { mentions, count, any: count > 0 || unread === true };
 }
 
 /** The count takes the text color that goes with the primary color: an app that changes one for a part of the page changes both */
@@ -246,7 +246,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
   const { conversation, active, tabStop, onSelect, getStyles, unstyled, renderConversation } =
     props;
   const titleId = useId();
-  const menu = props.renderMenu?.(conversation);
+  const menu = props.renderMenu?.({ conversation });
   const onMenuKeys = useMenuKeys();
 
   const item = (
@@ -271,7 +271,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
       {...getStyles('item')}
     >
       {renderConversation ? (
-        renderConversation(conversation, { selected: active })
+        renderConversation({ conversation, selected: active })
       ) : (
         <ItemContent {...props} titleId={titleId} />
       )}

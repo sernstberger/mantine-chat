@@ -13,8 +13,8 @@ const omar: ChatConversation = { id: 'omar', title: 'Omar Haddad' };
 describe('ConversationList break-it', () => {
   it('keeps focus on a row in a group when a row before the groups goes away', () => {
     const sections: ConversationListProps['conversations'] = [
-      { group: 'Pinned', items: [maya] },
-      { group: 'Messages', items: [team, omar] },
+      { id: 'pinned', group: 'Pinned', items: [maya] },
+      { id: 'messages', group: 'Messages', items: [team, omar] },
     ];
     const { rerender } = render(<ConversationList conversations={[draft, ...sections]} />, {
       wrapper: MantineProvider,
@@ -33,11 +33,15 @@ describe('ConversationList break-it', () => {
       return (
         <ConversationList
           conversations={[
-            { group: 'Pinned', items: rows.filter((row) => pinned.includes(row.id)) },
-            { group: 'Messages', items: rows.filter((row) => !pinned.includes(row.id)) },
+            { id: 'pinned', group: 'Pinned', items: rows.filter((row) => pinned.includes(row.id)) },
+            {
+              id: 'messages',
+              group: 'Messages',
+              items: rows.filter((row) => !pinned.includes(row.id)),
+            },
           ]}
           menuProps={{ onClose }}
-          renderMenu={({ id }) => (
+          renderMenu={({ conversation: { id } }) => (
             <Menu.Item onClick={() => setPinned((current) => [...current, id])}>Pin</Menu.Item>
           )}
         />
