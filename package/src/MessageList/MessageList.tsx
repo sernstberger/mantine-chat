@@ -2,6 +2,7 @@ import {
   Box,
   BoxProps,
   ButtonProps,
+  createVarsResolver,
   ElementProps,
   Factory,
   genericFactory,
@@ -185,10 +186,15 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   labels?: Partial<MessageListLabels>;
 }
 
+export type MessageListCssVariables = {
+  root: '--message-list-typing-height' | '--message-list-dimmed' | '--message-list-accent';
+};
+
 export type MessageListFactory = Factory<{
   props: MessageListProps;
   ref: HTMLDivElement;
   stylesNames: MessageListStylesNames;
+  vars: MessageListCssVariables;
   signature: <T extends ChatMessage = ChatMessage>(
     props: MessageListProps<T> & { ref?: React.Ref<HTMLDivElement> }
   ) => React.JSX.Element;
@@ -214,6 +220,14 @@ const defaultLabels: MessageListLabels = {
   unreadLine: 'New messages',
   typing: defaultTypingLabel,
 };
+
+const varsResolver = createVarsResolver<MessageListFactory>(() => ({
+  root: {
+    '--message-list-typing-height': undefined,
+    '--message-list-dimmed': undefined,
+    '--message-list-accent': undefined,
+  },
+}));
 
 /** A scrolling list of messages that stays at the newest one; `<MessageList<T>>` types `renderMessage` with your message type */
 export const MessageList = genericFactory<MessageListFactory>((_props) => {
@@ -270,6 +284,7 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     styles,
     unstyled,
     vars,
+    varsResolver,
     attributes,
   });
 
@@ -294,11 +309,13 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
 
 MessageList.displayName = 'mantine-chat/MessageList';
 MessageList.classes = classes;
+MessageList.varsResolver = varsResolver;
 MessageList.Typing = MessageListTyping;
 
 export namespace MessageList {
   export type Props = MessageListProps;
   export type StylesNames = MessageListStylesNames;
+  export type CssVariables = MessageListCssVariables;
   export type Factory = MessageListFactory;
   export type Labels = MessageListLabels;
   export type ItemContext<T extends ChatMessage = ChatMessage> = MessageListItemContext<T>;

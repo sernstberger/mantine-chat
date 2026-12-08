@@ -67,6 +67,10 @@ const varsResolver = createVarsResolver<MessageFactory>(
         '--message-bubble-room': undefined,
         '--message-actions-space': undefined,
         '--message-gutter-size': undefined,
+        '--message-dimmed': undefined,
+        '--message-error': undefined,
+        '--message-accent': undefined,
+        '--message-mark': undefined,
       },
     };
   }
