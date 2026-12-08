@@ -59,4 +59,9 @@ export const EXAMPLES: ExampleApp[] = [
     title: 'Chat assistant',
     description: 'An AI chat with a sidebar of chats, a model picker, versions and voice.',
   },
+  {
+    slug: 'live-chat',
+    title: 'Live event chat',
+    description: 'A busy room beside a livestream: thousands of messages, slow mode and a pin.',
+  },
 ];
