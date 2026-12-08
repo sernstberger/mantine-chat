@@ -1,6 +1,7 @@
 export type * from './types';
 
 export { ConversationList } from './ConversationList/ConversationList';
+export { DEFAULT_CONVERSATION_LIST_LABELS } from './ConversationList/ConversationList.labels';
 export type {
   ConversationListProps,
   ConversationListFactory,
@@ -11,6 +12,7 @@ export type {
 } from './ConversationList/ConversationList';
 
 export { MessageList } from './MessageList/MessageList';
+export { DEFAULT_MESSAGE_LIST_LABELS } from './MessageList/MessageList.labels';
 export type {
   MessageListProps,
   MessageListFactory,
@@ -95,6 +97,7 @@ export { createReactMarkdownAdapter } from './Markdown/react-markdown-adapter';
 export type { ReactMarkdownAdapterOptions } from './Markdown/react-markdown-adapter';
 
 export { Composer } from './Composer/Composer';
+export { DEFAULT_COMPOSER_LABELS } from './Composer/Composer.labels';
 export { useComposerContext } from './Composer/Composer.context';
 export type {
   ComposerProps,

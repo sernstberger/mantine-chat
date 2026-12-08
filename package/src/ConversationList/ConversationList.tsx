@@ -18,6 +18,7 @@ import {
 import { useFocusWithin, useMergedRef, useUncontrolled } from '@mantine/hooks';
 import React, { useState } from 'react';
 import type { ChatConversation, ChatConversationGroup } from '../types';
+import { DEFAULT_CONVERSATION_LIST_LABELS } from './ConversationList.labels';
 import classes from './ConversationList.module.css';
 import { ConversationListGroups, focusKeys, isGroup } from './ConversationListGroup';
 import { useMenuFocus } from './ConversationListMenu';
@@ -152,18 +153,6 @@ const defaultProps = {
   withPreview: true,
 } satisfies Partial<ConversationListProps>;
 
-const defaultLabels: ConversationListLabels = {
-  list: 'Conversations',
-  unread: (count) => `${count} unread`,
-  hasUnread: 'Unread',
-  mentions: (count) => `${count} ${count === 1 ? 'mention' : 'mentions'}`,
-  muted: 'Muted',
-  draft: 'Draft:',
-  menu: 'More actions',
-  empty: 'No conversations',
-  presence: {},
-};
-
 const varsResolver = createVarsResolver<ConversationListFactory>((theme, { radius, color }) => ({
   root: {
     '--conversation-list-radius': radius === undefined ? undefined : getRadius(radius),
@@ -244,7 +233,7 @@ export const ConversationList = factory<ConversationListFactory>((_props) => {
   const rows = conversations.flatMap((item) => (isGroup(item) ? item.items : [item]));
   const { selected, setSelected, listRef, tabStop, setFocused, keys } = useSelection(props);
   const { menuFocus, list } = useMenuFocus(keys);
-  const allLabels = { ...defaultLabels, ...labels };
+  const allLabels = { ...DEFAULT_CONVERSATION_LIST_LABELS, ...labels };
 
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>

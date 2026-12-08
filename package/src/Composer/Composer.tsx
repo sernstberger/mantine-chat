@@ -18,7 +18,7 @@ import type { DropzoneFullScreenProps, DropzoneProps, FileRejection } from '@man
 import React from 'react';
 import type { ChatReply } from '../types';
 import type { ComposerContextValue } from './Composer.context';
-import { ComposerLabels, defaultLabels } from './Composer.labels';
+import { ComposerLabels, DEFAULT_COMPOSER_LABELS } from './Composer.labels';
 import classes from './Composer.module.css';
 import { ComposerAttach } from './ComposerAttach';
 import { ComposerSend } from './ComposerSend';
@@ -274,7 +274,7 @@ export const Composer = factory<ComposerFactory>((_props) => {
     attributes,
     varsResolver,
   });
-  const allLabels = { ...defaultLabels, ...labels };
+  const allLabels = { ...DEFAULT_COMPOSER_LABELS, ...labels };
 
   return (
     <Box

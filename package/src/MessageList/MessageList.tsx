@@ -13,7 +13,8 @@ import React from 'react';
 import type { MessageProps } from '../Message/Message.types';
 import type { ChatMessage, ChatUser } from '../types';
 import classes from './MessageList.module.css';
-import { defaultTypingLabel, MessageListTyping } from './MessageListTyping';
+import { DEFAULT_MESSAGE_LIST_LABELS as defaultLabels } from './MessageList.labels';
+import { MessageListTyping } from './MessageListTyping';
 import { MessageListView } from './MessageListView';
 import type * as TypingTypes from './MessageListTyping';
 import type { MessageListVirtualScrollConfig } from './use-virtual-messages';
@@ -204,16 +205,6 @@ const defaultProps = {
   locale: 'en',
   typingPosition: 'inside',
 } satisfies Partial<MessageListProps>;
-
-const defaultLabels: MessageListLabels = {
-  list: 'Messages',
-  loadingOlder: 'Loading older messages',
-  jumpToLatest: 'Jump to latest',
-  newMessage: (author, text) => (author ? `${author}: ${text}` : text),
-  newMessages: (count) => `${count} new ${count === 1 ? 'message' : 'messages'}`,
-  unreadLine: 'New messages',
-  typing: defaultTypingLabel,
-};
 
 /** A scrolling list of messages that stays at the newest one; `<MessageList<T>>` types `renderMessage` with your message type */
 export const MessageList = genericFactory<MessageListFactory>((_props) => {

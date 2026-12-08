@@ -48,7 +48,8 @@ export interface ComposerLabels {
   rejectCount: (maxFiles: number) => string;
 }
 
-export const defaultLabels: ComposerLabels = {
+/** The English text of `Composer`: spread it to change some of the labels, or to translate from */
+export const DEFAULT_COMPOSER_LABELS: ComposerLabels = {
   composer: 'Write a message',
   input: 'Message',
   send: 'Send',
