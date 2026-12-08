@@ -3,6 +3,7 @@ import type {
   ConversationListFactory,
   MessageFactory,
   MessageListFactory,
+  MessageListTypingFactory,
 } from 'mantine-chat';
 import type { StylesApiData } from '../components/styles-api.types';
 
@@ -110,6 +111,19 @@ export const MessageListStylesApi: StylesApiData<MessageListFactory> = {
       selector: 'item',
       condition: 'The message was scrolled to with `scrollToMessageRef`, for a moment',
     },
+  ],
+};
+
+export const MessageListTypingStylesApi: StylesApiData<MessageListTypingFactory> = {
+  selectors: {
+    root: 'Status that says who is typing; the line stays, empty, while nobody is',
+    dots: 'Animated dots before the names of who is typing',
+    label: 'The words that say who is typing',
+  },
+  vars: {},
+  modifiers: [
+    { modifier: 'data-active', selector: 'root', condition: 'Someone is typing' },
+    { modifier: 'data-position', selector: 'root', value: 'Always `below`' },
   ],
 };
 
@@ -406,6 +420,7 @@ export const ComposerStylesApi: StylesApiData<ComposerFactory> = {
 export const STYLES_API_DATA = {
   ConversationList: ConversationListStylesApi,
   MessageList: MessageListStylesApi,
+  MessageListTyping: MessageListTypingStylesApi,
   Message: MessageStylesApi,
   Composer: ComposerStylesApi,
 };

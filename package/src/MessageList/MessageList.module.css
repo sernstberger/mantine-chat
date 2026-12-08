@@ -94,6 +94,9 @@
   }
 }
 
+.typingLabel {
+}
+
 .typingDots {
   @media (prefers-reduced-motion: reduce) {
     & > * {
