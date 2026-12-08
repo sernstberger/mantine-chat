@@ -28,15 +28,36 @@ function focusFirst(controls: HTMLElement[]) {
   });
 }
 
+/** Every message of the list by index, also those that virtualization does not render */
+export interface MessageRows {
+  count: number;
+  indexOf: (item: HTMLElement) => number;
+
+  /** Where the message at `index` starts in the list */
+  top: (index: number) => number;
+  focus: (index: number) => void;
+}
+
+/** The rendered messages, which are all of them without virtualization */
+function renderedRows(viewport: HTMLElement): MessageRows {
+  const items = getItems(viewport);
+  return {
+    count: items.length,
+    indexOf: (item) => items.indexOf(item),
+    top: (index) => items[index].offsetTop,
+    focus: (index) => items[index].focus(),
+  };
+}
+
 /** The message a page away from `from`, and at least the next one */
-function pageFrom(items: HTMLElement[], from: number, direction: 1 | -1, page: number) {
-  const start = items[from].offsetTop;
+function pageFrom(rows: MessageRows, from: number, direction: 1 | -1, page: number) {
+  const start = rows.top(from);
   let index = from;
 
-  while (items[index + direction]) {
+  while (index + direction >= 0 && index + direction < rows.count) {
     index += direction;
 
-    if (Math.abs(items[index].offsetTop - start) >= page) {
+    if (Math.abs(rows.top(index) - start) >= page) {
       break;
     }
   }
@@ -44,13 +65,13 @@ function pageFrom(items: HTMLElement[], from: number, direction: 1 | -1, page: n
   return index;
 }
 
-const MOVES: Record<string, (items: HTMLElement[], from: number, page: number) => number> = {
-  ArrowUp: (_items, from) => from - 1,
-  ArrowDown: (_items, from) => from + 1,
+const MOVES: Record<string, (rows: MessageRows, from: number, page: number) => number> = {
+  ArrowUp: (_rows, from) => from - 1,
+  ArrowDown: (_rows, from) => from + 1,
   Home: () => 0,
-  End: (items) => items.length - 1,
-  PageUp: (items, from, page) => pageFrom(items, from, -1, page),
-  PageDown: (items, from, page) => pageFrom(items, from, 1, page),
+  End: (rows) => rows.count - 1,
+  PageUp: (rows, from, page) => pageFrom(rows, from, -1, page),
+  PageDown: (rows, from, page) => pageFrom(rows, from, 1, page),
 };
 
 /** Picks or drops the message with the `id`; `false` when the list has no selection to change */
@@ -61,7 +82,8 @@ function onItemKey(
   event: React.KeyboardEvent,
   viewport: HTMLElement,
   item: HTMLElement,
-  toggle: Toggle
+  toggle: Toggle,
+  rows: MessageRows
 ) {
   const move = MOVES[event.key];
 
@@ -70,9 +92,12 @@ function onItemKey(
       event.preventDefault();
     }
   } else if (move) {
-    const items = getItems(viewport);
+    const to = move(rows, rows.indexOf(item), viewport.clientHeight);
     event.preventDefault();
-    items[move(items, items.indexOf(item), viewport.clientHeight)]?.focus();
+
+    if (to >= 0 && to < rows.count) {
+      rows.focus(to);
+    }
   } else if (event.key === 'Enter' || event.key === 'F2') {
     if (focusFirst(getControls(item))) {
       event.preventDefault();
@@ -198,7 +223,8 @@ function escapedFrom(viewport: HTMLElement, event: React.KeyboardEvent) {
  */
 export function useMessageNavigation(
   viewportRef: React.RefObject<HTMLDivElement | null>,
-  toggle: Toggle
+  toggle: Toggle,
+  getRows: (viewport: HTMLElement) => MessageRows = renderedRows
 ) {
   const active = useRef<Active>({ index: -1, owns: false }).current;
   const sync = useTabStopSync(viewportRef, active);
@@ -237,7 +263,7 @@ export function useMessageNavigation(
     }
 
     if (item === target) {
-      onItemKey(event, viewport, item, toggle);
+      onItemKey(event, viewport, item, toggle, getRows(viewport));
     } else if (item) {
       onControlKey(event, item, target);
     }

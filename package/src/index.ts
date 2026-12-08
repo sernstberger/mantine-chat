@@ -22,6 +22,7 @@ export type {
   MessageListTypingLabels,
   MessageListTypingFactory,
   MessageListTypingStylesNames,
+  MessageListVirtualScrollConfig,
 } from './MessageList/MessageList';
 
 export { Message } from './Message/Message';

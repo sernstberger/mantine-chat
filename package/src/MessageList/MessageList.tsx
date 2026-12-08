@@ -16,6 +16,7 @@ import classes from './MessageList.module.css';
 import { defaultTypingLabel, MessageListTyping } from './MessageListTyping';
 import { MessageListView } from './MessageListView';
 import type * as TypingTypes from './MessageListTyping';
+import type { MessageListVirtualScrollConfig } from './use-virtual-messages';
 
 export type {
   MessageListTypingProps,
@@ -23,6 +24,7 @@ export type {
   MessageListTypingFactory,
   MessageListTypingStylesNames,
 } from './MessageListTyping';
+export type { MessageListVirtualScrollConfig } from './use-virtual-messages';
 
 export type MessageListStylesNames =
   | 'root'
@@ -37,6 +39,7 @@ export type MessageListStylesNames =
   | 'typingLabel'
   | 'loader'
   | 'item'
+  | 'virtualRow'
   | 'jump';
 
 /** Where the `typing` line of `MessageList` shows */
@@ -172,6 +175,12 @@ export interface MessageListProps<T extends ChatMessage = ChatMessage>
   /** Called when the list stops following the newest message (`false`) and when it follows again (`true`) */
   onFollowChange?: (following: boolean) => void;
 
+  /** Renders only the messages in view, a few around them and the newest one, for long conversations @default false */
+  virtualize?: boolean;
+
+  /** `overscan` and `estimateSize` of the virtualizer, with `virtualize` */
+  virtualScrollConfig?: MessageListVirtualScrollConfig;
+
   /** Text, for translation */
   labels?: Partial<MessageListLabels>;
 }
@@ -244,6 +253,8 @@ export const MessageList = genericFactory<MessageListFactory>((_props) => {
     scrollToMessageRef,
     announceRef,
     labels,
+    virtualize,
+    virtualScrollConfig,
     'aria-label': ariaLabel,
     mod,
     ...others
@@ -292,6 +303,7 @@ export namespace MessageList {
   export type Labels = MessageListLabels;
   export type ItemContext<T extends ChatMessage = ChatMessage> = MessageListItemContext<T>;
   export type TypingPosition = MessageListTypingPosition;
+  export type VirtualScrollConfig = MessageListVirtualScrollConfig;
 
   export namespace Typing {
     export type Props = TypingTypes.MessageListTypingProps;
