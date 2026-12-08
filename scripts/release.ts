@@ -40,7 +40,17 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-async function assertReleasable(headSha: string, nextVersion: string, branch: string) {
+async function assertTestsPass(headSha: string) {
+  if (!fs.existsSync(path.join(process.cwd(), '.github/workflows'))) {
+    signale.info('No .github workflows: running npm test locally instead of checking GitHub CI');
+    await run($({ stdio: 'inherit' })`npm test`, {
+      info: `Running npm test on ${headSha}`,
+      success: 'npm test passed locally',
+      error: 'npm test failed locally: fix it before releasing',
+    });
+    return;
+  }
+
   const ciRuns = JSON.parse(
     (await $`gh run list --commit ${headSha} --workflow ${CI_WORKFLOW} --json status,conclusion`)
       .stdout
@@ -51,6 +61,10 @@ async function assertReleasable(headSha: string, nextVersion: string, branch: st
       `CI is not green for ${headSha} (runs: ${JSON.stringify(ciRuns)}). Wait for the "${CI_WORKFLOW}" workflow on main to succeed.`
     );
   }
+}
+
+async function assertReleasable(headSha: string, nextVersion: string, branch: string) {
+  await assertTestsPass(headSha);
 
   const publishedVersions = await getPublishedVersions(packageJson.name);
 
