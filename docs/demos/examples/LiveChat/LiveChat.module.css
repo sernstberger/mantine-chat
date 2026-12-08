@@ -1,0 +1,180 @@
+/* White text on Mantine's filled blue is below 4.5:1 in light: filled buttons use shade 8 */
+.shell {
+  --mantine-primary-color-filled: var(--mantine-color-blue-8);
+  --mantine-primary-color-filled-hover: var(--mantine-color-blue-9);
+}
+
+/* The video and the chat side by side; the chat goes under the video on a narrow screen */
+.main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 100dvh;
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+
+  /* Mantine's dimmed text is below 4.5:1 on these surfaces */
+  --mantine-color-dimmed: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+
+  @media (min-width: $mantine-breakpoint-md) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) rem(380px);
+  }
+}
+
+.stage {
+  padding: var(--mantine-spacing-sm);
+
+  @media (min-width: $mantine-breakpoint-md) {
+    overflow-y: auto;
+    padding: var(--mantine-spacing-lg);
+  }
+}
+
+.eventTitle {
+  font-size: var(--mantine-font-size-md);
+
+  @media (min-width: $mantine-breakpoint-sm) {
+    font-size: var(--mantine-h3-font-size);
+  }
+}
+
+/* A dark screen in both schemes, as a player is */
+.video {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--mantine-radius-md);
+  background:
+    radial-gradient(circle at 30% 20%, var(--mantine-color-indigo-9), transparent 60%),
+    linear-gradient(160deg, var(--mantine-color-dark-6), var(--mantine-color-dark-9));
+  color: var(--mantine-color-white);
+}
+
+.videoBadges {
+  position: absolute;
+  inset-block-start: var(--mantine-spacing-sm);
+  inset-inline-start: var(--mantine-spacing-sm);
+}
+
+.liveDot {
+  width: rem(8px);
+  height: rem(8px);
+  border-radius: 50%;
+  background-color: var(--mantine-color-white);
+}
+
+.viewers {
+  background-color: rgb(0 0 0 / 70%);
+}
+
+/* The chat column: header, pinned message, messages, composer */
+.room {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 0;
+  border-block-start: 1px solid var(--mantine-color-default-border);
+
+  @media (min-width: $mantine-breakpoint-md) {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--mantine-color-default-border);
+  }
+}
+
+.roomHeader {
+  flex-shrink: 0;
+  height: rem(48px);
+  padding-inline: var(--mantine-spacing-md) var(--mantine-spacing-xs);
+  border-block-end: 1px solid var(--mantine-color-default-border);
+}
+
+.pinned {
+  flex-shrink: 0;
+  margin: var(--mantine-spacing-xs);
+  padding-block: rem(6px);
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+.pinnedLabel {
+  padding-inline: var(--mantine-spacing-sm);
+  color: var(--mantine-color-dimmed);
+}
+
+.paused {
+  flex-shrink: 0;
+  padding-inline: var(--mantine-spacing-md);
+  color: var(--mantine-color-dimmed);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+}
+
+.list {
+  gap: 0;
+  padding-inline: var(--mantine-spacing-xs);
+}
+
+.row {
+  gap: 0;
+  padding-bottom: 0;
+}
+
+.message {
+  padding: rem(3px) var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-sm);
+  line-height: 1.4;
+
+  @mixin hover {
+    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  }
+}
+
+/* The name and the text on one line; long text wraps under itself */
+.message.inline {
+  grid-template-columns: var(--message-gutter) auto minmax(0, 1fr) auto;
+  column-gap: rem(8px);
+}
+
+.inline .author {
+  grid-column: 2;
+  align-self: baseline;
+  white-space: nowrap;
+}
+
+.inline .body {
+  grid-column: 3 / 5;
+  align-self: baseline;
+}
+
+/* Emoji on their own stay at the size of the text: a busy room keeps its rows even */
+.inline[data-emoji-only] .body {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.badge {
+  text-transform: none;
+}
+
+.composer {
+  flex-shrink: 0;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+  border-block-start: 1px solid var(--mantine-color-default-border);
+}
+
+.slowMode {
+  padding: rem(4px) var(--mantine-spacing-xs) 0;
+  color: var(--mantine-color-dimmed);
+
+  &[data-waiting] {
+    color: var(--mantine-color-text);
+    font-weight: 500;
+  }
+}
