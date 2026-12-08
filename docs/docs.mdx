@@ -1132,8 +1132,8 @@ the word for it ("Running", "Done", "Failed") stays for screen readers.
 <Demo data={demos.composerConfigurator} />
 
 `Composer` is a `Textarea` that grows up to `maxRows`. Enter sends and Shift+Enter adds a line.
-`onSend` gets `{ text, files }` with the text trimmed and empties the box; an empty message is
-never sent. Control the text with `value` and `onChange`, or use `defaultValue`.
+`onSend` gets `{ text, files, replyTo }` with the text trimmed and empties the box; an empty
+message is never sent. Control the text with `value` and `onChange`, or use `defaultValue`.
 
 While `streaming`, Send becomes Stop and calls `onStop`. `leftSection` and `rightSection` hold
 your controls beside the text box, and `bottomSection` a row under it. Enter on a checkbox, switch
@@ -1142,7 +1142,7 @@ or radio in a section sends, as it submits a form; buttons, links and text input
 <Demo data={demos.composer} />
 
 `placeholder` replaces `labels.input` as the hint in the box, and `disabled` turns the whole
-composer off.
+composer off. Focus stays where it is, so a slow mode can disable it between messages.
 
 ### Send button
 
@@ -1188,7 +1188,9 @@ function SendOrRecord() {
 discard button. The composer stays mounted, so the text, files and reply are kept. Focus stays in
 the composer: when Send, Stop or another focused control goes away, focus moves to the section's
 first control, or the section itself, and to the text box once the section is gone. Name what the
-section shows, for example with `labels.composer`.
+section shows, for example with `labels.composer`. A text box in the section sends on Enter, takes
+focus when a reply starts and cancels it on Escape, unless a control used the key first, as the
+open list of Mantine's `Mentions` does. It reads and sets the text with `useComposerContext().controller`.
 
 ```tsx
 <Composer
@@ -1228,24 +1230,27 @@ messengers do, place it in `leftSection` and move that section out with two rule
 }
 ```
 
-### Emoji and other text at the caret
+### Controller
 
-`insertRef` gets a function that inserts text at the caret, in place of the selection, with
-`value` or `defaultValue`. Focus does not move, so a picker can stay open for the next emoji;
-focus the box again when it closes. With `EmojiPickerPopover` of `@mantine/emoji`:
+`useComposer` returns a controller for the `controller` prop, to act on the composer from
+anywhere in your app: `value` and `setValue`, `files` and `setFiles`, `insert`, `openFilePicker`,
+`focus` and `clear`. Its actions are stable. With a controller, `value`, `defaultValue`,
+`onChange`, `files`, `defaultFiles` and `onFilesChange` go to `useComposer` instead, as with
+Mantine's `useCalendar`.
+
+`insert` puts text at the caret, in place of the selection. Focus does not move, so a picker can
+stay open for the next emoji. With `EmojiPickerPopover` of `@mantine/emoji`:
 
 ```tsx
-const input = useRef<HTMLTextAreaElement>(null);
-const insert = useRef<(text: string) => void>(null);
+const composer = useComposer();
 
 <Composer
-  inputRef={input}
-  insertRef={insert}
+  controller={composer}
   rightSection={
     <EmojiPickerPopover
       data={emojiData}
-      onEmojiSelect={({ emoji }) => insert.current?.(emoji)}
-      popoverProps={{ onExitTransitionEnd: () => input.current?.focus() }}
+      onEmojiSelect={({ emoji }) => composer.insert(emoji)}
+      popoverProps={{ onExitTransitionEnd: composer.focus }}
     >
       <ActionIcon variant="subtle" color="gray" aria-label="Add emoji">
         <IconMoodSmile size={20} />
@@ -1256,7 +1261,8 @@ const insert = useRef<(text: string) => void>(null);
 ```
 
 `textareaProps` go to the `Textarea`, `data-*` attributes included: `{ 'data-autofocus': true }`
-focuses the box when a `Modal` or `FocusTrap` around it opens.
+focuses the box when a `Modal` or `FocusTrap` around it opens. Its `onKeyDown` runs before Enter
+sends; call `event.preventDefault()` there to keep the key.
 
 ### Drafts
 
@@ -1303,28 +1309,17 @@ error says why until the files change. The demo takes up to three images or PDFs
 
 <Demo data={demos.composerAttachments} />
 
-`openPickerRef` gets a function that opens the file picker from your own control, such as an item
-of a "+" menu. The files go through the same limits and errors:
+`openFilePicker` of the [controller](#controller) opens the file picker from your own control,
+such as an item of a "+" menu. The files go through the same limits and errors:
 
 ```tsx
-const openPicker = useRef<() => void>(null);
+const composer = useComposer();
 
 <Composer
+  controller={composer}
   withAttachments
   withAttachButton={false}
-  openPickerRef={openPicker}
-  leftSection={
-    <Menu>
-      <Menu.Target>
-        <ActionIcon aria-label="Add">
-          <IconPlus />
-        </ActionIcon>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Item onClick={() => openPicker.current?.()}>Add photos and files</Menu.Item>
-      </Menu.Dropdown>
-    </Menu>
-  }
+  leftSection={<AddMenu onAddFiles={composer.openFilePicker} />}
 />;
 ```
 
