@@ -120,6 +120,7 @@ export const MessageActions = factory<MessageActionsFactory>((_props) => {
         <MessageActionsMenu
           opened={ctx.actionsOpened}
           onOpenedChange={ctx.setActionsOpened}
+          menuProps={ctx.menuProps}
           ref={ctx.focusRef}
         >
           {actions}

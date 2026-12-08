@@ -4,6 +4,7 @@ import type {
   Factory,
   MantineColor,
   MantineRadius,
+  MenuProps,
   ModalProps,
   StylesApiProps,
 } from '@mantine/core';
@@ -291,6 +292,9 @@ export interface MessageProps
 
   /** Content of the "More actions" menu, for example `Message.Action` and the built-in actions; messages it returns nothing for have no menu. `Message.EditAction` and `Message.DeleteAction` by default */
   renderMenu?: (message: ChatMessage) => React.ReactNode;
+
+  /** Props passed down to the `Menu` of "More actions" */
+  menuProps?: Partial<MenuProps>;
 
   /** How the actions show: `'bar'` is the action bar, which where nothing hovers shows on a long press and while the message has focus; `'menu'` folds them into one "More actions" menu that a long press and the context menu of the message open as well; `'auto'` is the menu on touch screens, except under an assistant answer, and the bar elsewhere @default 'auto' */
   actionsDisplay?: MessageActionsDisplay;

@@ -17,13 +17,24 @@ interface ActionsMenuProps extends Partial<MessageActionProps> {
   /** The icon of the button; the dots of "More actions" by default */
   icon?: React.ReactNode;
   position?: MenuProps['position'];
+
+  /** Props passed down to the `Menu` */
+  menuProps?: Partial<MenuProps>;
   opened?: boolean;
   onOpenedChange?: (opened: boolean) => void;
 }
 
 /** A button of the action bar and the menu it opens, where actions are items: "More actions" by default. Its tooltip is closed while the menu is open */
 export function MessageActionsMenu(props: ActionsMenuProps) {
-  const { children, icon, position = 'bottom-end', opened: _, onOpenedChange, ...button } = props;
+  const {
+    children,
+    icon,
+    position = 'bottom-end',
+    menuProps,
+    opened: _,
+    onOpenedChange,
+    ...button
+  } = props;
   const { classNames, className, style, styles, vars, label: __, ...others } = button;
   const ctx = useMessageContext();
   const { unstyled } = ctx;
@@ -38,9 +49,13 @@ export function MessageActionsMenu(props: ActionsMenuProps) {
     <Menu
       position={position}
       unstyled={unstyled}
-      opened={opened}
-      onChange={setOpened}
       withInitialFocusPlaceholder={false}
+      {...menuProps}
+      opened={opened}
+      onChange={(value) => {
+        setOpened(value);
+        menuProps?.onChange?.(value);
+      }}
     >
       <IconTooltip label={label} unstyled={unstyled} disabled={opened}>
         <Menu.Target>

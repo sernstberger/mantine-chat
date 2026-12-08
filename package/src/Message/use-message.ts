@@ -171,6 +171,7 @@ export function getRootProps(props: ResolvedProps) {
     canEdit,
     canDelete,
     renderMenu,
+    menuProps,
     actionsDisplay,
     actionsOpened,
     defaultActionsOpened,

@@ -41,7 +41,7 @@ export const MessageMoreAction = factory<MessageBuiltInActionFactory<MessageMore
     return inMenu ? (
       content
     ) : (
-      <MessageActionsMenu {...others} ref={mergedRef}>
+      <MessageActionsMenu menuProps={ctx.menuProps} {...others} ref={mergedRef}>
         {content}
       </MessageActionsMenu>
     );

@@ -39,6 +39,25 @@ async function startEditing() {
 describe('Message actions', () => {
   afterEach(() => jest.useRealTimers());
 
+  it.each(['bar', 'menu'] as const)(
+    'passes menuProps to the Menu of More actions with actionsDisplay="%s", and keeps its own open state',
+    async (actionsDisplay) => {
+      const onChange = jest.fn();
+      const onOpen = jest.fn();
+      render(
+        <Message
+          {...props}
+          onDelete={jest.fn()}
+          actionsDisplay={actionsDisplay}
+          menuProps={{ onChange, onOpen, opened: false, classNames: { dropdown: 'own-menu' } }}
+        />
+      );
+      expect(await openMenu()).toHaveClass('own-menu');
+      expect(onChange).toHaveBeenCalledWith(true);
+      expect(onOpen).toHaveBeenCalled();
+    }
+  );
+
   it('has no action bar without actions, for a deleted message, or for text-less Copy', () => {
     const { container, rerender } = render(<Message {...props} />);
     expect(bar(container)).not.toBeInTheDocument();
