@@ -164,6 +164,7 @@ test('a code block that scrolls sideways is reached from its message with Enter 
 
 test('timeDisplay="click" shows the time of the message that has keyboard focus, and the action bar is a toolbar', async ({
   page,
+  browserName,
   consoleErrors,
 }) => {
   await openStory(page, 'message--click-time', { reducedMotion: true });
@@ -197,7 +198,12 @@ test('timeDisplay="click" shows the time of the message that has keyboard focus,
   const alone = page.getByRole('article').last();
   expect(await width(timeOf(alone))).toBeLessThanOrEqual(1);
   await page.keyboard.press('Escape');
-  await pressUntilFocused(page, alone.getByRole('link'));
+  // Safari's Tab skips links; Option+Tab reaches them
+  await pressUntilFocused(
+    page,
+    alone.getByRole('link'),
+    browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+  );
   await expect.poll(() => width(timeOf(alone))).toBeGreaterThan(20);
 
   expect(consoleErrors()).toEqual([]);

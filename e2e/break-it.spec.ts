@@ -142,7 +142,8 @@ test('Material: a chat started from Start chat puts focus in its text box, and E
   await expect(page.getByRole('heading', { name: 'Priya Nair' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Text message' })).toBeFocused();
 
-  await startChat.click();
+  await startChat.focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('combobox', { name: 'To' })).toBeFocused();
   // The first Escape closes the list of names, the second the dialog
   await page.keyboard.press('Escape');
