@@ -100,6 +100,13 @@
       background-color: var(--mantine-color-body);
       box-shadow: var(--mantine-shadow-xs);
     }
+
+    /* Nothing scrolls into view above the first item of a list: there it goes below the message, as a Popover flips */
+    :where([role='feed'] > :first-child)
+      :where([data-actions-position='floating'])
+      > &:where([data-display='bar']) {
+      inset-block: 100% auto;
+    }
   }
 
   /* Pinned, as the bar of the last answer, which has Regenerate: it stays in view */

@@ -3,6 +3,38 @@
   overflow-wrap: anywhere;
 }
 
+.link {
+  color: var(--message-accent);
+
+  /* The link color is unreadable on the filled bubble; the underline marks the link */
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
+.markdown {
+  min-width: 0;
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+
+  & :where(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Typography takes the underline off its links and colors them */
+.markdown .link {
+  color: var(--message-accent);
+  text-decoration: underline;
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
 .deleted {
   font-style: italic;
   color: var(--message-dimmed);
@@ -146,12 +178,22 @@
   clip-path: none;
 }
 
-/* In Message.Body after text, Message.Edited follows in its last line, and Message.Meta shares that line where it fits and goes under it where it does not; large emoji keep them under */
-:where([data-variant]:not([data-emoji-only])) > :has(> :is(.text, .deleted) + :is(.edited, .meta)) {
+/* In Message.Body after text or markdown, Message.Edited follows in its last line, and Message.Meta shares that line where it fits and goes under it where it does not; large emoji keep them under */
+:where([data-variant]:not([data-emoji-only]))
+  > :has(> :is(.text, .deleted, .markdown) + :is(.edited, .meta)) {
   display: flow-root;
 
   & > :is(.text, .deleted):has(+ :is(.edited, .meta)) {
     display: inline;
+  }
+
+  /* Markdown shares the line of its last paragraph: its blocks join the body, and that paragraph is inline; after a list or code the time goes under it */
+  & > .markdown:has(+ :is(.edited, .meta)) {
+    display: contents;
+
+    & > p:last-child {
+      display: inline;
+    }
   }
 
   & > .meta {

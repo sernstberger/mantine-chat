@@ -1,5 +1,6 @@
 import { Code, Stack } from '@mantine/core';
 import React from 'react';
+import Markdown from 'react-markdown';
 import { assistantMessages, DEMO_TIME_ZONE, threads } from '../../../docs/demos/data';
 import { messageActionsPosition } from '../../../docs/demos/Message.demo.actionsPosition';
 import { messageAuthorColors } from '../../../docs/demos/Message.demo.authorColors';
@@ -14,6 +15,8 @@ import { messageRowLayout } from '../../../docs/demos/Message.demo.rowLayout';
 import { messageSystem } from '../../../docs/demos/Message.demo.system';
 import { messageTimeDisplay } from '../../../docs/demos/Message.demo.timeDisplay';
 import { logoImages, logoVideo, voiceMessage } from '../../../docs/demos/media';
+import { MarkdownAdapterProvider } from '../Markdown/MarkdownAdapterProvider';
+import { createReactMarkdownAdapter } from '../Markdown/react-markdown-adapter';
 import type { ChatMessage } from '../types';
 import { MessageList } from '../MessageList/MessageList';
 import { Message } from './Message';
@@ -143,6 +146,9 @@ export function TouchBar() {
 const NO_SIZE = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320"><rect width="480" height="320" fill="#1c7ed6"/></svg>'
 )}`;
+const SMALL = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="12" fill="#1c7ed6"/></svg>'
+)}`;
 
 export function PlainParts() {
   const parts: ChatMessage = {
@@ -153,6 +159,7 @@ export function PlainParts() {
       { type: 'tool', name: 'read_file', title: 'Read theme.ts', state: 'done', output: 'ok' },
       { type: 'tool', name: 'run_tests', title: 'Ran the tests', state: 'error' },
       { type: 'file', name: 'no-size.svg', mediaType: 'image/svg+xml', url: NO_SIZE },
+      { type: 'file', name: 'small.svg', mediaType: 'image/svg+xml', url: SMALL },
       { type: 'text', text: 'Being written' },
     ],
   };
@@ -208,3 +215,27 @@ export const QuoteTop = demoStory(messageQuoteTop);
 export const DeleteConfirm = demoStory(messageDeleteConfirm);
 export const AuthorColors = demoStory(messageAuthorColors);
 export const TimeDisplay = demoStory(messageTimeDisplay);
+
+const markdown = createReactMarkdownAdapter(Markdown);
+
+export function InlineTimeMarkdown() {
+  const message: ChatMessage = {
+    ...own,
+    parts: [
+      { type: 'text', text: 'Two paragraphs.\n\nThe time sits at the end of the **last** one.' },
+    ],
+  };
+
+  return (
+    <MarkdownAdapterProvider adapter={markdown}>
+      <Stack p={40} maw={360}>
+        <Message message={message} own timeZone={DEMO_TIME_ZONE} keepBubble>
+          <Message.Body>
+            <Message.Parts />
+            <Message.Meta />
+          </Message.Body>
+        </Message>
+      </Stack>
+    </MarkdownAdapterProvider>
+  );
+}

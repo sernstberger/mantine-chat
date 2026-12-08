@@ -101,7 +101,7 @@ describe('Message layout: edited note', () => {
     expect(container.querySelectorAll('.mantine-Message-edited')).toHaveLength(1);
     expect(part(container, 'state')).toHaveTextContent(/^Not delivered$/);
     expect(screen.getByRole('article')).toHaveAccessibleName(
-      '9:41 AM Launch is on (edited) Not delivered'
+      'Maya Chen 9:41 AM Launch is on (edited) Not delivered'
     );
   });
 

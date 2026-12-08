@@ -264,7 +264,8 @@ heading is never a stop; the heading of a [collapsible group](#collapsible-group
 among the rows, with `aria-expanded`. A [disabled row](#rows-that-cannot-be-opened) takes focus
 and says that it is unavailable. With `renderMenu`, the menu button is part of the same tab stop: Arrow Right
 moves from the focused row to its menu button and Arrow Left back, as into and out of a submenu
-of `Menu` (the two are swapped in a right-to-left page). Tab leaves the list from either. Screen readers hear the
+of `Menu` (the two are swapped in a right-to-left page). Arrow Up, Arrow Down, Home and End move from the
+menu button to the rows as they do from its row. Tab leaves the list from either. Screen readers hear the
 button as "More actions" with the title of the conversation as its description. The open row has `aria-current="true"`, a tint and an edge, so it never
 depends on color alone. Screen readers hear "3 unread", "2 mentions", "Unread" and "Muted" after
 the row; change the words with `labels`.
@@ -887,6 +888,7 @@ the children decides, and a part inside `Message.Body` is inside the bubble.
 
 `Message.Meta` after `Message.Parts` in the body does the rest for a phone messenger: the time
 and the status share the last line of the text when they fit, and go under it when they do not.
+Markdown shares the last line of its last paragraph; after a list or a code block they go under it.
 With `keepBubble` a deleted message and one of only emoji keep the fill of the bubble. A
 `Message.Quote` inside `Message.Body` is as wide as the bubble, on a tint, with its picture at
 the end. The reactions hang over the lower edge of the bubble with a few styles on the
@@ -1104,7 +1106,8 @@ free side of a bubble, centered on it, and at the top right of a row. Room for i
 so it never covers the name, the quote, the reactions or another message; set
 `--message-actions-space` on the root to change how much. `actionsPosition` moves it: `'bottom'`
 is a row under the body, at the end of an own bubble, and `'floating'` is a toolbar above the
-message, at its end, as in the [row layout](#row-layout). It holds what you pass:
+message, at its end, as in the [row layout](#row-layout); on the first item of a `MessageList`, where
+nothing scrolls into view above it, it goes below the message. It holds what you pass:
 
 - `onReply`: Reply. Set `replyTo` of [Composer](#reply-bar) there.
 - `onReact`: the react button, see [Reactions](#reactions).

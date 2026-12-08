@@ -134,3 +134,33 @@ test('emptySection sits in the middle of the list', async ({ page }) => {
   const middle = (greeting.y + button.y + button.height) / 2;
   expect(Math.abs(middle - (root.y + root.height / 2))).toBeLessThanOrEqual(2);
 });
+
+test('the floating toolbar of the first message goes below it, where the scroll area does not cut it off', async ({
+  page,
+}) => {
+  await openStory(page, 'messagelist--floating-toolbar');
+  const viewport = page.locator('.mantine-ScrollArea-viewport');
+  const messages = page.locator('.mantine-Message-root');
+  await viewport.evaluate((element) => element.scrollTo({ top: 0 }));
+  const top = (await viewport.boundingBox())!.y;
+
+  for (const message of [messages.first(), messages.nth(1)]) {
+    await message.hover();
+    const bar = message.locator('.mantine-Message-actions');
+    await expect(bar).toHaveCSS('opacity', '1');
+    expect((await bar.boundingBox())!.y).toBeGreaterThanOrEqual(top);
+    await bar.getByRole('button', { name: 'Copy' }).hover();
+    await expect(bar).toHaveCSS('opacity', '1');
+  }
+  const [first, second] = await Promise.all(
+    [messages.first(), messages.nth(1)].map((message) =>
+      message.locator('.mantine-Message-actions').evaluate((bar) => {
+        const own = bar.getBoundingClientRect();
+        const root = bar.parentElement!.getBoundingClientRect();
+        return { below: own.top >= root.bottom - 0.5, above: own.bottom <= root.top + 0.5 };
+      })
+    )
+  );
+  expect(first).toEqual({ below: true, above: false });
+  expect(second).toEqual({ below: false, above: true });
+});

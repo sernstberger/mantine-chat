@@ -8,7 +8,7 @@ import parts from './MessageParts.module.css';
 const pick = <T extends string>(module: Record<string, string>, names: readonly T[]) =>
   Object.fromEntries(names.map((name) => [name, module[name]])) as Record<T, string>;
 
-/** The classes of `Message` and its parts: one stylesheet each for the layout, the time and the status, the quote, the action bar, what goes inside, and the optional pieces */
+/** The classes of `Message` and its parts: one stylesheet each for the layout, the text, the time and the status, the quote, the action bar, what goes inside, and the optional pieces */
 export const classes = {
   ...pick(layout, ['root', 'avatar', 'author', 'body'] as const),
   ...pick(meta, [
@@ -20,6 +20,8 @@ export const classes = {
     'text',
     'deleted',
     'edited',
+    'link',
+    'markdown',
   ] as const),
   ...pick(quote, ['quote', 'quoteAuthor', 'quoteText', 'quoteImage'] as const),
   ...pick(bar, ['actions', 'action', 'actionItem', 'react'] as const),
@@ -33,7 +35,6 @@ export const classes = {
     'threadCount',
     'threadTime',
     'answerError',
-    'link',
     'file',
     'fileSize',
     'fileWrapper',
@@ -47,7 +48,6 @@ export const classes = {
     'reasoning',
     'reasoningLabel',
     'reasoningText',
-    'markdown',
     'codeBlock',
   ] as const),
   ...pick(extras, [

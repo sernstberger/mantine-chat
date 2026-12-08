@@ -219,7 +219,9 @@ export const rowKeyDown = createScopedKeydownHandler({
   activateOnFocus: false,
 });
 
-/** The arrow keys between a row and its menu button, as into and out of a submenu of `Menu`: toward the end of the line goes to the button, toward its start goes back */
+const ROW_KEYS = ['ArrowUp', 'ArrowDown', 'Home', 'End'];
+
+/** The arrow keys between a row and its menu button, as into and out of a submenu of `Menu`: toward the end of the line goes to the button, toward its start goes back; the keys between rows move from the button as from its row */
 function useMenuKeys() {
   const { dir } = useDirection();
   const [toMenu, toRow] = dir === 'rtl' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
@@ -227,10 +229,14 @@ function useMenuKeys() {
 
   return (event: React.KeyboardEvent<HTMLElement>) => {
     const selector = targets[event.key];
+    const target = event.target as HTMLElement;
 
     // The keys of the menu that is open are its own, wherever it renders
-    if (selector && (event.target as HTMLElement).matches(`${ITEM}, ${MENU}`)) {
+    if (selector && target.matches(`${ITEM}, ${MENU}`)) {
       event.currentTarget.querySelector<HTMLElement>(selector)?.focus();
+    } else if (ROW_KEYS.includes(event.key) && target.matches(MENU)) {
+      const row = event.currentTarget.querySelector(ITEM);
+      rowKeyDown(Object.create(event, { currentTarget: { value: row } }));
     }
   };
 }

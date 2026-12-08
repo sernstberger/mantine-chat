@@ -1,6 +1,6 @@
 import { Anchor, Box, UnstyledButton } from '@mantine/core';
 import { IconTooltip } from '../utils/IconTooltip';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import type { ChatFilePart } from '../types';
 import type { ChatMediaKind } from '../utils/media';
 import { useMessageContext } from './Message.context';
@@ -29,11 +29,13 @@ export function useMediaOpen(part: ChatFilePart) {
 function ImagePart({ part }: MediaProps) {
   const { getStyles, unstyled, labels } = useMessageContext();
   const open = useMediaOpen(part);
+  const [unsized, setUnsized] = useState(false);
   const image = (
     <img
       src={part.url}
       alt={part.name}
-      data-vector={part.mediaType === 'image/svg+xml' || undefined}
+      data-vector={unsized || undefined}
+      onLoad={(event) => setUnsized(event.currentTarget.getClientRects()[0]?.width === 0)}
       {...getStyles('image')}
     />
   );

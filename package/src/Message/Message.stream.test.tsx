@@ -1,4 +1,5 @@
 import { render, screen } from '@mantine-tests/core';
+import { fireEvent } from '@testing-library/react';
 import React from 'react';
 import { Message, type MessageProps, useMessageContext } from '../index';
 import { MarkdownAdapterProvider, type MarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
@@ -113,8 +114,23 @@ describe('Message images and tool steps', () => {
     expect(wrapper.tagName).toBe('DIV');
     const svg = screen.getByRole('img', { name: 'drawing.svg' });
     expect(svg.parentElement).toBe(wrapper);
-    // An SVG may have no size of its own: the styles give it a width
+  });
+
+  it('gives an SVG a width only when it shows with no size of its own', () => {
+    render(<Message {...props} message={image('data:image/svg+xml,%3Csvg/%3E')} />);
+    const svg = screen.getByRole('img', { name: 'drawing.svg' });
+    const load = (rects: Partial<DOMRect>[]) => {
+      svg.getClientRects = () => rects as unknown as DOMRectList;
+      fireEvent.load(svg);
+    };
+
+    load([{ width: 0 }]);
     expect(svg).toHaveAttribute('data-vector', 'true');
+    load([{ width: 24 }]);
+    expect(svg).not.toHaveAttribute('data-vector');
+    // Hidden, it has no box to measure
+    load([]);
+    expect(svg).not.toHaveAttribute('data-vector');
   });
 
   it('keeps the link of an image with an address a tab can open, and the button with onMediaClick', () => {
