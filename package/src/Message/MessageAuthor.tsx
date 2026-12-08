@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import React, { use, useEffect } from 'react';
 import { readableText } from '../utils/colors';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { MessageBodyContext, useMessageContext } from './Message.context';
 
 export interface MessageAuthorProps

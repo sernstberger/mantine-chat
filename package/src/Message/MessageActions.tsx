@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import { useIsomorphicEffect } from '@mantine/hooks';
 import React from 'react';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { type MessageContextValue, useMessageContext } from './Message.context';
 import type { MessageActionsPosition } from './Message.types';
 import { ActionsMenuPropsContext, type MessageActionsDisplay } from './MessageAction';

@@ -10,7 +10,7 @@ import { useMergedRef } from '@mantine/hooks';
 import React from 'react';
 import { readableFilled } from '../utils/colors';
 import type { ChatMessage } from '../types';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { MessageProvider } from './Message.context';
 import type * as Types from './Message.types';
 import type { MessageFactory, MessageProps } from './Message.types';

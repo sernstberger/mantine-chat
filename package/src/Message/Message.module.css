@@ -257,3 +257,960 @@
     border-color: Canvas;
   }
 }
+
+/* Beside the body, on its free side: centered on a bubble, at the top of a row */
+.actions {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  align-self: start;
+  gap: rem(2px);
+  margin-inline-start: var(--mantine-spacing-xs);
+  opacity: 0;
+  pointer-events: none;
+
+  /* Children that all render nothing leave no bar */
+  &:empty {
+    display: none;
+  }
+
+  :where([data-variant='bubble']) & {
+    align-self: center;
+  }
+
+  :where([data-variant='bubble'][data-own]) & {
+    grid-column: 1;
+    margin-inline: 0 var(--mantine-spacing-xs);
+  }
+
+  @media (hover: hover) {
+    :where([data-actions-display]):hover > & {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  /* The message of a list has focus: the keyboard user sees what Enter leads to */
+  :focus-visible > :where([data-actions-display]) > &,
+  &:focus-within,
+  &:has([aria-expanded='true']),
+  &[data-opened] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (hover: none) {
+    /* No hover on touch screens: with Message.Actions display="bar", and under an answer, the bar is a row of the message */
+    :where([data-actions-display='bar'], [data-role='assistant']) > &:where([data-display='bar']) {
+      grid-column: 2 / -1;
+      margin-inline: 0;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    :where([data-variant='bubble'][data-own][data-actions-display='bar']) > & {
+      grid-column: 1 / 3;
+    }
+
+    /* The row of Message.Actions display="bar" takes no room until a long press opens it or the message has focus; under an answer it stays */
+    :where(:not(:focus))
+      > :where([data-actions-display='bar']:not([data-role='assistant'], :focus-within))
+      > &:where([data-display='bar']:not([data-opened], [data-pinned])) {
+      display: none;
+    }
+
+    /* The menu opens on a long press: its button takes no room, and shows for the keyboard only */
+    &:where([data-display='menu']) {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      margin: 0;
+    }
+
+    :where([data-variant='bubble'][data-own]) > &:where([data-display='menu']) {
+      inset-inline: 0 auto;
+    }
+  }
+
+  /* Under an assistant answer the bar is a row below it, as in ChatGPT and Claude */
+  :where([data-role='assistant'][data-actions-position='bottom']) & {
+    grid-column: 2 / -1;
+    order: 1;
+    margin-inline: rem(-6px) 0;
+  }
+
+  /* actionsPosition="bottom": a row under the body, at the end of an own bubble */
+  :where([data-actions-position='bottom']) > &:where([data-display='bar']) {
+    grid-column: 2 / -1;
+    align-self: start;
+    margin-inline: rem(-6px) 0;
+  }
+
+  :where([data-actions-position='bottom'][data-variant='bubble'][data-own])
+    > &:where([data-display='bar']) {
+    grid-column: 1 / 3;
+    margin-inline: 0 rem(-6px);
+  }
+
+  /* actionsPosition="floating": a toolbar above the top corner at the end, where a pointer hovers; it stands on the message, so it never covers its first line */
+  @media (hover: hover) {
+    :where([data-actions-position='floating']) > &:where([data-display='bar']) {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline-end: var(--mantine-spacing-md);
+      z-index: 1;
+      margin: 0;
+      padding: rem(2px);
+      border: rem(1px) solid var(--mantine-color-default-border);
+      border-radius: var(--mantine-radius-md);
+      background-color: var(--mantine-color-body);
+      box-shadow: var(--mantine-shadow-xs);
+    }
+
+    /* Nothing scrolls into view above the first item of a list: there it goes below the message, as a Popover flips */
+    :where([role='feed'] > :first-child)
+      :where([data-actions-position='floating'])
+      > &:where([data-display='bar']) {
+      inset-block: 100% auto;
+    }
+  }
+
+  /* Pinned, as the bar of the last answer, which has Regenerate: it stays in view */
+  &[data-pinned] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* 44px to touch, where a finger is the pointer */
+button.action,
+button.react {
+  @media (pointer: coarse) {
+    width: rem(44px);
+    height: rem(44px);
+  }
+}
+
+/* Pressed, as a thumbs up is: a tint and an edge, so it does not depend on color alone */
+.action[aria-pressed='true'] {
+  background-color: var(--mantine-color-default-hover);
+  box-shadow: inset 0 0 0 rem(1px) var(--mantine-color-default-border);
+  color: var(--mantine-color-text);
+}
+
+/* An action that takes something away, as Delete: Mantine's red is below 4.5:1 on a menu and on the page, and red 4 on the hovered item of a dark menu */
+button.action[data-danger],
+.actionItem[data-danger] {
+  color: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-3));
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  /* After Message.Author inside Message.Body: on the line of the name */
+  :where([data-inline-author]) + & {
+    display: inline;
+  }
+}
+
+.link {
+  color: var(--message-accent);
+
+  /* The link color is unreadable on the filled bubble; the underline marks the link */
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
+.markdown {
+  min-width: 0;
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+
+  & :where(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Typography takes the underline off its links and colors them */
+.markdown .link {
+  color: var(--message-accent);
+  text-decoration: underline;
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
+.deleted {
+  font-style: italic;
+  color: var(--message-dimmed);
+
+  /* Dimmed text is unreadable on the filled bubble that keepBubble keeps */
+  :where([data-variant='bubble'][data-own][data-keep-bubble]) & {
+    color: inherit;
+  }
+}
+
+/* Message.Edited: in Message.Meta, or in Message.Body in the line of the text, and on its own line after another part */
+.edited {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--message-dimmed);
+  white-space: nowrap;
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+
+  .text + & {
+    margin-inline-start: rem(4px);
+  }
+}
+
+.meta {
+  display: flex;
+  grid-column: 2 / -1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--message-dimmed);
+
+  :where([data-variant='bubble'][data-own]) > & {
+    grid-column: 1 / 3;
+  }
+
+  & :where([data-status='error']) {
+    font-weight: 600;
+    color: var(--message-error);
+  }
+
+  /* Children that all render nothing leave no line */
+  &:empty {
+    display: none;
+  }
+}
+
+.time {
+  white-space: nowrap;
+
+  /* Message.Time outside Message.Meta: a part of the message itself, after the author */
+  :where([data-variant]) > & {
+    grid-column: 2 / -1;
+    font-size: var(--mantine-font-size-xs);
+    color: var(--message-dimmed);
+  }
+
+  :where([data-variant='bubble'][data-own]) > & {
+    grid-column: 1 / 3;
+  }
+
+  :where([data-variant='row']) > & {
+    grid-column: 3;
+    align-self: baseline;
+    margin-inline-start: var(--mantine-spacing-xs);
+  }
+
+  /* A continued row has it in the gutter, shown while the row is hovered or has focus */
+  :where([data-variant='row'][data-continued]) > & {
+    grid-column: 1;
+    justify-self: end;
+    margin-inline: 0 var(--mantine-spacing-sm);
+    font-size: rem(10px);
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    :where([data-continued]):hover > & {
+      opacity: 1;
+    }
+  }
+
+  :focus-visible > :where([data-continued]) > &,
+  :where([data-continued]):focus-within > & {
+    opacity: 1;
+  }
+
+  /* timeDisplay="hover": in its place, shown while the message is hovered or has focus */
+  :where([data-time-display='hover']) & {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    :where([data-time-display='hover']):hover & {
+      opacity: 1;
+    }
+  }
+
+  :focus-visible > :where([data-time-display='hover']) &,
+  :where([data-time-display='hover']):focus-within & {
+    opacity: 1;
+  }
+}
+
+.status,
+.state {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+
+.statusIcon {
+  display: inline-flex;
+
+  /* Read: bold ticks, and the accent color as well */
+  &:where([data-status='read']) {
+    color: var(--message-accent);
+  }
+}
+
+/* Inside the bubble: at its end, in the color of its text */
+.meta[data-in-body] {
+  align-self: flex-end;
+  color: inherit;
+
+  & :where([data-status]) {
+    color: inherit;
+  }
+}
+/* Kept for screen readers when the time is not shown, and under a notice */
+.meta[data-hidden],
+.time[data-hidden],
+[data-role='system'] > .meta {
+  position: absolute;
+  width: rem(1px);
+  height: rem(1px);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* timeDisplay="click": the keyboard cannot press the body, so the time also shows while the message has keyboard focus, or a control in it */
+:focus-visible > :where([data-time-display='click']) :is(.meta, .time)[data-hidden],
+:where([data-time-display='click']):has(:focus-visible) :is(.meta, .time)[data-hidden] {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+/* In Message.Body after text or markdown, Message.Edited follows in its last line, and Message.Meta shares that line where it fits and goes under it where it does not; large emoji keep them under */
+:where([data-variant]:not([data-emoji-only]))
+  > :has(> :is(.text, .deleted, .markdown) + :is(.edited, .meta)) {
+  display: flow-root;
+
+  & > :is(.text, .deleted):has(+ :is(.edited, .meta)) {
+    display: inline;
+  }
+
+  /* Markdown shares the line of its last paragraph: its blocks join the body, and that paragraph is inline; after a list or code the time goes under it */
+  & > .markdown:has(+ :is(.edited, .meta)) {
+    display: contents;
+
+    & > p:last-child {
+      display: inline;
+    }
+  }
+
+  & > .meta {
+    float: inline-end;
+    margin-block-start: rem(4px);
+    margin-inline-start: var(--mantine-spacing-sm);
+  }
+
+  /* What a column gives the other parts: a line each, as wide as they are, and the space between */
+  & > :where(:not(.edited, .meta, :has(+ :is(.edited, .meta)))) {
+    margin-block-end: var(--mantine-spacing-xs);
+  }
+
+  & > :where(:not(.text, .deleted, .edited, .meta, [data-in-body])) {
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  & > :where(a) {
+    display: flex;
+  }
+}
+
+.quote {
+  display: flex;
+  grid-column: 2 / -1;
+  min-width: 0;
+  align-items: center;
+  gap: rem(4px);
+  min-height: rem(24px);
+  max-width: var(--message-bubble-max);
+  padding-inline-start: var(--mantine-spacing-xs);
+  /* The color of who wrote the quoted message: ChatUser.color */
+  border-inline-start: rem(3px) solid
+    var(--message-quote-color, var(--mantine-color-default-border));
+  border-radius: var(--mantine-radius-xs);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--message-dimmed);
+  text-align: start;
+
+  :where([data-variant='bubble'][data-own]) & {
+    grid-column: 1 / 3;
+  }
+
+  &:where(button) {
+    @mixin hover {
+      border-inline-start-color: var(--mantine-primary-color-filled);
+      color: var(--mantine-color-text);
+    }
+  }
+}
+
+/* avatarPosition="bottom": over the column of the avatar as well, so the avatar lands beside the body */
+:where([data-avatar-position='bottom']:not([data-variant='bubble'][data-own])) > .quote {
+  grid-column: 1 / -1;
+  margin-inline-start: var(--message-gutter);
+}
+
+.quoteAuthor {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--message-quote-color, inherit);
+}
+
+.quoteText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* lineClamp of Message.Quote: the author above that many lines of the text */
+.quote:where([data-line-clamp]) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding-block: rem(2px);
+
+  & > .quoteText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--message-quote-line-clamp);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+.quoteImage {
+  flex-shrink: 0;
+  width: rem(24px);
+  height: rem(24px);
+  border-radius: var(--mantine-radius-xs);
+  object-fit: cover;
+}
+
+/* Message.Quote before the avatar: a line over the whole message, and the avatar starts under it */
+:where([data-variant]) > .quote + * {
+  --message-avatar-row: 2;
+}
+
+/* In Message.Body: as wide as the bubble, on a tint, with the picture at its end */
+.quote:where([data-in-body]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-self: stretch;
+  column-gap: rem(6px);
+  /* A quote that can be pressed is a button, which is only as wide as its content */
+  width: 100%;
+  max-width: none;
+  padding: rem(4px) var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-sm);
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+
+  /* Dimmed text and the default border are unreadable on the filled bubble */
+  :where([data-variant='bubble'][data-own]) & {
+    border-inline-start-color: currentColor;
+    color: inherit;
+
+    & > .quoteAuthor {
+      color: inherit;
+    }
+  }
+
+  & > .quoteImage {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    width: rem(36px);
+    height: rem(36px);
+  }
+
+  &:where([data-line-clamp]) > :where(.quoteAuthor, .quoteText) {
+    grid-column: 1 / 3;
+  }
+}
+
+/* The chip that adds a reaction: the shape of a reaction, with a dashed edge */
+button.reactionAdd {
+  width: auto;
+  min-width: rem(32px);
+  height: auto;
+  min-height: rem(24px);
+  padding: rem(1px) rem(8px);
+  border: rem(1px) dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  color: var(--message-dimmed);
+
+  @media (pointer: coarse) {
+    min-width: rem(44px);
+    min-height: rem(44px);
+  }
+}
+
+/* Replies not read yet: a dot and bold words as well as the color */
+.threadUnread {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4px);
+  font-weight: 700;
+  color: var(--message-accent);
+
+  &::before {
+    content: '';
+    width: rem(8px);
+    height: rem(8px);
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: rem(6px);
+  max-width: 100%;
+  padding: rem(4px) var(--mantine-spacing-xs);
+  border: rem(1px) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+
+  & > :where(svg, span:first-child) {
+    flex-shrink: 0;
+  }
+
+  &:where([data-state='error']) {
+    border-color: var(--mantine-color-error);
+  }
+
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+  }
+
+  /* toolVariant="plain": a line of the answer, without the box */
+  &:where([data-variant='plain']) {
+    padding: 0;
+    border: 0;
+    border-radius: var(--mantine-radius-xs);
+  }
+}
+
+.toolTitle {
+  min-width: 0;
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+
+  /* The name of the tool, as in the code; a title is plain words */
+  &:where([data-code]) {
+    font-family: var(--mantine-font-family-monospace);
+  }
+}
+
+.toolState {
+  flex-shrink: 0;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--message-dimmed);
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+
+  /* toolVariant="plain": the icon shows the state, and the words stay for screen readers */
+  &[data-hidden] {
+    position: absolute;
+    width: rem(1px);
+    height: rem(1px);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.toolDetails {
+  align-self: flex-start;
+  max-width: 100%;
+
+  & > :where(summary) {
+    width: fit-content;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    & > :where(svg:last-child) {
+      transition: transform 150ms ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+
+  &:where([open]) > :where(summary) > :where(svg:last-child) {
+    transform: rotate(90deg);
+  }
+}
+
+.toolResult {
+  display: flex;
+  flex-direction: column;
+  gap: rem(4px);
+  min-width: 0;
+  margin-top: rem(4px);
+  color: var(--mantine-color-text);
+
+  & :where(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.toolResultLabel {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--message-dimmed);
+
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
+/* Content of your own under the parts, as wide as the message */
+.bottomSection {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  min-width: 0;
+  margin-top: var(--mantine-spacing-xs);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+}
+
+.editorButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--mantine-spacing-xs);
+}
+
+/* More than one scope: a button each, which stack where the dialog is too narrow for one row, Cancel last */
+.deleteButtons:where(:not([data-scopes='1'])) {
+  --message-delete-row: rem(440px);
+
+  & > * {
+    flex: 1 1 calc((var(--message-delete-row) - 100%) * 999);
+  }
+}
+
+.reactions,
+.thread,
+.answerError {
+  grid-column: 2 / -1;
+  min-width: 0;
+
+  :where([data-variant='bubble'][data-own]) & {
+    grid-column: 1 / 3;
+  }
+}
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(4px);
+
+  :where([data-variant='bubble'][data-own]) & {
+    justify-content: flex-end;
+  }
+}
+
+/* Message.Reactions in Message.Body: on the corner of the bubble that faces the other person, as tapbacks are */
+:where(:has(> .reactions[data-in-body])) {
+  position: relative;
+  margin-block-start: rem(14px);
+}
+
+.reactions:where([data-in-body]) {
+  position: absolute;
+  inset-block-start: rem(-16px);
+  inset-inline-end: rem(-10px);
+  flex-wrap: nowrap;
+  gap: rem(2px);
+
+  :where([data-variant='bubble'][data-own]) & {
+    inset-inline: rem(-10px) auto;
+  }
+}
+
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4px);
+  padding: rem(1px) rem(8px);
+  border: rem(1px) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  background-color: var(--mantine-color-body);
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--mantine-line-height-sm);
+  min-height: rem(24px);
+
+  @media (pointer: coarse) {
+    justify-content: center;
+    min-width: rem(44px);
+    min-height: rem(44px);
+  }
+
+  /* Yours: a thicker edge and a bold count as well as the tint */
+  &[data-active] {
+    border-color: var(--mantine-primary-color-filled);
+    box-shadow: inset 0 0 0 rem(1px) var(--mantine-primary-color-filled);
+    background-color: var(--mantine-primary-color-light);
+    font-weight: 700;
+  }
+
+  /* Forced colors drop the tint and the shadow: a thick edge in the highlight color marks yours */
+  @media (forced-colors: active) {
+    &[data-active] {
+      border: rem(2px) solid Highlight;
+    }
+  }
+}
+
+.reactionCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.quickReactions {
+  display: flex;
+  gap: rem(2px);
+  padding: rem(4px);
+}
+
+.quickReaction {
+  font-size: var(--mantine-font-size-lg);
+
+  /* In a menu each one is an item: as wide as its emoji, in one row */
+  &:where([role='menuitem']) {
+    justify-content: center;
+    width: auto;
+    padding: rem(4px) rem(8px);
+  }
+}
+
+button.quickReaction {
+  @media (pointer: coarse) {
+    width: rem(44px);
+    height: rem(44px);
+  }
+}
+
+.thread {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding: rem(2px) var(--mantine-spacing-xs) rem(2px) rem(2px);
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-xs);
+  text-align: start;
+
+  &:where(button) {
+    @mixin hover {
+      background-color: var(--mantine-color-default-hover);
+    }
+  }
+}
+
+.threadCount {
+  font-weight: 600;
+  color: var(--message-accent);
+
+  :where(button) > & {
+    text-decoration: underline;
+  }
+}
+
+.threadTime {
+  color: var(--message-dimmed);
+}
+
+.file {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: rem(6px);
+  max-width: 100%;
+  padding: rem(4px) var(--mantine-spacing-xs);
+  border: rem(1px) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+  }
+}
+
+.fileSize {
+  flex-shrink: 0;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--message-dimmed);
+
+  /* Dimmed text is unreadable on the filled bubble */
+  :where([data-variant='bubble'][data-own]) & {
+    color: inherit;
+  }
+}
+
+.fileWrapper {
+  display: flex;
+  align-items: stretch;
+  align-self: flex-start;
+  gap: rem(4px);
+  max-width: 100%;
+}
+
+.fileDownload {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: rem(28px);
+  border: rem(1px) solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+  }
+
+  @media (pointer: coarse) {
+    min-width: rem(44px);
+    min-height: rem(44px);
+  }
+}
+
+.imageLink {
+  display: block;
+  align-self: flex-start;
+  max-width: 100%;
+  border-radius: var(--mantine-radius-md);
+
+  &:where(button) {
+    cursor: zoom-in;
+  }
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  max-height: rem(240px);
+  border-radius: var(--mantine-radius-md);
+
+  /* An SVG without a width and a height has no size of its own, and is 0 wide in a box that fits its content; one with a size keeps it */
+  &:where([data-vector]) {
+    width: rem(320px);
+    object-fit: contain;
+  }
+}
+
+.audio {
+  display: block;
+  width: rem(320px);
+  max-width: 100%;
+  height: rem(40px);
+}
+
+.videoWrapper {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.video {
+  display: block;
+  max-width: 100%;
+  max-height: rem(240px);
+  border-radius: var(--mantine-radius-md);
+  background-color: var(--mantine-color-black);
+}
+
+.videoOpen {
+  position: absolute;
+  inset-block-start: var(--mantine-spacing-xs);
+  inset-inline-end: var(--mantine-spacing-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: rem(28px);
+  height: rem(28px);
+  border-radius: var(--mantine-radius-sm);
+  background-color: alpha(var(--mantine-color-black), 0.65);
+  color: var(--mantine-color-white);
+
+  @mixin hover {
+    background-color: var(--mantine-color-black);
+  }
+
+  @media (pointer: coarse) {
+    width: rem(44px);
+    height: rem(44px);
+  }
+}
+
+.reasoning {
+  padding-inline-start: var(--mantine-spacing-sm);
+  border-inline-start: rem(2px) solid var(--mantine-color-default-border);
+  color: var(--message-dimmed);
+
+  /* Dimmed text and the default border are unreadable on the filled bubble */
+  :where([data-variant='bubble'][data-own]) & {
+    border-color: currentColor;
+    color: inherit;
+  }
+}
+
+.reasoningLabel {
+  width: fit-content;
+  border-radius: var(--mantine-radius-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.reasoningText {
+  margin-top: rem(4px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.codeBlock {
+  margin-bottom: var(--mantine-spacing-md);
+}
+
+.answerError {
+  max-width: 100%;
+  margin-top: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}

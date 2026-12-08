@@ -8,7 +8,7 @@ import {
   useProps,
 } from '@mantine/core';
 import React, { use } from 'react';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { MessageBodyContext, useMessageContext } from './Message.context';
 import { getStatusLabel } from './Message.words';
 import { MessageEdited } from './MessageEdited';

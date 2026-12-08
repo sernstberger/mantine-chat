@@ -16,7 +16,7 @@ import { type EmojiPickerData, EmojiPickerPopover } from '@mantine/emoji';
 import { useDisclosure } from '@mantine/hooks';
 import React, { cloneElement, use } from 'react';
 import { IconTooltip } from '../utils/IconTooltip';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { useMessageContext, useOptionalMessageContext } from './Message.context';
 import { PlusIcon, ReactIcon } from './Message.icons';
 import { DEFAULT_MESSAGE_LABELS, type MessageLabels } from './Message.labels';

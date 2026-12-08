@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import React from 'react';
 import type { ChatMessageStatus } from '../types';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { useMessageContext } from './Message.context';
 import { STATUS_ICONS } from './Message.icons';
 import { getStatusLabel, getStatusWord } from './Message.words';

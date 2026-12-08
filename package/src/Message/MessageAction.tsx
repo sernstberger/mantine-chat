@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import React, { createContext, useContext } from 'react';
 import { IconTooltip } from '../utils/IconTooltip';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { useMessageContext } from './Message.context';
 
 /** How the actions show: `'bar'` is the action bar, `'menu'` is one "More actions" menu, `'auto'` is the menu on touch screens and the bar elsewhere */

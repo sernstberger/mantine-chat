@@ -9,7 +9,7 @@ import {
 } from '@mantine/core';
 import React from 'react';
 import { INITIALS_COLORS } from '../utils/colors';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { useMessageContext } from './Message.context';
 
 export interface MessageAvatarProps

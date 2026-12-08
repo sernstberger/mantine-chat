@@ -1,6 +1,6 @@
 import { factory, Menu, useProps } from '@mantine/core';
 import React from 'react';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { useMessageContext } from './Message.context';
 import { RegenerateIcon } from './Message.icons';
 import { MessageAction, useActionsDisplay } from './MessageAction';

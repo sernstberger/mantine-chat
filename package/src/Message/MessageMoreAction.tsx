@@ -1,7 +1,7 @@
 import { factory, useProps } from '@mantine/core';
 import { useMergedRef } from '@mantine/hooks';
 import React, { use } from 'react';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { type MessageContextValue, useMessageContext } from './Message.context';
 import { ActionsMenuPropsContext, useActionsDisplay } from './MessageAction';
 import { MessageActionsMenu } from './MessageActionsMenu';

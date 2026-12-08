@@ -8,7 +8,7 @@ import {
   useProps,
 } from '@mantine/core';
 import React from 'react';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { safeHref } from '../utils/links';
 import { useMessageContext } from './Message.context';
 

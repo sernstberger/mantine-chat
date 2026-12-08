@@ -13,7 +13,7 @@ import {
 import React from 'react';
 import { INITIALS_COLORS } from '../utils/colors';
 import { formatShort, toDate } from '../utils/format';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { useMessageContext } from './Message.context';
 
 export interface MessageThreadProps

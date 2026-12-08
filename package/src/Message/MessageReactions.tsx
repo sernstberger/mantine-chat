@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import React, { use } from 'react';
 import type { ChatReaction } from '../types';
-import { classes } from './Message.classes';
+import classes from './Message.module.css';
 import { getReactionPeople } from './Message.words';
 import { MessageBodyContext, useMessageContext } from './Message.context';
 import { ReactionPickerBase } from './MessageReactionPicker';
