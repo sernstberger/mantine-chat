@@ -22,6 +22,9 @@ type Options = Pick<
   | 'streaming'
 > & { labels: ComposerLabels };
 
+/** Spaces, and characters that show nothing: zero-width spaces and joiners, direction marks and soft hyphens */
+const INVISIBLE = /[\s\u00AD\u200B-\u200F\u2060-\u2064\uFEFF]/g;
+
 /** One line per kind of rejection: why files were not attached */
 function rejectionErrors(rejections: FileRejection[], options: Options) {
   const { labels, maxSize, maxFiles, locale } = options;
@@ -47,7 +50,8 @@ export function useComposerState(controller: ComposerController, options: Option
   const { value: text, setValue: setText, files, setFiles } = controller;
   const [rejections, setRejections] = useState<FileRejection[]>([]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const canSend = !disabled && !streaming && (text.trim().length > 0 || files.length > 0);
+  const canSend =
+    !disabled && !streaming && (text.replace(INVISIBLE, '').length > 0 || files.length > 0);
 
   const inputSectionRef = useRef<HTMLDivElement>(null);
 

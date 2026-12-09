@@ -78,4 +78,15 @@ describe('Composer break-it', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument();
   });
+
+  it('sends nothing for text of only invisible characters, such as zero-width spaces', async () => {
+    const onSend = jest.fn();
+    render(<Composer onSend={onSend} />);
+    const box = screen.getByRole('textbox', { name: 'Message' });
+    await userEvent.type(box, '\u200b\u200d\u2060\ufeff\u00ad\u200e {Enter}');
+    expect(onSend).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    await userEvent.type(box, '\u200bok{Enter}');
+    expect(onSend).toHaveBeenCalledTimes(1);
+  });
 });
