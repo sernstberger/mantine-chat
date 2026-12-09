@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatMessageStatus, ChatReaction } from '../types';
+import type { ChatMessage, ChatMessageStatus, ChatReaction, ChatUser } from '../types';
 import { type DateSettings, formatTime, readableLocale } from '../utils/format';
 import { lookup } from '../utils/lookup';
 import { isFailedAnswer } from '../utils/message';
@@ -58,9 +58,18 @@ export function getStatusWord(
   return readAt ? settings.labels.readAt(readAt) : settings.labels[label];
 }
 
-/** Who reacted, for example "Maya Chen and You" */
+const MAX_REACTION_NAMES = 10;
+
+/** Who reacted, for example "Maya Chen and You"; past ten people, the first nine, the current user and how many others */
 export function getReactionPeople({ users }: ChatReaction, settings: LabelSettings) {
+  const { labels, currentUserId } = settings;
+  const isMe = (user: ChatUser) => user.id === currentUserId;
+  const names = users.map((user) => (isMe(user) ? labels.you : user.name));
+  const shown = names.slice(0, MAX_REACTION_NAMES - 1);
+  const listed = users.slice(MAX_REACTION_NAMES - 1).some(isMe) ? [...shown, labels.you] : shown;
+  const others = users.length - listed.length;
+
   return new Intl.ListFormat(readableLocale(settings.locale), { type: 'conjunction' }).format(
-    users.map((user) => (user.id === settings.currentUserId ? settings.labels.you : user.name))
+    users.length <= MAX_REACTION_NAMES ? names : [...listed, labels.reactionOthers(others)]
   );
 }

@@ -189,3 +189,25 @@ describe('Message reasoning break-it', () => {
     expect(screen.getByText('Thought for 3s')).toBeInTheDocument();
   });
 });
+
+describe('Message reactions break-it', () => {
+  it('names the first people who reacted, the current user, and how many others, not thousands of names', () => {
+    const users = Array.from({ length: 3000 }, (_, index) => ({
+      id: `u${index}`,
+      name: `Person ${index}`,
+    }));
+    render(
+      <TestMessage
+        message={{ ...message, reactions: [{ emoji: '🎉', users }] }}
+        timeZone="UTC"
+        currentUserId="u2500"
+        onReact={jest.fn()}
+      />
+    );
+    expect(
+      screen.getByRole('button', {
+        name: '🎉 3000: Person 0, Person 1, Person 2, Person 3, Person 4, Person 5, Person 6, Person 7, Person 8, You, and 2990 others',
+      })
+    ).toBeInTheDocument();
+  });
+});

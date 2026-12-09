@@ -101,6 +101,9 @@ export interface MessageLabels {
   /** Accessible label of one reaction; `people` is the list of who reacted, for example "Maya Chen and You" */
   reaction: (emoji: string, count: number, people: string) => string;
 
+  /** The end of the list of who reacted when there are too many to name, for example "2990 others" */
+  reactionOthers: (count: number) => string;
+
   /** Said by screen readers when the current user adds a reaction, and when they take it back */
   reactionAdded: (emoji: string) => string;
   reactionRemoved: (emoji: string) => string;
@@ -176,6 +179,7 @@ export const DEFAULT_MESSAGE_LABELS: MessageLabels = {
   moreEmoji: 'More emoji',
   you: 'You',
   reaction: (emoji, count, people) => `${emoji} ${count}: ${people}`,
+  reactionOthers: (count) => `${count} ${count === 1 ? 'other' : 'others'}`,
   reactionAdded: (emoji) => `You reacted with ${emoji}`,
   reactionRemoved: (emoji) => `You removed ${emoji}`,
   answerDone: 'Answer finished',
