@@ -227,7 +227,17 @@ function useSelection(props: Selection) {
       collapsed.includes(id) ? collapsed.filter((item) => item !== id) : [...collapsed, id]
     );
 
-  return { selected, setSelected, collapsed, toggleGroup, listRef, tabStop, setFocused, keys };
+  return {
+    selected,
+    setSelected,
+    collapsed,
+    toggleGroup,
+    listRef,
+    tabStop,
+    focused,
+    setFocused,
+    keys,
+  };
 }
 
 /** The list of conversations to pick from; `<ConversationList<P>>` types the `payload` of conversations in `renderConversation` and `renderMenu` */
@@ -280,9 +290,9 @@ export const ConversationList = genericFactory<ConversationListFactory>((_props)
   });
 
   const rows = conversations.flatMap((item) => (isGroup(item) ? item.items : [item]));
-  const { selected, setSelected, collapsed, toggleGroup, listRef, tabStop, setFocused, keys } =
-    useSelection(props);
-  const { menuFocus, list } = useMenuFocus(keys);
+  const selection = useSelection(props);
+  const { selected, setSelected, collapsed, toggleGroup, listRef, tabStop, setFocused } = selection;
+  const { menuFocus, list } = useMenuFocus(selection.keys, selection.focused);
   const allLabels = { ...DEFAULT_CONVERSATION_LIST_LABELS, ...labels };
 
   return (

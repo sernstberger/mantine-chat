@@ -24,8 +24,8 @@ export interface MenuFocus {
   chosen: React.RefObject<string | null>;
 }
 
-/** Where focus goes after a menu of the list: `keys` are what takes focus in the list, in order */
-export function useMenuFocus(keys: string[]) {
+/** Where focus goes after a menu of the list, or after the row with focus goes away: `keys` are what takes focus in the list, in order, and `focused` the one that has it */
+export function useMenuFocus(keys: string[], focused: string | null) {
   const closed = useRef<string | null>(null);
   const chosen = useRef<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -33,10 +33,11 @@ export function useMenuFocus(keys: string[]) {
 
   useEffect(() => {
     closed.current = null;
-    const index = chosen.current === null ? -1 : shown.current.indexOf(chosen.current);
+    const lost = chosen.current ?? (document.activeElement === document.body ? focused : null);
+    const index = lost === null ? -1 : shown.current.indexOf(lost);
     shown.current = keys;
 
-    if (index !== -1 && !keys.includes(chosen.current!)) {
+    if (index !== -1 && !keys.includes(lost!)) {
       chosen.current = null;
       const items = list.current!.querySelectorAll<HTMLElement>(ITEM);
       items[Math.min(index, items.length - 1)]?.focus();
