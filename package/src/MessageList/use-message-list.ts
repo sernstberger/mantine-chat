@@ -268,11 +268,14 @@ export function useMessageList<T extends ChatMessage = ChatMessage>(
     canRegenerate: canRegenerateOption,
     canOpenMedia = isViewableFile,
     renderMenu,
-    quickReactions = DEFAULT_QUICK_REACTIONS,
     emojiData,
     withDeleteConfirm = true,
     withCopyButton = true,
   } = options;
+
+  // An inline array renders no message again while its emoji stay the same
+  const reactionsKey = JSON.stringify(options.quickReactions ?? DEFAULT_QUICK_REACTIONS);
+  const quickReactions = useMemo<string[]>(() => JSON.parse(reactionsKey), [reactionsKey]);
 
   const behavior = useMemo<MessageListBehavior>(
     () => ({

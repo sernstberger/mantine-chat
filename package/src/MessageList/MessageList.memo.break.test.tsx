@@ -1,8 +1,12 @@
 import { MantineProvider } from '@mantine/core';
-import { render } from '@testing-library/react';
-import React from 'react';
+import { act, render } from '@testing-library/react';
+import React, { useState } from 'react';
 import type { ChatMessage } from '../types';
+import { Message } from '../Message/Message';
+import { useOptionalMessageContext } from '../Message/Message.context';
 import { TestList } from '../../../test-utils/test-list';
+import { MessageList } from './MessageList';
+import { useMessageList } from './use-message-list';
 
 const note = (id: string): ChatMessage => ({
   id,
@@ -23,5 +27,42 @@ describe('MessageList rendering break-it', () => {
     renderMessage.mockClear();
     rerender(<TestList messages={messages} renderMessage={renderMessage} timeZone="UTC" />);
     expect(renderMessage).not.toHaveBeenCalled();
+  });
+
+  it('renders no message again for quickReactions written inline, until the emoji change', () => {
+    const rendered = jest.fn();
+    function Part() {
+      useOptionalMessageContext();
+      rendered();
+      return null;
+    }
+    const renderMessage = ({ message }: { message: ChatMessage }) => (
+      <Message message={message}>
+        <Part />
+      </Message>
+    );
+    let setEmoji: (emoji: string) => void;
+    function App() {
+      const [emoji, set] = useState('👍');
+      const [, rerender] = useState(0);
+      setEmoji = (next) => {
+        set(next);
+        rerender((count) => count + 1);
+      };
+      const store = useMessageList({ messages, onReact: () => {}, quickReactions: [emoji] });
+      return <MessageList store={store} renderMessage={renderMessage} timeZone="UTC" />;
+    }
+    render(
+      <MantineProvider>
+        <App />
+      </MantineProvider>
+    );
+    rendered.mockClear();
+
+    act(() => setEmoji('👍'));
+    expect(rendered).not.toHaveBeenCalled();
+
+    act(() => setEmoji('🎉'));
+    expect(rendered).toHaveBeenCalledTimes(3);
   });
 });
