@@ -1,6 +1,6 @@
 {
   "name": "mantine-chat",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Chat components for Mantine: a conversation list, a message list, messages and a composer, for people chat and AI assistants",
   "homepage": "https://sernstberger.github.io/mantine-chat/",
   "license": "MIT",

@@ -1,8 +1,7 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-09)
 
-<!-- next: 0.1.0 -->
 
 First release.
 
