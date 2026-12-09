@@ -91,12 +91,23 @@ describe('Composer reply bar', () => {
     const { container } = render(
       <Composer
         replyTo={{ id: '1', text: 'Hello' }}
-        labels={{ replyingTo: 'Antwort an', cancelReply: 'Abbrechen' }}
+        labels={{ replyingTo: (name) => `Antwort an ${name}`.trim(), cancelReply: 'Abbrechen' }}
       />
     );
-    expect(container.querySelector('.mantine-Composer-reply')).toHaveTextContent(
-      'Antwort an Hello'
+    expect(container.querySelector('.mantine-Composer-replyAuthor')).toHaveTextContent(
+      /^Antwort an$/
     );
+    expect(container.querySelector('.mantine-Composer-replyText')).toHaveTextContent('Hello');
     expect(screen.getByRole('button', { name: 'Abbrechen' })).toBeInTheDocument();
+  });
+
+  it('puts the name where the words of the language put it, and keeps it bold', () => {
+    const { container } = render(
+      <Composer replyTo={replyTo} labels={{ replyingTo: (name) => `${name} に返信` }} />
+    );
+    expect(container.querySelector('.mantine-Composer-replyAuthor')).toHaveTextContent(
+      /^Maya Chen に返信$/
+    );
+    expect(screen.getByText('Maya Chen').tagName).toBe('B');
   });
 });
