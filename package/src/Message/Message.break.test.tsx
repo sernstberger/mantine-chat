@@ -210,6 +210,32 @@ describe('Message reactions break-it', () => {
       })
     ).toBeInTheDocument();
   });
+
+  it('names everyone up to ten people, and one other past them', () => {
+    const users = Array.from({ length: 11 }, (_, index) => ({
+      id: `u${index}`,
+      name: `P${index}`,
+    }));
+    const { rerender } = render(
+      <TestMessage
+        message={{ ...message, reactions: [{ emoji: '🎉', users: users.slice(0, 10) }] }}
+        timeZone="UTC"
+      />
+    );
+    expect(screen.getByRole('img', { name: /P9$/ })).toBeInTheDocument();
+    rerender(
+      <TestMessage message={{ ...message, reactions: [{ emoji: '🎉', users }] }} timeZone="UTC" />
+    );
+    expect(screen.getByRole('img', { name: /P8, and 2 others$/ })).toBeInTheDocument();
+    rerender(
+      <TestMessage
+        message={{ ...message, reactions: [{ emoji: '🎉', users }] }}
+        timeZone="UTC"
+        currentUserId="u10"
+      />
+    );
+    expect(screen.getByRole('img', { name: /P8, You, and 1 other$/ })).toBeInTheDocument();
+  });
 });
 
 describe('Message streaming break-it', () => {
