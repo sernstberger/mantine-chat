@@ -36,6 +36,17 @@ describe('Composer', () => {
       expect(input.selectionStart).toBe(9);
     });
 
+    it('inserts twice in one go in order, as a mention and the space after it', () => {
+      const { run, input } = setup();
+      input.setSelectionRange(5, 5);
+      run((c) => {
+        c.insert(' @maya');
+        c.insert(',');
+      });
+      expect(input).toHaveValue('Hello @maya, world');
+      expect(input.selectionStart).toBe(12);
+    });
+
     it('replaces the selection, and typing goes on after the inserted text', async () => {
       const { run, input, controller } = setup();
       input.setSelectionRange(6, 11);
