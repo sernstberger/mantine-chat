@@ -57,8 +57,11 @@ export function useActionsMenu(options: Options) {
   const touchBar = Boolean(touch) && display === 'bar' && !answer;
   const opens = message.role !== 'system' && (display === 'menu' || touchBar);
   const longPress = !editing && !message.deleted && Boolean(onLongPress || opens);
-  const open = () => (onLongPress ? onLongPress(message) : setActionsOpened(true));
-  const press = useLongPress(open, {
+  // A link or an image keeps the menu of the browser: open in a new tab, copy, save
+  const onNative = useRef(false);
+  const open = () =>
+    onNative.current ? undefined : onLongPress ? onLongPress(message) : setActionsOpened(true);
+  const longPressHandlers = useLongPress(open, {
     cancelOnMove: true,
     // No mouse events after the touch: the press they would make outside the menu closes it
     onFinish: (event) => event.preventDefault(),
@@ -70,8 +73,27 @@ export function useActionsMenu(options: Options) {
     touchBar && actionsOpened
   );
 
+  const startOn = (event: React.SyntheticEvent) => {
+    onNative.current = Boolean((event.target as Element).closest('a[href], img'));
+  };
+  const press = {
+    ...longPressHandlers,
+    onMouseDown: (event: React.MouseEvent) => {
+      startOn(event);
+      longPressHandlers.onMouseDown!(event);
+    },
+    onTouchStart: (event: React.TouchEvent) => {
+      startOn(event);
+      longPressHandlers.onTouchStart!(event);
+    },
+  };
+
   // A long touch brings the context menu of the browser as well: it is kept away. With a selection the context menu picks the message
   const onContextMenu = (event: React.MouseEvent) => {
+    if ((event.target as Element).closest('a[href], img')) {
+      return;
+    }
+
     event.preventDefault();
 
     if (onLongPress) {

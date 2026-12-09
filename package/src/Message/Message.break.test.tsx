@@ -1,5 +1,6 @@
 import { Modal } from '@mantine/core';
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { act, fireEvent } from '@testing-library/react';
 import React from 'react';
 import type { ChatMessage } from '../types';
 import { TestMessage } from '../../../test-utils/test-message';
@@ -76,5 +77,40 @@ describe('Message break-it', () => {
       'rel',
       'noopener noreferrer'
     );
+  });
+
+  it('leaves the context menu and the long press of a link or an image in a message to the browser', async () => {
+    jest.useFakeTimers();
+    const linked: ChatMessage = {
+      ...message,
+      parts: [
+        { type: 'text', text: 'See https://mantine.dev' },
+        {
+          type: 'file',
+          name: 'photo.png',
+          mediaType: 'image/png',
+          url: 'https://files.example/photo.png',
+        },
+      ],
+    };
+    render(
+      <TestMessage
+        message={linked}
+        timeZone="UTC"
+        onReply={jest.fn()}
+        actions={{ display: 'menu' }}
+      />
+    );
+    const link = screen.getByRole('link', { name: 'https://mantine.dev' });
+    const image = screen.getByRole('img', { name: 'photo.png' });
+    expect(fireEvent.contextMenu(link)).toBe(true);
+    expect(fireEvent.contextMenu(image)).toBe(true);
+    fireEvent.mouseDown(link);
+    act(() => jest.advanceTimersByTime(500));
+    fireEvent.mouseUp(link);
+    jest.useRealTimers();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(fireEvent.contextMenu(screen.getByText('See'))).toBe(false);
+    expect(await screen.findByRole('menu')).toBeInTheDocument();
   });
 });
