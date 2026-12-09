@@ -16,3 +16,26 @@ describe('completeMarkdown break-it', () => {
     );
   });
 });
+
+describe('completeMarkdown with underscores', () => {
+  it.each([
+    ['Some _soft', 'Some _soft_'],
+    ['Some __bold', 'Some __bold__'],
+    ['Some __bold _both', 'Some __bold _both___'],
+    ['Done _soft_ and __more', 'Done _soft_ and __more__'],
+    ['Run __init_', 'Run __init__'],
+  ])('closes underscore emphasis that is still open: %j', (text, completed) => {
+    expect(completeMarkdown(text)).toBe(completed);
+  });
+
+  it('holds back an underscore with nothing after it yet', () => {
+    expect(completeMarkdown('Some _')).toBe('Some');
+    expect(completeMarkdown('Some __')).toBe('Some');
+  });
+
+  it('leaves underscores inside words alone, as in snake_case and file names', () => {
+    expect(completeMarkdown('Call snake_case_name')).toBe('Call snake_case_name');
+    expect(completeMarkdown('Open file_')).toBe('Open file_');
+    expect(completeMarkdown('Run __init__')).toBe('Run __init__');
+  });
+});

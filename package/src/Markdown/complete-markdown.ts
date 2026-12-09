@@ -3,7 +3,8 @@ const HALF_MARKER = /^\s*(?:[-=+>#]+|\d+[.)]|`{1,2}|~{1,2})\s*$/;
 const DELIMITER_SO_FAR = /^[\s|:-]*$/;
 const HALF_LINK = /(!?\[)([^\]]*)(?:\](?:\((?:[^()]|\([^()]*(?:\)|$))*)?)?$/;
 // One tilde only counts at the end, as half of two: "~5 minutes" is not strikethrough
-const EMPHASIS = /\*{1,3}|~~|~$/g;
+const EMPHASIS = /\*{1,3}|_{1,3}|~~|~$/g;
+const WORD = /[\p{L}\p{N}]/u;
 
 /** Index of the line that opened a code fence which is still open at the end, or -1 */
 function findOpenFence(lines: string[]): number {
@@ -91,8 +92,13 @@ function findOpenEmphasis(masked: string) {
     const before = masked[match.index - 1];
     const after = masked[match.index + match[0].length];
 
-    if (before?.trim() && open.at(-1) === match[0]) {
+    // An underscore inside a word, as in snake_case, opens nothing
+    const inWord = match[0][0] === '_' && WORD.test(before ?? '');
+
+    if (before?.trim() && open.at(-1) === match[0] && !(inWord && WORD.test(after ?? ''))) {
       open.pop();
+    } else if (inWord && !(after === undefined && open.at(-1)?.[0] === '_')) {
+      continue;
     } else if (after === undefined) {
       end = match.index;
     } else if (after.trim()) {
