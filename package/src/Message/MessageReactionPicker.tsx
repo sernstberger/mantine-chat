@@ -22,8 +22,7 @@ import { PlusIcon, ReactIcon } from './Message.icons';
 import { DEFAULT_MESSAGE_LABELS, type MessageLabels } from './Message.labels';
 import type { MessageFactory } from './Message.types';
 import { MenuCloseContext } from './MessageAction';
-
-export const DEFAULT_QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+import { DEFAULT_QUICK_REACTIONS } from '../MessageList/use-message-list';
 
 export type MessageReactionPickerStylesNames = 'react' | 'quickReactions' | 'quickReaction';
 

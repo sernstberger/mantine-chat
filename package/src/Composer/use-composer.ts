@@ -114,12 +114,12 @@ export function useComposer(options: ComposerControllerOptions = {}): ComposerCo
   const insert = useCallback(
     (text: string) => {
       const current = latest.current.value;
-      const { selectionStart, selectionEnd } = settings.current.getInput() ?? {
-        selectionStart: current.length,
-        selectionEnd: current.length,
-      };
-      setValue(current.slice(0, selectionStart) + text + current.slice(selectionEnd));
-      caret.current = selectionStart + text.length;
+      const input = settings.current.getInput();
+      // Text inserted before the box re-rendered is not in it yet: go on from its end
+      const start = caret.current ?? input?.selectionStart ?? current.length;
+      const end = caret.current ?? input?.selectionEnd ?? current.length;
+      setValue(current.slice(0, start) + text + current.slice(end));
+      caret.current = start + text.length;
     },
     [setValue]
   );

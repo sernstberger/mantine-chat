@@ -19,6 +19,8 @@
 .scrollArea {
   flex: 1;
   min-height: 0;
+  /* Message reads its width: a narrow list has no room for the action bar beside a bubble */
+  container: mantine-chat-messages / inline-size;
 }
 
 .list {

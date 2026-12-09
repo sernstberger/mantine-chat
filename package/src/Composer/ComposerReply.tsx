@@ -15,6 +15,9 @@ interface ComposerReplyProps extends Pick<ComposerViewProps, 'getStyles' | 'labe
 export function ComposerReply(props: ComposerReplyProps) {
   const { replyTo, onCancel, getStyles, labels, unstyled } = props;
   const [firstLine] = replyTo.text.trim().split('\n');
+  const name = replyTo.author?.name ?? '';
+  const line = labels.replyingTo(name);
+  const at = name ? line.indexOf(name) : -1;
 
   return (
     // A status, so screen readers hear who is answered when the bar appears
@@ -24,7 +27,15 @@ export function ComposerReply(props: ComposerReplyProps) {
       </span>
       <div {...getStyles('replyBody')}>
         <div {...getStyles('replyAuthor')}>
-          {labels.replyingTo} <b>{replyTo.author?.name}</b>
+          {at < 0 ? (
+            line
+          ) : (
+            <>
+              {line.slice(0, at)}
+              <b>{name}</b>
+              {line.slice(at + name.length)}
+            </>
+          )}
         </div>
         <bdi {...getStyles('replyText')}>{firstLine}</bdi>
       </div>

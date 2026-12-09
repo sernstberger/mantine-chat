@@ -2,6 +2,7 @@ import { Box, Divider } from '@mantine/core';
 import { useId } from '@mantine/hooks';
 import React, { memo, useMemo, useRef, useState } from 'react';
 import { Message } from '../Message/Message';
+import type { ChatMessage } from '../types';
 import { formatDay, formatDayTime, toDate } from '../utils/format';
 import { getDividers, isContinued, isOwnMessage } from './get-dividers';
 import type { MessageListItem } from './MessageList';
@@ -19,11 +20,17 @@ interface RenderedProps extends MessageListItem, Pick<MessageListViewProps, 'ren
   withTime: boolean;
 }
 
-const Rendered = memo(function Rendered({ renderMessage, withTime, ...item }: RenderedProps) {
-  return renderMessage ? (
-    renderMessage(item)
-  ) : (
-    <Message message={item.message} {...(!withTime && { timeDisplay: 'never' as const })} />
+const Rendered = memo(function Rendered({ renderMessage, withTime: _, ...item }: RenderedProps) {
+  return renderMessage!(item);
+});
+
+/** The message gets its place from the list: it does not render again when only its index changes, as when older messages load */
+const DefaultMessage = memo(function DefaultMessage(props: {
+  message: ChatMessage;
+  withTime: boolean;
+}) {
+  return (
+    <Message message={props.message} {...(!props.withTime && { timeDisplay: 'never' as const })} />
   );
 });
 
@@ -45,11 +52,15 @@ interface ItemProps extends RenderedProps {
   selecting: boolean;
   announce: (text: string) => void;
   touch: boolean;
+
+  /** The message it quotes is in the list: its quote scrolls there */
+  quoteFound: boolean;
 }
 
 /** One message of the feed: an article named by the dividers above it and the message in it, which takes focus as a whole */
 const Item = memo(function Item(props: ItemProps) {
-  const { dividerIds, highlighted, setSize, announce, touch, itemStyles, ...rest } = props;
+  const { dividerIds, highlighted, setSize, announce, touch, itemStyles, quoteFound, ...rest } =
+    props;
   const { behavior, store, locale, timeZone, selecting, ...rendered } = rest;
   const [labelledBy, setLabelledBy] = useState<string>();
   const ref = useRef<HTMLDivElement>(null);
@@ -71,8 +82,20 @@ const Item = memo(function Item(props: ItemProps) {
       locale,
       timeZone,
       touch,
+      quoteFound,
     }),
-    [announce, behavior, continued, lastInGroup, selected, last, locale, timeZone, touch]
+    [
+      announce,
+      behavior,
+      continued,
+      lastInGroup,
+      selected,
+      last,
+      locale,
+      timeZone,
+      touch,
+      quoteFound,
+    ]
   );
 
   return (
@@ -91,7 +114,11 @@ const Item = memo(function Item(props: ItemProps) {
         onClick={selecting ? () => toggleSelected(store, rendered.message.id) : undefined}
         {...itemStyles}
       >
-        <Rendered {...rendered} />
+        {rendered.renderMessage ? (
+          <Rendered {...rendered} />
+        ) : (
+          <DefaultMessage message={rendered.message} withTime={rendered.withTime} />
+        )}
       </Box>
     </MessageListItemProvider>
   );
@@ -133,6 +160,7 @@ export function Items(props: ItemsProps) {
     (message, index) => dividers[index] || message.id === unreadFrom
   );
   const lastOwn = messages.map((message) => isOwnMessage(message, currentUserId)).lastIndexOf(true);
+  const ids = useMemo(() => new Set(messages.map((message) => message.id)), [messages]);
 
   const renderRow = (index: number) => {
     const message = messages[index];
@@ -191,6 +219,7 @@ export function Items(props: ItemsProps) {
           announce={props.say}
           touch={props.touch}
           itemStyles={itemStyles}
+          quoteFound={!!message.replyTo && ids.has(message.replyTo.id)}
         />
       </>
     );

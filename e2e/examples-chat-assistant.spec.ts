@@ -500,6 +500,9 @@ for (const theme of THEMES) {
 
       await showSidebar();
       await sidebar(page).getByRole('button', { name: 'Search chats' }).click();
+      // Off the button: its tooltip mounts a frame after the hover, too late for the fade check to see it
+      await page.mouse.move(0, 0);
+      await expect(page.getByRole('tooltip')).toHaveCount(0);
       await expectNoViolations(page, 'the sidebar with search');
       await sidebar(page).getByRole('button', { name: 'Chat actions' }).first().click();
       await menuShown();
@@ -543,7 +546,10 @@ for (const theme of THEMES) {
       await page.mouse.move(0, 0);
       await prompt(page).fill('Please fail');
       await expect(page.getByRole('tooltip')).toHaveCount(0);
-      await prompt(page).press('Enter');
+      // On a phone Enter makes a new line: the button sends
+      await page.getByRole('button', { name: 'Send', exact: true }).click();
+      // Off Send: once the box is empty the voice button with its tooltip takes its place
+      await page.mouse.move(0, 0);
       await expect(feed(page).getByText('Something went wrong')).toBeVisible({
         timeout: STREAM_TIMEOUT,
       });

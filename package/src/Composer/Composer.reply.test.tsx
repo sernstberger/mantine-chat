@@ -1,4 +1,6 @@
+import { MantineProvider } from '@mantine/core';
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { render as renderInProvider } from '@testing-library/react';
 import React from 'react';
 import type { ChatReply } from '../types';
 import { Composer } from './Composer';
@@ -28,14 +30,15 @@ describe('Composer reply bar', () => {
       'aria-hidden',
       'true'
     );
-    expect(box()).toHaveFocus();
+    expect(box()).not.toHaveFocus();
 
     rerender(<Composer replyTo={null} />);
     expect(container.querySelector('.mantine-Composer-reply')).not.toBeInTheDocument();
   });
 
   it('moves focus to the box when a reply starts, and not without one', () => {
-    const { rerender } = render(<Composer />);
+    // rerender of @mantine-tests/core drops its Fragment and mounts the Composer again
+    const { rerender } = renderInProvider(<Composer />, { wrapper: MantineProvider });
     expect(box()).not.toHaveFocus();
     rerender(<Composer replyTo={replyTo} />);
     expect(box()).toHaveFocus();
@@ -88,12 +91,23 @@ describe('Composer reply bar', () => {
     const { container } = render(
       <Composer
         replyTo={{ id: '1', text: 'Hello' }}
-        labels={{ replyingTo: 'Antwort an', cancelReply: 'Abbrechen' }}
+        labels={{ replyingTo: (name) => `Antwort an ${name}`.trim(), cancelReply: 'Abbrechen' }}
       />
     );
-    expect(container.querySelector('.mantine-Composer-reply')).toHaveTextContent(
-      'Antwort an Hello'
+    expect(container.querySelector('.mantine-Composer-replyAuthor')).toHaveTextContent(
+      /^Antwort an$/
     );
+    expect(container.querySelector('.mantine-Composer-replyText')).toHaveTextContent('Hello');
     expect(screen.getByRole('button', { name: 'Abbrechen' })).toBeInTheDocument();
+  });
+
+  it('puts the name where the words of the language put it, and keeps it bold', () => {
+    const { container } = render(
+      <Composer replyTo={replyTo} labels={{ replyingTo: (name) => `${name} に返信` }} />
+    );
+    expect(container.querySelector('.mantine-Composer-replyAuthor')).toHaveTextContent(
+      /^Maya Chen に返信$/
+    );
+    expect(screen.getByText('Maya Chen').tagName).toBe('B');
   });
 });

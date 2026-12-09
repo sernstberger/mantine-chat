@@ -14,7 +14,7 @@ interface IconOptions {
 
 /** An icon on a 24px grid from the `d` of its path: decorative, in the color of the text around it */
 export function createIcon(d: string, { size = 16, strokeWidth = 2, filled }: IconOptions = {}) {
-  const dimensions = { width: rem(size), height: rem(size) };
+  const dimensions = { width: rem(size), height: rem(size), flexShrink: 0 };
   const paint = filled
     ? { fill: 'currentColor' }
     : {

@@ -1,5 +1,6 @@
-import type { ChatMessage, ChatMessageStatus, ChatReaction } from '../types';
-import { type DateSettings, formatTime } from '../utils/format';
+import type { ChatMessage, ChatMessageStatus, ChatReaction, ChatUser } from '../types';
+import { type DateSettings, formatTime, readableLocale } from '../utils/format';
+import { lookup } from '../utils/lookup';
 import { isFailedAnswer } from '../utils/message';
 import type { MessageLabels } from './Message.labels';
 
@@ -44,7 +45,7 @@ export function getStatusLabel(message: ChatMessage, settings: StatusSettings) {
     return undefined;
   }
 
-  return settings.withIcons && status === 'sent' ? 'sent' : STATUS_LABELS[status];
+  return settings.withIcons && status === 'sent' ? 'sent' : lookup(STATUS_LABELS, status);
 }
 
 /** The words of a status: "Read 3:30 PM" for a message with `readAt` */
@@ -57,9 +58,18 @@ export function getStatusWord(
   return readAt ? settings.labels.readAt(readAt) : settings.labels[label];
 }
 
-/** Who reacted, for example "Maya Chen and You" */
+const MAX_REACTION_NAMES = 10;
+
+/** Who reacted, for example "Maya Chen and You"; past ten people, the first nine, the current user and how many others */
 export function getReactionPeople({ users }: ChatReaction, settings: LabelSettings) {
-  return new Intl.ListFormat(settings.locale, { type: 'conjunction' }).format(
-    users.map((user) => (user.id === settings.currentUserId ? settings.labels.you : user.name))
+  const { labels, currentUserId } = settings;
+  const isMe = (user: ChatUser) => user.id === currentUserId;
+  const names = users.map((user) => (isMe(user) ? labels.you : user.name));
+  const shown = names.slice(0, MAX_REACTION_NAMES - 1);
+  const listed = users.slice(MAX_REACTION_NAMES - 1).some(isMe) ? [...shown, labels.you] : shown;
+  const others = users.length - listed.length;
+
+  return new Intl.ListFormat(readableLocale(settings.locale), { type: 'conjunction' }).format(
+    users.length <= MAX_REACTION_NAMES ? names : [...listed, labels.reactionOthers(others)]
   );
 }

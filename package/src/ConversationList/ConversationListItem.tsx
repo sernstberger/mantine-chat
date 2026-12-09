@@ -13,7 +13,7 @@ import {
   VisuallyHidden,
 } from '@mantine/core';
 import { useId } from '@mantine/hooks';
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import type { ChatConversation } from '../types';
 import { readableFilled, INITIALS_COLORS } from '../utils/colors';
 import { createIcon } from '../utils/create-icon';
@@ -24,6 +24,38 @@ import type {
   ConversationListProps,
 } from './ConversationList';
 import { ConversationListMenu, ITEM, type MenuFocus } from './ConversationListMenu';
+
+/** What has focus in the list: each row reads from it whether it is the tab stop, so a focus change renders only the old and the new one */
+export interface FocusStore {
+  get: () => string | null;
+  set: (key: string | null) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+export function createFocusStore(): FocusStore {
+  let focused: string | null = null;
+  const listeners = new Set<() => void>();
+
+  return {
+    get: () => focused,
+    set: (key) => {
+      if (key !== focused) {
+        focused = key;
+        listeners.forEach((listener) => listener());
+      }
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+/** `key` is the tab stop: it has focus, or it is the tab stop of the list while nothing in it has */
+export function useTabStop(focus: FocusStore, key: string, tabStop: boolean) {
+  const snapshot = () => focus.get() === key || (tabStop && focus.get() === null);
+  return useSyncExternalStore(focus.subscribe, snapshot, snapshot);
+}
 
 const MutedIcon = createIcon(
   'M9 17H4l2-3V10a6 6 0 0 1 .8-3M9.5 4.6A6 6 0 0 1 18 10v4l.7 1M14 20a2 2 0 0 1-4 0M3 3l18 18',
@@ -45,7 +77,10 @@ export interface ConversationListItemProps extends Pick<
 > {
   conversation: ChatConversation;
   active: boolean;
+
+  /** The tab stop of the list while nothing in it has focus */
   tabStop: boolean;
+  focus: FocusStore;
   onSelect: (id: string) => void;
   onFocus: (id: string) => void;
 
@@ -177,9 +212,9 @@ function ItemPreview(props: ConversationListItemProps) {
   return (
     <>
       {time && <span {...getStyles('time')}>{time}</span>}
-      <Text component="span" truncate unstyled={unstyled} {...getStyles('preview')}>
+      <Text component="span" dir="auto" truncate unstyled={unstyled} {...getStyles('preview')}>
         {draft && <span {...getStyles('draft')}>{labels.draft} </span>}
-        {draft || conversation.preview}
+        {draft ? <bdi>{draft}</bdi> : conversation.preview}
       </Text>
     </>
   );
@@ -193,7 +228,14 @@ function ItemContent(props: ConversationListItemProps & { titleId: string }) {
     <>
       <ItemLeftSection {...props} />
       <span {...getStyles('body')}>
-        <Text component="span" id={titleId} truncate unstyled={unstyled} {...getStyles('title')}>
+        <Text
+          component="span"
+          id={titleId}
+          dir="auto"
+          truncate
+          unstyled={unstyled}
+          {...getStyles('title')}
+        >
           {conversation.title}
         </Text>
         {withPreview && <ItemPreview {...props} />}
@@ -255,6 +297,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
   const { conversation, active, tabStop, onSelect, getStyles, unstyled, renderConversation } =
     props;
   const titleId = useId();
+  const isTabStop = useTabStop(props.focus, conversation.id, tabStop);
   const menu = props.renderMenu?.({ conversation });
   const onMenuKeys = useMenuKeys();
 
@@ -264,7 +307,7 @@ export function ConversationListItem(props: ConversationListItemProps) {
       data-conversation-list-item
       aria-current={active ? 'true' : undefined}
       aria-disabled={conversation.disabled || undefined}
-      tabIndex={tabStop ? 0 : -1}
+      tabIndex={isTabStop ? 0 : -1}
       mod={{
         active,
         group: hasGroupAvatar(props),

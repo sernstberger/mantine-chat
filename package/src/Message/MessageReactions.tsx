@@ -12,6 +12,7 @@ import {
 import React, { use } from 'react';
 import type { ChatReaction } from '../types';
 import classes from './Message.module.css';
+import { formatCount } from '../utils/format';
 import { getReactionPeople } from './Message.words';
 import { MessageBodyContext, useMessageContext } from './Message.context';
 import { ReactionPickerBase } from './MessageReactionPicker';
@@ -50,7 +51,7 @@ function Reaction({ emoji, users, own }: ChatReaction & { own: OwnStyles }) {
   const content = (
     <>
       <span>{emoji}</span>
-      <span {...getStyles('reactionCount', own)}>{users.length}</span>
+      <span {...getStyles('reactionCount', own)}>{formatCount(users.length, ctx.locale)}</span>
     </>
   );
 

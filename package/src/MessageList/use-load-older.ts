@@ -30,18 +30,18 @@ export function useLoadOlder(options: UseLoadOlderOptions) {
   const maybeLoadOlder = useCallback(
     (unprompted: boolean) => {
       const { onLoadOlder, hasOlder: more, loadingOlder: loading, firstId: first } = latest.current;
+      const nearTop = viewportRef.current!.scrollTop <= LOAD_OLDER_THRESHOLD_PX;
+
+      // Away from the top, a load that added nothing may be asked again on the way back
+      if (!nearTop) {
+        requestedForFirstId.current = undefined;
+      }
+
       const alreadyAsked =
         requestedForFirstId.current === first ||
         (unprompted && askedUnpromptedForFirstId.current === first);
 
-      if (
-        onLoadOlder &&
-        more &&
-        !loading &&
-        positioned.current &&
-        !alreadyAsked &&
-        viewportRef.current!.scrollTop <= LOAD_OLDER_THRESHOLD_PX
-      ) {
+      if (onLoadOlder && more && !loading && positioned.current && !alreadyAsked && nearTop) {
         requestedForFirstId.current = first;
         askedUnpromptedForFirstId.current = first;
         onLoadOlder();

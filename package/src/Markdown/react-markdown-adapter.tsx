@@ -8,7 +8,7 @@ export interface ReactMarkdownAdapterOptions {
   /** Rehype plugins. Leave `rehype-raw` out: with it, HTML in a message becomes elements */
   rehypePlugins?: unknown[];
 
-  /** Renderers by tag name, replacing the ones of `Message` for `a`, `code` and `pre`, and adding others */
+  /** Renderers by tag name, replacing the ones of `Message` for `a`, `code`, `pre` and `img`, and adding others */
   components?: Record<string, React.ComponentType<any>>;
 
   /**
@@ -16,6 +16,13 @@ export interface ReactMarkdownAdapterOptions {
    * @default true
    */
   splitBlocks?: boolean;
+}
+
+type ImageProps = React.ComponentPropsWithoutRef<'img'> & { node?: unknown };
+
+/** An image of the text; none when react-markdown removed its address as unsafe, as an empty `src` loads the page again */
+function MarkdownImage({ node: _, src, alt, ...others }: ImageProps) {
+  return src ? <img src={src} alt={alt} {...others} /> : null;
 }
 
 /**
@@ -32,7 +39,7 @@ export function createReactMarkdownAdapter(
       <Markdown
         remarkPlugins={remarkPlugins}
         {...(rehypePlugins && { rehypePlugins })}
-        components={{ ...renderers, ...components }}
+        components={{ img: MarkdownImage, ...renderers, ...components }}
       >
         {markdown}
       </Markdown>

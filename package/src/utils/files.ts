@@ -27,11 +27,14 @@ export function mediaTokens(accept: FileLimits['accept'], kinds: string[]) {
 }
 
 function matches(file: File, token: string) {
-  if (token.startsWith('.')) {
-    return file.name.toLowerCase().endsWith(token.toLowerCase());
+  const want = token.toLowerCase();
+  const type = file.type.toLowerCase();
+
+  if (want.startsWith('.')) {
+    return file.name.toLowerCase().endsWith(want);
   }
 
-  return token.endsWith('/*') ? file.type.startsWith(token.slice(0, -1)) : file.type === token;
+  return want.endsWith('/*') ? type.startsWith(want.slice(0, -1)) : type === want;
 }
 
 /** Splits `files` by the limits, with the error codes of react-dropzone; `count` files are attached already */
@@ -64,3 +67,10 @@ export function validateFiles(files: File[], { accept, maxSize, maxFiles }: File
 
   return { accepted, rejections };
 }
+
+/** The name of a file as it shows: without the characters that turn text around, with which `invoice\u202Efdp.exe` reads as invoiceexe.pdf */
+export const visibleFileName = (name: string) => name.replace(/[\u202A-\u202E\u2066-\u2069]/g, '');
+
+/** A size that can be shown: a number of bytes, not `null` or `NaN` from a server */
+export const isFileSize = (size: unknown): size is number =>
+  Number.isFinite(size) && (size as number) >= 0;

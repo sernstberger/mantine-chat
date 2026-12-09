@@ -1,7 +1,10 @@
 import type { FileRejection } from '@mantine/dropzone';
-import { useEffect, useRef, useState } from 'react';
-import { validateFiles } from '../utils/files';
+import { useDidUpdate } from '@mantine/hooks';
+import { useRef, useState } from 'react';
+import { validateFiles, visibleFileName } from '../utils/files';
 import { formatBytes } from '../utils/format';
+import { lookup } from '../utils/lookup';
+import { hasVisibleText } from '../utils/message';
 import type { ComposerProps } from './Composer';
 import type { ComposerLabels } from './Composer.labels';
 import type { ComposerController } from './use-composer';
@@ -30,7 +33,14 @@ function rejectionErrors(rejections: FileRejection[], options: Options) {
     'too-many-files': () => labels.rejectCount(maxFiles!),
   };
 
-  return [...new Set(rejections.map(({ file, errors: [{ code }] }) => messages[code](file.name)))];
+  // A code of a `validator` or `minSize` in `dropzoneProps` has no words of its own: `onReject` gets it
+  return [
+    ...new Set(
+      rejections.flatMap(
+        ({ file, errors: [{ code }] }) => lookup(messages, code)?.(visibleFileName(file.name)) ?? []
+      )
+    ),
+  ];
 }
 
 /** The errors of the files of a `Composer` and what its buttons do, around the text and files of its controller */
@@ -39,20 +49,23 @@ export function useComposerState(controller: ComposerController, options: Option
   const { value: text, setValue: setText, files, setFiles } = controller;
   const [rejections, setRejections] = useState<FileRejection[]>([]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const canSend = !disabled && !streaming && (text.trim().length > 0 || files.length > 0);
+  const canSend = !disabled && !streaming && (hasVisibleText(text) || files.length > 0);
 
   const inputSectionRef = useRef<HTMLDivElement>(null);
 
   // Each action would leave focus on a button that goes away or is disabled; keep it in the box, or in the section that stands in for it
   const focusInput = () => (inputRef.current ?? focusTargetIn(inputSectionRef.current))?.focus();
 
-  const addFiles = (added: File[]) => {
+  /** Attaches the files that pass the limits; `rejected` are the ones the drop area turned away already */
+  const addFiles = (added: File[], rejected: FileRejection[] = []) => {
     const result = validateFiles(added, options, files.length);
-    setFiles([...files, ...result.accepted]);
-    setRejections(result.rejections);
+    const all = [...rejected, ...result.rejections];
 
-    if (result.rejections.length > 0) {
-      onReject?.(result.rejections);
+    setFiles([...files, ...result.accepted]);
+    setRejections(all);
+
+    if (all.length > 0) {
+      onReject?.(all);
     }
 
     focusInput();
@@ -74,7 +87,8 @@ export function useComposerState(controller: ComposerController, options: Option
 
   // A reply starts with a button on a message: move to the box, so the answer can be typed at once
   const replyId = options.replyTo?.id;
-  useEffect(() => {
+  // Not on mount: a reply restored with a draft leaves focus where it is
+  useDidUpdate(() => {
     if (replyId !== undefined) {
       focusInput();
     }

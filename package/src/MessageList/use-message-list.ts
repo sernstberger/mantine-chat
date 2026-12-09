@@ -1,6 +1,6 @@
 import type { EmojiPickerData } from '@mantine/emoji';
 import { useCallbackRef, useUncontrolled } from '@mantine/hooks';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatFilePart, ChatMessage } from '../types';
 import { isViewableFile } from '../utils/media';
 import { canRegenerate } from '../utils/message';
@@ -86,7 +86,7 @@ export interface UseMessageListOptions<T extends ChatMessage = ChatMessage> {
   /** Uncontrolled `id`s of the picked messages at first */
   defaultSelectedIds?: string[];
 
-  /** Called with the next `selectedIds` */
+  /** Called with the next `selectedIds`, also without the picked messages that leave `messages` */
   onSelectionChange?: (selectedIds: string[]) => void;
 
   /** Called when the top of the list is in view while `hasOlder` and not `loadingOlder`: as the reader scrolls near the top, and without a scroll while the messages do not fill the view */
@@ -143,7 +143,7 @@ export interface MessageListStore<T extends ChatMessage = ChatMessage> {
   /** `currentUserId` of the options */
   currentUserId?: string;
 
-  /** `id`s of the picked messages */
+  /** `id`s of the picked messages that are in `messages` */
   selectedIds: string[];
   setSelectedIds: (selectedIds: string[]) => void;
 
@@ -192,12 +192,25 @@ export function useMessageList<T extends ChatMessage = ChatMessage>(
   const ids = useRef(new Set<string>());
   ids.current = new Set(messages.map((message) => message.id));
   const [following, setFollowing] = useState(true);
-  const [selectedIds, setSelectedIds] = useUncontrolled({
+  const [picked, setSelectedIds] = useUncontrolled({
     value: options.selectedIds,
     defaultValue: options.defaultSelectedIds,
     finalValue: [],
     onChange: options.onSelectionChange,
   });
+  const selectedIds = useMemo(
+    () =>
+      picked.every((id) => ids.current.has(id))
+        ? picked
+        : picked.filter((id) => ids.current.has(id)),
+    [picked, messages]
+  );
+
+  useEffect(() => {
+    if (selectedIds !== picked) {
+      setSelectedIds(selectedIds);
+    }
+  }, [selectedIds]);
   const selected = useRef(selectedIds);
   selected.current = selectedIds;
 
@@ -255,11 +268,14 @@ export function useMessageList<T extends ChatMessage = ChatMessage>(
     canRegenerate: canRegenerateOption,
     canOpenMedia = isViewableFile,
     renderMenu,
-    quickReactions = DEFAULT_QUICK_REACTIONS,
     emojiData,
     withDeleteConfirm = true,
     withCopyButton = true,
   } = options;
+
+  // An inline array renders no message again while its emoji stay the same
+  const reactionsKey = JSON.stringify(options.quickReactions ?? DEFAULT_QUICK_REACTIONS);
+  const quickReactions = useMemo<string[]>(() => JSON.parse(reactionsKey), [reactionsKey]);
 
   const behavior = useMemo<MessageListBehavior>(
     () => ({

@@ -57,4 +57,15 @@ describe('ConversationList break-it', () => {
     expect(menuOf('Omar Haddad')).toHaveFocus();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('lays out a title, a preview and a draft in the direction of their own words, so a long one is cut at its end', () => {
+    const rows: ChatConversation[] = [
+      { id: 'a', title: 'مريم حداد', preview: 'مرحبا، كيف حالك اليوم؟' },
+      { id: 'b', title: 'Sam', draft: 'שלום' },
+    ];
+    render(<ConversationList conversations={rows} />, { wrapper: MantineProvider });
+    expect(screen.getByText('مريم حداد')).toHaveAttribute('dir', 'auto');
+    expect(screen.getByText('مرحبا، كيف حالك اليوم؟')).toHaveAttribute('dir', 'auto');
+    expect(screen.getByText('שלום').closest('bdi')).not.toBeNull();
+  });
 });

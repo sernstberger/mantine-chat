@@ -4,6 +4,7 @@ import type { ChatToolPart } from '../types';
 import { PartsContext, useMessageContext } from './Message.context';
 import { CheckIcon, ChevronIcon, ErrorIcon } from './Message.icons';
 import { TOOL_LABELS } from './Message.words';
+import { lookup } from '../utils/lookup';
 
 const TOOL_ICONS = {
   running: null,
@@ -11,8 +12,18 @@ const TOOL_ICONS = {
   error: <ErrorIcon />,
 };
 
-const asText = (value: unknown) =>
-  typeof value === 'string' ? value : JSON.stringify(value, null, 1).replace(/\n\s*/g, ' ');
+/** The value as text: JSON on one line, or `String` for one JSON cannot write, as a BigInt, a cycle or a function */
+function asText(value: unknown) {
+  if (typeof value === 'string') {
+    return value;
+  }
+
+  try {
+    return (JSON.stringify(value, null, 1) ?? String(value)).replace(/\n\s*/g, ' ');
+  } catch {
+    return String(value);
+  }
+}
 
 /** A tool an assistant called: one line with its state, which opens to show the input and the output when the part has them */
 export function ToolPart({ part }: { part: ChatToolPart }) {
@@ -27,12 +38,12 @@ export function ToolPart({ part }: { part: ChatToolPart }) {
   const expands = results.length > 0;
   const line = (
     <>
-      {TOOL_ICONS[part.state] ?? <Loader size={14} unstyled={unstyled} aria-hidden />}
+      {lookup(TOOL_ICONS, part.state) ?? <Loader size={14} unstyled={unstyled} aria-hidden />}
       <Box component="span" mod={{ code: part.title === undefined }} {...getStyles('toolTitle')}>
         {part.title ?? part.name}
       </Box>
       <Box component="span" mod={{ hidden: plain }} {...getStyles('toolState')}>
-        {labels[TOOL_LABELS[part.state]]}
+        {labels[lookup(TOOL_LABELS, part.state) ?? TOOL_LABELS.running]}
       </Box>
       {expands && <ChevronIcon />}
     </>

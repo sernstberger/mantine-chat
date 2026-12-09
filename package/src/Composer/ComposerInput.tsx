@@ -9,6 +9,7 @@ interface ComposerInputProps extends Omit<ComposerViewProps, 'onSend' | 'onReply
   onFiles: (files: File[]) => void;
   onSend: () => void;
   onReplyCancel: () => void;
+  enterSends: boolean;
 }
 
 /** The text box of `Composer`: Enter sends, Escape cancels a reply and pasted files are attached */
@@ -20,11 +21,17 @@ export function ComposerInput(props: ComposerInputProps) {
       aria-label={labels.input}
       placeholder={props.placeholder ?? labels.input}
       {...textareaProps}
+      // Text goes the way of its first letters; an empty box keeps the direction of the page, which auto would turn to ltr
+      attributes={{
+        ...textareaProps?.attributes,
+        input: { dir: props.text ? 'auto' : undefined, ...textareaProps?.attributes?.input },
+      }}
       ref={props.inputRef}
       autosize
       minRows={1}
       maxRows={props.maxRows}
       variant="unstyled"
+      enterKeyHint={props.enterSends ? 'send' : 'enter'}
       unstyled={unstyled}
       // Read-only, not disabled: a disabled box would drop the focus to the page
       readOnly={disabled || textareaProps?.readOnly}
@@ -59,7 +66,7 @@ export function ComposerInput(props: ComposerInputProps) {
           return;
         }
 
-        if (isSubmitKey(event)) {
+        if (props.enterSends && isSubmitKey(event)) {
           event.preventDefault();
           props.onSend();
         }

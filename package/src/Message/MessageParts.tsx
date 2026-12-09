@@ -18,7 +18,7 @@ export type MessagePartsFactory = Factory<{
   compound: true;
 }>;
 
-/** The parts of the message in order: what `Message.Body` holds by default. The editor while the text is edited, "Message deleted" for a deleted message, and a loader while an answer has no parts yet */
+/** The parts of the message in order: what `Message.Body` holds by default. The editor while the text is edited, "Message deleted" for a deleted message, and a loader while an answer has no parts or text yet */
 export const MessageParts = factory<MessagePartsFactory>((_props) => {
   const props = useProps('MessageParts', null, _props);
   const ctx = useMessageContext();
@@ -44,7 +44,7 @@ export const MessageParts = factory<MessagePartsFactory>((_props) => {
           </React.Fragment>
         );
       })}
-      {status === 'streaming' && parts.length === 0 && (
+      {status === 'streaming' && parts.every((part) => part.type === 'text' && !part.text) && (
         <>
           <Loader
             type="dots"

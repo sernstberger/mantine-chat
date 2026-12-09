@@ -347,7 +347,8 @@ for (const theme of ['light', 'dark'] as const) {
 
       await composer(page).fill('See you there');
       await expectNoAxeViolations(page, 'a message typed, with Send');
-      await composer(page).press('Enter');
+      // On a phone Enter makes a new line: the button sends
+      await page.getByRole('button', { name: 'Send' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Maya is typing' })).toBeVisible();
       await expectNoAxeViolations(page, 'the typing bubble');
 

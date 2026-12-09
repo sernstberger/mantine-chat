@@ -791,6 +791,8 @@ for (const theme of ['dark', 'light'] as const) {
       for (const step of PHONE_STATES.slice(0, index + 1)) {
         await step.reach(page);
       }
+      // A panel is in view while it still slides, and axe on a page that changes crashes Firefox
+      await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
       await expectNoAxeViolations(page, state);
       expect(unexpected()).toEqual([]);
       await context.close();

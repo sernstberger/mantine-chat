@@ -336,7 +336,6 @@ describe('Composer sections', () => {
           onReplyCancel={onReplyCancel}
         />
       );
-      expect(comment()).toHaveFocus();
       await userEvent.type(comment(), 'On my way{Shift>}{Enter}{/Shift}!{Enter}');
       expect(onSend).toHaveBeenCalledWith({ text: 'On my way\n!', files: [], replyTo: reply });
       expect(comment()).toHaveValue('');

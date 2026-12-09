@@ -1,10 +1,12 @@
 import { Anchor, Box, Text, UnstyledButton, VisuallyHidden } from '@mantine/core';
 import React, { use } from 'react';
 import type { ChatMessagePart } from '../types';
+import { isFileSize, visibleFileName } from '../utils/files';
 import { formatBytes } from '../utils/format';
 import { IconTooltip } from '../utils/IconTooltip';
 import { splitLinks } from '../utils/links';
 import { useMarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
+import { lookup } from '../utils/lookup';
 import { mediaKind } from '../utils/media';
 import { isUnfinished } from '../utils/message';
 import { PartsContext, useMessageContext } from './Message.context';
@@ -23,11 +25,13 @@ function TextPart({ part }: PartProps<'text'>) {
   const adapter = useMarkdownAdapter();
   const last = part === message.parts.at(-1);
   const writing = last && message.status === 'streaming';
+  // A server can send a text part without its text
+  const text = part.text ?? '';
 
   if (adapter) {
     return (
       <MessageMarkdown
-        text={part.text}
+        text={text}
         adapter={adapter}
         streaming={isUnfinished(message) && last}
         writing={writing}
@@ -44,7 +48,7 @@ function TextPart({ part }: PartProps<'text'>) {
       {...getStyles('text')}
     >
       <bdi>
-        {splitLinks(part.text).map((piece, index) =>
+        {splitLinks(text).map((piece, index) =>
           typeof piece === 'string' ? (
             <React.Fragment key={index}>{renderText ? renderText(piece) : piece}</React.Fragment>
           ) : (
@@ -68,35 +72,44 @@ function FilePart({ part }: PartProps<'file'>) {
     return <Media part={part} />;
   }
 
-  const size = part.size !== undefined && (
+  const name = visibleFileName(part.name);
+  const size = isFileSize(part.size) && (
     <span {...getStyles('fileSize')}>{formatBytes(part.size, locale)}</span>
   );
 
   if (!open) {
     return (
-      <Anchor href={part.url} target="_blank" inherit unstyled={unstyled} {...getStyles('file')}>
+      <Anchor
+        href={part.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        inherit
+        unstyled={unstyled}
+        {...getStyles('file')}
+      >
         <FileIcon />
-        <span>{part.name}</span>
+        <span>{name}</span>
         {size}
       </Anchor>
     );
   }
 
-  const download = labels.downloadFile(part.name);
+  const download = labels.downloadFile(name);
 
   return (
     <Box {...getStyles('fileWrapper')}>
       <UnstyledButton unstyled={unstyled} onClick={open} {...getStyles('file')}>
         <FileIcon />
-        <VisuallyHidden>{labels.openFile(part.name)}</VisuallyHidden>
-        <span aria-hidden>{part.name}</span>
+        <VisuallyHidden>{labels.openFile(name)}</VisuallyHidden>
+        <span aria-hidden>{name}</span>
         {size}
       </UnstyledButton>
       <IconTooltip label={download} unstyled={unstyled}>
         <Anchor
           href={part.url}
-          download={part.name}
+          download={name}
           target="_blank"
+          rel="noopener noreferrer"
           inherit
           unstyled={unstyled}
           aria-label={download}
@@ -147,6 +160,6 @@ interface MessagePartProps {
 /** Default rendering of one part of a message */
 export function MessagePart({ part }: MessagePartProps) {
   // A data part is for `renderPart`, and data from a server can hold types this version does not know
-  const Part = PARTS[part.type];
+  const Part = lookup(PARTS, part.type);
   return Part ? <Part part={part} /> : null;
 }

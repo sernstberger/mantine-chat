@@ -11,8 +11,8 @@ export interface ComposerLabels {
   /** Accessible label of the stop button, shown while `streaming` */
   stop: string;
 
-  /** Before the name of the author in the reply bar, see `replyTo` */
-  replyingTo: string;
+  /** The line of the reply bar with the name of the author, which shows bold, see `replyTo`; `name` is empty for a message without an author */
+  replyingTo: (name: string) => string;
 
   /** Accessible label of the button that cancels the reply */
   cancelReply: string;
@@ -54,7 +54,7 @@ export const DEFAULT_COMPOSER_LABELS: ComposerLabels = {
   input: 'Message',
   send: 'Send',
   stop: 'Stop',
-  replyingTo: 'Replying to',
+  replyingTo: (name) => `Replying to ${name}`.trim(),
   cancelReply: 'Cancel reply',
   attach: 'Attach files',
   takePhoto: 'Take photo',

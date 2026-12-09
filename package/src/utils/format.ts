@@ -11,6 +11,16 @@ export interface DateSettings {
   timeZone?: string;
 }
 
+/** `locale` when the runtime can read it, as `'en-US'`; `undefined`, the runtime's own, for a typo such as `'en_US'` */
+export function readableLocale(locale: string | undefined) {
+  try {
+    Intl.getCanonicalLocales(locale);
+    return locale;
+  } catch {
+    return undefined;
+  }
+}
+
 // Building an Intl formatter costs about 50 times more than using one, so each one is shared
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -20,10 +30,13 @@ function getDateTimeFormat(locale: string | undefined, options: Intl.DateTimeFor
 
   if (!formatter) {
     try {
-      formatter = new Intl.DateTimeFormat(locale, options);
+      formatter = new Intl.DateTimeFormat(readableLocale(locale), options);
     } catch {
       // A time zone the runtime does not know, as a typo in a setting: its own time zone instead of an error
-      formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: undefined });
+      formatter = new Intl.DateTimeFormat(readableLocale(locale), {
+        ...options,
+        timeZone: undefined,
+      });
     }
 
     formatters.set(key, formatter);
@@ -72,7 +85,10 @@ export function formatTime(value: ChatDate, { locale, timeZone }: DateSettings) 
 }
 
 const relativeDay = (daysAgo: number, locale?: string) => {
-  const text = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-daysAgo, 'day');
+  const text = new Intl.RelativeTimeFormat(readableLocale(locale), { numeric: 'auto' }).format(
+    -daysAgo,
+    'day'
+  );
   return text.charAt(0).toLocaleUpperCase() + text.slice(1);
 };
 
@@ -147,12 +163,23 @@ export function formatShort(value: ChatDate, settings: DateSettings) {
   return getDateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone }).format(date);
 }
 
-/** 512 bytes, 1.5 kB, 2 MB */
+/** 1,234 in English, 1.234 in German */
+export const formatCount = (count: number, locale?: string) =>
+  new Intl.NumberFormat(readableLocale(locale)).format(count);
+
+const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
+
+/** 512 bytes, 1.5 kB, 2 MB, 5 GB */
 export function formatBytes(bytes: number, locale?: string) {
-  const exponent = bytes < 1024 ? 0 : bytes < 1024 * 1024 ? 1 : 2;
-  return new Intl.NumberFormat(locale, {
+  let exponent = 0;
+
+  while (exponent < BYTE_UNITS.length - 1 && bytes >= 1024 ** (exponent + 1)) {
+    exponent += 1;
+  }
+
+  return new Intl.NumberFormat(readableLocale(locale), {
     style: 'unit',
-    unit: (['byte', 'kilobyte', 'megabyte'] as const)[exponent],
+    unit: BYTE_UNITS[exponent],
     // 'long' for plain bytes: the short form is singular in English ('512 byte')
     unitDisplay: exponent === 0 ? 'long' : 'short',
     maximumFractionDigits: 1,

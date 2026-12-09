@@ -4,7 +4,9 @@ Chat components for [Mantine](https://mantine.dev), for people talking to people
 assistants: a `ConversationList`, a `MessageList`, a `Message` and a `Composer`, with the Mantine
 Styles API, light and dark themes, and keyboard and screen reader support.
 
-Your app keeps the state. There is no data store, transport or markdown engine in the package.
+Your app keeps the messages and conversations. `useMessageList` and `useComposer` hold only what
+the components need, such as handlers, the selection and the text being written: there is no data
+store, transport or markdown engine in the package.
 
 ## Install
 
@@ -19,7 +21,7 @@ Peers: `@mantine/core`, `@mantine/hooks`, `@mantine/dropzone`, `@mantine/emoji` 
 - `ConversationList`: the conversations to pick from, with avatar, preview, time, unread count, muted state and a slot for your search box
 - `MessageList`: a scrolling list that stays at the newest message (also while an answer streams), shows "Jump to latest" when the reader scrolls up, loads older messages at the top and adds date dividers
 - `Message`: one message as a `bubble` or a `row`, with text, file (images show as pictures), reasoning and tool parts; text renders as markdown with the engine you pass to `MarkdownAdapterProvider` (code blocks through `@mantine/code-highlight`), assistant answers get Copy, Regenerate and an error with Retry, and `renderPart` renders a part your way
-- `Composer`: a text box that grows; Enter sends, Shift+Enter starts a new line, Send becomes Stop while `streaming`, and files can be attached by picking, pasting or dropping them
+- `Composer`: a text box that grows; Enter sends, Shift+Enter starts a new line (on a phone Enter starts a new line and the button sends), Send becomes Stop while `streaming`, and files can be attached by picking, pasting or dropping them
 
 They share the `ChatMessage`, `ChatConversation` and `ChatUser` types.
 
