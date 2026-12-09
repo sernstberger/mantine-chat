@@ -21,3 +21,16 @@ describe('splitLinks with long punctuation', () => {
     ]);
   });
 });
+
+describe('splitLinks in brackets', () => {
+  it('leaves the bracket around an address that has brackets of its own out of it', () => {
+    expect(splitLinks('(see https://en.wikipedia.org/wiki/Mars_(planet))')).toEqual([
+      '(see ',
+      {
+        text: 'https://en.wikipedia.org/wiki/Mars_(planet)',
+        href: 'https://en.wikipedia.org/wiki/Mars_(planet)',
+      },
+      ')',
+    ]);
+  });
+});

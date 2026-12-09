@@ -23,8 +23,16 @@ const TOKEN = /`[^`\n]+`|\b(?:https?:\/\/|www\.)[^\s<>`]+/gi;
 const TRAILING = '.,;:!?\'"';
 const BRACKETS: Record<string, string> = { ')': '(', ']': '[' };
 
-/** An address ends before the punctuation of its sentence, and before a bracket it did not open */
+const count = (text: string, char: string) => text.split(char).length - 1;
+
+/** An address ends before the punctuation of its sentence, and before a closing bracket it did not open */
 function trimAddress(address: string): string {
+  const unopened = Object.fromEntries(
+    Object.entries(BRACKETS).map(([close, open]) => [
+      close,
+      count(address, close) - count(address, open),
+    ])
+  );
   let end = address.length;
 
   for (;;) {
@@ -32,13 +40,13 @@ function trimAddress(address: string): string {
       end -= 1;
     }
 
-    const open = BRACKETS[address[end - 1]];
-    const openAt = open === undefined ? -1 : address.indexOf(open);
+    const close = address[end - 1];
 
-    if (open === undefined || (openAt >= 0 && openAt < end - 1)) {
+    if (!(unopened[close] > 0)) {
       return address.slice(0, end);
     }
 
+    unopened[close] -= 1;
     end -= 1;
   }
 }
