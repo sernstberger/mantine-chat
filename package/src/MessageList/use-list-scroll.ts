@@ -168,15 +168,15 @@ function useViewportResize(
 }
 
 /** What changed between two renders of the list */
-function changeSince(viewport: HTMLElement, before: Snapshot, firstId?: string, lastId?: string) {
-  const firstChanged = before.first !== undefined && firstId !== before.first;
-  // The old first message is still there when a new message arrives together with the older ones
-  const prepended = firstChanged && (lastId === before.last || !!findItem(viewport, before.first!));
+function changeSince(messages: ChatMessage[], before: Snapshot, firstId?: string, lastId?: string) {
+  const kept = (id?: string) => id !== undefined && messages.some((message) => message.id === id);
+  // Older messages came or the oldest went, also as new ones arrive: the old first or last message is still there
+  const continued = kept(before.first) || kept(before.last);
 
   return {
     same: firstId === before.first && lastId === before.last,
-    prepended,
-    fresh: firstId !== before.first && !prepended,
+    prepended: before.first !== undefined && firstId !== before.first && continued,
+    fresh: firstId !== before.first && !continued,
     newLast: lastId !== before.last,
   };
 }
@@ -267,7 +267,12 @@ export function useListScroll(options: ListScrollOptions) {
   const follow = () => {
     const viewport = viewportRef.current!;
     const before = previous.current;
-    const { same, prepended, fresh, newLast } = changeSince(viewport, before, firstId, lastId);
+    const { same, prepended, fresh, newLast } = changeSince(
+      options.messages,
+      before,
+      firstId,
+      lastId
+    );
     previous.current = { first: firstId, last: lastId, height: viewport.scrollHeight };
 
     if (same) {
