@@ -1350,6 +1350,181 @@ as an alert, worded by `labels.rejectType`, `labels.rejectSize` and `labels.reje
 Icon-only buttons show their label as a tooltip on hover and keyboard focus, and are at least
 44px on a touch screen.
 
+## Backends
+
+mantine-chat draws the chat and keeps no connection of its own: your app turns what its backend
+sends into `ChatMessage` objects and passes the actions back. Two common backends follow. Neither is
+a dependency of mantine-chat; install the one you use.
+
+### AI SDK
+
+`useChat` of the [AI SDK](https://ai-sdk.dev/docs/ai-sdk-ui/chatbot) streams an assistant's answer
+as `UIMessage` objects made of parts. Their text, reasoning, file and tool parts map one to one;
+parts that only matter to the model, such as `step-start`, are left out. `UIMessage` has no time,
+so the app keeps the time it first saw each message.
+
+```tsx
+import { useChat } from '@ai-sdk/react';
+import type { UIMessage } from 'ai';
+import { useMemo, useRef } from 'react';
+import {
+  ChatMessage,
+  ChatMessagePart,
+  Composer,
+  MessageList,
+  useMessageList,
+} from 'mantine-chat';
+
+type AiPart = UIMessage['parts'][number];
+
+function toPart(part: AiPart): ChatMessagePart | null {
+  switch (part.type) {
+    case 'text':
+      return { type: 'text', text: part.text };
+    case 'reasoning':
+      return { type: 'reasoning', text: part.text, state: part.state };
+    case 'file':
+      return { type: 'file', name: part.filename ?? 'File', url: part.url, mediaType: part.mediaType };
+    default:
+      if (part.type.startsWith('tool-') && 'toolCallId' in part) {
+        const state =
+          part.state === 'output-available' ? 'done' : part.state === 'output-error' ? 'error' : 'running';
+        return { type: 'tool', name: part.type.slice(5), state, input: part.input, output: part.output };
+      }
+      return null;
+  }
+}
+
+function Assistant() {
+  const { messages, sendMessage, regenerate, stop, status, error } = useChat();
+  const seen = useRef(new Map<string, Date>());
+
+  const chatMessages = useMemo(
+    () =>
+      messages.map((message, index): ChatMessage => {
+        const last = index === messages.length - 1 && message.role === 'assistant';
+        if (!seen.current.has(message.id)) {
+          seen.current.set(message.id, new Date());
+        }
+
+        return {
+          id: message.id,
+          role: message.role,
+          createdAt: seen.current.get(message.id)!,
+          parts: message.parts.map(toPart).filter((part) => part !== null),
+          status: last && status === 'streaming' ? 'streaming' : last && error ? 'error' : undefined,
+        };
+      }),
+    [messages, status, error]
+  );
+
+  const chat = useMessageList({
+    messages: chatMessages,
+    onRegenerate: (message) => regenerate({ messageId: message.id }),
+    onRetry: () => regenerate(),
+  });
+
+  return (
+    <>
+      <MessageList store={chat} />
+      <Composer
+        onSend={({ text }) => sendMessage({ text })}
+        streaming={status === 'submitted' || status === 'streaming'}
+        onStop={stop}
+      />
+    </>
+  );
+}
+```
+
+`sendMessage` also takes `files` as a `FileList` or as file parts with a URL. The Composer's
+`File[]` turns into a `FileList` through a `DataTransfer`.
+
+### Supabase Realtime
+
+For chat between people, keep messages in a Postgres table and listen to its inserts with
+[Supabase Realtime](https://supabase.com/docs/guides/realtime/postgres-changes). Turn on Realtime
+for the table, and let row level security decide who can read a room: Realtime sends a change only
+to the people who can select the row. The example assumes a `messages` table with `id`, `room_id`,
+`author_id`, `body` and `created_at`, and the people of the room already loaded.
+
+```tsx
+import { createClient } from '@supabase/supabase-js';
+import { useEffect, useState } from 'react';
+import { ChatMessage, ChatUser, Composer, MessageList, useMessageList } from 'mantine-chat';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+interface MessageRow {
+  id: string;
+  room_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+}
+
+const toMessage = (row: MessageRow, people: Map<string, ChatUser>): ChatMessage => ({
+  id: row.id,
+  role: 'user',
+  author: people.get(row.author_id),
+  createdAt: row.created_at,
+  parts: [{ type: 'text', text: row.body }],
+});
+
+function Room({ roomId, me, people }: { roomId: string; me: ChatUser; people: Map<string, ChatUser> }) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+
+  useEffect(() => {
+    const add = (rows: MessageRow[]) =>
+      setMessages((current) => {
+        const known = new Set(current.map((message) => message.id));
+        const fresh = rows.filter((row) => !known.has(row.id)).map((row) => toMessage(row, people));
+        return [...current, ...fresh];
+      });
+
+    // Subscribe first, then load: a message sent in between arrives once, through either path
+    const channel = supabase
+      .channel(`room:${roomId}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` },
+        (payload) => add([payload.new as MessageRow])
+      )
+      .subscribe();
+
+    supabase
+      .from('messages')
+      .select('*')
+      .eq('room_id', roomId)
+      .order('created_at')
+      .then(({ data }) => add(data ?? []));
+
+    return () => {
+      setMessages([]);
+      supabase.removeChannel(channel);
+    };
+  }, [roomId, people]);
+
+  const chat = useMessageList({ messages, currentUserId: me.id });
+
+  return (
+    <>
+      <MessageList store={chat} />
+      <Composer
+        onSend={({ text }) =>
+          supabase.from('messages').insert({ room_id: roomId, author_id: me.id, body: text })
+        }
+      />
+    </>
+  );
+}
+```
+
+Edits and deletes work the same way: listen to `UPDATE` and `DELETE` too, and call `update` and
+`delete` from the `onEdit` and `onDelete` options of `useMessageList`. Typing indicators and who is
+online need no table: send them on the same channel with Realtime Broadcast and Presence, and pass
+the people typing to `typing` of `MessageList`.
+
 ## Theming
 
 The components follow your theme's color scheme, primary color and radius, and take `className`,

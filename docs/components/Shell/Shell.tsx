@@ -1,18 +1,9 @@
-import {
-  Anchor,
-  AppShell,
-  Container,
-  Group,
-  RemoveScroll,
-  useMantineColorScheme,
-} from '@mantine/core';
+import { AppShell, Container, Group, RemoveScroll, useMantineColorScheme } from '@mantine/core';
 import { useHotkeys } from '@mantine/hooks';
 import { ColorSchemeControl, HeaderControls } from '@mantinex/mantine-header';
 import { MantineLogo } from '@mantinex/mantine-logo';
 import { meta } from '@mantinex/mantine-meta';
 import cx from 'clsx';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
 import React from 'react';
 import { PACKAGE_DATA } from '../../data';
 import classes from './Shell.module.css';
@@ -24,7 +15,6 @@ interface ShellProps {
 export function Shell({ children }: ShellProps) {
   const { toggleColorScheme } = useMantineColorScheme();
   useHotkeys([['mod + J', toggleColorScheme]]);
-  const onFeatures = useRouter().pathname === '/features';
 
   return (
     <AppShell header={{ height: 60 }}>
@@ -38,17 +28,6 @@ export function Shell({ children }: ShellProps) {
           >
             <MantineLogo size={30} />
           </a>
-
-          <Anchor
-            component={Link}
-            href={onFeatures ? '/' : '/features'}
-            size="sm"
-            c="dimmed"
-            ml="md"
-            mr="auto"
-          >
-            {onFeatures ? 'Docs' : 'Features'}
-          </Anchor>
 
           <HeaderControls
             visibleFrom="sm"

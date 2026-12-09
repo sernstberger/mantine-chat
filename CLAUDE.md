@@ -21,7 +21,7 @@ provider beyond MarkdownAdapterProvider: app-wide settings through theme default
 docs page (AI SDK useChat, Supabase Realtime), never a dependency.
 Docs follow mantinedev/extension-template: one page (docs.mdx with DocsTabs for Props and Styles API of
 all components), one demo per file (`Message.demo.variants.tsx`), configurator demos, full-screen example
-apps as their own pages under Examples. The Features page is for planning and goes before any release.
+apps as their own pages under Examples.
 
 
 The four components and their types, plus the ten features Steve approved on 2026-12-07 (links,
