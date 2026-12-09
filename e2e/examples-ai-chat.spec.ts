@@ -340,7 +340,8 @@ for (const theme of THEMES) {
       await page.getByRole('button', { name: 'Close panel' }).click();
 
       await prompt(page).fill('Please fail');
-      await prompt(page).press('Enter');
+      // On a phone Enter makes a new line: the button sends
+      await page.getByRole('button', { name: 'Send', exact: true }).click();
       await expect(feed(page).getByText('Something went wrong')).toBeVisible({
         timeout: STREAM_TIMEOUT,
       });
