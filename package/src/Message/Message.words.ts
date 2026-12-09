@@ -1,5 +1,5 @@
 import type { ChatMessage, ChatMessageStatus, ChatReaction } from '../types';
-import { type DateSettings, formatTime } from '../utils/format';
+import { type DateSettings, formatTime, readableLocale } from '../utils/format';
 import { isFailedAnswer } from '../utils/message';
 import type { MessageLabels } from './Message.labels';
 
@@ -59,7 +59,7 @@ export function getStatusWord(
 
 /** Who reacted, for example "Maya Chen and You" */
 export function getReactionPeople({ users }: ChatReaction, settings: LabelSettings) {
-  return new Intl.ListFormat(settings.locale, { type: 'conjunction' }).format(
+  return new Intl.ListFormat(readableLocale(settings.locale), { type: 'conjunction' }).format(
     users.map((user) => (user.id === settings.currentUserId ? settings.labels.you : user.name))
   );
 }
