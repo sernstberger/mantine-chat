@@ -84,6 +84,34 @@
   }
 }
 
+/* A MessageList too narrow for a bar beside a bubble: the bubble takes the room, and the bar floats above its corner as actionsPosition="floating" does */
+@container mantine-chat-messages (max-width: 30em) {
+  .root {
+    --message-bubble-room: 100%;
+  }
+
+  @media (hover: hover) {
+    :where([data-actions-position='side']) > .actions:where([data-display='bar']) {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline-end: var(--mantine-spacing-md);
+      z-index: 1;
+      margin: 0;
+      padding: rem(2px);
+      border: rem(1px) solid var(--mantine-color-default-border);
+      border-radius: var(--mantine-radius-md);
+      background-color: var(--mantine-color-body);
+      box-shadow: var(--mantine-shadow-xs);
+    }
+
+    :where([role='feed'] > :first-child)
+      :where([data-actions-position='side'])
+      > .actions:where([data-display='bar']) {
+      inset-block: 100% auto;
+    }
+  }
+}
+
 .avatar {
   grid-column: 1;
   /* The second row under Message.Quote that is above it */
@@ -433,6 +461,11 @@ button.action[data-danger],
     display: block;
     max-width: 100%;
     overflow-x: auto;
+  }
+
+  /* A task of a GFM list shows its checkbox in place of a bullet */
+  & :where(li:has(> input[type='checkbox']:first-child)) {
+    list-style: none;
   }
 }
 

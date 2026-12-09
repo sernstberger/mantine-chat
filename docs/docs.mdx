@@ -967,7 +967,9 @@ the button.
 
 An action bar shows while the pointer or keyboard is on or in a message: on the free side of a
 bubble, centered on it, and at the top right of a row. Room is kept so it never covers the name,
-the quote, the reactions or another message; `--message-actions-space` on the root sets it.
+the quote, the reactions or another message; `--message-actions-space` on the root sets it. In a
+`MessageList` narrower than 30em, as a chat widget is, no room is kept: the bubble takes the width
+and the bar floats above its corner, as `'floating'` does.
 `position="bottom"` of `Message.Actions` puts it under the body, and `'floating'` above the end of
 the message (see [row layout](#row-layout)), or below on the first item of a `MessageList`. It
 holds what the [store](#usemessagelist) has:
