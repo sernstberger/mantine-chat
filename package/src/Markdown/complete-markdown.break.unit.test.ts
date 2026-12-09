@@ -24,6 +24,7 @@ describe('completeMarkdown with underscores', () => {
     ['Some __bold _both', 'Some __bold _both___'],
     ['Done _soft_ and __more', 'Done _soft_ and __more__'],
     ['Run __init_', 'Run __init__'],
+    ['_soft at the start', '_soft at the start_'],
   ])('closes underscore emphasis that is still open: %j', (text, completed) => {
     expect(completeMarkdown(text)).toBe(completed);
   });
