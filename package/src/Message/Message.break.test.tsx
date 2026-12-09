@@ -270,3 +270,18 @@ describe('Message editor direction break-it', () => {
     expect(screen.getByRole('textbox', { name: 'Edit message' })).toHaveAttribute('dir', 'auto');
   });
 });
+
+describe('Message reaction counts break-it', () => {
+  it('writes the count of a reaction in the locale', () => {
+    const users = Array.from({ length: 1234 }, (_, index) => ({
+      id: `u${index}`,
+      name: `P${index}`,
+    }));
+    const reacted = { ...message, reactions: [{ emoji: '🎉', users }] };
+    const { unmount } = render(<TestMessage message={reacted} timeZone="UTC" locale="en-US" />);
+    expect(screen.getByText('1,234')).toBeInTheDocument();
+    unmount();
+    render(<TestMessage message={reacted} timeZone="UTC" locale="de-DE" />);
+    expect(screen.getByText('1.234')).toBeInTheDocument();
+  });
+});

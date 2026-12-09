@@ -163,6 +163,10 @@ export function formatShort(value: ChatDate, settings: DateSettings) {
   return getDateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone }).format(date);
 }
 
+/** 1,234 in English, 1.234 in German */
+export const formatCount = (count: number, locale?: string) =>
+  new Intl.NumberFormat(readableLocale(locale)).format(count);
+
 const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
 
 /** 512 bytes, 1.5 kB, 2 MB, 5 GB */
