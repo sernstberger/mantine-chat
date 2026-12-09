@@ -59,6 +59,33 @@ function MarkdownPre({ children }: React.ComponentPropsWithoutRef<'pre'>) {
 // Module-level: a component type created per render would remount every code block
 const renderers: MarkdownRenderers = { a: MessageLink, code: MarkdownCode, pre: MarkdownPre };
 
+interface FallbackProps {
+  text: string;
+  children: React.ReactNode;
+}
+
+/** A block the engine throws on, for example one nested thousands deep, shows as plain text: the rest of the page stays */
+class PlainTextFallback extends React.Component<FallbackProps, { text: string; failed: boolean }> {
+  state = { text: this.props.text, failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  static getDerivedStateFromProps(props: FallbackProps, state: { text: string }) {
+    return props.text === state.text ? null : { text: props.text, failed: false };
+  }
+
+  render() {
+    return this.state.failed ? <FallbackText text={this.props.text} /> : this.props.children;
+  }
+}
+
+function FallbackText({ text }: { text: string }) {
+  const { getStyles } = useMessageContext();
+  return <p {...getStyles('text')}>{text}</p>;
+}
+
 const MarkdownSegment = memo(function MarkdownSegment({
   text,
   adapter,
@@ -96,11 +123,12 @@ export function MessageMarkdown({ text, adapter, streaming, writing }: MessageMa
       {...getStyles('markdown')}
     >
       {blocks.map((block, index) => (
-        <MarkdownSegment
-          key={index}
-          adapter={adapter}
-          text={streaming && index === blocks.length - 1 ? completeMarkdown(block) : block}
-        />
+        <PlainTextFallback key={index} text={block}>
+          <MarkdownSegment
+            adapter={adapter}
+            text={streaming && index === blocks.length - 1 ? completeMarkdown(block) : block}
+          />
+        </PlainTextFallback>
       ))}
     </Typography>
   );
