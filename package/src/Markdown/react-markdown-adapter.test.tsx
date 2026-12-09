@@ -17,7 +17,7 @@ describe('createReactMarkdownAdapter', () => {
   it('renders the text with the renderers of Message, and no plugins of its own', () => {
     const adapter = createReactMarkdownAdapter(Markdown);
     render(<>{adapter.render('**Hi**', renderers)}</>);
-    expect(rendered()).toEqual({ children: '**Hi**', components: ['a', 'code', 'pre'] });
+    expect(rendered()).toEqual({ children: '**Hi**', components: ['img', 'a', 'code', 'pre'] });
     expect(adapter.splitBlocks).toBeUndefined();
   });
 
@@ -33,7 +33,7 @@ describe('createReactMarkdownAdapter', () => {
       children: 'Hi',
       remarkPlugins: ['gfm'],
       rehypePlugins: ['slug'],
-      components: ['a', 'code', 'pre', 'h1'],
+      components: ['img', 'a', 'code', 'pre', 'h1'],
     });
     expect(adapter.splitBlocks).toBe(false);
   });
