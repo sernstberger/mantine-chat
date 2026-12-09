@@ -211,3 +211,20 @@ describe('Message reactions break-it', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('Message streaming break-it', () => {
+  it('keeps the loader and "Writing" while a streaming answer has only a text part with no text yet, as the AI SDK starts one', () => {
+    render(
+      <TestMessage
+        message={{
+          ...message,
+          role: 'assistant',
+          status: 'streaming',
+          parts: [{ type: 'text', text: '' }],
+        }}
+        timeZone="UTC"
+      />
+    );
+    expect(screen.getByText('Writing')).toHaveAttribute('role', 'status');
+  });
+});
