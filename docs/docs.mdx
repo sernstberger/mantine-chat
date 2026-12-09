@@ -1131,6 +1131,9 @@ its state, and the word for it ("Running", "Done", "Failed") stays for screen re
 <Demo data={demos.composerConfigurator} />
 
 `Composer` is a `Textarea` that grows up to `maxRows`. Enter sends and Shift+Enter adds a line.
+On a touch screen without a hover pointer, such as a phone, Enter adds a line and the send button
+sends, as in phone chat apps, so keep `withSendButton` there; the key of the on-screen keyboard
+reads Send where Enter sends (`enterKeyHint`). The editor of `Message` does the same with Save.
 `onSend` gets `{ text, files, replyTo }` with the text trimmed and empties the box; an empty
 message is never sent. Control the text with `value` and `onChange`, or use `defaultValue`.
 

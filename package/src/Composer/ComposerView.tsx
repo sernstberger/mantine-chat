@@ -3,6 +3,7 @@ import { useIsomorphicEffect, useMergedRef } from '@mantine/hooks';
 import React, { useRef } from 'react';
 import { useController } from '../utils/use-controller';
 import { isSubmitKey } from '../utils/keys';
+import { useEnterSends } from '../utils/use-enter-sends';
 import type { ComposerFactory, ComposerProps } from './Composer';
 import { ComposerProvider } from './Composer.context';
 import type { ComposerLabels } from './Composer.labels';
@@ -28,6 +29,7 @@ interface SectionProps extends Pick<ComposerViewProps, 'getStyles'> {
   children: React.ReactNode;
   ref?: React.Ref<HTMLDivElement>;
   focusHandlers?: ReturnType<typeof useFocusFallback>;
+  enterSends: boolean;
 }
 
 /**
@@ -36,7 +38,8 @@ interface SectionProps extends Pick<ComposerViewProps, 'getStyles'> {
  * unless a control in it used the key, as a list of suggestions does
  */
 function Section(props: SectionProps) {
-  const { position, onSend, onReplyCancel, children, getStyles, ref, focusHandlers } = props;
+  const { position, onSend, onReplyCancel, children, getStyles, ref, focusHandlers, enterSends } =
+    props;
 
   return (
     <div
@@ -50,7 +53,7 @@ function Section(props: SectionProps) {
       onKeyDown={(event) => {
         const target = event.target as HTMLElement;
         const choice = target.matches('input:is([type=checkbox], [type=radio])');
-        const text = position === 'input' && target.matches('textarea');
+        const text = enterSends && position === 'input' && target.matches('textarea');
 
         if (event.defaultPrevented) {
           return;
@@ -103,7 +106,8 @@ export function ComposerView(props: ComposerViewProps) {
     stop: composer.stop,
     addFiles: composer.addFiles,
   };
-  const section = { onSend: composer.send, getStyles };
+  const enterSends = useEnterSends();
+  const section = { onSend: composer.send, getStyles, enterSends };
   const focusHandlers = useFocusFallback(composer.focusInput);
 
   const cancelReply = () => {
@@ -149,6 +153,7 @@ export function ComposerView(props: ComposerViewProps) {
             onFiles={composer.addFiles}
             onSend={composer.send}
             onReplyCancel={cancelReply}
+            enterSends={enterSends}
           />
         )}
         {props.rightSection && (

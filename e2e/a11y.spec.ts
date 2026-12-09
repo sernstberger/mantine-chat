@@ -111,7 +111,8 @@ for (const theme of THEMES) {
 
       const composer = page.getByRole('textbox', { name: 'Ask the assistant' });
       await composer.fill('How do style props work?');
-      await composer.press('Enter');
+      // On a phone Enter makes a new line: the button sends
+      await page.getByRole('button', { name: 'Send' }).click();
       await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
       await expectNoAxeViolations(page, 'an answer that streams');
       await expect(page.getByRole('button', { name: 'Regenerate' })).toBeVisible({

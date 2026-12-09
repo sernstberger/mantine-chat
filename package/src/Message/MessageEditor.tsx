@@ -3,6 +3,7 @@ import { useDidUpdate } from '@mantine/hooks';
 import React, { useRef, useState } from 'react';
 import { getMessageText, hasVisibleText } from '../utils/message';
 import { isSubmitKey } from '../utils/keys';
+import { useEnterSends } from '../utils/use-enter-sends';
 import { useMessageContext } from './Message.context';
 
 /**
@@ -30,6 +31,7 @@ export function MessageEditor() {
   const original = getMessageText(message);
   const [text, setText] = useState(original);
   const trimmed = hasVisibleText(text) ? text.trim() : '';
+  const enterSaves = useEnterSends();
 
   const close = () => setEditing(false);
 
@@ -49,6 +51,7 @@ export function MessageEditor() {
         autoFocus
         unstyled={unstyled}
         aria-label={labels.editInput}
+        enterKeyHint={enterSaves ? 'done' : 'enter'}
         attributes={{ input: { dir: text ? 'auto' : undefined } }}
         // Escape closes the editor: a Modal around the message leaves it alone, as with Select
         data-mantine-stop-propagation
@@ -56,7 +59,7 @@ export function MessageEditor() {
         onChange={(event) => setText(event.currentTarget.value)}
         onFocus={({ currentTarget }) => currentTarget.setSelectionRange(text.length, text.length)}
         onKeyDown={(event) => {
-          if (isSubmitKey(event)) {
+          if (enterSaves && isSubmitKey(event)) {
             event.preventDefault();
             save();
           }
