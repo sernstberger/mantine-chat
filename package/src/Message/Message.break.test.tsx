@@ -161,4 +161,15 @@ describe('Message break-it', () => {
     expect(screen.getByText('count')).toBeInTheDocument();
     expect(screen.getByText('call')).toBeInTheDocument();
   });
+
+  it('cannot save an edit of only invisible characters, such as zero-width spaces', async () => {
+    const onEdit = jest.fn();
+    render(<TestMessage message={message} own timeZone="UTC" onEdit={onEdit} />);
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+    const box = screen.getByRole('textbox', { name: 'Edit message' });
+    await userEvent.clear(box);
+    await userEvent.type(box, '\u200b\u200d{Enter}');
+    expect(onEdit).not.toHaveBeenCalled();
+  });
 });

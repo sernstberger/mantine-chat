@@ -1,7 +1,7 @@
 import { Button, Textarea } from '@mantine/core';
 import { useDidUpdate } from '@mantine/hooks';
 import React, { useRef, useState } from 'react';
-import { getMessageText } from '../utils/message';
+import { getMessageText, hasVisibleText } from '../utils/message';
 import { isSubmitKey } from '../utils/keys';
 import { useMessageContext } from './Message.context';
 
@@ -29,7 +29,7 @@ export function MessageEditor() {
   const { getStyles, unstyled, labels, message, onEdit, setEditing } = useMessageContext();
   const original = getMessageText(message);
   const [text, setText] = useState(original);
-  const trimmed = text.trim();
+  const trimmed = hasVisibleText(text) ? text.trim() : '';
 
   const close = () => setEditing(false);
 

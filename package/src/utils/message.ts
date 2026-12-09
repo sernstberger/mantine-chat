@@ -27,3 +27,11 @@ export function isUnfinished({ role, status }: ChatMessage): boolean {
 export function canRegenerate({ role, status }: ChatMessage): boolean {
   return role === 'assistant' && status !== 'streaming' && status !== 'error';
 }
+
+/** Spaces, and characters that show nothing: zero-width spaces and joiners, direction marks and soft hyphens */
+const INVISIBLE = /[\s\u00AD\u200B-\u200F\u2060-\u2064\uFEFF]/g;
+
+/** Whether the text shows anything: one of only spaces or zero-width characters would send an empty-looking message */
+export function hasVisibleText(text: string): boolean {
+  return text.replace(INVISIBLE, '').length > 0;
+}
