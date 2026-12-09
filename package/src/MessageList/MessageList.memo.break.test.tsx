@@ -65,4 +65,26 @@ describe('MessageList rendering break-it', () => {
     act(() => setEmoji('🎉'));
     expect(rendered).toHaveBeenCalledTimes(3);
   });
+
+  it('renders no message of its own again when older messages load above them', () => {
+    const renderPart = jest.fn((_payload: { message: ChatMessage }) => undefined);
+    const theme = { components: { Message: Message.extend({ defaultProps: { renderPart } }) } };
+    let loadOlder: () => void;
+    function App() {
+      const [items, setItems] = useState(messages);
+      loadOlder = () =>
+        setItems([{ ...note('older'), author: { id: 'omar', name: 'Omar' } }, ...messages]);
+      return <MessageList messages={items} timeZone="UTC" />;
+    }
+    render(
+      <MantineProvider theme={theme}>
+        <App />
+      </MantineProvider>
+    );
+    renderPart.mockClear();
+
+    act(() => loadOlder());
+    const rendered = renderPart.mock.calls.map(([{ message }]) => message.id);
+    expect(new Set(rendered)).toEqual(new Set(['older']));
+  });
 });

@@ -2,6 +2,7 @@ import { Box, Divider } from '@mantine/core';
 import { useId } from '@mantine/hooks';
 import React, { memo, useMemo, useRef, useState } from 'react';
 import { Message } from '../Message/Message';
+import type { ChatMessage } from '../types';
 import { formatDay, formatDayTime, toDate } from '../utils/format';
 import { getDividers, isContinued, isOwnMessage } from './get-dividers';
 import type { MessageListItem } from './MessageList';
@@ -19,11 +20,17 @@ interface RenderedProps extends MessageListItem, Pick<MessageListViewProps, 'ren
   withTime: boolean;
 }
 
-const Rendered = memo(function Rendered({ renderMessage, withTime, ...item }: RenderedProps) {
-  return renderMessage ? (
-    renderMessage(item)
-  ) : (
-    <Message message={item.message} {...(!withTime && { timeDisplay: 'never' as const })} />
+const Rendered = memo(function Rendered({ renderMessage, withTime: _, ...item }: RenderedProps) {
+  return renderMessage!(item);
+});
+
+/** The message gets its place from the list: it does not render again when only its index changes, as when older messages load */
+const DefaultMessage = memo(function DefaultMessage(props: {
+  message: ChatMessage;
+  withTime: boolean;
+}) {
+  return (
+    <Message message={props.message} {...(!props.withTime && { timeDisplay: 'never' as const })} />
   );
 });
 
@@ -91,7 +98,11 @@ const Item = memo(function Item(props: ItemProps) {
         onClick={selecting ? () => toggleSelected(store, rendered.message.id) : undefined}
         {...itemStyles}
       >
-        <Rendered {...rendered} />
+        {rendered.renderMessage ? (
+          <Rendered {...rendered} />
+        ) : (
+          <DefaultMessage message={rendered.message} withTime={rendered.withTime} />
+        )}
       </Box>
     </MessageListItemProvider>
   );
