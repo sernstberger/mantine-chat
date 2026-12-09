@@ -1,7 +1,7 @@
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const HALF_MARKER = /^\s*(?:[-=+>#]+|\d+[.)]|`{1,2}|~{1,2})\s*$/;
 const DELIMITER_SO_FAR = /^[\s|:-]*$/;
-const HALF_LINK = /(!?\[)([^\]]*)(?:\]\([^)]*)?$/;
+const HALF_LINK = /(!?\[)([^\]]*)(?:\](?:\((?:[^()]|\([^()]*(?:\)|$))*)?)?$/;
 // One tilde only counts at the end, as half of two: "~5 minutes" is not strikethrough
 const EMPHASIS = /\*{1,3}|~~|~$/g;
 
