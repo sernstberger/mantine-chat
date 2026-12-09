@@ -131,7 +131,7 @@ export const DEFAULT_MESSAGE_LABELS: MessageLabels = {
   actions: 'Message actions',
   reasoning: 'Reasoning',
   reasoningStreaming: 'Thinking',
-  reasoningDuration: (seconds) => `Thought for ${seconds}s`,
+  reasoningDuration: (seconds) => `Thought for ${Math.round(seconds)}s`,
   toolInput: 'Input',
   toolOutput: 'Output',
   toolRunning: 'Running',

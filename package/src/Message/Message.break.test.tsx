@@ -173,3 +173,19 @@ describe('Message break-it', () => {
     expect(onEdit).not.toHaveBeenCalled();
   });
 });
+
+describe('Message reasoning break-it', () => {
+  it('says how long the reasoning took in whole seconds, from a duration an app measured to the millisecond', () => {
+    render(
+      <TestMessage
+        message={{
+          ...message,
+          role: 'assistant',
+          parts: [{ type: 'reasoning', text: 'Hmm', state: 'done', duration: 3.4829999 }],
+        }}
+        timeZone="UTC"
+      />
+    );
+    expect(screen.getByText('Thought for 3s')).toBeInTheDocument();
+  });
+});
