@@ -12,8 +12,18 @@ const TOOL_ICONS = {
   error: <ErrorIcon />,
 };
 
-const asText = (value: unknown) =>
-  typeof value === 'string' ? value : JSON.stringify(value, null, 1).replace(/\n\s*/g, ' ');
+/** The value as text: JSON on one line, or `String` for one JSON cannot write, as a BigInt, a cycle or a function */
+function asText(value: unknown) {
+  if (typeof value === 'string') {
+    return value;
+  }
+
+  try {
+    return (JSON.stringify(value, null, 1) ?? String(value)).replace(/\n\s*/g, ' ');
+  } catch {
+    return String(value);
+  }
+}
 
 /** A tool an assistant called: one line with its state, which opens to show the input and the output when the part has them */
 export function ToolPart({ part }: { part: ChatToolPart }) {

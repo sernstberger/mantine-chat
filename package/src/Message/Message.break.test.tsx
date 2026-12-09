@@ -144,4 +144,21 @@ describe('Message break-it', () => {
     expect(screen.getByText('Kept')).toBeInTheDocument();
     expect(screen.getByText('search')).toBeInTheDocument();
   });
+
+  it('shows the input and output of a tool step that JSON cannot write, instead of breaking', () => {
+    const cycle: Record<string, unknown> = { name: 'loop' };
+    cycle.self = cycle;
+    const tool = {
+      ...message,
+      parts: [
+        { type: 'tool', name: 'count', state: 'done', input: { big: BigInt(1) }, output: cycle },
+        { type: 'tool', name: 'call', state: 'done', input: () => 1 },
+        { type: 'text', text: 'Kept' },
+      ],
+    } as unknown as ChatMessage;
+    render(<TestMessage message={tool} timeZone="UTC" />);
+    expect(screen.getByText('Kept')).toBeInTheDocument();
+    expect(screen.getByText('count')).toBeInTheDocument();
+    expect(screen.getByText('call')).toBeInTheDocument();
+  });
 });
