@@ -4,7 +4,9 @@ Chat components for [Mantine](https://mantine.dev), for people talking to people
 assistants: a `ConversationList`, a `MessageList`, a `Message` and a `Composer`, with the Mantine
 Styles API, light and dark themes, and keyboard and screen reader support.
 
-Your app keeps the state. There is no data store, transport or markdown engine in the package.
+Your app keeps the messages and conversations. `useMessageList` and `useComposer` hold only what
+the components need, such as handlers, the selection and the text being written: there is no data
+store, transport or markdown engine in the package.
 
 ## Install
 
