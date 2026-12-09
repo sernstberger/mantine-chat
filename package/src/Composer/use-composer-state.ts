@@ -2,6 +2,7 @@ import type { FileRejection } from '@mantine/dropzone';
 import { useEffect, useRef, useState } from 'react';
 import { validateFiles } from '../utils/files';
 import { formatBytes } from '../utils/format';
+import { lookup } from '../utils/lookup';
 import type { ComposerProps } from './Composer';
 import type { ComposerLabels } from './Composer.labels';
 import type { ComposerController } from './use-composer';
@@ -33,7 +34,9 @@ function rejectionErrors(rejections: FileRejection[], options: Options) {
   // A code of a `validator` or `minSize` in `dropzoneProps` has no words of its own: `onReject` gets it
   return [
     ...new Set(
-      rejections.flatMap(({ file, errors: [{ code }] }) => messages[code]?.(file.name) ?? [])
+      rejections.flatMap(
+        ({ file, errors: [{ code }] }) => lookup(messages, code)?.(file.name) ?? []
+      )
     ),
   ];
 }

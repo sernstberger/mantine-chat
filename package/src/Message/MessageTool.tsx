@@ -4,6 +4,7 @@ import type { ChatToolPart } from '../types';
 import { PartsContext, useMessageContext } from './Message.context';
 import { CheckIcon, ChevronIcon, ErrorIcon } from './Message.icons';
 import { TOOL_LABELS } from './Message.words';
+import { lookup } from '../utils/lookup';
 
 const TOOL_ICONS = {
   running: null,
@@ -27,12 +28,12 @@ export function ToolPart({ part }: { part: ChatToolPart }) {
   const expands = results.length > 0;
   const line = (
     <>
-      {TOOL_ICONS[part.state] ?? <Loader size={14} unstyled={unstyled} aria-hidden />}
+      {lookup(TOOL_ICONS, part.state) ?? <Loader size={14} unstyled={unstyled} aria-hidden />}
       <Box component="span" mod={{ code: part.title === undefined }} {...getStyles('toolTitle')}>
         {part.title ?? part.name}
       </Box>
       <Box component="span" mod={{ hidden: plain }} {...getStyles('toolState')}>
-        {labels[TOOL_LABELS[part.state]]}
+        {labels[lookup(TOOL_LABELS, part.state) ?? TOOL_LABELS.running]}
       </Box>
       {expands && <ChevronIcon />}
     </>

@@ -5,6 +5,7 @@ import { formatBytes } from '../utils/format';
 import { IconTooltip } from '../utils/IconTooltip';
 import { splitLinks } from '../utils/links';
 import { useMarkdownAdapter } from '../Markdown/MarkdownAdapterProvider';
+import { lookup } from '../utils/lookup';
 import { mediaKind } from '../utils/media';
 import { isUnfinished } from '../utils/message';
 import { PartsContext, useMessageContext } from './Message.context';
@@ -155,6 +156,6 @@ interface MessagePartProps {
 /** Default rendering of one part of a message */
 export function MessagePart({ part }: MessagePartProps) {
   // A data part is for `renderPart`, and data from a server can hold types this version does not know
-  const Part = PARTS[part.type];
+  const Part = lookup(PARTS, part.type);
   return Part ? <Part part={part} /> : null;
 }

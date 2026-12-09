@@ -1,5 +1,6 @@
 import type { ChatMessage, ChatMessageStatus, ChatReaction } from '../types';
 import { type DateSettings, formatTime, readableLocale } from '../utils/format';
+import { lookup } from '../utils/lookup';
 import { isFailedAnswer } from '../utils/message';
 import type { MessageLabels } from './Message.labels';
 
@@ -44,7 +45,7 @@ export function getStatusLabel(message: ChatMessage, settings: StatusSettings) {
     return undefined;
   }
 
-  return settings.withIcons && status === 'sent' ? 'sent' : STATUS_LABELS[status];
+  return settings.withIcons && status === 'sent' ? 'sent' : lookup(STATUS_LABELS, status);
 }
 
 /** The words of a status: "Read 3:30 PM" for a message with `readAt` */

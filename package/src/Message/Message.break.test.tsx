@@ -113,4 +113,35 @@ describe('Message break-it', () => {
     expect(fireEvent.contextMenu(screen.getByText('See'))).toBe(false);
     expect(await screen.findByRole('menu')).toBeInTheDocument();
   });
+
+  it('shows nothing for parts of a type it does not know, even one named like a property of every object', () => {
+    const odd = {
+      ...message,
+      parts: ['constructor', 'toString', '__proto__', 'hasOwnProperty'].map((type) => ({
+        type,
+        text: type,
+      })),
+    } as unknown as ChatMessage;
+    render(
+      <TestMessage
+        message={{ ...odd, parts: [...odd.parts, { type: 'text', text: 'Kept' }] }}
+        timeZone="UTC"
+      />
+    );
+    expect(screen.getByText('Kept')).toBeInTheDocument();
+  });
+
+  it('shows a message whose status or tool state from a server is named like a property of every object', () => {
+    const odd = {
+      ...message,
+      status: 'constructor',
+      parts: [
+        { type: 'tool', name: 'search', state: 'toString' },
+        { type: 'text', text: 'Kept' },
+      ],
+    } as unknown as ChatMessage;
+    render(<TestMessage message={odd} own timeZone="UTC" />);
+    expect(screen.getByText('Kept')).toBeInTheDocument();
+    expect(screen.getByText('search')).toBeInTheDocument();
+  });
 });
