@@ -20,15 +20,27 @@ export interface TextLink {
 
 /** A code span, which is skipped, or an address */
 const TOKEN = /`[^`\n]+`|\b(?:https?:\/\/|www\.)[^\s<>`]+/gi;
-const TRAILING = /[.,;:!?'"]+$/;
+const TRAILING = '.,;:!?\'"';
 const BRACKETS: Record<string, string> = { ')': '(', ']': '[' };
 
 /** An address ends before the punctuation of its sentence, and before a bracket it did not open */
 function trimAddress(address: string): string {
-  const trimmed = address.replace(TRAILING, '');
-  const open = BRACKETS[trimmed.at(-1)!];
-  const unopened = open !== undefined && !trimmed.includes(open);
-  return unopened ? trimAddress(trimmed.slice(0, -1)) : trimmed;
+  let end = address.length;
+
+  for (;;) {
+    while (TRAILING.includes(address[end - 1])) {
+      end -= 1;
+    }
+
+    const open = BRACKETS[address[end - 1]];
+    const openAt = open === undefined ? -1 : address.indexOf(open);
+
+    if (open === undefined || (openAt >= 0 && openAt < end - 1)) {
+      return address.slice(0, end);
+    }
+
+    end -= 1;
+  }
 }
 
 /** Splits text into plain pieces and the http, https and www addresses in it; code between backticks stays text */
