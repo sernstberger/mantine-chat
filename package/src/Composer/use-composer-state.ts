@@ -1,5 +1,6 @@
 import type { FileRejection } from '@mantine/dropzone';
-import { useEffect, useRef, useState } from 'react';
+import { useDidUpdate } from '@mantine/hooks';
+import { useRef, useState } from 'react';
 import { validateFiles } from '../utils/files';
 import { formatBytes } from '../utils/format';
 import { lookup } from '../utils/lookup';
@@ -86,7 +87,8 @@ export function useComposerState(controller: ComposerController, options: Option
 
   // A reply starts with a button on a message: move to the box, so the answer can be typed at once
   const replyId = options.replyTo?.id;
-  useEffect(() => {
+  // Not on mount: a reply restored with a draft leaves focus where it is
+  useDidUpdate(() => {
     if (replyId !== undefined) {
       focusInput();
     }

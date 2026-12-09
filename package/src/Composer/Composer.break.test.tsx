@@ -89,4 +89,14 @@ describe('Composer break-it', () => {
     await userEvent.type(box, '\u200bok{Enter}');
     expect(onSend).toHaveBeenCalledTimes(1);
   });
+
+  it('leaves focus where it is when the composer mounts with a reply, as a restored draft does', () => {
+    render(
+      <>
+        <button type="button">Elsewhere</button>
+        <Composer replyTo={replyTo} />
+      </>
+    );
+    expect(screen.getByRole('textbox', { name: 'Message' })).not.toHaveFocus();
+  });
 });

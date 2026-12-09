@@ -1,4 +1,6 @@
+import { MantineProvider } from '@mantine/core';
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { render as renderInProvider } from '@testing-library/react';
 import React from 'react';
 import type { ChatReply } from '../types';
 import { Composer } from './Composer';
@@ -28,14 +30,15 @@ describe('Composer reply bar', () => {
       'aria-hidden',
       'true'
     );
-    expect(box()).toHaveFocus();
+    expect(box()).not.toHaveFocus();
 
     rerender(<Composer replyTo={null} />);
     expect(container.querySelector('.mantine-Composer-reply')).not.toBeInTheDocument();
   });
 
   it('moves focus to the box when a reply starts, and not without one', () => {
-    const { rerender } = render(<Composer />);
+    // rerender of @mantine-tests/core drops its Fragment and mounts the Composer again
+    const { rerender } = renderInProvider(<Composer />, { wrapper: MantineProvider });
     expect(box()).not.toHaveFocus();
     rerender(<Composer replyTo={replyTo} />);
     expect(box()).toHaveFocus();
