@@ -27,11 +27,14 @@ export function mediaTokens(accept: FileLimits['accept'], kinds: string[]) {
 }
 
 function matches(file: File, token: string) {
-  if (token.startsWith('.')) {
-    return file.name.toLowerCase().endsWith(token.toLowerCase());
+  const want = token.toLowerCase();
+  const type = file.type.toLowerCase();
+
+  if (want.startsWith('.')) {
+    return file.name.toLowerCase().endsWith(want);
   }
 
-  return token.endsWith('/*') ? file.type.startsWith(token.slice(0, -1)) : file.type === token;
+  return want.endsWith('/*') ? type.startsWith(want.slice(0, -1)) : type === want;
 }
 
 /** Splits `files` by the limits, with the error codes of react-dropzone; `count` files are attached already */
