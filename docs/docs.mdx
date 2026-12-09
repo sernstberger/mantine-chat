@@ -238,7 +238,9 @@ The open row has `aria-current="true"`, a tint and an edge. "3 unread", "2 menti
 ## MessageList
 
 Date dividers say "Today", "Yesterday", a weekday within a week and the date before that, in the
-list's `locale` and `timeZone`:
+list's `locale` and `timeZone`. Without `timeZone`, a page rendered on the server writes times in
+the server's time zone and the browser then in its own, so pass the reader's time zone when you
+render on the server:
 
 <Demo data={demos.messageListConfigurator} />
 
@@ -572,6 +574,9 @@ colored only under a `CodeHighlightAdapterProvider`, as the
 [CodeHighlight docs](https://mantine.dev/x/code-highlight/) describe.
 
 - Raw HTML stays text. Never add `rehype-raw` to the plugins.
+- An image in markdown, `![](https://…)`, loads from its address when the message shows, so the
+  site that serves it sees who read it. To show such images as links, pass your own `img` in
+  `components`: `createReactMarkdownAdapter(Markdown, { components: { img: ({ src, alt }) => <MessageLink href={src}>{alt || src}</MessageLink> } })`.
 - Links open in a new tab with `rel="noopener noreferrer"`, are underlined and wrap. Bare
   addresses become links with `remark-gfm`.
 - Text renders block by block, so a streaming answer parses only its last block again. If a
