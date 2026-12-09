@@ -1,5 +1,6 @@
 import { Modal } from '@mantine/core';
 import { render, screen, userEvent } from '@mantine-tests/core';
+import { fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import type { ChatReply } from '../types';
 import { Composer } from './Composer';
@@ -23,5 +24,58 @@ describe('Composer break-it', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(onPageKeyDown).not.toHaveBeenCalled();
     document.removeEventListener('keydown', onPageKeyDown);
+  });
+
+  it('says why a dropped file was not attached when the drop area itself turns it away', async () => {
+    const onReject = jest.fn();
+    render(
+      <Composer
+        withAttachments
+        maxFiles={1}
+        onReject={onReject}
+        dropzoneProps={{ withinPortal: false }}
+      />
+    );
+    const files = ['a.pdf', 'b.pdf'].map(
+      (name) => new File(['x'], name, { type: 'application/pdf' })
+    );
+    fireEvent.drop(document.querySelector('input[type="file"]')!.parentElement!, {
+      dataTransfer: {
+        files,
+        items: files.map((file) => ({ kind: 'file', type: file.type, getAsFile: () => file })),
+        types: ['Files'],
+      },
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Only 1 file can be attached');
+    expect(onReject).toHaveBeenCalledTimes(1);
+    expect(onReject.mock.calls[0][0].map((rejection: any) => rejection.file.name)).toEqual([
+      'b.pdf',
+    ]);
+    expect(screen.getByText('a.pdf')).toBeInTheDocument();
+  });
+
+  it('hands a file that a validator of the drop area turns away to onReject without breaking', async () => {
+    const onReject = jest.fn();
+    render(
+      <Composer
+        withAttachments
+        onReject={onReject}
+        dropzoneProps={{
+          withinPortal: false,
+          validator: () => ({ code: 'virus', message: 'Infected' }),
+        }}
+      />
+    );
+    const file = new File(['x'], 'a.pdf', { type: 'application/pdf' });
+    fireEvent.drop(document.querySelector('input[type="file"]')!.parentElement!, {
+      dataTransfer: {
+        files: [file],
+        items: [{ kind: 'file', type: file.type, getAsFile: () => file }],
+        types: ['Files'],
+      },
+    });
+    await waitFor(() => expect(onReject).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument();
   });
 });

@@ -30,7 +30,12 @@ function rejectionErrors(rejections: FileRejection[], options: Options) {
     'too-many-files': () => labels.rejectCount(maxFiles!),
   };
 
-  return [...new Set(rejections.map(({ file, errors: [{ code }] }) => messages[code](file.name)))];
+  // A code of a `validator` or `minSize` in `dropzoneProps` has no words of its own: `onReject` gets it
+  return [
+    ...new Set(
+      rejections.flatMap(({ file, errors: [{ code }] }) => messages[code]?.(file.name) ?? [])
+    ),
+  ];
 }
 
 /** The errors of the files of a `Composer` and what its buttons do, around the text and files of its controller */
@@ -46,13 +51,16 @@ export function useComposerState(controller: ComposerController, options: Option
   // Each action would leave focus on a button that goes away or is disabled; keep it in the box, or in the section that stands in for it
   const focusInput = () => (inputRef.current ?? focusTargetIn(inputSectionRef.current))?.focus();
 
-  const addFiles = (added: File[]) => {
+  /** Attaches the files that pass the limits; `rejected` are the ones the drop area turned away already */
+  const addFiles = (added: File[], rejected: FileRejection[] = []) => {
     const result = validateFiles(added, options, files.length);
-    setFiles([...files, ...result.accepted]);
-    setRejections(result.rejections);
+    const all = [...rejected, ...result.rejections];
 
-    if (result.rejections.length > 0) {
-      onReject?.(result.rejections);
+    setFiles([...files, ...result.accepted]);
+    setRejections(all);
+
+    if (all.length > 0) {
+      onReject?.(all);
     }
 
     focusInput();
