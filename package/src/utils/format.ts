@@ -163,12 +163,19 @@ export function formatShort(value: ChatDate, settings: DateSettings) {
   return getDateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone }).format(date);
 }
 
-/** 512 bytes, 1.5 kB, 2 MB */
+const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
+
+/** 512 bytes, 1.5 kB, 2 MB, 5 GB */
 export function formatBytes(bytes: number, locale?: string) {
-  const exponent = bytes < 1024 ? 0 : bytes < 1024 * 1024 ? 1 : 2;
+  let exponent = 0;
+
+  while (exponent < BYTE_UNITS.length - 1 && bytes >= 1024 ** (exponent + 1)) {
+    exponent += 1;
+  }
+
   return new Intl.NumberFormat(readableLocale(locale), {
     style: 'unit',
-    unit: (['byte', 'kilobyte', 'megabyte'] as const)[exponent],
+    unit: BYTE_UNITS[exponent],
     // 'long' for plain bytes: the short form is singular in English ('512 byte')
     unitDisplay: exponent === 0 ? 'long' : 'short',
     maximumFractionDigits: 1,

@@ -30,3 +30,10 @@ describe('formatting with a locale the runtime cannot read', () => {
     );
   });
 });
+
+describe('formatBytes of large files', () => {
+  it('writes gigabytes and terabytes instead of thousands of megabytes', () => {
+    expect(formatBytes(5 * 1024 ** 3, 'en')).toBe('5 GB');
+    expect(formatBytes(1.5 * 1024 ** 4, 'en')).toBe('1.5 TB');
+  });
+});
