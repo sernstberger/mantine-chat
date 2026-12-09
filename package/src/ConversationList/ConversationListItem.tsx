@@ -177,9 +177,9 @@ function ItemPreview(props: ConversationListItemProps) {
   return (
     <>
       {time && <span {...getStyles('time')}>{time}</span>}
-      <Text component="span" truncate unstyled={unstyled} {...getStyles('preview')}>
+      <Text component="span" dir="auto" truncate unstyled={unstyled} {...getStyles('preview')}>
         {draft && <span {...getStyles('draft')}>{labels.draft} </span>}
-        {draft || conversation.preview}
+        {draft ? <bdi>{draft}</bdi> : conversation.preview}
       </Text>
     </>
   );
@@ -193,7 +193,14 @@ function ItemContent(props: ConversationListItemProps & { titleId: string }) {
     <>
       <ItemLeftSection {...props} />
       <span {...getStyles('body')}>
-        <Text component="span" id={titleId} truncate unstyled={unstyled} {...getStyles('title')}>
+        <Text
+          component="span"
+          id={titleId}
+          dir="auto"
+          truncate
+          unstyled={unstyled}
+          {...getStyles('title')}
+        >
           {conversation.title}
         </Text>
         {withPreview && <ItemPreview {...props} />}
