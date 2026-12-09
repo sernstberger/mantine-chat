@@ -1,9 +1,11 @@
 import { MantineProvider } from '@mantine/core';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import React from 'react';
+import React, { useState } from 'react';
 import type { ChatMessage } from '../types';
 import { TestList, type TestListProps } from '../../../test-utils/test-list';
+import { MessageList } from './MessageList';
+import { useMessageList } from './use-message-list';
 
 const note = (id: string): ChatMessage => ({
   id,
@@ -40,5 +42,28 @@ describe('MessageList state break-it', () => {
 
     view.rerender(list({ messages: [note('a')], selectedIds: ['a', 'b'], onSelectionChange }));
     expect(onSelectionChange).toHaveBeenCalledWith(['a']);
+  });
+
+  it('makes a quote a button once the message it quotes loads, and plain again once that message goes', () => {
+    const reply: ChatMessage = {
+      ...note('b'),
+      replyTo: { id: 'x', author: { id: 'omar', name: 'Omar' }, text: 'Lunch?' },
+    };
+    const quoted: ChatMessage = { ...note('x'), author: { id: 'omar', name: 'Omar' } };
+    let setMessages: (messages: ChatMessage[]) => void;
+    function App() {
+      const [messages, set] = useState([note('a'), reply]);
+      setMessages = set;
+      return <MessageList store={useMessageList({ messages })} />;
+    }
+    render(<App />, { wrapper: MantineProvider });
+    const quoteButton = () => screen.queryByRole('button', { name: /^In reply to/ });
+    expect(quoteButton()).not.toBeInTheDocument();
+
+    act(() => setMessages([quoted, note('a'), reply]));
+    expect(quoteButton()).toBeInTheDocument();
+
+    act(() => setMessages([note('a'), reply]));
+    expect(quoteButton()).not.toBeInTheDocument();
   });
 });

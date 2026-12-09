@@ -32,6 +32,9 @@ export interface MessageListItemValue {
 
   /** Nothing hovers, `(hover: none)`: read once by the list for all its messages */
   touch?: boolean;
+
+  /** The message it quotes is in the list: the message renders again when that changes, so its quote becomes a button or stops being one */
+  quoteFound?: boolean;
 }
 
 const MessageListItemContext = createContext<MessageListItemValue | null>(null);

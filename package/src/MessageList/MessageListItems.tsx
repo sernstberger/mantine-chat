@@ -52,11 +52,15 @@ interface ItemProps extends RenderedProps {
   selecting: boolean;
   announce: (text: string) => void;
   touch: boolean;
+
+  /** The message it quotes is in the list: its quote scrolls there */
+  quoteFound: boolean;
 }
 
 /** One message of the feed: an article named by the dividers above it and the message in it, which takes focus as a whole */
 const Item = memo(function Item(props: ItemProps) {
-  const { dividerIds, highlighted, setSize, announce, touch, itemStyles, ...rest } = props;
+  const { dividerIds, highlighted, setSize, announce, touch, itemStyles, quoteFound, ...rest } =
+    props;
   const { behavior, store, locale, timeZone, selecting, ...rendered } = rest;
   const [labelledBy, setLabelledBy] = useState<string>();
   const ref = useRef<HTMLDivElement>(null);
@@ -78,8 +82,20 @@ const Item = memo(function Item(props: ItemProps) {
       locale,
       timeZone,
       touch,
+      quoteFound,
     }),
-    [announce, behavior, continued, lastInGroup, selected, last, locale, timeZone, touch]
+    [
+      announce,
+      behavior,
+      continued,
+      lastInGroup,
+      selected,
+      last,
+      locale,
+      timeZone,
+      touch,
+      quoteFound,
+    ]
   );
 
   return (
@@ -144,6 +160,7 @@ export function Items(props: ItemsProps) {
     (message, index) => dividers[index] || message.id === unreadFrom
   );
   const lastOwn = messages.map((message) => isOwnMessage(message, currentUserId)).lastIndexOf(true);
+  const ids = useMemo(() => new Set(messages.map((message) => message.id)), [messages]);
 
   const renderRow = (index: number) => {
     const message = messages[index];
@@ -202,6 +219,7 @@ export function Items(props: ItemsProps) {
           announce={props.say}
           touch={props.touch}
           itemStyles={itemStyles}
+          quoteFound={!!message.replyTo && ids.has(message.replyTo.id)}
         />
       </>
     );
