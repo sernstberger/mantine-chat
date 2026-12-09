@@ -80,4 +80,24 @@ describe('MessageList scrolling break-it', () => {
     view.rerender(<MessageList messages={[item('x'), item('y')]} renderMessage={renderMessage} />);
     expect(scrollTo).toHaveBeenCalledWith({ top: 1000, behavior: 'auto' });
   });
+
+  it('stays with a reader who scrolled up in a virtualized list when older messages and a new one arrive together', () => {
+    const many = Array.from({ length: 100 }, (_, index) => item(String(index)));
+    const list = (messages: ChatMessage[]) => (
+      <MessageList
+        messages={messages}
+        renderMessage={renderMessage}
+        virtualize
+        virtualScrollConfig={{ overscan: 0 }}
+      />
+    );
+    const view = render(list(many), { wrapper: MantineProvider });
+    const viewport = view.container.querySelector<HTMLDivElement>('.mantine-ScrollArea-viewport')!;
+    setScrollTop(viewport, 600);
+    fireEvent.scroll(viewport);
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
+
+    view.rerender(list([item('older'), ...many, item('new')]));
+    expect(screen.getByRole('button', { name: '1 new message' })).toBeInTheDocument();
+  });
 });
