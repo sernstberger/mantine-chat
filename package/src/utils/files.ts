@@ -64,3 +64,10 @@ export function validateFiles(files: File[], { accept, maxSize, maxFiles }: File
 
   return { accepted, rejections };
 }
+
+/** The name of a file as it shows: without the characters that turn text around, with which `invoice\u202Efdp.exe` reads as invoiceexe.pdf */
+export const visibleFileName = (name: string) => name.replace(/[\u202A-\u202E\u2066-\u2069]/g, '');
+
+/** A size that can be shown: a number of bytes, not `null` or `NaN` from a server */
+export const isFileSize = (size: unknown): size is number =>
+  Number.isFinite(size) && (size as number) >= 0;

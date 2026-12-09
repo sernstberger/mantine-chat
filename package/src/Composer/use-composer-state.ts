@@ -1,6 +1,6 @@
 import type { FileRejection } from '@mantine/dropzone';
 import { useEffect, useRef, useState } from 'react';
-import { validateFiles } from '../utils/files';
+import { validateFiles, visibleFileName } from '../utils/files';
 import { formatBytes } from '../utils/format';
 import { lookup } from '../utils/lookup';
 import { hasVisibleText } from '../utils/message';
@@ -36,7 +36,7 @@ function rejectionErrors(rejections: FileRejection[], options: Options) {
   return [
     ...new Set(
       rejections.flatMap(
-        ({ file, errors: [{ code }] }) => lookup(messages, code)?.(file.name) ?? []
+        ({ file, errors: [{ code }] }) => lookup(messages, code)?.(visibleFileName(file.name)) ?? []
       )
     ),
   ];
