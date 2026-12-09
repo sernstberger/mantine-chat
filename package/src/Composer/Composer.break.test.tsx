@@ -100,3 +100,28 @@ describe('Composer break-it', () => {
     expect(screen.getByRole('textbox', { name: 'Message' })).not.toHaveFocus();
   });
 });
+
+describe('Composer file names break-it', () => {
+  it('shows the name of a file without the characters that turn it around, in its chip and in why it was turned away', () => {
+    render(<Composer withAttachments maxSize={1} />);
+    const files = ['photo‮gnp.exe', 'big⁧fdp.exe⁩'].map(
+      (name, index) => new File(['x'.repeat(index * 2)], name, { type: 'image/png' })
+    );
+    fireEvent.paste(screen.getByRole('textbox', { name: 'Message' }), {
+      clipboardData: { files, getData: () => '' },
+    });
+    expect(screen.getByRole('listitem')).toHaveTextContent(/^photognp\.exe/);
+    expect(screen.getByRole('button', { name: 'Remove photognp.exe' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('bigfdp.exe');
+  });
+});
+
+describe('Composer direction break-it', () => {
+  it('writes text from right to left when it starts in Hebrew or Arabic, and leaves an empty box in the direction of the page', async () => {
+    render(<Composer />);
+    const box = screen.getByRole('textbox', { name: 'Message' });
+    expect(box).not.toHaveAttribute('dir');
+    await userEvent.type(box, 'שלום');
+    expect(box).toHaveAttribute('dir', 'auto');
+  });
+});

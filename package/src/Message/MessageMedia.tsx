@@ -2,6 +2,7 @@ import { Anchor, Box, UnstyledButton } from '@mantine/core';
 import { IconTooltip } from '../utils/IconTooltip';
 import React, { useRef, useState } from 'react';
 import type { ChatFilePart } from '../types';
+import { visibleFileName } from '../utils/files';
 import type { ChatMediaKind } from '../utils/media';
 import { useMessageContext } from './Message.context';
 import { ExpandIcon } from './Message.icons';
@@ -30,10 +31,11 @@ function ImagePart({ part }: MediaProps) {
   const { getStyles, unstyled, labels } = useMessageContext();
   const open = useMediaOpen(part);
   const [unsized, setUnsized] = useState(false);
+  const name = visibleFileName(part.name);
   const image = (
     <img
       src={part.url}
-      alt={part.name}
+      alt={name}
       data-vector={unsized || undefined}
       onLoad={(event) => setUnsized(event.currentTarget.getClientRects()[0]?.width === 0)}
       {...getStyles('image')}
@@ -60,7 +62,7 @@ function ImagePart({ part }: MediaProps) {
   return (
     <UnstyledButton
       unstyled={unstyled}
-      aria-label={labels.openImage(part.name)}
+      aria-label={labels.openImage(name)}
       onClick={open}
       {...getStyles('imageLink')}
     >
@@ -78,7 +80,7 @@ function AudioPart({ part }: MediaProps) {
       controls
       preload="metadata"
       src={part.url}
-      aria-label={labels.audio(part.name)}
+      aria-label={labels.audio(visibleFileName(part.name))}
       {...getStyles('audio')}
     >
       {tracks(part)}
@@ -90,6 +92,7 @@ function VideoPart({ part }: MediaProps) {
   const { getStyles, unstyled, labels } = useMessageContext();
   const open = useMediaOpen(part);
   const player = useRef<HTMLVideoElement>(null);
+  const name = visibleFileName(part.name);
 
   return (
     <Box {...getStyles('videoWrapper')}>
@@ -100,16 +103,16 @@ function VideoPart({ part }: MediaProps) {
         playsInline
         preload="metadata"
         src={part.url}
-        aria-label={labels.video(part.name)}
+        aria-label={labels.video(name)}
         {...getStyles('video')}
       >
         {tracks(part)}
       </video>
       {open && (
-        <IconTooltip label={labels.openVideo(part.name)} unstyled={unstyled}>
+        <IconTooltip label={labels.openVideo(name)} unstyled={unstyled}>
           <UnstyledButton
             unstyled={unstyled}
-            aria-label={labels.openVideo(part.name)}
+            aria-label={labels.openVideo(name)}
             onClick={(event) => {
               player.current!.pause();
               open(event);

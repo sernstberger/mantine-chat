@@ -173,3 +173,100 @@ describe('Message break-it', () => {
     expect(onEdit).not.toHaveBeenCalled();
   });
 });
+
+describe('Message reasoning break-it', () => {
+  it('says how long the reasoning took in whole seconds, from a duration an app measured to the millisecond', () => {
+    render(
+      <TestMessage
+        message={{
+          ...message,
+          role: 'assistant',
+          parts: [{ type: 'reasoning', text: 'Hmm', state: 'done', duration: 3.4829999 }],
+        }}
+        timeZone="UTC"
+      />
+    );
+    expect(screen.getByText('Thought for 3s')).toBeInTheDocument();
+  });
+});
+
+describe('Message reactions break-it', () => {
+  it('names the first people who reacted, the current user, and how many others, not thousands of names', () => {
+    const users = Array.from({ length: 3000 }, (_, index) => ({
+      id: `u${index}`,
+      name: `Person ${index}`,
+    }));
+    render(
+      <TestMessage
+        message={{ ...message, reactions: [{ emoji: '🎉', users }] }}
+        timeZone="UTC"
+        currentUserId="u2500"
+        onReact={jest.fn()}
+      />
+    );
+    expect(
+      screen.getByRole('button', {
+        name: '🎉 3000: Person 0, Person 1, Person 2, Person 3, Person 4, Person 5, Person 6, Person 7, Person 8, You, and 2990 others',
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('names everyone up to ten people, and one other past them', () => {
+    const users = Array.from({ length: 11 }, (_, index) => ({
+      id: `u${index}`,
+      name: `P${index}`,
+    }));
+    const { rerender } = render(
+      <TestMessage
+        message={{ ...message, reactions: [{ emoji: '🎉', users: users.slice(0, 10) }] }}
+        timeZone="UTC"
+      />
+    );
+    expect(screen.getByRole('img', { name: /P9$/ })).toBeInTheDocument();
+    rerender(
+      <TestMessage message={{ ...message, reactions: [{ emoji: '🎉', users }] }} timeZone="UTC" />
+    );
+    expect(screen.getByRole('img', { name: /P8, and 2 others$/ })).toBeInTheDocument();
+    rerender(
+      <TestMessage
+        message={{ ...message, reactions: [{ emoji: '🎉', users }] }}
+        timeZone="UTC"
+        currentUserId="u10"
+      />
+    );
+    expect(screen.getByRole('img', { name: /P8, You, and 1 other$/ })).toBeInTheDocument();
+  });
+});
+
+describe('Message streaming break-it', () => {
+  it('keeps the loader and "Writing" while a streaming answer has only a text part with no text yet, as the AI SDK starts one', () => {
+    render(
+      <TestMessage
+        message={{
+          ...message,
+          role: 'assistant',
+          status: 'streaming',
+          parts: [{ type: 'text', text: '' }],
+        }}
+        timeZone="UTC"
+      />
+    );
+    expect(screen.getByText('Writing')).toHaveAttribute('role', 'status');
+  });
+});
+
+describe('Message editor direction break-it', () => {
+  it('edits text in the direction of its first letters, as Hebrew from right to left', async () => {
+    render(
+      <TestMessage
+        message={{ ...message, parts: [{ type: 'text', text: 'שלום' }] }}
+        own
+        timeZone="UTC"
+        onEdit={jest.fn()}
+      />
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+    expect(screen.getByRole('textbox', { name: 'Edit message' })).toHaveAttribute('dir', 'auto');
+  });
+});

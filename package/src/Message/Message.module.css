@@ -1117,6 +1117,8 @@ button.quickReaction {
   align-self: flex-start;
   max-width: 100%;
   border-radius: var(--mantine-radius-md);
+  /* The name of an image that failed to load shows in the color of the text, readable on a filled bubble */
+  color: inherit;
 
   &:where(button) {
     cursor: zoom-in;
