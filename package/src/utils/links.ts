@@ -67,7 +67,7 @@ export function splitLinks(text: string): Array<string | TextLink> {
     if (address) {
       pieces.push(...(plain ? [plain] : []), {
         text: address,
-        href: address.startsWith('www.') ? `https://${address}` : address,
+        href: /^www\./i.test(address) ? `https://${address}` : address,
       });
       plain = '';
     } else {

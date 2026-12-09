@@ -72,3 +72,12 @@ describe('splitLinks with the punctuation of other keyboards and languages', () 
     expect(splitLinks('See https://.')).toEqual(['See https://.']);
   });
 });
+
+describe('splitLinks with capitals', () => {
+  it.each(['Www.mantine.dev', 'WWW.MANTINE.DEV'])(
+    'links %s, as a phone capitalizes it at the start of a sentence, over https instead of as a path of the page',
+    (address) => {
+      expect(splitLinks(address)).toEqual([{ text: address, href: `https://${address}` }]);
+    }
+  );
+});
