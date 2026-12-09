@@ -87,6 +87,17 @@ describe('MessageList scrolling', () => {
     expect(onLoadOlder).toHaveBeenCalledTimes(1);
   });
 
+  it('asks again when the reader comes back to the top after a load that added nothing, without loadingOlder', () => {
+    const onLoadOlder = jest.fn();
+    const { userScrollsTo } = setup({ onLoadOlder, hasOlder: true });
+    userScrollsTo(0);
+    userScrollsTo(50);
+    expect(onLoadOlder).toHaveBeenCalledTimes(1);
+    userScrollsTo(500);
+    userScrollsTo(0);
+    expect(onLoadOlder).toHaveBeenCalledTimes(2);
+  });
+
   it('follows a new item at the bottom and opens at the bottom', () => {
     const { rerender, userScrollsTo } = setup({ currentUserId: 'me' });
     expect(scrollTo).toHaveBeenCalledWith({ top: 1000, behavior: 'auto' });
