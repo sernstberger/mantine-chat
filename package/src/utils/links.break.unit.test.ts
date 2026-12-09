@@ -34,3 +34,41 @@ describe('splitLinks in brackets', () => {
     ]);
   });
 });
+
+describe('splitLinks with the punctuation of other keyboards and languages', () => {
+  const link = { text: 'https://mantine.dev/x', href: 'https://mantine.dev/x' };
+
+  it.each([
+    ['“', '”'],
+    ['‘', '’'],
+    ['«', '»'],
+    ['見て ', '。'],
+    ['（', '）'],
+    ['「', '」'],
+    ['See ', '…'],
+    ['', '，然后'],
+    ['', '、そして'],
+  ])('leaves the punctuation around an address out of it: %sx%s', (before, after) => {
+    expect(splitLinks(`${before}https://mantine.dev/x${after}`)).toEqual([
+      ...(before ? [before] : []),
+      link,
+      after,
+    ]);
+  });
+
+  it.each(['\u200B more', '\u202Egnp.exe', '\u2066y'])(
+    'ends an address at a character that shows nothing or turns the text around: %j',
+    (after) => {
+      expect(splitLinks(`https://mantine.dev/x${after}`)).toEqual([link, after]);
+    }
+  );
+
+  it('keeps letters of other languages in an address', () => {
+    const address = 'https://ja.wikipedia.org/wiki/東京';
+    expect(splitLinks(`${address} です`)).toEqual([{ text: address, href: address }, ' です']);
+  });
+
+  it('does not link a scheme with no address after it', () => {
+    expect(splitLinks('See https://.')).toEqual(['See https://.']);
+  });
+});

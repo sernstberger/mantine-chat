@@ -18,9 +18,10 @@ export interface TextLink {
   href: string;
 }
 
-/** A code span, which is skipped, or an address */
-const TOKEN = /`[^`\n]+`|\b(?:https?:\/\/|www\.)[^\s<>`]+/gi;
-const TRAILING = '.,;:!?\'"';
+/** A code span, which is skipped, or an address; one ends at CJK and full-width punctuation, and at characters that show nothing or turn the text around */
+const TOKEN =
+  /`[^`\n]+`|\b(?:https?:\/\/|www\.)[^\s<>`\u200B-\u200F\u202A-\u202E\u2060-\u2069\u3000-\u303F\uFEFF\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65]+/gi;
+const TRAILING = '.,;:!?\'"“”‘’«»…';
 const BRACKETS: Record<string, string> = { ')': '(', ']': '[' };
 
 const count = (text: string, char: string) => text.split(char).length - 1;
@@ -58,7 +59,8 @@ export function splitLinks(text: string): Array<string | TextLink> {
   let end = 0;
 
   for (const match of text.matchAll(TOKEN)) {
-    const address = match[0].startsWith('`') ? '' : trimAddress(match[0]);
+    const trimmed = match[0].startsWith('`') ? '' : trimAddress(match[0]);
+    const address = /^https?:\/\/$/i.test(trimmed) ? '' : trimmed;
     plain += text.slice(end, match.index);
     end = match.index + (address.length || match[0].length);
 
