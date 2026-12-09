@@ -136,8 +136,10 @@ function useArrivalAnnouncement(arrival: Arrival) {
       .filter((message) => !isOwn(message) && message.status !== 'streaming')
       .filter(shouldAnnounce);
     previous.current = lastId;
+    // A conversation that was empty gets its first message; one that fills with many is history that loaded
+    const first = seen === undefined && messages.length === 1;
 
-    if (from !== -1 && arrived.length > 0 && !reading(seen)) {
+    if ((from !== -1 || first) && arrived.length > 0 && !reading(seen)) {
       const text = getMessageText(arrived[0]);
       announce(
         arrived.length === 1 && text
