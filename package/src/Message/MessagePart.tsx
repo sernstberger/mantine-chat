@@ -74,7 +74,14 @@ function FilePart({ part }: PartProps<'file'>) {
 
   if (!open) {
     return (
-      <Anchor href={part.url} target="_blank" inherit unstyled={unstyled} {...getStyles('file')}>
+      <Anchor
+        href={part.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        inherit
+        unstyled={unstyled}
+        {...getStyles('file')}
+      >
         <FileIcon />
         <span>{part.name}</span>
         {size}
@@ -97,6 +104,7 @@ function FilePart({ part }: PartProps<'file'>) {
           href={part.url}
           download={part.name}
           target="_blank"
+          rel="noopener noreferrer"
           inherit
           unstyled={unstyled}
           aria-label={download}

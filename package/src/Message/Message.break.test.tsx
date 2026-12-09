@@ -40,4 +40,41 @@ describe('Message break-it', () => {
     expect(screen.queryByRole('button', { name: '👍' })).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('opens files and images in a new tab without telling their site which page linked them', () => {
+    const files: ChatMessage = {
+      ...message,
+      parts: [
+        {
+          type: 'file',
+          name: 'plan.pdf',
+          mediaType: 'application/pdf',
+          url: 'https://files.example/plan.pdf',
+        },
+        {
+          type: 'file',
+          name: 'notes.txt',
+          mediaType: 'text/plain',
+          url: 'https://files.example/notes.txt',
+        },
+        {
+          type: 'file',
+          name: 'photo.png',
+          mediaType: 'image/png',
+          url: 'https://files.example/photo.png',
+        },
+      ],
+    };
+    const { unmount } = render(<TestMessage message={files} timeZone="UTC" />);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(3);
+    links.forEach((link) => expect(link).toHaveAttribute('rel', 'noopener noreferrer'));
+    unmount();
+
+    render(<TestMessage message={files} timeZone="UTC" onMediaClick={jest.fn()} />);
+    expect(screen.getByRole('link', { name: 'Download plan.pdf' })).toHaveAttribute(
+      'rel',
+      'noopener noreferrer'
+    );
+  });
 });

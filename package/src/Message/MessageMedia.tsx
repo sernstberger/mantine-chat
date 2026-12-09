@@ -45,7 +45,13 @@ function ImagePart({ part }: MediaProps) {
     return part.url.startsWith('data:') ? (
       <Box {...getStyles('imageLink')}>{image}</Box>
     ) : (
-      <Anchor href={part.url} target="_blank" unstyled={unstyled} {...getStyles('imageLink')}>
+      <Anchor
+        href={part.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        unstyled={unstyled}
+        {...getStyles('imageLink')}
+      >
         {image}
       </Anchor>
     );
