@@ -7,7 +7,9 @@ import type { ConversationListFactory, ConversationListProps } from './Conversat
 import {
   ConversationListItem,
   rowKeyDown,
+  useTabStop,
   type ConversationListItemProps,
+  type FocusStore,
 } from './ConversationListItem';
 
 type Entry = ChatConversation | ChatConversationGroup;
@@ -42,8 +44,9 @@ interface ConversationListGroupProps {
   collapsed: boolean;
   onToggle: () => void;
 
-  /** The heading button is the tab stop of the list */
+  /** The heading button is the tab stop of the list while nothing in it has focus */
   tabStop: boolean;
+  focus: FocusStore;
   onFocus: () => void;
   getStyles: GetStylesApi<ConversationListFactory>;
   unstyled?: boolean;
@@ -52,8 +55,9 @@ interface ConversationListGroupProps {
 
 /** Rows of `ConversationList` under a heading, as `Combobox.Group` does for options; a button with `collapsible` */
 function ConversationListGroup(props: ConversationListGroupProps) {
-  const { group, collapsed, onToggle, tabStop, onFocus, getStyles, unstyled, children } = props;
+  const { group, collapsed, onToggle, onFocus, getStyles, unstyled, children } = props;
   const labelId = useId();
+  const isTabStop = useTabStop(props.focus, headingKey(group), props.tabStop);
 
   return (
     <div role="group" aria-labelledby={labelId} {...getStyles('group')}>
@@ -62,7 +66,7 @@ function ConversationListGroup(props: ConversationListGroupProps) {
           id={labelId}
           aria-expanded={!collapsed}
           data-conversation-list-item
-          tabIndex={tabStop ? 0 : -1}
+          tabIndex={isTabStop ? 0 : -1}
           mod={{ collapsed }}
           unstyled={unstyled}
           onClick={onToggle}
@@ -94,7 +98,7 @@ interface ConversationListGroupsProps
   collapsed: string[];
   onToggleGroup: (id: string) => void;
 
-  /** What is the tab stop, one of `focusKeys` */
+  /** What is the tab stop while nothing in the list has focus, one of `focusKeys` */
   tabStop: string | undefined;
 }
 
@@ -121,6 +125,7 @@ export function ConversationListGroups(props: ConversationListGroupsProps) {
             collapsed={isCollapsed(item, collapsed)}
             onToggle={() => props.onToggleGroup(item.id)}
             tabStop={headingKey(item) === tabStop}
+            focus={props.focus}
             onFocus={() => props.onFocus(headingKey(item))}
             getStyles={getStyles}
             unstyled={unstyled}

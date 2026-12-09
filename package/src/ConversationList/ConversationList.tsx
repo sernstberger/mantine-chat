@@ -17,11 +17,12 @@ import {
   type PersonaPresenceLabels,
 } from '@mantine/core';
 import { useFocusWithin, useMergedRef, useUncontrolled } from '@mantine/hooks';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { ChatConversation, ChatConversationGroup } from '../types';
 import { DEFAULT_CONVERSATION_LIST_LABELS } from './ConversationList.labels';
 import classes from './ConversationList.module.css';
 import { ConversationListGroups, focusKeys, isGroup } from './ConversationListGroup';
+import { createFocusStore } from './ConversationListItem';
 import { useMenuFocus } from './ConversationListMenu';
 
 export type ConversationListStylesNames =
@@ -204,7 +205,7 @@ type Selection = Pick<
   | 'onCollapsedGroupsChange'
 >;
 
-/** The open conversation, the collapsed groups, and the one tab stop: what has focus, else the open row, else the first row or heading button */
+/** The open conversation, the collapsed groups, and the one tab stop: what has focus, else the open row, else the first row or heading button; rows read what has focus from `focus`, so the list does not render when it moves */
 function useSelection(props: Selection) {
   const [selected, setSelected] = useUncontrolled<string | null>({
     value: props.value,
@@ -218,10 +219,10 @@ function useSelection(props: Selection) {
     finalValue: [],
     onChange: props.onCollapsedGroupsChange,
   });
-  const [focused, setFocused] = useState<string | null>(null);
-  const { ref: listRef } = useFocusWithin<HTMLDivElement>({ onBlur: () => setFocused(null) });
+  const [focus] = useState(createFocusStore);
+  const { ref: listRef } = useFocusWithin<HTMLDivElement>({ onBlur: () => focus.set(null) });
   const keys = focusKeys(props.conversations, selected, collapsed);
-  const tabStop = [focused, selected].find((key) => key !== null && keys.includes(key)) ?? keys[0];
+  const tabStop = selected !== null && keys.includes(selected) ? selected : keys[0];
   const toggleGroup = (id: string) =>
     setCollapsed(
       collapsed.includes(id) ? collapsed.filter((item) => item !== id) : [...collapsed, id]
@@ -234,8 +235,7 @@ function useSelection(props: Selection) {
     toggleGroup,
     listRef,
     tabStop,
-    focused,
-    setFocused,
+    focus,
     keys,
   };
 }
@@ -291,9 +291,16 @@ export const ConversationList = genericFactory<ConversationListFactory>((_props)
 
   const rows = conversations.flatMap((item) => (isGroup(item) ? item.items : [item]));
   const selection = useSelection(props);
-  const { selected, setSelected, collapsed, toggleGroup, listRef, tabStop, setFocused } = selection;
-  const { menuFocus, list } = useMenuFocus(selection.keys, selection.focused);
+  const { selected, setSelected, collapsed, toggleGroup, listRef, tabStop, focus, keys } =
+    selection;
+  const { menuFocus, list } = useMenuFocus(keys, focus.get());
   const allLabels = { ...DEFAULT_CONVERSATION_LIST_LABELS, ...labels };
+
+  useEffect(() => {
+    if (!keys.includes(focus.get()!)) {
+      focus.set(null);
+    }
+  });
 
   return (
     <Box ref={ref} {...getStyles('root')} {...others}>
@@ -311,10 +318,11 @@ export const ConversationList = genericFactory<ConversationListFactory>((_props)
           collapsed={collapsed}
           onToggleGroup={toggleGroup}
           tabStop={tabStop}
+          focus={focus}
           onSelect={setSelected}
           onFocus={(key) => {
             menuFocus.chosen.current = null;
-            setFocused(key);
+            focus.set(key);
           }}
           menuFocus={menuFocus}
           getStyles={getStyles}
