@@ -49,6 +49,7 @@ export function MessageEditor() {
         autoFocus
         unstyled={unstyled}
         aria-label={labels.editInput}
+        attributes={{ input: { dir: text ? 'auto' : undefined } }}
         // Escape closes the editor: a Modal around the message leaves it alone, as with Select
         data-mantine-stop-propagation
         value={text}

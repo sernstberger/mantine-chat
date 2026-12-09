@@ -228,3 +228,19 @@ describe('Message streaming break-it', () => {
     expect(screen.getByText('Writing')).toHaveAttribute('role', 'status');
   });
 });
+
+describe('Message editor direction break-it', () => {
+  it('edits text in the direction of its first letters, as Hebrew from right to left', async () => {
+    render(
+      <TestMessage
+        message={{ ...message, parts: [{ type: 'text', text: 'שלום' }] }}
+        own
+        timeZone="UTC"
+        onEdit={jest.fn()}
+      />
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+    expect(screen.getByRole('textbox', { name: 'Edit message' })).toHaveAttribute('dir', 'auto');
+  });
+});

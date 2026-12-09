@@ -20,6 +20,11 @@ export function ComposerInput(props: ComposerInputProps) {
       aria-label={labels.input}
       placeholder={props.placeholder ?? labels.input}
       {...textareaProps}
+      // Text goes the way of its first letters; an empty box keeps the direction of the page, which auto would turn to ltr
+      attributes={{
+        ...textareaProps?.attributes,
+        input: { dir: props.text ? 'auto' : undefined, ...textareaProps?.attributes?.input },
+      }}
       ref={props.inputRef}
       autosize
       minRows={1}

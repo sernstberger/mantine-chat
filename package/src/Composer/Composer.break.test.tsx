@@ -105,3 +105,13 @@ describe('Composer file names break-it', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('bigfdp.exe');
   });
 });
+
+describe('Composer direction break-it', () => {
+  it('writes text from right to left when it starts in Hebrew or Arabic, and leaves an empty box in the direction of the page', async () => {
+    render(<Composer />);
+    const box = screen.getByRole('textbox', { name: 'Message' });
+    expect(box).not.toHaveAttribute('dir');
+    await userEvent.type(box, 'שלום');
+    expect(box).toHaveAttribute('dir', 'auto');
+  });
+});
