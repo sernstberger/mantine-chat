@@ -25,11 +25,13 @@ function TextPart({ part }: PartProps<'text'>) {
   const adapter = useMarkdownAdapter();
   const last = part === message.parts.at(-1);
   const writing = last && message.status === 'streaming';
+  // A server can send a text part without its text
+  const text = part.text ?? '';
 
   if (adapter) {
     return (
       <MessageMarkdown
-        text={part.text}
+        text={text}
         adapter={adapter}
         streaming={isUnfinished(message) && last}
         writing={writing}
@@ -46,7 +48,7 @@ function TextPart({ part }: PartProps<'text'>) {
       {...getStyles('text')}
     >
       <bdi>
-        {splitLinks(part.text).map((piece, index) =>
+        {splitLinks(text).map((piece, index) =>
           typeof piece === 'string' ? (
             <React.Fragment key={index}>{renderText ? renderText(piece) : piece}</React.Fragment>
           ) : (
