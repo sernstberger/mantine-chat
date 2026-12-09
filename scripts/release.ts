@@ -1,6 +1,7 @@
 /**
  * Opens the `[release] Version: X` pull request with auto-merge. It publishes nothing: once the
  * pull request merges, `.github/workflows/publish.yml` publishes after the `release` approval.
+ * A repo without `.github/workflows` commits the version on main instead, after a local `npm test`.
  *
  *   npm run release:patch | release:minor | release:major   (add `-- --stage alpha` for a prerelease)
  */
@@ -40,8 +41,10 @@ function fail(message: string): never {
   process.exit(1);
 }
 
+const localOnly = !fs.existsSync(path.join(process.cwd(), '.github/workflows'));
+
 async function assertTestsPass(headSha: string) {
-  if (!fs.existsSync(path.join(process.cwd(), '.github/workflows'))) {
+  if (localOnly) {
     signale.info('No .github workflows: running npm test locally instead of checking GitHub CI');
     await run($({ stdio: 'inherit' })`npm test`, {
       info: `Running npm test on ${headSha}`,
@@ -70,6 +73,10 @@ async function assertReleasable(headSha: string, nextVersion: string, branch: st
 
   if (publishedVersions?.includes(nextVersion)) {
     fail(`${packageJson.name}@${nextVersion} is already on npm`);
+  }
+
+  if (localOnly) {
+    return publishedVersions !== null;
   }
 
   if ((await git.listRemote(['--tags', 'origin', nextVersion])).trim() !== '') {
@@ -113,11 +120,13 @@ async function release() {
     fail('Run the release from main');
   }
 
-  await run(git.pull(), {
-    info: 'Pulling the latest changes from the remote repository',
-    success: 'The latest changes have been pulled from the remote repository',
-    error: 'Failed to pull the latest changes from the remote repository',
-  });
+  if (!localOnly) {
+    await run(git.pull(), {
+      info: 'Pulling the latest changes from the remote repository',
+      success: 'The latest changes have been pulled from the remote repository',
+      error: 'Failed to pull the latest changes from the remote repository',
+    });
+  }
 
   if (!(await git.status()).isClean()) {
     fail('Working directory is not clean, commit all changes before releasing.');
@@ -138,6 +147,17 @@ async function release() {
   const isOnNpm = await assertReleasable(headSha, nextVersion, branch);
   const today = new Date().toISOString().slice(0, 10);
   const changelog = releaseChangelog(await fs.readFile(changelogPath, 'utf8'), nextVersion, today);
+
+  if (localOnly) {
+    await fs.writeFile(changelogPath, changelog);
+    await updateVersion(nextVersion);
+    await git.add([packageJsonPath, changelogPath]);
+    await git.commit(title);
+    signale.success(
+      `Committed ${title} on main. Nothing was pushed or published: publish with npm run publish:bootstrap`
+    );
+    return;
+  }
 
   await git.checkoutLocalBranch(branch);
   await fs.writeFile(changelogPath, changelog);

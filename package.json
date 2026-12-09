@@ -106,5 +106,8 @@
     "vite": "^6.3.5",
     "yargs": "^18.0.0",
     "zx": "^8.5.4"
+  },
+  "mantineLibHarness": {
+    "ci": false
   }
 }

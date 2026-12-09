@@ -64,6 +64,6 @@ code blocks, AI answer actions), large emoji-only messages, mark as unread, came
 `npm run build && npm run docgen && npm test` (100% coverage), `npm run check:exports`,
 `npm run docs:build`, `npm run e2e` and the harness check
 (`node ~/src/steve-claude-mods/steve-mantine/skills/mantine-lib-harness/scripts/harness-check.mjs`).
-The harness lines about `.github` fail on purpose until Steve asks for CI.
+No CI (Steve, 2026-12-08): `"mantineLibHarness": { "ci": false }` in package.json makes the harness skip its CI checks; with no `.github/workflows`, `npm run release:minor` runs `npm test` locally and commits the version on main without pushing. Publishing still needs Steve's go.
 
 Ports: docs 9391, Storybook 8381, e2e 8383.
