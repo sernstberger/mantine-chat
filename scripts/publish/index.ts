@@ -154,6 +154,13 @@ async function assertBootstrapReady(decision: string) {
     fail('Working tree is not clean, nothing was published');
   }
 
+  if (!fs.existsSync(path.join(root, '.github/workflows'))) {
+    signale.info('No .github workflows: running npm test locally instead of checking GitHub CI');
+    await $({ stdio: 'inherit' })`yarn install --immutable`;
+    await $({ stdio: 'inherit' })`npm test`;
+    return head;
+  }
+
   const runs: { conclusion: string }[] = JSON.parse(
     (await $`gh run list --commit ${head} --workflow ${CI_WORKFLOW} --json conclusion`.quiet())
       .stdout
